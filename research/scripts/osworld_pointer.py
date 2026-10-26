@@ -8,6 +8,7 @@ PointerAgent in place of the UI-Mate agent, so the step limit and environment ma
     $PY ~/research/scripts/osworld_pointer.py --smoke --model Qwen3.8-27B --base-url http://127.0.0.1:8000/v1 --result-dir OUT
     $PY ~/research/scripts/osworld_pointer.py --model Qwen3.8-27B --base-url http://127.0.0.1:8000/v1 \
         --result-dir ~/OSWorld/results/RUN --num-envs 5 --task-ids ...
+    # or several hosts sharing one queue (task_queue.py): add --queue ubuntu@IP:DIR --queue-host B instead of --task-ids
 
 Results: RESULT_DIR/pointer/<model>/<domain>/<task>/ (result.txt, traj.jsonl, pointer.json, status.json).
 """
@@ -18,13 +19,16 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
+import shutil
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "research"), str(ROOT / "research/vendor"), str(ROOT / "OSWorld")]
 
 import osworld_baseline  # noqa: E402
+import task_queue  # noqa: E402
 
 CLAUDE_MODEL = "global.anthropic.claude-opus-5-5"  # gate + planner (upstream: Claude Sonnet 4.6)
 
@@ -40,6 +44,48 @@ def one_task(args_dict, domain, task_id):
     # Runs in a spawned worker: point the baseline's task runner at the Pointer agent there
     osworld_baseline.make_agent = make_agent
     return osworld_baseline.one_task(args_dict, domain, task_id)
+
+
+def archive_attempt(args, domain, task_id):
+    # Same layout as run_closure_shard.sh's retry pass: RUN/_infrastructure_attempts/pointer/<task>/<ns>
+    run = Path(args.result_dir).parent
+    dest = run / "_infrastructure_attempts" / "pointer" / task_id / str(time.time_ns())
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(Path(args.result_dir) / args.model / domain / task_id), dest)
+    with open(run / "infrastructure-retries.log", "a") as f:
+        f.write(f"Retrying setup error: pointer {task_id}\n")
+
+
+def run_queue(args, pool, client, on_result):
+    """Claim the next task whenever a desktop is free (at most --num-envs at once) until the queue is empty. An
+    infrastructure error is retried once here, in the freed slot, so a claimed task never goes back to the queue."""
+    running, empty = {}, False
+    while True:
+        while not empty and len(running) < args.num_envs:
+            try:
+                task = client.claim()
+            except Exception as exc:  # queue host gone: finish what is running, claim nothing more
+                print(f"Stopped claiming: {exc}", flush=True)
+                task = None
+            if task is None:
+                empty = True
+                break
+            if osworld_baseline.proxy_task(*task):  # never run (no residential proxy)
+                print(f"Skipping proxy-tagged task {task[1]}", flush=True)
+                continue
+            print(f"pointer/{args.model}: claimed {task[1]}", flush=True)
+            running[pool.submit(one_task, vars(args), *task)] = (*task, 1)
+        if not running:
+            return
+        done, _ = concurrent.futures.wait(running, return_when=concurrent.futures.FIRST_COMPLETED)
+        for f in done:
+            domain, task_id, attempt = running.pop(f)
+            result = f.result()
+            if result["status"] != "evaluated" and attempt == 1:
+                archive_attempt(args, domain, task_id)
+                running[pool.submit(one_task, vars(args), domain, task_id)] = (domain, task_id, 2)
+                continue
+            on_result(result)
 
 
 def smoke(args):
@@ -97,7 +143,11 @@ def main():
     p.add_argument("--task-timeout-min", type=int, default=90)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--task-ids", nargs="+", help="Run only these tasks from the pilot_multi30 set")
+    p.add_argument("--queue", help="claim tasks from a shared task_queue.py queue: DIR or user@ip:DIR")
+    p.add_argument("--queue-host", help="this host's name in the queue's claim log")
     args = p.parse_args()
+    if args.queue and (args.task_ids or not args.queue_host):
+        p.error("--queue needs --queue-host and replaces --task-ids")
     args.sleep_after_execution = 1.0
     args.action_space = "pyautogui"
     args.observation_type = "screenshot"
@@ -115,7 +165,8 @@ def main():
         assert set(args.task_ids) <= set(domains), args.task_ids
         tasks = [(domains[t], t) for t in args.task_ids]
     tasks = osworld_baseline.drop_proxy_tasks(tasks)
-    files = ["research/scripts/osworld_baseline.py", "research/scripts/osworld_pointer.py"] + [
+    files = ["research/scripts/osworld_baseline.py", "research/scripts/osworld_pointer.py",
+             "research/scripts/task_queue.py"] + [
         f"research/pointer_harness/{f}" for f in ("agent.py", "executor.py", "claude_agents.py", "gui.py", "vm.py")] + [
         f"research/vendor/pointer/{f}" for f in ("prompts.py", "tools.py", "types.py", "utils.py", "knowledge.py")]
     osworld_baseline.write_json(Path(args.result_dir) / args.model / "config.json", {
@@ -126,18 +177,24 @@ def main():
         "experiment_tag": os.environ["BASELINE_EXPERIMENT"],
         "sha256": {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files}})
     results = []
+
+    def on_result(result):
+        results.append(result)
+        osworld_baseline.write_json(Path(args.result_dir) / args.model / "progress.json", results)
+        total = "?" if args.queue else len(tasks)
+        print(f"pointer/{args.model}: {len(results)}/{total} {result['task_id']} {result['status']} "
+              f"score={result['score']}", flush=True)
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.num_envs,
             mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1) as pool:
-        futures = [pool.submit(one_task, vars(args), d, t) for d, t in tasks]
-        for f in concurrent.futures.as_completed(futures):
-            result = f.result()
-            results.append(result)
-            osworld_baseline.write_json(Path(args.result_dir) / args.model / "progress.json", results)
-            print(f"pointer/{args.model}: {len(results)}/{len(tasks)} {result['task_id']} {result['status']} "
-                  f"score={result['score']}", flush=True)
+        if args.queue:
+            run_queue(args, pool, task_queue.Client(args.queue, args.queue_host), on_result)
+        else:
+            futures = [pool.submit(one_task, vars(args), d, t) for d, t in tasks]
+            for f in concurrent.futures.as_completed(futures):
+                on_result(f.result())
     errors = sum(r["status"] != "evaluated" for r in results)
-    print(f"Completed pointer/{args.model}: {len(results) - errors}/{len(tasks)} evaluated, "
-          f"{errors} infrastructure errors", flush=True)
+    print(f"Completed pointer/{args.model}: {len(results) - errors}/{len(results) if args.queue else len(tasks)} "
+          f"evaluated, {errors} infrastructure errors", flush=True)
     if errors:
         sys.exit(2)
 

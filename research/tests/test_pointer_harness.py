@@ -243,6 +243,127 @@ class TestProxyTasks(unittest.TestCase):
         self.assertEqual(osworld_baseline.drop_proxy_tasks(tasks), tasks[1:])
 
 
+def _claim_many(qdir, host, n, out):
+    import task_queue
+    out.put([task_queue.claim(qdir, host) for _ in range(n)])
+
+
+class TestTaskQueue(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.qdir = self.tmp.name + "/q"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_claims_in_order_once_each_then_empty(self):
+        import task_queue
+        task_queue.init(self.qdir, ["multi_apps/a", "multi_apps/b"])
+        with self.assertRaises(AssertionError):  # initialised once: a rerun can't hand out tasks again
+            task_queue.init(self.qdir, ["multi_apps/a"])
+        client = task_queue.Client(self.qdir, "A")
+        self.assertEqual([client.claim(), client.claim(), client.claim()],
+                         [("multi_apps", "a"), ("multi_apps", "b"), None])
+        state = json.loads(Path(self.qdir, "queue.json").read_text())
+        self.assertEqual([(c["task"], c["host"]) for c in state["claimed"]], [("multi_apps/a", "A"), ("multi_apps/b", "A")])
+
+    def test_concurrent_claims_never_hand_out_a_task_twice(self):
+        import multiprocessing
+        import task_queue
+        tasks = [f"multi_apps/t{i}" for i in range(40)]
+        task_queue.init(self.qdir, tasks)
+        ctx = multiprocessing.get_context("spawn")
+        out = ctx.Queue()
+        procs = [ctx.Process(target=_claim_many, args=(self.qdir, h, 12, out)) for h in "ABCD"]
+        for proc in procs:
+            proc.start()
+        got = [t for _ in procs for t in out.get(timeout=60) if t]
+        for proc in procs:
+            proc.join()
+        self.assertEqual(sorted(got), sorted(tasks))
+
+    def test_run_queue_caps_slots_retries_in_place_and_skips_proxy(self):
+        import concurrent.futures
+        import osworld_pointer
+        claims = iter([("multi_apps", f"t{i}") for i in range(5)]
+                      + [("multi_apps", "5990457f-2adb-467b-a4af-5c857c92d762"), None])  # a proxy task, then empty
+
+        class Client:
+            calls = 0
+
+            def claim(self):
+                Client.calls += 1
+                return next(claims)
+        submitted, peak, running = [], [0], [0]
+
+        class Pool:
+            def submit(self, fn, args, domain, task_id):
+                running[0] += 1
+                peak[0] = max(peak[0], running[0])
+                submitted.append(task_id)
+                f = concurrent.futures.Future()
+                status = "infrastructure_error" if task_id == "t1" and submitted.count("t1") == 1 else "evaluated"
+                f.set_result({"task_id": task_id, "status": status, "score": 1.0})
+                return f
+
+        def wait(fs, return_when):
+            done = {next(iter(fs))}
+            running[0] -= 1
+            return done, set(fs) - done
+        results = []
+        args = types.SimpleNamespace(num_envs=2, model="M", result_dir="R")
+        proxy = lambda d, t: t.startswith("5990457f")  # noqa: E731 (the real check: TestProxyTasks)
+        with mock.patch.object(osworld_pointer.concurrent.futures, "wait", wait), \
+                mock.patch.object(osworld_pointer, "archive_attempt") as archive, \
+                mock.patch.object(osworld_pointer.osworld_baseline, "proxy_task", proxy):
+            osworld_pointer.run_queue(args, Pool(), Client(), results.append)
+        self.assertEqual(peak[0], 2)  # never more desktops than --num-envs
+        archive.assert_called_once_with(args, "multi_apps", "t1")
+        self.assertEqual(sorted(submitted), ["t0", "t1", "t1", "t2", "t3", "t4"])  # proxy task never submitted
+        self.assertEqual(sorted(r["task_id"] for r in results), ["t0", "t1", "t2", "t3", "t4"])
+        self.assertTrue(all(r["status"] == "evaluated" for r in results))
+
+    def test_unreachable_queue_stops_claiming_but_finishes_running_tasks(self):
+        import concurrent.futures
+        import osworld_pointer
+
+        class Client:
+            n = 0
+
+            def claim(self):
+                Client.n += 1
+                if Client.n > 1:
+                    raise RuntimeError("queue unreachable")
+                return ("multi_apps", "t0")
+
+        class Pool:
+            def submit(self, fn, args, domain, task_id):
+                f = concurrent.futures.Future()
+                f.set_result({"task_id": task_id, "status": "evaluated", "score": 0})
+                return f
+        results = []
+        with mock.patch.object(osworld_pointer.osworld_baseline, "proxy_task", lambda d, t: False):
+            osworld_pointer.run_queue(types.SimpleNamespace(num_envs=8, model="M", result_dir="R"), Pool(), Client(),
+                                      results.append)
+        self.assertEqual([r["task_id"] for r in results], ["t0"])
+        self.assertEqual(Client.n, 2)
+
+    def test_archive_attempt_matches_the_shell_retry_layout(self):
+        import osworld_pointer
+        run = Path(self.tmp.name) / "run"
+        task = run / "pointer/M/multi_apps/t1"
+        task.mkdir(parents=True)
+        (task / "status.json").write_text('{"status": "infrastructure_error"}')
+        osworld_pointer.archive_attempt(types.SimpleNamespace(result_dir=str(run / "pointer"), model="M"),
+                                        "multi_apps", "t1")
+        self.assertFalse(task.exists())
+        [kept] = (run / "_infrastructure_attempts/pointer/t1").iterdir()
+        self.assertTrue((kept / "status.json").exists())
+        self.assertIn("pointer t1", (run / "infrastructure-retries.log").read_text())
+
+
 class TestWrapper(unittest.TestCase):
     def test_worker_patch_builds_the_pointer_agent(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))

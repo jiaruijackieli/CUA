@@ -9,6 +9,8 @@
 #   at the same time against the one server, splitting its desktops between them (2 arms: 4 + 4)
 #   Desktops per GPU are fixed per model in vms_per_gpu.sh (Qwen3.8-27B: 8); VMS, if given, must match it
 #   TASKS="id1 id2" to run a subset (default: ~/research/task_order.json for NAME, longest first)
+#   QUEUE=ubuntu@IP:DIR QUEUE_HOST=B (pointer only): claim tasks from a queue shared with other hosts
+#   (task_queue.py) whenever a desktop is free, instead of TASKS; infrastructure retries happen in the worker
 # Stop a run with kill -TERM "$(cat $OUT/run.pid)" (or Ctrl-C in its tmux): evaluators, vLLM and desktops
 # are stopped and the host stops 2 min later (its EBS volume, with models and caches, stays). A run that
 # ends on its own stops the host after 10 min. KEEP_WARM=1 instead leaves the host and vLLM up, and the
@@ -33,6 +35,9 @@ POLICIES=${POLICIES:-"end after_change closurefirst"}
 EXTRA=${EXTRA:-}
 PARALLEL=${PARALLEL:-0}
 KEEP_WARM=${KEEP_WARM:-0}
+QUEUE=${QUEUE:-}
+QUEUE_HOST=${QUEUE_HOST:-$(hostname)}
+if [ -n "$QUEUE" ] && [ "$POLICIES" != pointer ]; then echo "QUEUE is only for POLICIES=pointer" >&2; exit 2; fi
 WARM_FILE="$HOME/.vllm-warm"  # "NAME REVISION SEQS MODE PID" of a server left running for the next run
 STOPPED=0
 SEQS=$VMS_PER_GPU
@@ -50,7 +55,7 @@ SERVE="$HOME/baseline-serving/bin/vllm"
 cp evaluation_examples/pilot_multi30.json "$OUT/tasks.json"
 "$HOME/baseline-serving/bin/python" -m pip freeze 2>/dev/null > "$OUT/serving-versions.txt" || cp "$HOME/baseline-serving-versions.txt" "$OUT/serving-versions.txt"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv > "$OUT/gpu.txt"
-printf '%s\n' "model=$NAME repo=$REPO revision=$REVISION vms_per_gpu=$VMS_PER_GPU" "policies=$POLICIES" "parallel=$PARALLEL" "extra=$EXTRA" \
+printf '%s\n' "model=$NAME repo=$REPO revision=$REVISION vms_per_gpu=$VMS_PER_GPU" "policies=$POLICIES" "parallel=$PARALLEL" "extra=$EXTRA" "queue=$QUEUE host=$QUEUE_HOST" \
   > "$OUT/run.txt"
 pids=()
 evalpids=()
@@ -189,15 +194,17 @@ eval_policy() {
   [ "$policy" = pointer ] && cmd=("$HOME/research/scripts/osworld_pointer.py")
   local extra=$EXTRA
   [ "$policy" = none ] || [ "$policy" = pointer ] && extra=""
+  local which=(--task-ids "$@")
+  [ -n "$QUEUE" ] && which=(--queue "$QUEUE" --queue-host "$QUEUE_HOST")
   for attempt in 1 2; do
     # shellcheck disable=SC2086
     setsid "$PY" "${cmd[@]}" --model "$NAME" \
       --base-url "http://127.0.0.1:8000/v1" --result-dir "$dir" --num-envs "$envs" \
-      --max-steps 50 --task-timeout-min 90 $extra --task-ids "$@" >> "$OUT/eval-$policy.log" 2>&1 &
+      --max-steps 50 --task-timeout-min 90 $extra "${which[@]}" >> "$OUT/eval-$policy.log" 2>&1 &
     local evalpid=$!
     evalpids+=("$evalpid")
     if wait "$evalpid"; then return; fi
-    [ "$attempt" = 2 ] && { echo "$policy still has infrastructure errors; see report"; return; }
+    { [ "$attempt" = 2 ] || [ -n "$QUEUE" ]; } && { echo "$policy still has infrastructure errors; see report"; return; }
     for t in "$@"; do
       for s in "$OUT/$policy/$NAME"/*/"$t"/status.json; do
         [ -f "$s" ] || continue
@@ -211,7 +218,7 @@ eval_policy() {
   done
 }
 date -u +%FT%TZ > "$OUT/started-at.txt"
-if [ -n "${TASKS:-}" ]; then tasks=$TASKS; else
+if [ -n "$QUEUE" ]; then tasks=""; elif [ -n "${TASKS:-}" ]; then tasks=$TASKS; else
   tasks=$("$PY" -c "import json,sys; print(' '.join(json.load(open(sys.argv[1]))[sys.argv[2]]))" \
     "$HOME/research/task_order.json" "$NAME"); fi
 start_server

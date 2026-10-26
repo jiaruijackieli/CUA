@@ -42,7 +42,7 @@ def claude_dollars(usages):
 
 def load_arm(root, include_proxy=False):
     tasks = {}
-    for dirpath, _, files in os.walk(root):
+    for dirpath, _, files in os.walk(root, followlinks=True):
         if "result.txt" not in files or (not include_proxy and is_proxy_task(dirpath)):
             continue
         t = {"score": None, "steps": 0, "final": None, "seconds": None, "exec_in": 0, "exec_out": 0,
