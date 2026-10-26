@@ -1,0 +1,146 @@
+"""Pointer's harness (feasibility gate + milestone planner on Claude, one all-tools executor) on OSWorld with an
+open-model executor. Port of https://www.pointer.ai/blog/sota; see research/pointer_harness.
+
+Tasks run through osworld_baseline.py's task runner (VM setup, desktop tags, timeouts, status.json), with
+PointerAgent in place of the UI-Mate agent, so the step limit and environment match the baseline and closure arms.
+
+    PY=~/OSWorld/.venv/bin/python
+    $PY ~/research/scripts/osworld_pointer.py --smoke --model Qwen3.8-27B --base-url http://127.0.0.1:8000/v1 --result-dir OUT
+    $PY ~/research/scripts/osworld_pointer.py --model Qwen3.8-27B --base-url http://127.0.0.1:8000/v1 \
+        --result-dir ~/OSWorld/results/RUN --num-envs 5 --task-ids ...
+
+Results: RESULT_DIR/pointer/<model>/<domain>/<task>/ (result.txt, traj.jsonl, pointer.json, status.json).
+"""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import multiprocessing
+import os
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT / "research"), str(ROOT / "research/vendor"), str(ROOT / "OSWorld")]
+
+import osworld_baseline  # noqa: E402
+
+CLAUDE_MODEL = "global.anthropic.claude-opus-5-5"  # gate + planner (upstream: Claude Sonnet 4.6)
+
+
+def make_agent(args):
+    from pointer_harness.agent import PointerAgent
+    return PointerAgent(args.model, args.base_url, claude_model=args.claude_model, gate_effort=args.gate_effort,
+                        planner_effort=args.planner_effort, use_gate=not args.no_gate, max_tokens=args.max_tokens,
+                        inner_budget=args.inner_budget, context_tokens=args.context_tokens)
+
+
+def one_task(args_dict, domain, task_id):
+    # Runs in a spawned worker: point the baseline's task runner at the Pointer agent there
+    osworld_baseline.make_agent = make_agent
+    return osworld_baseline.one_task(args_dict, domain, task_id)
+
+
+def smoke(args):
+    """Endpoint checks: the executor clicks a drawn button through Pointer's `click` tool, the gate's web
+    search answers, and the Claude planner returns milestones for a toy task."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+    from agents.ui_mate_agent import process_image
+    from pointer.knowledge import KnowledgeBank
+    from pointer.types import AgentState, Milestone, Plan
+    from pointer_harness.claude_agents import Planner
+    img = Image.new("RGB", (1920, 1080), "white")
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((800, 400, 1120, 600), fill="blue")
+    draw.text((880, 480), "CLICK ME", fill="white", font_size=32)
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    agent = make_agent(args)
+    instruction = "Click the blue CLICK ME button. Do not call done yet."
+    state = AgentState(plan=Plan(instruction, [Milestone("The blue CLICK ME button has been clicked.")]))
+    action, _ = agent.executor.run(instruction, state, process_image(buf.getvalue()))
+    assert isinstance(action, str) and "pyautogui.click(" in action, (action, agent.executor.last_response)
+    x, y = (int(v.split("=")[1]) for v in action.split("pyautogui.click(")[1].split(",")[:2])
+    assert 800 <= x <= 1120 and 400 <= y <= 600, action
+    if not args.no_gate:  # the gate's web_search / web_fetch (Parallel API; key in OSWorld/.env)
+        from pointer.tools import web_search
+        found = web_search("VLC media player video adjustments documentation", 1)
+        assert not found.error and found.output.strip() not in ("", "[]"), found.error or found.output
+    planner = Planner(KnowledgeBank(), args.claude_model, args.planner_effort)
+    plan = planner.run("In the open LibreOffice Calc sheet, put 5 in cell A1, then save the file as total.xlsx.",
+                       buf.getvalue())
+    assert plan.milestones and plan.milestones[0].description != "Complete the task", plan.format()
+    out = Path(args.result_dir) / args.model
+    osworld_baseline.write_json(out / "pointer-smoke.json", {
+        "passed": True, "action": action, "response": agent.executor.last_response, "plan": plan.to_dict(),
+        "executor_calls": agent.executor.stats, "planner_usage": planner.llm.usage_totals()})
+    print(f"Pointer smoke test passed: click ({x}, {y}) in {len(agent.executor.stats)} executor call(s); "
+          f"{len(plan.milestones)} milestones", flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--model", required=True, help="executor model served at --base-url")
+    p.add_argument("--base-url", required=True)
+    p.add_argument("--result-dir", required=True)
+    p.add_argument("--claude-model", default=CLAUDE_MODEL, help="Bedrock id for the feasibility gate and planner")
+    p.add_argument("--gate-effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+    p.add_argument("--planner-effort", default="max", choices=["low", "medium", "high", "xhigh", "max"])
+    p.add_argument("--no-gate", action="store_true", help="ablation: skip the feasibility gate")
+    p.add_argument("--inner-budget", type=int, default=20, help="executor LLM turns per environment step")
+    p.add_argument("--context-tokens", type=int, default=131072, help="executor context window (vLLM max-model-len)")
+    p.add_argument("--num-envs", type=int, default=3)
+    p.add_argument("--max-steps", type=int, default=50)
+    p.add_argument("--max-tokens", type=int, default=16384)
+    p.add_argument("--task-timeout-min", type=int, default=90)
+    p.add_argument("--smoke", action="store_true")
+    p.add_argument("--task-ids", nargs="+", help="Run only these tasks from the pilot_multi30 set")
+    args = p.parse_args()
+    args.sleep_after_execution = 1.0
+    args.action_space = "pyautogui"
+    args.observation_type = "screenshot"
+    args.provider_name = "aws"
+    if args.smoke:
+        smoke(args)
+        return
+    args.result_dir = os.path.join(args.result_dir, "pointer")
+    os.environ.setdefault("BASELINE_EXPERIMENT", "pointer")  # desktop tag for cleanup
+    meta_path = ROOT / "OSWorld/evaluation_examples/pilot_multi30.json"
+    meta = json.loads(meta_path.read_text())
+    tasks = [(d, t) for d, ids in meta.items() for t in ids]
+    if args.task_ids:
+        domains = {t: d for d, t in tasks}
+        assert set(args.task_ids) <= set(domains), args.task_ids
+        tasks = [(domains[t], t) for t in args.task_ids]
+    tasks = osworld_baseline.drop_proxy_tasks(tasks)
+    files = ["research/scripts/osworld_baseline.py", "research/scripts/osworld_pointer.py"] + [
+        f"research/pointer_harness/{f}" for f in ("agent.py", "executor.py", "claude_agents.py", "gui.py", "vm.py")] + [
+        f"research/vendor/pointer/{f}" for f in ("prompts.py", "tools.py", "types.py", "utils.py", "knowledge.py")]
+    osworld_baseline.write_json(Path(args.result_dir) / args.model / "config.json", {
+        **vars(args), "proxy_tasks": "skipped", "policy": "pointer", "task_sha256": hashlib.sha256(meta_path.read_bytes()).hexdigest(),
+        "agent": "Pointer harness port: Claude feasibility gate + planner, open-model all-tools executor",
+        "upstream": "github.com/Pointer-so/OSWorld@1c4c9f23374dfcfa5f00a2f0941ba793571799ec", "thinking": True,
+        "temperature": 0.6, "top_p": 0.95, "images_to_keep": 5, "enable_proxy": False, "verifier": False,
+        "experiment_tag": os.environ["BASELINE_EXPERIMENT"],
+        "sha256": {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files}})
+    results = []
+    with concurrent.futures.ProcessPoolExecutor(max_workers=args.num_envs,
+            mp_context=multiprocessing.get_context("spawn"), max_tasks_per_child=1) as pool:
+        futures = [pool.submit(one_task, vars(args), d, t) for d, t in tasks]
+        for f in concurrent.futures.as_completed(futures):
+            result = f.result()
+            results.append(result)
+            osworld_baseline.write_json(Path(args.result_dir) / args.model / "progress.json", results)
+            print(f"pointer/{args.model}: {len(results)}/{len(tasks)} {result['task_id']} {result['status']} "
+                  f"score={result['score']}", flush=True)
+    errors = sum(r["status"] != "evaluated" for r in results)
+    print(f"Completed pointer/{args.model}: {len(results) - errors}/{len(tasks)} evaluated, "
+          f"{errors} infrastructure errors", flush=True)
+    if errors:
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
