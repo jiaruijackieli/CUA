@@ -1,5 +1,4 @@
-"""Ledger tool definition and policy prompts, shared by the Claude and open-model agents."""
-from .closure import POLICIES
+"""Ledger tool definition and the closurefirst prompt, shared by the Claude and open-model agents."""
 
 CLOSURE_TOOL_NAME = "closure_ledger"
 NOOP_COMMAND = "pyautogui.sleep(0.1)\n"
@@ -46,26 +45,3 @@ The task comes with a constraint closure plan. Principle: finish changing someth
 * State-changing work that is not in the plan: add_step (with the constraints it can affect) first, then start_step it.
 * Do not finish (reply without tool calls) until every constraint is VERIFIED. If one FAILED, fix it or declare [INFEASIBLE].
 </CONSTRAINT_CLOSURE>"""
-
-# Baseline policies: same ledger, no closure reasoning
-SCHEDULED_VERIFY_PROMPT = """<CONSTRAINT_TRACKING>
-The task comes with a plan of steps and VERIFY steps.
-* Track progress with the closure_ledger tool, in the same turn as your computer actions: start_step before working on a step, finish_step right after it is done. Follow the schedule order unless the screen forces otherwise.
-* At each VERIFY step, look at the screen and call verify(constraint_id, passed, evidence). If one fails, fix it (start_step the step again or add_step) and verify again.
-* State-changing work that is not in the plan: add_step (with the constraints it can affect) first, then start_step it.
-* Do not finish (reply without tool calls) until every constraint is VERIFIED. If one cannot be satisfied, declare [INFEASIBLE].
-</CONSTRAINT_TRACKING>"""
-
-LLM_TIMING_PROMPT = """<CONSTRAINT_TRACKING>
-The task comes with a plan of steps and a list of constraints.
-* Track progress with the closure_ledger tool, in the same turn as your computer actions: start_step before working on a step, finish_step right after it is done.
-* Check constraints whenever you judge it useful: look at the screen and call verify(constraint_id, passed, evidence). If one fails, fix it.
-* State-changing work that is not in the plan: add_step (with the constraints it can affect) first, then start_step it.
-</CONSTRAINT_TRACKING>"""
-
-
-def policy_prompt(policy: str) -> str:
-    spec = POLICIES[policy]
-    if spec.closure_aware:
-        return CLOSURE_SYSTEM_PROMPT
-    return LLM_TIMING_PROMPT if spec.verify == "llm" else SCHEDULED_VERIFY_PROMPT

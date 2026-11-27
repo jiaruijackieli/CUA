@@ -6,7 +6,8 @@ Each dir is one arm (<domain>/<task>/ with result.txt, status.json, traj.jsonl, 
 Metrics (the project's standard set):
 - success: mean score (partial credit) and solved count (score 1)
 - time: per-task wall-clock from status.json (mean, median) and environment steps
-- cost: executor tokens, Claude tokens and $ (gate + planner, or closure planner) at first-party Opus 5.5 rates
+- cost: executor tokens, Claude tokens and $ (gate + planner, or closure planner) at first-party rates of the model each task
+  recorded (Sonnet 5.5 or Opus 5.5)
   (Bedrock bills separately: an estimate), GPU $ = run wall-clock x HOST_DOLLARS_PER_HOUR / tasks in the run
   when started-at.txt / finished-at.txt are next to the arm dir
 - error detection: among failed or partial episodes, the share where the agent flagged a problem itself:
@@ -24,8 +25,12 @@ from statistics import mean, median
 from closure_report import mcnemar
 
 HOST_DOLLARS_PER_HOUR = 3.36  # g7e.2xlarge on-demand, us-east-1
-CLAUDE_RATES = {"input_tokens": 4.0, "output_tokens": 20.0, "cache_read_input_tokens": 0.20,
-                "cache_creation_input_tokens": 5.0}  # $ per million tokens, Opus 5.5
+CLAUDE_RATES = {  # $ per million tokens, first-party; keyed by a substring of the recorded model id
+    "sonnet-5-5": {"input_tokens": 2.0, "output_tokens": 10.0, "cache_read_input_tokens": 0.20,
+                   "cache_creation_input_tokens": 2.5},
+    "opus-5-5": {"input_tokens": 4.0, "output_tokens": 20.0, "cache_read_input_tokens": 0.20,
+                 "cache_creation_input_tokens": 5.0},
+}
 REVISIONS = ("update_milestone", "add_milestone", "delete_milestone")
 EXAMPLES = Path(__file__).resolve().parents[2] / "OSWorld/evaluation_examples/examples"
 
@@ -36,8 +41,13 @@ def is_proxy_task(task_dir):
     return example.exists() and bool(json.loads(example.read_text()).get("proxy"))
 
 
-def claude_dollars(usages):
-    return sum(u.get(k, 0) * rate / 1e6 for u in usages for k, rate in CLAUDE_RATES.items())
+def claude_dollars(usages, model):
+    if not usages:
+        return 0.0
+    rates = next((r for key, r in CLAUDE_RATES.items() if key in (model or "")), None)
+    if rates is None:
+        raise ValueError(f"no Claude rates for model {model!r}")
+    return sum(u.get(k, 0) * rate / 1e6 for u in usages for k, rate in rates.items())
 
 
 def load_arm(root, include_proxy=False):
@@ -46,7 +56,7 @@ def load_arm(root, include_proxy=False):
         if "result.txt" not in files or (not include_proxy and is_proxy_task(dirpath)):
             continue
         t = {"score": None, "steps": 0, "final": None, "seconds": None, "exec_in": 0, "exec_out": 0,
-             "exec_calls": 0, "claude": [], "flagged": False, "pointer": None}
+             "exec_calls": 0, "claude": [], "claude_model": None, "flagged": False, "pointer": None}
         try:
             t["score"] = float(open(os.path.join(dirpath, "result.txt")).read().strip())
         except ValueError:
@@ -67,12 +77,14 @@ def load_arm(root, include_proxy=False):
             p = json.load(open(os.path.join(dirpath, "pointer.json")))
             t["pointer"] = p
             t["claude"] = [u for u in (p.get("gate_usage"), p.get("planner_usage")) if u]
+            t["claude_model"] = p.get("claude_model")
             t["flagged"] = any(p.get("tool_counts", {}).get(r) for r in REVISIONS)
             if p.get("decision") and p["decision"].get("by") == "gate":
                 t["final"] = "FAIL"
         if "closure.json" in files:
             c = json.load(open(os.path.join(dirpath, "closure.json")))
             t["claude"] = (c.get("plan") or {}).get("planner_usage") or []
+            t["claude_model"] = (c.get("plan") or {}).get("planner_model")
             t["flagged"] = bool((c.get("metrics") or {}).get("failed_verifications"))
         t["flagged"] = t["flagged"] or t["final"] == "FAIL"
         tasks[os.path.basename(dirpath)] = t
@@ -100,7 +112,7 @@ def row(name, tasks, gpu):
     secs = [t["seconds"] for t in ts if t["seconds"] is not None]
     failed = [t for t in ts if t["score"] is not None and t["score"] < 1]
     flagged = [t for t in ts if t["flagged"]]
-    claude = mean(claude_dollars(t["claude"]) for t in ts) if ts else 0
+    claude = mean(claude_dollars(t["claude"], t["claude_model"]) for t in ts) if ts else 0
     return {"arm": name, "tasks": len(ts), "success": 100 * mean(scored) if scored else None,
             "solved": sum(s >= 1 for s in scored), "min_mean": mean(secs) / 60 if secs else None,
             "min_median": median(secs) / 60 if secs else None, "steps": mean(t["steps"] for t in ts) if ts else None,
@@ -181,7 +193,7 @@ def main():
         if any(x["pointer"] for x in t.values()):
             print(pointer_details(n, t))
     print("\nmin: per-task wall-clock minutes. exec_*: executor LLM calls and tokens (k) per task. claude_usd: gate + "
-          "planner (or closure planner) at first-party Opus 5.5 rates. gpu_usd: run host-hours x "
+          "planner (or closure planner) at first-party rates of the recorded model. gpu_usd: run host-hours x "
           f"${HOST_DOLLARS_PER_HOUR}/h shared over the run's tasks. detection: flagged share of failed/partial "
           "episodes; recovery: solved share of flagged episodes.")
 

@@ -1,4 +1,4 @@
-"""Ground-truth execution simulator for comparing verification policies.
+"""Ground-truth execution simulator for comparing verification policies (none vs closurefirst).
 
 The world uses the TRUE dependency graph; the agent plans and decides what to verify with a BELIEVED
 graph (the LLM's, possibly wrong). Per episode:
@@ -15,9 +15,8 @@ graph (the LLM's, possibly wrong). Per episode:
     that can change one random constraint (e.g. "change quantity" -> budget)
   * irreversible actions run with a required constraint violated fail that constraint permanently
 
-Policies trigger verification dynamically with the same rules as ClosureLedger (closure policies verify
-a constraint as soon as no queued action the agent believes can change it remains). Two hybrid knobs
-for closure policies:
+closurefirst triggers verification dynamically with the same rules as ClosureLedger: it verifies a
+constraint as soon as no queued action the agent believes can change it remains. Two hybrid knobs:
   * closure_checks = n   check n times at the closure point (stop at the first detection)
   * progress_every = k   while c is still open, run a progress check after every k-th believed writer
                          of c; it catches violations of the work done so far but does not verify c
@@ -39,12 +38,11 @@ class SimConfig:
     p_err: float = 0.08
     p_miss: float = 0.1
     p_replan: float = 0.05
-    period: int = 3
     reopen: bool = True
     budget_factor: float = 4.0
     miss_corr: float = 0.0  # correlation of repeated verifier misses on one violation (0 = independent)
-    closure_checks: int = 1  # closure policies: checks at the closure point
-    progress_every: int = 0  # closure policies: progress check every k believed writers of an open constraint
+    closure_checks: int = 1  # closurefirst: checks at the closure point
+    progress_every: int = 0  # closurefirst: progress check every k believed writers of an open constraint
 
 
 @dataclass
@@ -87,12 +85,9 @@ class Episode:
 
 
 def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimConfig, rng: random.Random,
-             rule: str = DEFAULT_RULE, llm_points: Optional[dict[str, list[str]]] = None,
-             schedule=None) -> Episode:
+             rule: str = DEFAULT_RULE, schedule=None) -> Episode:
     spec = POLICIES[policy]
-    if spec.verify == "llm" and llm_points is None:
-        raise ValueError("policy 'llm' needs llm_points (see sim/llm_timing.py)")
-    sched = schedule or build_schedule(believed, policy, rule, cfg.period)
+    sched = schedule or build_schedule(believed, policy, rule)
     cids = true_graph.constraint_ids()
     kind = {a.id: a.kind for a in true_graph.actions}
     true_aff = {a.id: set(a.affects) for a in true_graph.actions}
@@ -112,11 +107,8 @@ def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimCo
     culprit: dict[str, Optional[str]] = {c: None for c in cids}
     unrecoverable: set[str] = set()
     verified = {c: False for c in cids}
-    ever_checked: set[str] = set()
     live: set[str] = set()  # constraints whose last passed verification is still valid in the true world
-    dirty: set[str] = set()
     committed_bad: set[str] = set()
-    llm_done: set[str] = set()
     first_miss: dict[tuple[str, int], bool] = {}  # (constraint, violation start) -> first check missed it
     since_check = {c: 0 for c in cids}  # believed writers of c finished since its last check
     m = dict(verifications=0, passed=0, stale=0, violations=0, detected=0, recovery=0, actions=0, replans=0,
@@ -170,8 +162,6 @@ def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimCo
         if c in unrecoverable:
             return False
         m["verifications"] += 1
-        ever_checked.add(c)
-        dirty.discard(c)
         since_check[c] = 0
         if violated[c] is not None and not missed(c):
             detect(c)
@@ -187,8 +177,6 @@ def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimCo
                 return False
         return True
 
-    gate_verify = verify_closed if spec.verify == "closure" else verify
-
     def progress_check(c: str):
         """Check the work on an open constraint so far; a pass does not verify it."""
         m["verifications"] += 1
@@ -197,7 +185,7 @@ def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimCo
         if violated[c] is not None and not missed(c):
             detect(c)
 
-    def execute(a: str, planned: bool):
+    def execute(a: str):
         m["actions"] += 1
         t = m["actions"]
         if kind[a] == COMMIT:
@@ -213,14 +201,13 @@ def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimCo
                 violated[c], culprit[c] = t, a
                 m["violations"] += 1
         for c in bel_aff[a]:
-            dirty.add(c)
             if verified[c] and (cfg.reopen or not spec.closure_aware):
                 verified[c] = False
                 m["reopened"] += 1
         executed.append(a)
         executed_set.add(a)
 
-    def after(a: str, planned: bool):
+    def after(a: str):
         if spec.verify == "closure":
             for c in cids:
                 if not verified[c] and not awaiting(c) and remaining(c) == 0 and c not in unrecoverable:
@@ -231,50 +218,29 @@ def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimCo
                     if (since_check[c] >= cfg.progress_every and not verified[c] and remaining(c) > 0
                             and not awaiting(c) and c not in unrecoverable):
                         progress_check(c)
-        elif spec.verify == "after_change":
-            for c in sorted(bel_aff[a]):
-                if not awaiting(c):
-                    verify(c)
-        elif spec.verify == "periodic":
-            if m["actions"] % cfg.period == 0:
-                for c in sorted(dirty):
-                    if not awaiting(c):
-                        verify(c)
-        elif spec.verify == "llm" and planned and a not in llm_done:
-            llm_done.add(a)
-            for c in llm_points.get(a, []):
-                if c in verified:
-                    verify(c)
 
     while m["actions"] < budget:
         if not queue:
             if spec.completion_gate:
                 for c in cids:
                     if not verified[c] and not awaiting(c) and c not in unrecoverable:
-                        gate_verify(c)
+                        verify_closed(c)
                 if queue:
                     continue
             break
         a = queue[0]
-        if len(queue) == 1 and spec.verify in ("end", "periodic", "after_change"):
-            for c in cids:  # immediately before the final action
-                need = (not verified[c]) if spec.verify == "end" else (c in dirty or c not in ever_checked)
-                if need and not awaiting(c) and c not in unrecoverable:
-                    verify(c)
-            if queue[0] != a or len(queue) > 1:
-                continue
         if kind[a] == COMMIT and spec.gate_commits:
             unver = [c for c in bel_gates[a] if not verified[c] and c not in unrecoverable]
             if unver:
                 m["commit_blocks"] += 1
                 for c in unver:
                     if not awaiting(c):
-                        gate_verify(c)
+                        verify_closed(c)
                 if queue[0] != a:
                     continue
         queue.popleft()
         planned = a in sched.order and a not in executed_set
-        execute(a, planned)
+        execute(a)
         if planned and kind[a] != COMMIT and rng.random() < cfg.p_replan and cids:
             n_extra += 1
             x = f"X{n_extra}"
@@ -283,7 +249,7 @@ def simulate(true_graph: TaskGraph, believed: TaskGraph, policy: str, cfg: SimCo
             true_gates[x], bel_gates[x] = [], []
             queue.appendleft(x)
             m["replans"] += 1
-        after(a, planned)
+        after(a)
 
     finished = not queue
     bad = {c for c in cids if violated[c] is not None} | committed_bad

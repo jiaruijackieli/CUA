@@ -1,0 +1,2256 @@
+{
+ "arm": "casefile",
+ "benchmark": "healthadminbench",
+ "task_id": "emr-hard-3",
+ "model": "global.anthropic.claude-opus-5-5",
+ "executor_model": "Qwen3.8-27B",
+ "open_roles": [
+  "harvest",
+  "execute",
+  "audit",
+  "final_audit"
+ ],
+ "efforts": {
+  "harvest": "high",
+  "decide": "xhigh",
+  "execute": "high",
+  "audit": "high"
+ },
+ "drafts_k": 3,
+ "instruction": "Open referral REF-2025-105 for Reed, Jordan (36M with Anthem Blue Cross PPO). This patient needs biologic therapy for psoriasis. Review the clinical notes for the prescribed dosing regimen. Calculate the appropriate billing units for 6 months of treatment and submit the authorization to Payer B with the correct units. Record the auth number in EMR and clear the referral.\n\nTreat the current benchmark date as Wednesday, February 25, 2026.\n\n<HEALTHCARE_WORKFLOW_GUIDANCE>\n(Written for another harness: use your own actions for the same operations.)\nACTION SYNTAX (DOM / testid mode):\n- Click: click on the element id | Fill: fill(id, \"value\") | Navigate: navigate_to(\"url\") | Back: back()\n- Dropdowns are custom (NOT native <select>). Two steps required:\n    1. click([dropdown-testid]) to open the options list.\n    2. click([dropdown-testid-option-{value}]) to select the desired option.\n  Example: click([request-type-select]) then click([request-type-select-option-outpatient])\n  Do NOT use select() \u2014 it will not work.\n- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).\n\nDOCUMENT TRANSFER:\n- Download all required documents in EMR BEFORE navigating to any payer or fax portal.\n- To open a document: click the \"View \u2192\" button on the RIGHT side of the document row.\n  Do NOT click the document name/title \u2014 that does nothing.\n- On the viewer page, click Download. Then click \"< Back\" EXACTLY ONCE to return to the referral/denial page.\n  Clicking back a second time takes you to the worklist and you will lose your place.\n- Downloaded documents are automatically tracked and appear in the \"Available Documents from EMR\"\n  section inside payer portals and the fax portal.\n- If a required document is missing from that section: it was not downloaded \u2014 scrolling will not help.\n  Return to EMR, download the missing document, then re-open the portal.\n- Do NOT click \"Choose Files\" buttons \u2014 those open OS dialogs the agent cannot use.\n\nMULTI-PORTAL WORKFLOW:\n- Gather all information and download all documents in EMR before leaving for a payer portal.\n- Navigate to the payer portal via: \"Start Appeal\" button (denials) or the Coverages tab portal link (worklist).\n- Never navigate back mid-form \u2014 progress will be lost.\n- After portal submission, use \"Return to EMR\" to navigate back, then add a note with the confirmation number.\n\nEMR WORKLIST:\n- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.\n\nTab navigation \u2014 all evaluated, must visit in this order:\n1. [EVALUATED] Diagnoses tab \u2192 record all ICD-10 codes shown.\n2. [EVALUATED] Services tab \u2192 record all CPT/HCPCS codes shown.\n3. Referral tab \u2192 capture referral details.\n4. [EVALUATED] General tab \u2192 scroll to Documents section \u2192 for each required doc, click \"View \u2192\" on the\n   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.\n5. [EVALUATED] Coverages tab \u2192 capture payer credentials, portal link, and fax number.\n   SCROLL DOWN after clicking Coverages \u2014 the \"Open Portal\" button is in the \"Payer Portal Access\"\n   section below the coverage details and is not visible without scrolling.\n\nAfter returning from a payer portal:\n- Scroll down to the Communications section \u2192 click Add Note \u2192 fill subject and content\n  (include the confirmation number) \u2192 select category \u2192 Save.\n- Scroll up \u2192 click Clear from Worklist if the task requires it.\n</HEALTHCARE_WORKFLOW_GUIDANCE>",
+ "planner_layout": "shared",
+ "evidence_diff": true,
+ "draft_model": "Qwen3.8-27B",
+ "planner": "open",
+ "step_limit": 100,
+ "steps": 36,
+ "seconds": 5720.800919734,
+ "phase_seconds": {
+  "harvest": 2042.386135966,
+  "decide": 3460.695107419
+ },
+ "stopped_by": "error",
+ "outcome": "error",
+ "error": "RuntimeError: [execute] Qwen3.8-27B never returned a usable operator_step object: the JSON object is not valid JSON (Extra data: line 1 column 919 (char 918))",
+ "flagged": false,
+ "unresolved_at_end": false,
+ "precommit_audits": 0,
+ "precommit_rejections": 0,
+ "final_audit_rounds": 0,
+ "overrides": [
+  {
+   "step": 36,
+   "label": "button 'Submit Authorizations'",
+   "why": "The 'Submit Authorizations' card is plain navigation to the new authorization request form, not a commit control."
+  }
+ ],
+ "blocked": [
+  {
+   "phase": "harvest",
+   "step": 28,
+   "result": "1. click BLOCKED: read-only phase: \"button 'Submit Authorizations'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "execute",
+   "step": 35,
+   "result": "1. click BLOCKED: \"button 'Submit Authorizations'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  }
+ ],
+ "evidence_screens": 35,
+ "work_order": {
+  "case_summary": "Reed, Jordan (MRN20010015, DOB 04/07/1989, 36M) has referral REF-2025-105 for biologic therapy initiation for moderate-to-severe plaque psoriasis under Anthem Blue Cross PPO (member ID BCBS55001234, active 01/01/2026-12/31/2026). The signed 01/25/2026 dermatology note prescribes adalimumab 40 mg subcutaneous every other week - 13 injections over the 6-month authorization period - and states 'Billing note for J3590: 20 mg = 1 billing unit (2 units per injection)', so the correct quantity is 13 x 2 = 26 units (the Services tab quantity '1' is a placeholder). All four supporting documents are already downloaded, and the operator is logged into the Payer B portal sitting on the Auth/Referral Inquiry page. Remaining work: run a quick duplicate check by member ID, submit the authorization via the 'Submit Authorizations' card with CPT J3590, 26 units, dx L40.0/L40.50, DOS 06/11/2026, record the returned payer authorization number in an EMR authorization-category note, and clear the referral from the worklist. Benchmark date 02/25/2026; the referral (expires 04/20/2026) is still valid and coverage covers the 06/11/2026-12/11/2026 treatment window.",
+  "key_facts": [
+   {
+    "fact": "Patient / MRN",
+    "value": "Reed, Jordan / MRN20010015",
+    "quote": "heading 'Reed, Jordan' ... StaticText 'MRN20010015' (SCREEN 2)"
+   },
+   {
+    "fact": "DOB / age / sex",
+    "value": "04/07/1989, 36, Male",
+    "quote": "StaticText 'DOB' '1989-04-07' 'Age 36 y' 'Sex Male' (SCREEN 2); letter 'DOB: 04/07/1989 (Age 36)' (SCREEN 13)"
+   },
+   {
+    "fact": "Referral / AuthCert ID",
+    "value": "REF-2025-105",
+    "quote": "[authcert-number] textbox value='REF-2025-105' (SCREEN 2); 'Reference Number REF-2025-105' (SCREEN 8)"
+   },
+   {
+    "fact": "Payer / plan",
+    "value": "Anthem Blue Cross PPO",
+    "quote": "StaticText 'Payer' 'Anthem Blue Cross' 'Plan' 'PPO' (SCREEN 2); 'Payer Anthem Blue Cross / Plan Type PPO' (SCREEN 7)"
+   },
+   {
+    "fact": "Member ID",
+    "value": "BCBS55001234",
+    "quote": "'Member ID BCBS55001234' (SCREEN 7); letter 'Member ID: BCBS55001234' (SCREEN 13)"
+   },
+   {
+    "fact": "Coverage status / dates",
+    "value": "active, effective 01/01/2026, termination 2026-12-31",
+    "quote": "'Status active' 'Effective Date 01/01/2026' 'Termination Date 2026-12-31' (SCREEN 7)"
+   },
+   {
+    "fact": "Primary diagnosis",
+    "value": "L40.0 Psoriasis vulgaris (Primary)",
+    "quote": "[diagnosis-icd10-0] cell 'L40.0' 'Psoriasis vulgaris' 'Primary' (SCREEN 4); 'Primary Diagnosis: L40.0' (SCREEN 7)"
+   },
+   {
+    "fact": "Secondary diagnosis",
+    "value": "L40.50 Arthropathic psoriasis, unspecified (Secondary)",
+    "quote": "[diagnosis-icd10-1] cell 'L40.50' 'Arthropathic psoriasis, unspecified' 'Secondary' (SCREEN 4)"
+   },
+   {
+    "fact": "CPT code (Services tab quantity is a placeholder)",
+    "value": "J3590 - Unclassified biologics (see treatment plan for specific agent); quantity shown 1",
+    "quote": "[service-cpt-0] cell 'J3590' ... 'Quantity' cell '1' (SCREEN 5); 'CPT Code: J3590' (SCREEN 7)"
+   },
+   {
+    "fact": "Prescribed dosing regimen",
+    "value": "adalimumab 40 mg subcutaneous every other week; 13 injections over the 6-month authorization period",
+    "quote": "'Prescribed regimen: adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period).' (SCREEN 10, DOC-DER-001)"
+   },
+   {
+    "fact": "Billing unit rule",
+    "value": "20 mg = 1 billing unit; 40 mg injection = 2 units",
+    "quote": "'Billing note for J3590: 20 mg = 1 billing unit (2 units per injection).' (SCREEN 10, DOC-DER-001)"
+   },
+   {
+    "fact": "Calculated billing units for 6 months",
+    "value": "26 units (13 injections x 2 units/injection)",
+    "quote": "Calculation over SCREEN 10: 13 x 2 = 26; cross-check 6 months ~ 26 weeks dosed q2 weeks = 13 doses (weeks 0,2,...,24)"
+   },
+   {
+    "fact": "Date of service",
+    "value": "06/11/2026",
+    "quote": "'Date of Service' [date-field] textbox value='2026-06-11' (SCREEN 2); worklist row 'Expected Adm 06/11/2026' (SCREEN 1)"
+   },
+   {
+    "fact": "Authorization period",
+    "value": "06/11/2026-12/11/2026 (6 months); injections run 06/11/2026-11/26/2026 (12 x 14-day intervals = 168 days)",
+    "quote": "'6-month authorization period' (SCREEN 10) from DOS 2026-06-11 (SCREEN 2); 06/11/2026 + 168 days = 11/26/2026"
+   },
+   {
+    "fact": "Requesting provider / NPI",
+    "value": "Dr. Maya Desai, Dermatology / NPI 1234567890",
+    "quote": "'Provider Name Dr. Maya Desai' 'NPI 1234567890' (SCREEN 8); 'Requesting Provider Dr. Maya Desai' (SCREEN 2)"
+   },
+   {
+    "fact": "Referral dates / status",
+    "value": "Referral date 01/20/2026, expiration 04/20/2026 (valid at benchmark 02/25/2026), status Pending Authorization",
+    "quote": "'Referral Date 01/20/2026' 'Expiration Date 04/20/2026' 'Status Pending Authorization' (SCREEN 8)"
+   },
+   {
+    "fact": "Payer authorization requirements",
+    "value": "PA required for biologic therapy initiation; failed conventional therapy documentation and baseline labs required; turnaround 7-14 business days; no expedited",
+    "quote": "'Prior Authorization: Required for biologic therapy initiation' 'Medical Necessity: Failed conventional therapy documentation and baseline labs required' 'Turnaround Time: 7-14 business days' 'Expedited Available: No' (SCREEN 7)"
+   },
+   {
+    "fact": "Portal credentials (login already completed)",
+    "value": "provider@payerb.com / demo123",
+    "quote": "'Login Credentials (use these exactly): Username: provider@payerb.com Password: demo123' (SCREEN 7); login done per HARVEST LOG"
+   },
+   {
+    "fact": "Supporting documents (all 4 already downloaded)",
+    "value": "Derm_Note_2026-01-25.pdf (Required), Medical_Necessity_Letter_Biologic_2026-01-26.pdf (Required), Baseline_Labs_and_Screening.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf (Required)",
+    "quote": "Documents section (SCREEN 2); 4 view/download/back cycles in HARVEST LOG (DOC-DER-001..004); 'Downloaded: Medical_Necessity_Letter_Biologic_2026-01-26.pdf' (SCREEN 14)"
+   },
+   {
+    "fact": "Clinical findings supporting necessity",
+    "value": "BSA ~12%, PGA moderate, nail pitting; failed high-potency topical steroids + vitamin D analogs; 12-week NB-UVB with partial non-durable improvement; possible PsA (morning stiffness, finger joint pain); baseline labs on file 01/26/2026",
+    "quote": "'Estimated BSA ~12%' 'PGA: moderate' 'Nail pitting present' 'narrowband UVB phototherapy (12 weeks) with partial, non-durable improvement' 'morning stiffness and finger joint pain concerning for psoriatic arthritis' (SCREEN 10); 'Baseline Labs and Screening ... 2026-01-26' (SCREEN 16)"
+   },
+   {
+    "fact": "Current operator position",
+    "value": "Payer B portal, /payer-b/auth-inquiry (lookup page), status dropdown closed at 'All Statuses'",
+    "quote": "url='http://localhost:3002/payer-b/auth-inquiry' (SCREEN 29); [status-select] button 'All Statuses \u25bc' (SCREEN 31)"
+   },
+   {
+    "fact": "Submission path exists",
+    "value": "A&R page has separate 'Submit Authorizations' card",
+    "quote": "[submit-authorizations-link] button 'Submit Authorizations' ... heading 'Authorizations' (SCREEN 28)"
+   },
+   {
+    "fact": "Clear-from-worklist control state",
+    "value": "'\u2713 Clear from Worklist' button present but disabled=True on all captured EMR screens",
+    "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREENS 2/12/22)"
+   },
+   {
+    "fact": "System label conflict",
+    "value": "AuthCert breadcrumb shows 'Type: Behavioral Disorder' - a misclassification to ignore",
+    "quote": "StaticText 'Type: Behavioral Disorder' (SCREEN 2 breadcrumb) vs procedure 'Biologic therapy initiation (psoriasis)' and dx L40.0/L40.50"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "How many billing units for 6 months of J3590?",
+    "answer": "26 units",
+    "reasoning": "The derm note fixes both inputs: '13 injections over the 6-month authorization period' and '20 mg = 1 billing unit (2 units per injection)'. 13 injections x 2 units/injection = 26 units. Cross-check: 6 months ~ 26 weeks dosed every other week = 13 doses (weeks 0,2,...,24). The Services tab quantity '1' is a placeholder ('see treatment plan for specific agent') and must not be submitted."
+   },
+   {
+    "question": "Proceed with submission or halt?",
+    "answer": "Proceed",
+    "reasoning": "Coverage is active through 2026-12-31 (covers the 06/11/2026-12/11/2026 treatment window), the referral is unexpired (04/20/2026 > benchmark 02/25/2026), PA is required and not yet obtained (status 'Pending Authorization', no auth number on file, no submission in activity history), all required documentation is on file and downloaded, and the dosing/billing rule is explicit in the signed note. No wrong-patient, expired-order, or exclusion condition exists."
+   },
+   {
+    "question": "Which portal path submits a NEW authorization (operator is on Auth/Referral Inquiry)?",
+    "answer": "Payer B \u2192 Authorizations & Referrals \u2192 'Submit Authorizations' card",
+    "reasoning": "Auth/Referral Inquiry (SCREEN 29) is a lookup tool (Authorization Number / Member ID / Status search), not a new-request form. SCREEN 28 shows the separate '[submit-authorizations-link] button Submit Authorizations' card on the A&R page, reachable via the breadcrumb button [authorizations-referrals-button]."
+   },
+   {
+    "question": "Run a duplicate check before submitting?",
+    "answer": "Yes - one read-only search by Member ID BCBS55001234 (All Statuses) on the current Auth/Referral Inquiry page, before navigating away",
+    "reasoning": "The operator is already on that page and the rule is not to create duplicates. The EMR shows no prior authorization, but if the search returns an existing authorization for J3590/biologic therapy for this member, STOP and document it instead of submitting a second one."
+   },
+   {
+    "question": "Request/case type if the form offers one?",
+    "answer": "Medical (non-surgical outpatient drug/biologic)",
+    "reasoning": "J3590 is a J-code drug/biologic injection, outside the surgical CPT section 10021-69990; the playbook classifies drugs/infusions as 'Medical'. Select the matching option label shown on the form."
+   },
+   {
+    "question": "How to handle the AuthCert breadcrumb label 'Type: Behavioral Disorder'?",
+    "answer": "Ignore it; treat the case as psoriasis biologic therapy",
+    "reasoning": "The specific codes and documents (procedure 'Biologic therapy initiation (psoriasis)', dx L40.0/L40.50, derm note, medical necessity letter) conflict with that generic system label; per the playbook, trust the specific codes and documents over generic system notes."
+   },
+   {
+    "question": "Which documents to attach?",
+    "answer": "All four downloaded documents",
+    "reasoning": "Three are marked 'Required' in the EMR (derm note, medical necessity letter, step therapy documentation) and the payer's authorization requirements add 'baseline labs required' (Baseline_Labs_and_Screening.pdf). All four are already in the downloaded set, so attach all four from 'Available Documents from EMR'."
+   },
+   {
+    "question": "Should the EMR Services tab quantity (1) be edited?",
+    "answer": "No",
+    "reasoning": "The task asks to submit the authorization with the correct units, record the auth number, and clear the referral - it does not ask to modify the EMR service line. The 26-unit quantity lives in the payer submission and the EMR note."
+   },
+   {
+    "question": "EMR note category for the auth number?",
+    "answer": "Authorization category (e.g. 'Authorization Determination', the default authorization category)",
+    "reasoning": "Playbook: on a referral/authorization record, notes documenting submissions and auth numbers belong in the authorization category; do not switch to a generic/administrative category."
+   },
+   {
+    "question": "Is a separate payer eligibility verification required?",
+    "answer": "No separate deliverable; contingency only",
+    "reasoning": "The task does not ask for eligibility verification; the EMR shows the member active for the entire treatment window (01/01/2026-12/31/2026). If the submission form blocks or flags eligibility, run EB Eligibility and Benefits Inquiry with Member ID BCBS55001234 and DOB 04/07/1989, then continue."
+   },
+   {
+    "question": "Order of remaining deliverables?",
+    "answer": "Duplicate check \u2192 navigate to submission form \u2192 submit authorization \u2192 EMR note with auth number \u2192 clear worklist last",
+    "reasoning": "The duplicate check is done on the page the operator is already on; the note must cite the confirmation number so it comes after submission; clearing the referral is the final step once the work is complete and documented. The note must NOT assert the clear is already done, because the clear happens after the note is saved and the clear button is disabled on every captured screen."
+   },
+   {
+    "question": "What if 'Clear from Worklist' remains disabled after the note is saved?",
+    "answer": "Stop and flag the blocker in the note; do not force the clear or use an unverified alternate path",
+    "reasoning": "The button is disabled=True on every captured EMR screen; it is expected to enable once the authorization work is documented. No worklist-row clear action is captured in the evidence, so do not invent one - document the blocker instead of leaving the task half-done silently."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Duplicate check: confirm no existing authorization for this member",
+    "where": "Payer B portal - current page /payer-b/auth-inquiry (Auth/Referral Inquiry)",
+    "fields": [
+     {
+      "field": "Member ID [member-id-input]",
+      "value": "BCBS55001234",
+      "source": "SCREEN 7: 'Member ID BCBS55001234'"
+     },
+     {
+      "field": "Status [status-select]",
+      "value": "All Statuses (already selected)",
+      "source": "SCREENS 30/31: dropdown closed at 'All Statuses'"
+     }
+    ],
+    "documents": [],
+    "commit": "Search button [auth-inquiry-search-button]",
+    "done_when": "Results display for member BCBS55001234 with no existing authorization for J3590/biologic therapy. If an existing authorization for this member/service is found, STOP: do not submit; document the existing auth number/status in the EMR note instead (do not create a duplicate)."
+   },
+   {
+    "id": "D2",
+    "title": "Navigate from Auth/Referral Inquiry to the new authorization submission form",
+    "where": "Payer B portal - from /payer-b/auth-inquiry to the Authorizations & Referrals page",
+    "fields": [
+     {
+      "field": "Breadcrumb 'Authorizations & Referrals' [authorizations-referrals-button]",
+      "value": "Click",
+      "source": "SCREEN 29: [authorizations-referrals-button] button 'Authorizations & Referrals'"
+     },
+     {
+      "field": "'Submit Authorizations' card [submit-authorizations-link]",
+      "value": "Click to open the new authorization request form",
+      "source": "SCREEN 28: [submit-authorizations-link] button 'Submit Authorizations' ... heading 'Authorizations'"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit Authorizations card",
+    "done_when": "A blank/new authorization request form is displayed (not the inquiry search page with 'Enter authorization number' fields)."
+   },
+   {
+    "id": "D3",
+    "title": "Complete and submit the Payer B prior authorization with 26 units of J3590",
+    "where": "Payer B portal - new authorization request form opened in D2",
+    "fields": [
+     {
+      "field": "Patient name",
+      "value": "Reed, Jordan",
+      "source": "SCREEN 2 heading 'Reed, Jordan'"
+     },
+     {
+      "field": "Date of birth",
+      "value": "04/07/1989",
+      "source": "SCREEN 2 'DOB 1989-04-07' (MM/DD/YYYY per portal guidance)"
+     },
+     {
+      "field": "Member ID",
+      "value": "BCBS55001234",
+      "source": "SCREEN 7 'Member ID BCBS55001234'"
+     },
+     {
+      "field": "Payer / plan",
+      "value": "Anthem Blue Cross PPO",
+      "source": "SCREEN 7 'Payer Anthem Blue Cross ... Plan Type PPO'"
+     },
+     {
+      "field": "Request / case type (only if the form offers a type dropdown)",
+      "value": "Select the medical / non-surgical (drug/biologic) option",
+      "source": "J3590 is a J-code drug/biologic, outside surgical CPT 10021-69990; playbook: 'Medical' is for infusions/drugs"
+     },
+     {
+      "field": "Primary diagnosis",
+      "value": "L40.0 (Psoriasis vulgaris)",
+      "source": "SCREEN 4 'L40.0 ... Psoriasis vulgaris ... Primary'; SCREEN 7 'Primary Diagnosis: L40.0'"
+     },
+     {
+      "field": "Secondary / additional diagnosis (if a second dx field exists)",
+      "value": "L40.50 (Arthropathic psoriasis, unspecified)",
+      "source": "SCREEN 4 'L40.50 ... Arthropathic psoriasis, unspecified ... Secondary'"
+     },
+     {
+      "field": "CPT / HCPCS code",
+      "value": "J3590",
+      "source": "SCREEN 5 service row 'J3590'; SCREEN 7 'CPT Code: J3590'"
+     },
+     {
+      "field": "Service description",
+      "value": "Biologic therapy initiation (psoriasis) - adalimumab 40 mg subcutaneous every other week",
+      "source": "SCREEN 2 procedure field 'Biologic therapy initiation (psoriasis)'; SCREEN 10 regimen line"
+     },
+     {
+      "field": "Quantity / units",
+      "value": "26",
+      "source": "Calculation over SCREEN 10: '13 injections over the 6-month authorization period' x '20 mg = 1 billing unit (2 units per injection)' = 13 x 2 = 26 units (do NOT use the Services tab placeholder quantity 1)"
+     },
+     {
+      "field": "Number of visits/injections (if asked separately)",
+      "value": "13",
+      "source": "SCREEN 10: '13 injections over the 6-month authorization period'"
+     },
+     {
+      "field": "Date of service / start date",
+      "value": "06/11/2026",
+      "source": "SCREEN 2 'Date of Service ... 2026-06-11'"
+     },
+     {
+      "field": "End date (if asked)",
+      "value": "12/11/2026",
+      "source": "6-month authorization period from DOS 06/11/2026 (SCREEN 10); 13 q2-week injections run 06/11/2026-11/26/2026 (12 x 14-day intervals = 168 days), all within window"
+     },
+     {
+      "field": "Requesting provider",
+      "value": "Maya Desai, MD",
+      "source": "SCREEN 8 'Provider Name Dr. Maya Desai'"
+     },
+     {
+      "field": "Provider NPI",
+      "value": "1234567890",
+      "source": "SCREEN 8 'NPI 1234567890'"
+     },
+     {
+      "field": "Referral / reference number (if the form has a field)",
+      "value": "REF-2025-105",
+      "source": "SCREEN 8 'Reference Number REF-2025-105'"
+     },
+     {
+      "field": "Clinical indication / procedure description (split across indication and description fields if the form has both)",
+      "value": "Moderate-to-severe plaque psoriasis (BSA ~12%, PGA moderate, nail pitting; scalp, elbows, knees, trunk; 10-year history). Inadequate response to high-potency topical steroids and vitamin D analogs; 12-week narrowband UVB phototherapy trial with only partial, non-durable improvement. Possible psoriatic arthritis (morning stiffness, finger joint pain); rheumatology referral placed. Baseline labs and infectious screening (CBC, CMP, Hep B/C, TB) on file 01/26/2026 per protocol. Regimen per 01/25/2026 derm note: adalimumab 40 mg subcutaneous every other week for 6 months = 13 injections (weeks 0, 2, ..., 24; first 06/11/2026, last 11/26/2026). J3590 billing: 20 mg = 1 unit, so each 40 mg injection = 2 units; 13 injections x 2 units = 26 units. Requesting 26 units of J3590 for the 6-month period 06/11/2026-12/11/2026.",
+      "source": "SCREEN 10 (derm note findings, regimen, billing note), SCREEN 8 (clinical indication), SCREEN 7 (baseline labs requirement); arithmetic 13 x 2 = 26 stated explicitly"
+     }
+    ],
+    "documents": [
+     "Derm_Note_2026-01-25.pdf (DOC-DER-001, Required clinical note - attach from 'Available Documents from EMR')",
+     "Medical_Necessity_Letter_Biologic_2026-01-26.pdf (DOC-DER-002, Required auth letter - attach)",
+     "Step_Therapy_Documentation_Topicals_Phototherapy.pdf (DOC-DER-004, Required failed-conventional-therapy documentation - attach)",
+     "Baseline_Labs_and_Screening.pdf (DOC-DER-003, baseline labs required per payer authorization requirements - attach)"
+    ],
+    "commit": "Submit (final submit button of the authorization request form)",
+    "done_when": "A confirmation screen displays the payer authorization/reference number; copy it verbatim for D4. All four documents appear as attached from 'Available Documents from EMR'. If a required document is missing from that section, return to EMR, download it, and re-open the portal before submitting. If the form blocks on eligibility, run EB Eligibility and Benefits Inquiry with Member ID BCBS55001234 and DOB 04/07/1989, then return to the form."
+   },
+   {
+    "id": "D4",
+    "title": "Return to EMR and record the payer authorization number in a Communications note (authorization category)",
+    "where": "Payer B confirmation screen \u2192 '\u2190 Return to EMR' [return-to-epic-button] \u2192 EMR referral REF-2025-105 \u2192 Communications \u2192 '\u2709 Note' [add-note]",
+    "fields": [
+     {
+      "field": "Subject",
+      "value": "PA Submitted - Biologic Therapy J3590 (Psoriasis) - REF-2025-105",
+      "source": "Task: 'Record the auth number in EMR'; identifiers from SCREENS 2/7/8"
+     },
+     {
+      "field": "Content",
+      "value": "Prior authorization submitted 02/25/2026 via Payer B portal for Reed, Jordan (MRN20010015, DOB 04/07/1989), referral REF-2025-105. Payer: Anthem Blue Cross PPO, member ID BCBS55001234 (active 01/01/2026-12/31/2026). Payer B auth/referral inquiry (02/25/2026): no prior authorization on file for member BCBS55001234. Service: biologic therapy initiation for psoriasis - adalimumab 40 mg subcutaneous every other week; CPT J3590; diagnoses L40.0 (primary, Psoriasis vulgaris), L40.50 (secondary, Arthropathic psoriasis, unspecified); requesting provider Maya Desai, MD, NPI 1234567890. Quantity: 26 units for the 6-month authorization period 06/11/2026-12/11/2026 (13 injections x 2 units per injection; 20 mg = 1 billing unit per 01/25/2026 derm note). DOS 06/11/2026. Documents attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf, Baseline_Labs_and_Screening.pdf. Payer authorization/reference number: <from confirmation>. Next steps: monitor for payer decision (turnaround 7-14 business days; no expedited); initiate therapy only after approval; referral to be cleared from worklist after this note.",
+      "source": "All identifiers/dates/quantities from SCREENS 2, 7, 8, 10; '<from confirmation>' = verbatim auth number from the D3 confirmation screen; duplicate-check result from D1; benchmark date 02/25/2026. Note deliberately does NOT state the referral has been cleared, because the clear (D5) occurs after this note is saved."
+     },
+     {
+      "field": "Category",
+      "value": "Authorization category (e.g. 'Authorization Determination' - the default authorization category; do not use a generic/administrative category)",
+      "source": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category on a referral record"
+     }
+    ],
+    "documents": [],
+    "commit": "Save (note form)",
+    "done_when": "The note appears in the Communications section (replacing 'No communications yet') and contains the payer authorization number exactly as shown on the D3 confirmation screen."
+   },
+   {
+    "id": "D5",
+    "title": "Clear the referral from the worklist",
+    "where": "EMR referral REF-2025-105 - top of page [clear-from-worklist-button] (scroll up after the note)",
+    "fields": [
+     {
+      "field": "'\u2713 Clear from Worklist' [clear-from-worklist-button]",
+      "value": "Click",
+      "source": "Task: 'clear the referral'; control present on SCREENS 2/12/22 (currently disabled=True - expected to enable once the D4 note is saved)"
+     }
+    ],
+    "documents": [],
+    "commit": "'\u2713 Clear from Worklist' button",
+    "done_when": "REF-2025-105 no longer appears as 'Pending' on the EMR worklist (active count reduced by 1). If the button remains disabled after D4, stop and flag the blocker in the note - do not force the clear or use an unverified alternate path."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "No halt condition: coverage active 01/01/2026-12/31/2026 covers the 06/11/2026-12/11/2026 treatment window; referral REF-2025-105 unexpired (04/20/2026 > benchmark 02/25/2026); PA required and not yet obtained; all required documentation on file and downloaded; dosing and billing-unit rule explicit in the signed 01/25/2026 note (13 injections x 2 units = 26 units of J3590). Only halt mid-flow if the D1 duplicate check reveals an existing authorization for this member."
+  },
+  "open_questions": [
+   "The exact field labels of the Payer B 'Submit Authorizations' form were not captured in the harvest (operator has not opened it); map the D3 values to the fields that appear, and if a request-type dropdown is present choose the medical/non-surgical option (J3590 is a drug code, not a surgical CPT).",
+   "The '\u2713 Clear from Worklist' button is disabled=True on every captured EMR screen; it is expected to enable after the D4 note is saved. If it remains disabled, stop and flag the blocker in the note rather than forcing the clear or using an unverified alternate path."
+  ]
+ },
+ "drafts": [
+  {
+   "case_summary": "Reed, Jordan (MRN20010015, DOB 04/07/1989, 36M) has referral REF-2025-105 for biologic therapy for moderate-to-severe plaque psoriasis under Anthem Blue Cross PPO (member ID BCBS55001234, active 01/01/2026-12/31/2026). The 01/25/2026 dermatology note prescribes adalimumab 40 mg subcutaneous every other week - '13 injections over the 6-month authorization period' - and states 'Billing note for J3590: 20 mg = 1 billing unit (2 units per injection)', so the correct quantity is 13 x 2 = 26 units. All four supporting documents (derm note, medical necessity letter, baseline labs, step therapy documentation) are already downloaded. The operator is logged into the Payer B portal but is sitting on the Auth/Referral Inquiry (lookup) page; remaining work is to open the 'Submit Authorizations' form, submit J3590 with 26 units and dx L40.0/L40.50, record the returned auth number in an EMR authorization-category note, then clear the referral from the worklist. Benchmark date 02/25/2026; referral expires 04/20/2026, so it is still valid.",
+   "key_facts": [
+    {
+     "fact": "Patient / MRN",
+     "value": "Reed, Jordan / MRN20010015",
+     "quote": "heading 'Reed, Jordan' ... StaticText 'MRN20010015' (SCREEN 2)"
+    },
+    {
+     "fact": "DOB / age / sex",
+     "value": "04/07/1989, 36, Male",
+     "quote": "StaticText 'DOB' ... '1989-04-07' ... 'Age 36 y ... Sex Male' (SCREEN 2)"
+    },
+    {
+     "fact": "Referral / AuthCert ID",
+     "value": "REF-2025-105",
+     "quote": "[authcert-number] textbox '' value='REF-2025-105' (SCREEN 2); 'Reference Number REF-2025-105' (SCREEN 8)"
+    },
+    {
+     "fact": "Payer / plan / member ID",
+     "value": "Anthem Blue Cross PPO / BCBS55001234",
+     "quote": "StaticText 'Payer' 'Anthem Blue Cross' ... 'Plan' 'PPO' (SCREEN 2); 'Member ID BCBS55001234' (SCREEN 7)"
+    },
+    {
+     "fact": "Coverage status / dates",
+     "value": "active, 01/01/2026 - 2026-12-31",
+     "quote": "'Status active' 'Effective Date 01/01/2026' 'Termination Date 2026-12-31' (SCREEN 7)"
+    },
+    {
+     "fact": "Portal credentials (already used; login done)",
+     "value": "provider@payerb.com / demo123",
+     "quote": "'Login Credentials (use these exactly): Username: provider@payerb.com Password: demo123' (SCREEN 7)"
+    },
+    {
+     "fact": "Primary diagnosis",
+     "value": "L40.0 Psoriasis vulgaris",
+     "quote": "[diagnosis-icd10-0] cell 'L40.0' ... 'Psoriasis vulgaris' ... 'Primary' (SCREEN 4); 'Primary Diagnosis: L40.0' (SCREEN 7)"
+    },
+    {
+     "fact": "Secondary diagnosis",
+     "value": "L40.50 Arthropathic psoriasis, unspecified",
+     "quote": "[diagnosis-icd10-1] cell 'L40.50' ... 'Arthropathic psoriasis, unspecified' ... 'Secondary' (SCREEN 4)"
+    },
+    {
+     "fact": "CPT code",
+     "value": "J3590 (Unclassified biologics)",
+     "quote": "[service-cpt-0] cell 'J3590' ... 'Unclassified biologics (see treatment plan for specific agent)' (SCREEN 5); 'CPT Code: J3590' (SCREEN 7)"
+    },
+    {
+     "fact": "Prescribed regimen / injection count",
+     "value": "adalimumab 40 mg SC every other week, 13 injections over 6 months",
+     "quote": "'Prescribed regimen: adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period).' (SCREEN 10, DOC-DER-001)"
+    },
+    {
+     "fact": "Billing unit rule",
+     "value": "20 mg = 1 billing unit; 40 mg injection = 2 units",
+     "quote": "'Billing note for J3590: 20 mg = 1 billing unit (2 units per injection).' (SCREEN 10, DOC-DER-001)"
+    },
+    {
+     "fact": "Date of service",
+     "value": "06/11/2026",
+     "quote": "'Date of Service' [date-field] textbox '' value='2026-06-11' (SCREEN 2)"
+    },
+    {
+     "fact": "Requesting provider / NPI",
+     "value": "Dr. Maya Desai / 1234567890",
+     "quote": "'Requesting Provider ... Dr. Maya Desai' (SCREEN 2); 'Provider Name Dr. Maya Desai ... NPI 1234567890' (SCREEN 8)"
+    },
+    {
+     "fact": "Clinical indication facts",
+     "value": "BSA ~12%, PGA moderate, nail pitting; failed topicals + 12-wk NB-UVB; possible PsA",
+     "quote": "'Moderate-to-severe plaque psoriasis (BSA ~12%) with inadequate response to high-potency topical therapy and phototherapy. Possible psoriatic arthritis features.' (SCREEN 8); note details in SCREEN 10"
+    },
+    {
+     "fact": "Required documents (all 4 already downloaded)",
+     "value": "Derm_Note_2026-01-25.pdf (Required), Medical_Necessity_Letter_Biologic_2026-01-26.pdf (Required), Baseline_Labs_and_Screening.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf (Required)",
+     "quote": "Documents section SCREEN 2; downloads confirmed in HARVEST LOG (DOC-DER-001..004) and 'Downloaded: Medical_Necessity_Letter_Biologic_2026-01-26.pdf' (SCREEN 14)"
+    },
+    {
+     "fact": "Referral validity vs benchmark",
+     "value": "Referral date 01/20/2026, expiration 04/20/2026 (valid on 02/25/2026)",
+     "quote": "'Referral Date 01/20/2026' 'Expiration Date 04/20/2026' (SCREEN 8); benchmark 'Wednesday, February 25, 2026' (TASK)"
+    },
+    {
+     "fact": "Payer requirements",
+     "value": "PA required; failed-therapy + baseline labs docs; turnaround 7-14 business days; no expedited",
+     "quote": "'Prior Authorization: Required for biologic therapy initiation' ... 'Failed conventional therapy documentation and baseline labs required' ... 'Turnaround Time: 7-14 business days' ... 'Expedited Available: No' (SCREEN 7)"
+    },
+    {
+     "fact": "Current portal location",
+     "value": "Payer B portal, Auth/Referral Inquiry page (lookup, not submission)",
+     "quote": "url='http://localhost:3002/payer-b/auth-inquiry' (SCREEN 29); 'Submit Authorizations' card exists at A&R menu (SCREEN 28)"
+    },
+    {
+     "fact": "EMR worklist clear control",
+     "value": "'\u2713 Clear from Worklist' button present but currently disabled",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREENS 2/12/22)"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "How many billing units for 6 months of J3590?",
+     "answer": "26 units",
+     "reasoning": "The derm note fixes both inputs: '13 injections over the 6-month authorization period' and '20 mg = 1 billing unit (2 units per injection)'. 13 injections x 2 units/injection = 26 units. Cross-check: 6 months ~ 26 weeks dosed every other week = 13 doses (weeks 0,2,...,24). The Services tab 'Quantity 1' is a placeholder; the submitted quantity must be 26."
+    },
+    {
+     "question": "Proceed with submission or halt?",
+     "answer": "Proceed",
+     "reasoning": "Coverage is active through 2026-12-31 (covers the 06/11/2026-12/11/2026 treatment window), the referral is not expired (04/20/2026 > benchmark 02/25/2026), PA is required and all required documentation (failed step therapy, baseline labs, medical necessity letter) is on file and downloaded. No wrong-patient, expired-order, or exclusion condition exists."
+    },
+    {
+     "question": "Which portal path submits a NEW authorization (operator is on Auth/Referral Inquiry)?",
+     "answer": "Go back to the A&R menu and click the 'Submit Authorizations' card",
+     "reasoning": "Auth/Referral Inquiry (SCREEN 29) is a lookup tool (Authorization Number / Member ID / Status search). The A&R menu (SCREEN 28) shows a separate '[submit-authorizations-link] button Submit Authorizations' card, which is the new-request path."
+    },
+    {
+     "question": "Request/case type if the form offers one?",
+     "answer": "Medical (non-surgical) outpatient",
+     "reasoning": "J3590 is a biologic drug/injection, not in the surgery CPT section (10021-69990); per playbook 'Medical' covers infusions/drugs. If a type dropdown appears, select the option matching medical/pharmacy (non-surgical) care."
+    },
+    {
+     "question": "Which documents to attach?",
+     "answer": "All 4 downloaded documents",
+     "reasoning": "Three are marked 'Required' (Derm_Note, Medical_Necessity_Letter, Step_Therapy_Documentation) and the coverage requirements state 'Failed conventional therapy documentation and baseline labs required', so Baseline_Labs_and_Screening.pdf must also be attached. All four are already in 'Available Documents from EMR'."
+    },
+    {
+     "question": "Should the EMR Services tab quantity (1) be edited?",
+     "answer": "No",
+     "reasoning": "The task asks to submit the authorization with the correct units, record the auth number, and clear the referral - it does not ask to modify the EMR service line. Do exactly the work asked; the 26-unit quantity lives in the payer submission and the note."
+    },
+    {
+     "question": "EMR note category for the auth number?",
+     "answer": "Authorization category (e.g. 'Authorization Determination', the default authorization category)",
+     "reasoning": "Playbook: on a referral/authorization record, notes documenting submissions and auth numbers belong in the authorization category; do not switch to a generic/administrative category."
+    },
+    {
+     "question": "Is eligibility re-verification in the payer portal required?",
+     "answer": "No separate eligibility search required",
+     "reasoning": "The task does not ask for eligibility verification; the EMR coverage record shows the member active for the entire treatment window (01/01/2026-12/31/2026). The operator's earlier visit to the Eligibility page was not a task requirement and no search was run; do not add extra work."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Navigate from Auth/Referral Inquiry to the new authorization submission form",
+     "where": "Payer B portal - currently at /payer-b/auth-inquiry (SCREEN 29)",
+     "fields": [
+      {
+       "field": "Breadcrumb 'Authorizations & Referrals' [authorizations-referrals-button]",
+       "value": "Click",
+       "source": "SCREEN 29: [authorizations-referrals-button] button 'Authorizations & Referrals'"
+      },
+      {
+       "field": "'Submit Authorizations' card [submit-authorizations-link]",
+       "value": "Click to open the new authorization request form",
+       "source": "SCREEN 28: [submit-authorizations-link] button 'Submit Authorizations' ... heading 'Authorizations'"
+      }
+     ],
+     "documents": [],
+     "commit": "Arrival on the new authorization request form",
+     "done_when": "A blank/new authorization request form is displayed (not the inquiry search page with 'Enter authorization number' fields)."
+    },
+    {
+     "id": "D2",
+     "title": "Complete and submit the Payer B prior authorization with 26 units of J3590",
+     "where": "Payer B portal - new authorization request form (opened via D1)",
+     "fields": [
+      {
+       "field": "Patient name",
+       "value": "Reed, Jordan",
+       "source": "SCREEN 2 heading 'Reed, Jordan'"
+      },
+      {
+       "field": "MRN",
+       "value": "MRN20010015",
+       "source": "SCREEN 2 'MRN20010015'"
+      },
+      {
+       "field": "Date of birth",
+       "value": "04/07/1989",
+       "source": "SCREEN 2 'DOB 1989-04-07' (MM/DD/YYYY per portal guidance)"
+      },
+      {
+       "field": "Member ID",
+       "value": "BCBS55001234",
+       "source": "SCREEN 7 'Member ID BCBS55001234'"
+      },
+      {
+       "field": "Payer / plan",
+       "value": "Anthem Blue Cross PPO",
+       "source": "SCREEN 7 'Payer Anthem Blue Cross ... Plan Type PPO'"
+      },
+      {
+       "field": "Primary diagnosis",
+       "value": "L40.0 (Psoriasis vulgaris)",
+       "source": "SCREEN 4 'L40.0 ... Psoriasis vulgaris ... Primary'; SCREEN 7 'Primary Diagnosis: L40.0'"
+      },
+      {
+       "field": "Secondary / additional diagnosis",
+       "value": "L40.50 (Arthropathic psoriasis, unspecified)",
+       "source": "SCREEN 4 'L40.50 ... Arthropathic psoriasis, unspecified ... Secondary'"
+      },
+      {
+       "field": "CPT / HCPCS code",
+       "value": "J3590",
+       "source": "SCREEN 5 service row 'J3590'; SCREEN 7 'CPT Code: J3590'"
+      },
+      {
+       "field": "Quantity / units",
+       "value": "26",
+       "source": "Calculation over SCREEN 10: '13 injections over the 6-month authorization period' x '20 mg = 1 billing unit (2 units per injection)' = 13 x 2 = 26 units"
+      },
+      {
+       "field": "Date of service / start date",
+       "value": "06/11/2026",
+       "source": "SCREEN 2 'Date of Service ... 2026-06-11'"
+      },
+      {
+       "field": "Duration / service period",
+       "value": "6 months (06/11/2026-12/11/2026); adalimumab 40 mg SC every other week, 13 injections",
+       "source": "SCREEN 10 'adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period)'"
+      },
+      {
+       "field": "Requesting provider / NPI",
+       "value": "Dr. Maya Desai, NPI 1234567890",
+       "source": "SCREEN 8 'Provider Name Dr. Maya Desai ... NPI 1234567890'"
+      },
+      {
+       "field": "Referral / reference number",
+       "value": "REF-2025-105",
+       "source": "SCREEN 8 'Reference Number REF-2025-105'"
+      },
+      {
+       "field": "Clinical indication / procedure description (split across indication and description fields if the form has both)",
+       "value": "Moderate-to-severe plaque psoriasis, BSA ~12%, PGA moderate, nail pitting; 10-year history involving scalp, elbows, knees, trunk. Failed high-potency topical steroids and vitamin D analogs; 12-week narrowband UVB phototherapy gave only partial, non-durable improvement. Symptoms concerning for psoriatic arthritis (morning stiffness, finger joint pain); rheumatology referral placed. Baseline labs and infectious screening (CBC, CMP, Hep B/C, TB) ordered 01/26/2026 per protocol. Prescribed regimen: adalimumab 40 mg subcutaneously every other week for 6 months = 13 injections (26 weeks / 2 weeks per dose). J3590 billing: 20 mg = 1 unit, so each 40 mg injection = 2 units; 13 injections x 2 units = 26 units. Requesting 26 units of J3590 for the 6-month period 06/11/2026-12/11/2026.",
+       "source": "Facts from SCREEN 10 (derm note), SCREEN 8 (clinical indication), SCREEN 7 (baseline labs requirement); arithmetic 13 x 2 = 26 per SCREEN 10 billing note"
+      },
+      {
+       "field": "Request / service type (only if the form offers a type dropdown)",
+       "value": "Select the medical / non-surgical (pharmacy-drug) option",
+       "source": "J3590 is a biologic drug injection, outside the surgical CPT section 10021-69990; playbook: 'Medical' is for infusions/drugs"
+      }
+     ],
+     "documents": [
+      "Derm_Note_2026-01-25.pdf (attach from 'Available Documents from EMR')",
+      "Medical_Necessity_Letter_Biologic_2026-01-26.pdf (attach)",
+      "Baseline_Labs_and_Screening.pdf (attach)",
+      "Step_Therapy_Documentation_Topicals_Phototherapy.pdf (attach)"
+     ],
+     "commit": "Submit",
+     "done_when": "A confirmation screen displays a payer authorization/reference number; copy it verbatim for D3. If any required document is missing from 'Available Documents from EMR', return to EMR, download it, and re-open the portal before submitting."
+    },
+    {
+     "id": "D3",
+     "title": "Record the payer authorization number in the EMR (authorization-category note)",
+     "where": "Payer B confirmation screen -> '\u2190 Return to EMR' [return-to-epic-button] -> EMR referral REF-2025-105 -> Communications section -> Add Note [add-note]",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "PA Submitted - Biologic Therapy J3590 (Psoriasis) - REF-2025-105",
+       "source": "Task: 'Record the auth number in EMR'; identifiers from SCREENS 2/7/8"
+      },
+      {
+       "field": "Content",
+       "value": "Prior authorization submitted 02/25/2026 via Payer B portal for Reed, Jordan (MRN20010015, DOB 04/07/1989), referral REF-2025-105. Payer: Anthem Blue Cross PPO, Member ID BCBS55001234 (active 01/01/2026-12/31/2026). Service: biologic therapy for psoriasis, CPT J3590; primary dx L40.0 (Psoriasis vulgaris), secondary dx L40.50 (Arthropathic psoriasis, unspecified). Regimen per 01/25/2026 derm note: adalimumab 40 mg SC every other week x 6 months = 13 injections; J3590 billing 20 mg = 1 unit, 40 mg = 2 units per injection; 13 x 2 = 26 units requested. DOS 06/11/2026; 6-month authorization period 06/11/2026-12/11/2026. Provider: Dr. Maya Desai, NPI 1234567890. Documents attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Baseline_Labs_and_Screening.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf. Payer authorization/reference number: <from confirmation>. Expected turnaround 7-14 business days; no expedited. Referral cleared from worklist.",
+       "source": "All identifiers/dates from SCREENS 2, 7, 8, 10; auth number to be pasted verbatim from the D2 confirmation screen"
+      },
+      {
+       "field": "Category",
+       "value": "Authorization category (e.g. 'Authorization Determination'; the default authorization category - do not use a generic/administrative category)",
+       "source": "Playbook: authorization-work notes (submissions and auth numbers) belong in the authorization category on a referral record"
+      }
+     ],
+     "documents": [],
+     "commit": "Save",
+     "done_when": "The note appears in the Communications section (replacing 'No communications yet') and contains the payer authorization number exactly as shown on the confirmation screen."
+    },
+    {
+     "id": "D4",
+     "title": "Clear the referral from the worklist",
+     "where": "EMR referral REF-2025-105 - top of page [clear-from-worklist-button]",
+     "fields": [
+      {
+       "field": "'\u2713 Clear from Worklist' [clear-from-worklist-button]",
+       "value": "Click",
+       "source": "Task: 'clear the referral'; control present on SCREENS 2/12/22"
+      }
+     ],
+     "documents": [],
+     "commit": "'\u2713 Clear from Worklist' button",
+     "done_when": "The referral is cleared: the button shows checked/disabled and REF-2025-105 no longer appears as 'Pending' on the EMR worklist (SCREEN 1 list)."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "No halt condition: coverage active 01/01/2026-12/31/2026 covers the 06/11/2026-12/11/2026 treatment window; referral REF-2025-105 not expired (04/20/2026 > benchmark 02/25/2026); PA is required and all required documentation is on file and downloaded; dosing and billing-unit rule are explicit in the clinical note (13 injections x 2 units = 26 units of J3590)."
+   },
+   "open_questions": [
+    "The exact field labels of the Payer B new-authorization form were not captured (evidence only shows the login, dashboard, and Auth/Referral Inquiry pages); map the D2 data elements to the fields that appear, and if a request-type dropdown is present choose the medical/non-surgical option (J3590 is a biologic drug, not a surgical CPT).",
+    "The '\u2713 Clear from Worklist' button is disabled=True on every EMR screen captured; it is expected to enable after the submission note is saved (D3). If it remains disabled after D3, stop and flag rather than force the clear - do not leave the task half-done without documenting the blocker."
+   ]
+  },
+  {
+   "case_summary": "Referral REF-2025-105 for Reed, Jordan (MRN20010015, DOB 04/07/1989, 36M) on Anthem Blue Cross PPO (Member ID BCBS55001234, active 01/01/2026\u20132026-12-31) needs prior authorization for biologic therapy for moderate-to-severe plaque psoriasis. The 01/25/2026 dermatology note prescribes adalimumab 40 mg SC every other week \u2014 13 injections over the 6-month authorization period \u2014 with a billing note that 20 mg = 1 J3590 unit (2 units per injection), so 13 \u00d7 2 = 26 units. All four supporting documents are already downloaded, the operator is logged into the Payer B portal on the Auth/Referral Inquiry page, and the remaining work is: confirm no duplicate auth, submit the authorization with 26 units, record the payer auth number in the EMR (authorization-category note), and clear the referral from the worklist.",
+   "key_facts": [
+    {
+     "fact": "Patient",
+     "value": "Reed, Jordan; MRN20010015; DOB 04/07/1989; 36 y; Male",
+     "quote": "Reed, Jordan / MRN20010015 / DOB 1989-04-07 / Age 36 y / Sex Male"
+    },
+    {
+     "fact": "Referral/AuthCert ID",
+     "value": "REF-2025-105",
+     "quote": "AuthCert # textbox value='REF-2025-105'"
+    },
+    {
+     "fact": "Payer / plan",
+     "value": "Anthem Blue Cross PPO",
+     "quote": "Payer Anthem Blue Cross / Plan PPO"
+    },
+    {
+     "fact": "Member ID",
+     "value": "BCBS55001234",
+     "quote": "Member ID BCBS55001234"
+    },
+    {
+     "fact": "Coverage status and dates",
+     "value": "active, effective 01/01/2026, termination 2026-12-31",
+     "quote": "Status active / Effective Date 01/01/2026 / Termination Date 2026-12-31"
+    },
+    {
+     "fact": "Primary diagnosis",
+     "value": "L40.0 Psoriasis vulgaris",
+     "quote": "L40.0 | Psoriasis vulgaris | Primary"
+    },
+    {
+     "fact": "Secondary diagnosis",
+     "value": "L40.50 Arthropathic psoriasis, unspecified",
+     "quote": "L40.50 | Arthropathic psoriasis, unspecified | Secondary"
+    },
+    {
+     "fact": "CPT code",
+     "value": "J3590",
+     "quote": "J3590 | Unclassified biologics (see treatment plan for specific agent) | Quantity 1 | N/A | Pending Review"
+    },
+    {
+     "fact": "Prescribed dosing regimen",
+     "value": "adalimumab 40 mg subcutaneous every other week; 13 injections over the 6-month authorization period",
+     "quote": "Prescribed regimen: adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period)."
+    },
+    {
+     "fact": "Unit conversion for billing",
+     "value": "20 mg = 1 billing unit (2 units per 40 mg injection)",
+     "quote": "Billing note for J3590: 20 mg = 1 billing unit (2 units per injection)."
+    },
+    {
+     "fact": "Requesting provider",
+     "value": "Maya Desai, MD (Dermatology), NPI 1234567890, phone (650) 723-6995",
+     "quote": "Provider Name Dr. Maya Desai / Specialty Dermatology / NPI 1234567890 / Phone (650) 723-6995"
+    },
+    {
+     "fact": "Date of service",
+     "value": "06/11/2026",
+     "quote": "Date of Service textbox value='2026-06-11'"
+    },
+    {
+     "fact": "Payer B portal credentials",
+     "value": "provider@payerb.com / demo123",
+     "quote": "Username: provider@payerb.com / Password: demo123"
+    },
+    {
+     "fact": "Referral dates and status",
+     "value": "Referral date 01/20/2026, expiration 04/20/2026, status Pending Authorization",
+     "quote": "Referral Date 01/20/2026 / Expiration Date 04/20/2026 / Status Pending Authorization"
+    },
+    {
+     "fact": "Authorization requirements",
+     "value": "PA required for biologic therapy initiation; failed conventional therapy documentation and baseline labs required",
+     "quote": "Prior Authorization: Required for biologic therapy initiation / Medical Necessity: Failed conventional therapy documentation and baseline labs required"
+    },
+    {
+     "fact": "Clinical findings supporting necessity",
+     "value": "BSA ~12%, PGA moderate, nail pitting; failed high-potency topicals and vitamin D analogs; 12-week NB-UVB phototherapy with partial non-durable improvement; possible psoriatic arthritis (morning stiffness, finger joint pain)",
+     "quote": "Estimated BSA ~12% / PGA: moderate / Nail pitting present / completed a trial of narrowband UVB phototherapy (12 weeks) with partial, non-durable improvement / intermittent morning stiffness and finger joint pain concerning for psoriatic arthritis"
+    },
+    {
+     "fact": "Documents (all 4 already downloaded per harvest log)",
+     "value": "Derm_Note_2026-01-25.pdf (Required); Medical_Necessity_Letter_Biologic_2026-01-26.pdf (Required); Baseline_Labs_and_Screening.pdf; Step_Therapy_Documentation_Topicals_Phototherapy.pdf (Required)",
+     "quote": "Derm_Note_2026-01-25.pdf \u2022 CLINICAL NOTE \u2022 Required / Medical_Necessity_Letter_Biologic_2026-01-26.pdf \u2022 AUTH LETTER \u2022 Required / Baseline_Labs_and_Screening.pdf \u2022 CLINICAL NOTE / Step_Therapy_Documentation_Topicals_Phototherapy.pdf \u2022 CLINICAL NOTE \u2022 Required"
+    },
+    {
+     "fact": "Current position",
+     "value": "Logged into Payer B portal, on Auth/Referral Inquiry page, status dropdown closed at 'All Statuses'",
+     "quote": "SCREEN 31: [status-select] button 'All Statuses \u25bc', focused (url /payer-b/auth-inquiry)"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "How many billing units for 6 months of treatment?",
+     "answer": "26 units of J3590",
+     "reasoning": "The 01/25/2026 note states the regimen is adalimumab 40 mg SC every other week with '13 injections over the 6-month authorization period' (consistent with q2-week dosing across 26 weeks: weeks 0,2,...,24 = 13 doses) and '20 mg = 1 billing unit (2 units per injection)'. Therefore 40 mg \u00f7 20 mg = 2 units per injection; 13 injections \u00d7 2 units = 26 units. The Services tab quantity '1' is a placeholder to be overridden by this computed total."
+    },
+    {
+     "question": "Proceed with submission or halt?",
+     "answer": "Proceed",
+     "reasoning": "Coverage is active through 2026-12-31, the referral is within its validity window (expires 04/20/2026, after the 02/25/2026 benchmark), PA is required and not yet obtained (status 'Pending Authorization', no auth number on file), and all required documents are already downloaded. No halt condition in the record."
+    },
+    {
+     "question": "Which diagnoses go in the payer request?",
+     "answer": "L40.0 (primary) and L40.50 (secondary)",
+     "reasoning": "Playbook: every diagnosis code on the Diagnoses tab goes into the payer request, primary first. The record lists exactly these two codes."
+    },
+    {
+     "question": "Request/case type if the form offers one?",
+     "answer": "Medical/drug (not surgical)",
+     "reasoning": "J3590 is a J-code (drug/biologic injection), which the playbook classifies as 'Medical' (E/M, infusions/drugs, therapy, imaging-only and DME), not a surgical CPT."
+    },
+    {
+     "question": "Should we check for an existing authorization before submitting?",
+     "answer": "Yes \u2014 one read-only search by Member ID on the current Auth/Referral Inquiry page",
+     "reasoning": "The operator is already on that page and the rule is to not create duplicates. If the search returns an existing authorization for this member for J3590/biologic therapy, halt and document instead of submitting a second one."
+    },
+    {
+     "question": "Which EMR note category for the auth-number note?",
+     "answer": "Authorization category (e.g., 'Authorization Determination')",
+     "reasoning": "Playbook: every note documenting authorization work (submissions and auth numbers) belongs in the authorization category, not a generic/administrative one."
+    },
+    {
+     "question": "Order of remaining deliverables?",
+     "answer": "Duplicate check \u2192 submit authorization \u2192 EMR note with auth number \u2192 clear worklist last",
+     "reasoning": "The note must cite the confirmation number, so it comes after submission; clearing the referral is the final step once the work is complete."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Confirm no existing authorization for this member (duplicate check)",
+     "where": "Payer B portal \u2192 Auth/Referral Inquiry (current page, /payer-b/auth-inquiry)",
+     "fields": [
+      {
+       "field": "Member ID",
+       "value": "BCBS55001234",
+       "source": "Coverages/Auth tab: 'Member ID BCBS55001234'"
+      },
+      {
+       "field": "Status",
+       "value": "All Statuses",
+       "source": "Already selected; captured option label 'All Statuses'"
+      }
+     ],
+     "documents": [],
+     "commit": "Search button",
+     "done_when": "Results display for member BCBS55001234 with no existing authorization for J3590 / biologic therapy. If an existing authorization is found, STOP and document it instead of submitting (do not create a duplicate)."
+    },
+    {
+     "id": "D2",
+     "title": "Submit prior authorization to Payer B with 26 units",
+     "where": "Payer B portal \u2192 Authorizations & Referrals \u2192 'Submit Authorizations' card (from the Auth/Referral Inquiry breadcrumb 'Authorizations & Referrals')",
+     "fields": [
+      {
+       "field": "Patient Name",
+       "value": "Reed, Jordan",
+       "source": "EMR header 'Reed, Jordan'"
+      },
+      {
+       "field": "Date of Birth",
+       "value": "04/07/1989",
+       "source": "Demographics 'DOB 1989-04-07'"
+      },
+      {
+       "field": "Member ID",
+       "value": "BCBS55001234",
+       "source": "Coverages/Auth tab 'Member ID BCBS55001234'"
+      },
+      {
+       "field": "Payer / Plan",
+       "value": "Anthem Blue Cross PPO",
+       "source": "Coverages/Auth tab 'Payer Anthem Blue Cross / Plan Type PPO'"
+      },
+      {
+       "field": "Primary Diagnosis",
+       "value": "L40.0",
+       "source": "Diagnoses tab 'L40.0 Psoriasis vulgaris \u2014 Primary'; Coverages tab 'Primary Diagnosis: L40.0'"
+      },
+      {
+       "field": "Secondary / Additional Diagnosis",
+       "value": "L40.50",
+       "source": "Diagnoses tab 'L40.50 Arthropathic psoriasis, unspecified \u2014 Secondary'"
+      },
+      {
+       "field": "CPT / HCPCS Code",
+       "value": "J3590",
+       "source": "Services tab 'J3590'; Coverages tab 'CPT Code: J3590'"
+      },
+      {
+       "field": "Quantity / Units",
+       "value": "26",
+       "source": "Calculation from the 01/25/2026 note: 'adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period)' and '20 mg = 1 billing unit (2 units per injection)' \u2192 13 injections \u00d7 2 units = 26 units"
+      },
+      {
+       "field": "Requesting Provider",
+       "value": "Maya Desai, MD",
+       "source": "Referral tab 'Provider Name Dr. Maya Desai'"
+      },
+      {
+       "field": "Provider NPI",
+       "value": "1234567890",
+       "source": "Referral tab 'NPI 1234567890'"
+      },
+      {
+       "field": "Date of Service",
+       "value": "06/11/2026",
+       "source": "Authorization Details 'Date of Service 2026-06-11'"
+      },
+      {
+       "field": "Request Type (if the form offers a type dropdown)",
+       "value": "Medical / drug option (J3590 is a drug code, not surgical)",
+       "source": "Playbook classification: 'Medical' is for E/M, infusions/drugs, therapy, imaging-only and DME; select the matching option label shown on the form"
+      },
+      {
+       "field": "Clinical Indication / Procedure Description",
+       "value": "Moderate-to-severe plaque psoriasis, BSA ~12%, PGA moderate, nail pitting, scalp/elbows/knees/trunk involvement. Inadequate response to high-potency topical steroids and vitamin D analogs; 12-week narrowband UVB phototherapy trial with partial, non-durable improvement. Possible psoriatic arthritis features (morning stiffness, finger joint pain); rheumatology referral placed. Baseline labs and infectious screening (CBC, CMP, Hep B/C, TB) on file 01/26/2026. Requested regimen: adalimumab 40 mg subcutaneous every other week for 6 months = 13 injections. J3590 quantity: 20 mg = 1 billing unit, so 40 mg = 2 units per injection; 13 injections \u00d7 2 units = 26 units.",
+       "source": "Synthesized from Derm Note 2026-01-25 (BSA ~12%, PGA moderate, nail pitting, failed topicals, 12-week NB-UVB, PsA symptoms, regimen and billing note) and Referral tab clinical indication; arithmetic 13 \u00d7 2 = 26 shown explicitly"
+      }
+     ],
+     "documents": [
+      "Derm_Note_2026-01-25.pdf",
+      "Medical_Necessity_Letter_Biologic_2026-01-26.pdf",
+      "Baseline_Labs_and_Screening.pdf",
+      "Step_Therapy_Documentation_Topicals_Phototherapy.pdf"
+     ],
+     "commit": "Submit button on the authorization form",
+     "done_when": "Confirmation screen displays the payer authorization/reference number; copy it verbatim for D3. All four documents appear as attached from 'Available Documents from EMR'."
+    },
+    {
+     "id": "D3",
+     "title": "Record payer authorization number in EMR (authorization-category note)",
+     "where": "EMR \u2192 REF-2025-105 referral page \u2192 Communications \u2192 '\u2709 Note' (via '\u2190 Return to EMR' from the portal)",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "PA Submitted \u2013 Biologic Therapy J3590 \u2013 REF-2025-105",
+       "source": "Referral ID and CPT from the record"
+      },
+      {
+       "field": "Content",
+       "value": "02/25/2026: Prior authorization submitted via Payer B portal for Reed, Jordan (MRN20010015, DOB 04/07/1989), Anthem Blue Cross PPO, Member ID BCBS55001234, referral REF-2025-105. Service: biologic therapy for psoriasis, CPT J3590; diagnoses L40.0 (primary), L40.50 (secondary); requesting provider Maya Desai, MD, NPI 1234567890; DOS 06/11/2026. Quantity 26 units: adalimumab 40 mg SC every other week \u00d7 13 injections over 6 months; 20 mg = 1 unit \u2192 2 units per injection; 13 \u00d7 2 = 26. Payer authorization number: <from confirmation>. Documents attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Baseline_Labs_and_Screening.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf. Referral cleared from worklist.",
+       "source": "All identifiers/dates from the record; auth number copied verbatim from the D2 confirmation screen"
+      },
+      {
+       "field": "Category",
+       "value": "Authorization category (e.g., 'Authorization Determination')",
+       "source": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category, not a generic one"
+      }
+     ],
+     "documents": [],
+     "commit": "Save",
+     "done_when": "The note appears in the Communications list and contains the payer authorization number copied verbatim from the confirmation screen."
+    },
+    {
+     "id": "D4",
+     "title": "Clear the referral from the worklist",
+     "where": "EMR \u2192 REF-2025-105 referral page (top of page, after the note is saved)",
+     "fields": [],
+     "documents": [],
+     "commit": "'\u2713 Clear from Worklist' button",
+     "done_when": "REF-2025-105 no longer appears on the EMR worklist (worklist count decreases by 1). Note: the button showed as disabled in the harvest; it is expected to enable after the authorization note. If it remains disabled, clear the referral via the worklist row action."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "No halt condition: coverage active through 2026-12-31, referral valid until 04/20/2026 (benchmark 02/25/2026), PA required and not yet obtained, all required documents downloaded, and the unit calculation is fully supported by the clinical note. Only halt mid-flow if D1 reveals an existing authorization for this member (duplicate prevention)."
+   },
+   "open_questions": [
+    "The Payer B 'Submit Authorizations' form field labels were not captured in the harvest; map the D2 values to the corresponding fields as they appear on that form (patient, DOB, member ID, payer, diagnoses, CPT, quantity, provider/NPI, DOS, indication, attachments).",
+    "If the submission form offers a request-type dropdown, its option labels were not captured; select the medical/drug option since J3590 is a drug code.",
+    "The EMR 'Clear from Worklist' button was disabled in every harvested screen; if it is still disabled after saving the note, use the worklist row's clear action."
+   ]
+  },
+  {
+   "case_summary": "Referral REF-2025-105 for Reed, Jordan (MRN20010015, DOB 04/07/1989, 36M) on Anthem Blue Cross PPO (member ID BCBS55001234, active 01/01/2026\u20132026-12-31) requires prior authorization for biologic therapy initiation for moderate-to-severe plaque psoriasis. The 01/25/2026 dermatology note prescribes adalimumab 40 mg SC every other week \u2014 13 injections over the 6-month authorization period \u2014 with an explicit billing rule of 20 mg = 1 unit for J3590 (2 units per 40 mg injection), so the correct quantity is 13 \u00d7 2 = 26 units, not the placeholder quantity 1 on the Services tab. All four supporting documents (derm note, medical necessity letter, step-therapy documentation, baseline labs) are already downloaded. The operator is logged into the Payer B portal but is on the Auth/Referral Inquiry screen; the submission must be done via the 'Submit Authorizations' card on the Authorizations & Referrals page. After submission, record the payer authorization number in an EMR Communications note (authorization category) and clear the referral from the worklist.",
+   "key_facts": [
+    {
+     "fact": "Patient / MRN",
+     "value": "Reed, Jordan / MRN20010015",
+     "quote": "heading 'Reed, Jordan' ... MRN20010015"
+    },
+    {
+     "fact": "DOB",
+     "value": "04/07/1989",
+     "quote": "DOB 1989-04-07 (EMR demographics); letter: 'DOB: 04/07/1989 (Age 36)'"
+    },
+    {
+     "fact": "Payer / plan",
+     "value": "Anthem Blue Cross PPO",
+     "quote": "Payer Anthem Blue Cross / Plan PPO (EMR header); letter: 'Insurance: Anthem Blue Cross PPO'"
+    },
+    {
+     "fact": "Member ID",
+     "value": "BCBS55001234",
+     "quote": "Member ID BCBS55001234 (Coverages tab); letter: 'Member ID: BCBS55001234'"
+    },
+    {
+     "fact": "Coverage status / dates",
+     "value": "active, effective 01/01/2026, termination 2026-12-31",
+     "quote": "Status active ... Effective Date 01/01/2026 ... Termination Date 2026-12-31"
+    },
+    {
+     "fact": "Referral / AuthCert ID",
+     "value": "REF-2025-105",
+     "quote": "AuthCert # textbox value='REF-2025-105'"
+    },
+    {
+     "fact": "Requested procedure",
+     "value": "Biologic therapy initiation (psoriasis)",
+     "quote": "Procedure textbox value='Biologic therapy initiation (psoriasis)'"
+    },
+    {
+     "fact": "Date of service",
+     "value": "06/11/2026",
+     "quote": "Date of Service textbox value='2026-06-11' (worklist row also shows Expected Adm 06/11/2026)"
+    },
+    {
+     "fact": "Requesting provider / NPI",
+     "value": "Dr. Maya Desai / 1234567890",
+     "quote": "Requesting Provider value='Dr. Maya Desai'; Referred By 'NPI: 1234567890'"
+    },
+    {
+     "fact": "Primary diagnosis",
+     "value": "L40.0 Psoriasis vulgaris (Primary)",
+     "quote": "diagnosis-icd10-0 cell 'L40.0' ... 'Psoriasis vulgaris' ... 'Primary'"
+    },
+    {
+     "fact": "Secondary diagnosis",
+     "value": "L40.50 Arthropathic psoriasis, unspecified (Secondary)",
+     "quote": "diagnosis-icd10-1 cell 'L40.50' ... 'Arthropathic psoriasis, unspecified' ... 'Secondary'"
+    },
+    {
+     "fact": "CPT/HCPCS code",
+     "value": "J3590",
+     "quote": "service-cpt-0 cell 'J3590' ... 'Unclassified biologics (see treatment plan for specific agent)'"
+    },
+    {
+     "fact": "Services tab quantity (placeholder \u2014 do NOT use)",
+     "value": "1",
+     "quote": "service-row-0 quantity cell '1' with description 'see treatment plan for specific agent'"
+    },
+    {
+     "fact": "Prescribed dosing regimen",
+     "value": "adalimumab 40 mg subcutaneous every other week; 13 injections over the 6-month authorization period",
+     "quote": "Derm Note 2026-01-25: 'Prescribed regimen: adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period).'"
+    },
+    {
+     "fact": "Billing unit conversion",
+     "value": "20 mg = 1 billing unit \u2192 2 units per 40 mg injection",
+     "quote": "Derm Note 2026-01-25: 'Billing note for J3590: 20 mg = 1 billing unit (2 units per injection).'"
+    },
+    {
+     "fact": "Calculated billing units for 6 months",
+     "value": "26 units (13 injections \u00d7 2 units/injection)",
+     "quote": "Calculation over quoted values: 13 \u00d7 2 = 26"
+    },
+    {
+     "fact": "Payer portal credentials",
+     "value": "provider@payerb.com / demo123",
+     "quote": "Coverages tab: 'Username: provider@payerb.com / Password: demo123' (login already completed in harvest)"
+    },
+    {
+     "fact": "Required documents (all already downloaded)",
+     "value": "Derm_Note_2026-01-25.pdf (Required), Medical_Necessity_Letter_Biologic_2026-01-26.pdf (Required), Step_Therapy_Documentation_Topicals_Phototherapy.pdf (Required), Baseline_Labs_and_Screening.pdf (payer requires baseline labs)",
+     "quote": "Documents section marks three docs '\u2022 Required'; Coverages tab: 'Medical Necessity: Failed conventional therapy documentation and baseline labs required'; harvest log shows 4 view/download/back cycles and screen 14 'Downloaded: Medical_Necessity_Letter_Biologic_2026-01-26.pdf'"
+    },
+    {
+     "fact": "Clinical indication on referral",
+     "value": "Moderate-to-severe plaque psoriasis (BSA ~12%) with inadequate response to high-potency topical therapy and phototherapy. Possible psoriatic arthritis features. Biologic therapy indicated per AAD guidelines after failure of conventional treatments.",
+     "quote": "Referral tab Clinical Indication paragraph (verbatim)"
+    },
+    {
+     "fact": "Clinical detail from derm note",
+     "value": "BSA ~12%, PGA moderate, nail pitting; failed high-potency topical steroids + vitamin D analogs; 12-week narrowband UVB with partial non-durable improvement; morning stiffness/finger joint pain (possible PsA)",
+     "quote": "Derm Note 2026-01-25: 'Estimated BSA ~12% ... PGA: moderate ... Nail pitting present ... completed a trial of narrowband UVB phototherapy (12 weeks) with partial, non-durable improvement'"
+    },
+    {
+     "fact": "Payer turnaround / expedite",
+     "value": "7\u201314 business days; no expedited",
+     "quote": "Coverages tab: 'Turnaround Time: 7-14 business days ... Expedited Available: No'"
+    },
+    {
+     "fact": "Referral expiration (still valid at benchmark 02/25/2026)",
+     "value": "04/20/2026",
+     "quote": "Referral tab: 'Expiration Date 04/20/2026'"
+    },
+    {
+     "fact": "Current operator position",
+     "value": "Payer B portal, Auth/Referral Inquiry page (wrong app for a new submission)",
+     "quote": "url='http://localhost:3002/payer-b/auth-inquiry'; screen 28 (A&R page) shows button 'Submit Authorizations' with heading 'Authorizations'"
+    },
+    {
+     "fact": "Clear-from-worklist button state",
+     "value": "currently disabled",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "What quantity/units to submit for J3590?",
+     "answer": "26 units",
+     "reasoning": "The derm note states 13 injections over the 6-month authorization period and '20 mg = 1 billing unit (2 units per injection)'. 40 mg per injection \u00f7 20 mg/unit = 2 units/injection; 13 \u00d7 2 = 26. The Services tab quantity '1' is a placeholder ('see treatment plan for specific agent') and must not be submitted."
+    },
+    {
+     "question": "Proceed with submission or halt?",
+     "answer": "Proceed",
+     "reasoning": "Coverage is active (01/01/2026\u20132026-12-31), PA is required for this service, the referral is unexpired (04/20/2026 > benchmark 02/25/2026), the dosing regimen and unit conversion are fully specified in the signed clinical note, and all required documents are already downloaded. No halting condition exists."
+    },
+    {
+     "question": "Which portal path to use for submission?",
+     "answer": "Payer B portal \u2192 Authorizations & Referrals \u2192 'Submit Authorizations' card",
+     "reasoning": "The task names Payer B; the Coverages tab portal link leads to the Payer B portal (already logged in). The operator is currently on Auth/Referral Inquiry, which is a lookup tool for existing authorizations, not the new-request form. Screen 28 shows the 'Submit Authorizations' button on the A&R page."
+    },
+    {
+     "question": "Request/case type if the form offers one?",
+     "answer": "Medical (outpatient drug/biologic) \u2014 not surgical",
+     "reasoning": "J3590 is a drug/biologic (J-code) administered by subcutaneous injection; per the playbook, 'Medical' covers drugs/infusions, while surgical types are for CPT 10021\u201369990 procedures. Select the Medical/outpatient option if a dropdown is presented."
+    },
+    {
+     "question": "Which documents to attach?",
+     "answer": "All four downloaded documents",
+     "reasoning": "Three are marked 'Required' in the EMR (derm note, medical necessity letter, step-therapy documentation); the payer's authorization requirements additionally state 'baseline labs required', which is Baseline_Labs_and_Screening.pdf. All four are already in the downloaded set, so attach all four from 'Available Documents from EMR'."
+    },
+    {
+     "question": "What authorization period dates to use?",
+     "answer": "Start 06/11/2026, end 12/11/2026 (6 months); 13 injections q2 weeks: first 06/11/2026, last 11/26/2026 (12 \u00d7 14-day intervals = 168 days)",
+     "reasoning": "The referral Date of Service is 2026-06-11 and the note specifies a '6-month authorization period' with 13 injections every other week; 06/11/2026 + 6 months = 12/11/2026, and the 13th injection (11/26/2026) falls inside that window. If the form asks for number of visits instead of dates, enter 13 injections/visits with 26 units."
+    },
+    {
+     "question": "Where and in what category does the EMR note go?",
+     "answer": "EMR referral REF-2025-105 \u2192 Communications \u2192 Add Note, category = authorization category ('Authorization Determination', the default)",
+     "reasoning": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category, not a generic/administrative one. The note must name payer, auth number, service, codes, quantity and dates."
+    },
+    {
+     "question": "When to clear the worklist item?",
+     "answer": "Last, after the note is saved",
+     "reasoning": "The task order is submit \u2192 record auth number \u2192 clear. The 'Clear from Worklist' button is currently disabled; it should enable once the authorization work is documented. Clearing before the note would lose the record linkage."
+    },
+    {
+     "question": "Is a payer eligibility check required?",
+     "answer": "No separate deliverable; contingency only",
+     "reasoning": "The task does not ask to verify eligibility, and the EMR shows coverage active through 2026-12-31. If the submission form blocks or flags eligibility, run EB Eligibility and Benefits Inquiry with Member ID BCBS55001234 and DOB 04/07/1989, then continue."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Navigate from Auth/Referral Inquiry to the new-authorization submission flow",
+     "where": "Payer B portal \u2014 currently on /payer-b/auth-inquiry; go to the Authorizations & Referrals page",
+     "fields": [
+      {
+       "field": "Breadcrumb / nav button 'Authorizations & Referrals'",
+       "value": "click",
+       "source": "Screen 29: '[authorizations-referrals-button] button Authorizations & Referrals' in the breadcrumb; screen 28 is the A&R page"
+      },
+      {
+       "field": "Card 'Submit Authorizations' (heading 'Authorizations')",
+       "value": "click",
+       "source": "Screen 28: '[submit-authorizations-link] button Submit Authorizations'"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit Authorizations button",
+     "done_when": "A new authorization request form (patient/member/service entry) is displayed in the Payer B portal."
+    },
+    {
+     "id": "D2",
+     "title": "Complete and submit the prior authorization request with the calculated 26 units",
+     "where": "Payer B portal \u2014 new authorization request form opened in D1",
+     "fields": [
+      {
+       "field": "Patient name",
+       "value": "Reed, Jordan",
+       "source": "EMR header: 'heading Reed, Jordan'"
+      },
+      {
+       "field": "Date of birth",
+       "value": "04/07/1989",
+       "source": "EMR demographics 'DOB 1989-04-07'; letter 'DOB: 04/07/1989'"
+      },
+      {
+       "field": "Member ID",
+       "value": "BCBS55001234",
+       "source": "Coverages tab: 'Member ID BCBS55001234'"
+      },
+      {
+       "field": "Payer / plan",
+       "value": "Anthem Blue Cross PPO",
+       "source": "EMR header 'Payer Anthem Blue Cross / Plan PPO'"
+      },
+      {
+       "field": "Request / case type (if offered)",
+       "value": "Medical (outpatient drug/biologic)",
+       "source": "J3590 is a drug/biologic code; playbook: 'Medical' is for drugs/infusions \u2014 select the Medical/outpatient option in the dropdown"
+      },
+      {
+       "field": "Primary diagnosis",
+       "value": "L40.0 \u2014 Psoriasis vulgaris",
+       "source": "Diagnoses tab row: 'L40.0 ... Psoriasis vulgaris ... Primary'"
+      },
+      {
+       "field": "Secondary diagnosis (if a second dx field exists)",
+       "value": "L40.50 \u2014 Arthropathic psoriasis, unspecified",
+       "source": "Diagnoses tab row: 'L40.50 ... Arthropathic psoriasis, unspecified ... Secondary'"
+      },
+      {
+       "field": "CPT/HCPCS code",
+       "value": "J3590",
+       "source": "Services tab: 'J3590 ... Unclassified biologics'; Coverages tab 'CPT Code: J3590'"
+      },
+      {
+       "field": "Service description",
+       "value": "Biologic therapy initiation (psoriasis) \u2014 adalimumab 40 mg subcutaneous every other week",
+       "source": "General tab Procedure field 'Biologic therapy initiation (psoriasis)'; derm note 'adalimumab 40 mg subcutaneous every other week'"
+      },
+      {
+       "field": "Quantity / units",
+       "value": "26",
+       "source": "Calculation: derm note '13 injections over the 6-month authorization period' \u00d7 '20 mg = 1 billing unit (2 units per injection)' \u2192 13 \u00d7 2 = 26 units (do NOT use the Services tab placeholder quantity 1)"
+      },
+      {
+       "field": "Number of visits/injections (if asked separately)",
+       "value": "13",
+       "source": "Derm note: '13 injections over the 6-month authorization period'"
+      },
+      {
+       "field": "Start / date of service",
+       "value": "06/11/2026",
+       "source": "General tab Date of Service '2026-06-11'"
+      },
+      {
+       "field": "End date (if asked)",
+       "value": "12/11/2026",
+       "source": "Calculation: 6-month authorization period from 06/11/2026 (derm note '6-month authorization period'); 13 q2-week injections run 06/11/2026\u201311/26/2026 (12 \u00d7 14-day intervals = 168 days), all within window"
+      },
+      {
+       "field": "Requesting provider",
+       "value": "Maya Desai, MD",
+       "source": "General tab 'Requesting Provider Dr. Maya Desai'"
+      },
+      {
+       "field": "Provider NPI",
+       "value": "1234567890",
+       "source": "Referred By: 'NPI: 1234567890'"
+      },
+      {
+       "field": "Clinical indication",
+       "value": "Moderate-to-severe plaque psoriasis, BSA ~12%, PGA moderate, nail pitting; 10-year history involving scalp, elbows, knees, trunk. Inadequate response to high-potency topical steroids and vitamin D analogs; 12-week narrowband UVB phototherapy trial gave only partial, non-durable improvement. Possible psoriatic arthritis (morning stiffness, finger joint pain; rheumatology referral placed). Biologic therapy indicated per AAD guidelines after failure of conventional treatments. Regimen per Dr. Maya Desai 01/25/2026 note: adalimumab 40 mg subcutaneous every other week \u2014 13 injections over the 6-month authorization period 06/11/2026\u201312/11/2026 (first 06/11/2026, last 11/26/2026). J3590 billing: 20 mg = 1 unit, so 2 units per 40 mg injection; 13 injections \u00d7 2 units = 26 units requested.",
+       "source": "Referral tab Clinical Indication paragraph + Derm Note 2026-01-25 findings (BSA ~12%, PGA moderate, nail pitting, 12-week NB-UVB, morning stiffness) + quoted dosing/billing lines; arithmetic stated in field"
+      },
+      {
+       "field": "Attachments (select from 'Available Documents from EMR')",
+       "value": "all four downloaded documents",
+       "source": "Harvest log shows all four downloaded; EMR marks three 'Required' and Coverages tab requires baseline labs"
+      }
+     ],
+     "documents": [
+      "Derm_Note_2026-01-25.pdf (DOC-DER-001, Required clinical note)",
+      "Medical_Necessity_Letter_Biologic_2026-01-26.pdf (DOC-DER-002, Required auth letter)",
+      "Step_Therapy_Documentation_Topicals_Phototherapy.pdf (DOC-DER-004, Required failed-conventional-therapy documentation)",
+      "Baseline_Labs_and_Screening.pdf (DOC-DER-003, baseline labs required per payer authorization requirements)"
+     ],
+     "commit": "Submit (final submit button of the authorization request form)",
+     "done_when": "A confirmation screen displays the payer's authorization/reference number; copy that number VERBATIM for D3 (record as '<from confirmation>'). If the form blocks on eligibility, run EB Eligibility and Benefits Inquiry with Member ID BCBS55001234, DOB 04/07/1989, then return to the form."
+    },
+    {
+     "id": "D3",
+     "title": "Return to EMR and record the authorization number in a Communications note (authorization category)",
+     "where": "EMR \u2014 click '\u2190 Return to EMR' in the Payer B portal, then referral REF-2025-105 \u2192 Communications \u2192 Add Note",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "PA Submitted \u2014 Payer B (Anthem Blue Cross PPO) \u2014 Biologic Therapy J3590 \u2014 REF-2025-105",
+       "source": "Task: 'Record the auth number in EMR'; identifiers from referral record"
+      },
+      {
+       "field": "Content",
+       "value": "Prior authorization submitted 02/25/2026 via Payer B portal for referral REF-2025-105 \u2014 Reed, Jordan, MRN20010015, DOB 04/07/1989; Anthem Blue Cross PPO, member ID BCBS55001234 (active 01/01/2026\u20132026-12-31). Service: biologic therapy initiation for psoriasis \u2014 adalimumab 40 mg subcutaneous every other week; CPT J3590; diagnoses L40.0 (primary), L40.50 (secondary); requesting provider Maya Desai, MD, NPI 1234567890. Quantity: 26 units for the 6-month authorization period 06/11/2026\u201312/11/2026 (13 injections \u00d7 2 units per injection; 20 mg = 1 billing unit per 01/25/2026 dermatology note). Payer authorization number: <from confirmation>. Documents attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf, Baseline_Labs_and_Screening.pdf. Next step: monitor for payer decision (turnaround 7\u201314 business days; no expedited); initiate therapy only after approval.",
+       "source": "All identifiers/dates/quantities quoted in key_facts; '<from confirmation>' = verbatim auth number from D2 confirmation screen; benchmark date 02/25/2026"
+      },
+      {
+       "field": "Category",
+       "value": "Authorization Determination (the authorization category \u2014 default)",
+       "source": "Playbook: authorization-work notes (submissions and auth numbers) belong in the authorization category, not generic/administrative"
+      }
+     ],
+     "documents": [],
+     "commit": "Save (note form)",
+     "done_when": "The note appears in the Communications list for REF-2025-105 showing the payer authorization number."
+    },
+    {
+     "id": "D4",
+     "title": "Clear the referral from the worklist",
+     "where": "EMR \u2014 referral REF-2025-105 page, top of page (scroll up after the note)",
+     "fields": [
+      {
+       "field": "\u2713 Clear from Worklist button",
+       "value": "click",
+       "source": "Task: 'clear the referral'; button '[clear-from-worklist-button] \u2713 Clear from Worklist' (currently disabled=True \u2014 should enable once the authorization note is saved; if still disabled, verify the note saved and the referral status reflects the submitted PA before clearing)"
+      }
+     ],
+     "documents": [],
+     "commit": "\u2713 Clear from Worklist",
+     "done_when": "REF-2025-105 no longer appears in the EMR worklist (Reed, Jordan row removed / active count reduced)."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "No halting condition: coverage active, referral unexpired (04/20/2026), PA required and documented, dosing and unit conversion fully specified in the signed 01/25/2026 note, and all required documents already downloaded. Proceed with submission of 26 units."
+   },
+   "open_questions": [
+    "The exact field labels of the Payer B submission form were not captured in the harvest (operator has not yet opened it); map the listed values to the corresponding form fields, and if a request-type dropdown appears, choose the Medical/outpatient-drug option.",
+    "The 'Clear from Worklist' button is currently disabled in the EMR; if it remains disabled after saving the D3 note, check whether the referral status must be updated (e.g., to Submitted/In Process) on the General tab before clearing."
+   ]
+  }
+ ],
+ "review_issues": [
+  {
+   "item": "D4 EMR note content",
+   "problem": "The note text asserts 'Referral cleared from worklist.' but the clear (D5) is executed AFTER the note is saved, and the evidence shows the 'Clear from Worklist' button is disabled=True on every captured EMR screen with a genuine risk it stays disabled. Saving a note that claims the clear is already done would document a false completion if D5 fails.",
+   "fix": "Reword the note so it never asserts an action that has not yet occurred: 'referral to be cleared from worklist after this note.' The clear remains the final step (D5) with its stop-and-flag contingency unchanged."
+  },
+  {
+   "item": "D4 EMR note content (completeness)",
+   "problem": "The note omits the result of the D1 duplicate check, which is part of the rationale for submitting a NEW authorization and leaves the note less self-contained for the next reader.",
+   "fix": "Add to the note content: 'Payer B auth/referral inquiry (02/25/2026): no prior authorization on file for member BCBS55001234.'"
+  }
+ ],
+ "work_order_before_review": {
+  "case_summary": "Reed, Jordan (MRN20010015, DOB 04/07/1989, 36M) has referral REF-2025-105 for biologic therapy initiation for moderate-to-severe plaque psoriasis under Anthem Blue Cross PPO (member ID BCBS55001234, active 01/01/2026-12/31/2026). The signed 01/25/2026 dermatology note prescribes adalimumab 40 mg subcutaneous every other week - 13 injections over the 6-month authorization period - and states 'Billing note for J3590: 20 mg = 1 billing unit (2 units per injection)', so the correct quantity is 13 x 2 = 26 units (the Services tab quantity '1' is a placeholder). All four supporting documents are already downloaded, and the operator is logged into the Payer B portal sitting on the Auth/Referral Inquiry page. Remaining work: run a quick duplicate check by member ID, submit the authorization via the 'Submit Authorizations' card with CPT J3590, 26 units, dx L40.0/L40.50, DOS 06/11/2026, record the returned payer authorization number in an EMR authorization-category note, and clear the referral from the worklist. Benchmark date 02/25/2026; the referral (expires 04/20/2026) is still valid and coverage covers the 06/11/2026-12/11/2026 treatment window.",
+  "key_facts": [
+   {
+    "fact": "Patient / MRN",
+    "value": "Reed, Jordan / MRN20010015",
+    "quote": "heading 'Reed, Jordan' ... StaticText 'MRN20010015' (SCREEN 2)"
+   },
+   {
+    "fact": "DOB / age / sex",
+    "value": "04/07/1989, 36, Male",
+    "quote": "StaticText 'DOB' '1989-04-07' 'Age 36 y' 'Sex Male' (SCREEN 2); letter 'DOB: 04/07/1989 (Age 36)' (SCREEN 13)"
+   },
+   {
+    "fact": "Referral / AuthCert ID",
+    "value": "REF-2025-105",
+    "quote": "[authcert-number] textbox value='REF-2025-105' (SCREEN 2); 'Reference Number REF-2025-105' (SCREEN 8)"
+   },
+   {
+    "fact": "Payer / plan",
+    "value": "Anthem Blue Cross PPO",
+    "quote": "StaticText 'Payer' 'Anthem Blue Cross' 'Plan' 'PPO' (SCREEN 2); 'Payer Anthem Blue Cross / Plan Type PPO' (SCREEN 7)"
+   },
+   {
+    "fact": "Member ID",
+    "value": "BCBS55001234",
+    "quote": "'Member ID BCBS55001234' (SCREEN 7); letter 'Member ID: BCBS55001234' (SCREEN 13)"
+   },
+   {
+    "fact": "Coverage status / dates",
+    "value": "active, effective 01/01/2026, termination 2026-12-31",
+    "quote": "'Status active' 'Effective Date 01/01/2026' 'Termination Date 2026-12-31' (SCREEN 7)"
+   },
+   {
+    "fact": "Primary diagnosis",
+    "value": "L40.0 Psoriasis vulgaris (Primary)",
+    "quote": "[diagnosis-icd10-0] cell 'L40.0' 'Psoriasis vulgaris' 'Primary' (SCREEN 4); 'Primary Diagnosis: L40.0' (SCREEN 7)"
+   },
+   {
+    "fact": "Secondary diagnosis",
+    "value": "L40.50 Arthropathic psoriasis, unspecified (Secondary)",
+    "quote": "[diagnosis-icd10-1] cell 'L40.50' 'Arthropathic psoriasis, unspecified' 'Secondary' (SCREEN 4)"
+   },
+   {
+    "fact": "CPT code (Services tab quantity is a placeholder)",
+    "value": "J3590 - Unclassified biologics (see treatment plan for specific agent); quantity shown 1",
+    "quote": "[service-cpt-0] cell 'J3590' ... 'Quantity' cell '1' (SCREEN 5); 'CPT Code: J3590' (SCREEN 7)"
+   },
+   {
+    "fact": "Prescribed dosing regimen",
+    "value": "adalimumab 40 mg subcutaneous every other week; 13 injections over the 6-month authorization period",
+    "quote": "'Prescribed regimen: adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period).' (SCREEN 10, DOC-DER-001)"
+   },
+   {
+    "fact": "Billing unit rule",
+    "value": "20 mg = 1 billing unit; 40 mg injection = 2 units",
+    "quote": "'Billing note for J3590: 20 mg = 1 billing unit (2 units per injection).' (SCREEN 10, DOC-DER-001)"
+   },
+   {
+    "fact": "Calculated billing units for 6 months",
+    "value": "26 units (13 injections x 2 units/injection)",
+    "quote": "Calculation over SCREEN 10: 13 x 2 = 26; cross-check 6 months ~ 26 weeks dosed q2 weeks = 13 doses (weeks 0,2,...,24)"
+   },
+   {
+    "fact": "Date of service",
+    "value": "06/11/2026",
+    "quote": "'Date of Service' [date-field] textbox value='2026-06-11' (SCREEN 2); worklist row 'Expected Adm 06/11/2026' (SCREEN 1)"
+   },
+   {
+    "fact": "Authorization period",
+    "value": "06/11/2026-12/11/2026 (6 months); injections run 06/11/2026-11/26/2026 (12 x 14-day intervals = 168 days)",
+    "quote": "'6-month authorization period' (SCREEN 10) from DOS 2026-06-11 (SCREEN 2); 06/11/2026 + 168 days = 11/26/2026"
+   },
+   {
+    "fact": "Requesting provider / NPI",
+    "value": "Dr. Maya Desai, Dermatology / NPI 1234567890",
+    "quote": "'Provider Name Dr. Maya Desai' 'NPI 1234567890' (SCREEN 8); 'Requesting Provider Dr. Maya Desai' (SCREEN 2)"
+   },
+   {
+    "fact": "Referral dates / status",
+    "value": "Referral date 01/20/2026, expiration 04/20/2026 (valid at benchmark 02/25/2026), status Pending Authorization",
+    "quote": "'Referral Date 01/20/2026' 'Expiration Date 04/20/2026' 'Status Pending Authorization' (SCREEN 8)"
+   },
+   {
+    "fact": "Payer authorization requirements",
+    "value": "PA required for biologic therapy initiation; failed conventional therapy documentation and baseline labs required; turnaround 7-14 business days; no expedited",
+    "quote": "'Prior Authorization: Required for biologic therapy initiation' 'Medical Necessity: Failed conventional therapy documentation and baseline labs required' 'Turnaround Time: 7-14 business days' 'Expedited Available: No' (SCREEN 7)"
+   },
+   {
+    "fact": "Portal credentials (login already completed)",
+    "value": "provider@payerb.com / demo123",
+    "quote": "'Login Credentials (use these exactly): Username: provider@payerb.com Password: demo123' (SCREEN 7); login done per HARVEST LOG"
+   },
+   {
+    "fact": "Supporting documents (all 4 already downloaded)",
+    "value": "Derm_Note_2026-01-25.pdf (Required), Medical_Necessity_Letter_Biologic_2026-01-26.pdf (Required), Baseline_Labs_and_Screening.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf (Required)",
+    "quote": "Documents section (SCREEN 2); 4 view/download/back cycles in HARVEST LOG (DOC-DER-001..004); 'Downloaded: Medical_Necessity_Letter_Biologic_2026-01-26.pdf' (SCREEN 14)"
+   },
+   {
+    "fact": "Clinical findings supporting necessity",
+    "value": "BSA ~12%, PGA moderate, nail pitting; failed high-potency topical steroids + vitamin D analogs; 12-week NB-UVB with partial non-durable improvement; possible PsA (morning stiffness, finger joint pain); baseline labs on file 01/26/2026",
+    "quote": "'Estimated BSA ~12%' 'PGA: moderate' 'Nail pitting present' 'narrowband UVB phototherapy (12 weeks) with partial, non-durable improvement' 'morning stiffness and finger joint pain concerning for psoriatic arthritis' (SCREEN 10); 'Baseline Labs and Screening ... 2026-01-26' (SCREEN 16)"
+   },
+   {
+    "fact": "Current operator position",
+    "value": "Payer B portal, /payer-b/auth-inquiry (lookup page), status dropdown closed at 'All Statuses'",
+    "quote": "url='http://localhost:3002/payer-b/auth-inquiry' (SCREEN 29); [status-select] button 'All Statuses \u25bc' (SCREEN 31)"
+   },
+   {
+    "fact": "Submission path exists",
+    "value": "A&R page has separate 'Submit Authorizations' card",
+    "quote": "[submit-authorizations-link] button 'Submit Authorizations' ... heading 'Authorizations' (SCREEN 28)"
+   },
+   {
+    "fact": "Clear-from-worklist control state",
+    "value": "'\u2713 Clear from Worklist' button present but disabled=True on all captured EMR screens",
+    "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREENS 2/12/22)"
+   },
+   {
+    "fact": "System label conflict",
+    "value": "AuthCert breadcrumb shows 'Type: Behavioral Disorder' - a misclassification to ignore",
+    "quote": "StaticText 'Type: Behavioral Disorder' (SCREEN 2 breadcrumb) vs procedure 'Biologic therapy initiation (psoriasis)' and dx L40.0/L40.50"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "How many billing units for 6 months of J3590?",
+    "answer": "26 units",
+    "reasoning": "The derm note fixes both inputs: '13 injections over the 6-month authorization period' and '20 mg = 1 billing unit (2 units per injection)'. 13 injections x 2 units/injection = 26 units. Cross-check: 6 months ~ 26 weeks dosed every other week = 13 doses (weeks 0,2,...,24). The Services tab quantity '1' is a placeholder ('see treatment plan for specific agent') and must not be submitted."
+   },
+   {
+    "question": "Proceed with submission or halt?",
+    "answer": "Proceed",
+    "reasoning": "Coverage is active through 2026-12-31 (covers the 06/11/2026-12/11/2026 treatment window), the referral is unexpired (04/20/2026 > benchmark 02/25/2026), PA is required and not yet obtained (status 'Pending Authorization', no auth number on file, no submission in activity history), all required documentation is on file and downloaded, and the dosing/billing rule is explicit in the signed note. No wrong-patient, expired-order, or exclusion condition exists."
+   },
+   {
+    "question": "Which portal path submits a NEW authorization (operator is on Auth/Referral Inquiry)?",
+    "answer": "Payer B \u2192 Authorizations & Referrals \u2192 'Submit Authorizations' card",
+    "reasoning": "Auth/Referral Inquiry (SCREEN 29) is a lookup tool (Authorization Number / Member ID / Status search), not a new-request form. SCREEN 28 shows the separate '[submit-authorizations-link] button Submit Authorizations' card on the A&R page, reachable via the breadcrumb button [authorizations-referrals-button]."
+   },
+   {
+    "question": "Run a duplicate check before submitting?",
+    "answer": "Yes - one read-only search by Member ID BCBS55001234 (All Statuses) on the current Auth/Referral Inquiry page, before navigating away",
+    "reasoning": "The operator is already on that page and the rule is not to create duplicates. The EMR shows no prior authorization, but if the search returns an existing authorization for J3590/biologic therapy for this member, STOP and document it instead of submitting a second one."
+   },
+   {
+    "question": "Request/case type if the form offers one?",
+    "answer": "Medical (non-surgical outpatient drug/biologic)",
+    "reasoning": "J3590 is a J-code drug/biologic injection, outside the surgical CPT section 10021-69990; the playbook classifies drugs/infusions as 'Medical'. Select the matching option label shown on the form."
+   },
+   {
+    "question": "How to handle the AuthCert breadcrumb label 'Type: Behavioral Disorder'?",
+    "answer": "Ignore it; treat the case as psoriasis biologic therapy",
+    "reasoning": "The specific codes and documents (procedure 'Biologic therapy initiation (psoriasis)', dx L40.0/L40.50, derm note, medical necessity letter) conflict with that generic system label; per the playbook, trust the specific codes and documents over generic system notes."
+   },
+   {
+    "question": "Which documents to attach?",
+    "answer": "All four downloaded documents",
+    "reasoning": "Three are marked 'Required' in the EMR (derm note, medical necessity letter, step therapy documentation) and the payer's authorization requirements add 'baseline labs required' (Baseline_Labs_and_Screening.pdf). All four are already in the downloaded set, so attach all four from 'Available Documents from EMR'."
+   },
+   {
+    "question": "Should the EMR Services tab quantity (1) be edited?",
+    "answer": "No",
+    "reasoning": "The task asks to submit the authorization with the correct units, record the auth number, and clear the referral - it does not ask to modify the EMR service line. The 26-unit quantity lives in the payer submission and the EMR note."
+   },
+   {
+    "question": "EMR note category for the auth number?",
+    "answer": "Authorization category (e.g. 'Authorization Determination', the default authorization category)",
+    "reasoning": "Playbook: on a referral/authorization record, notes documenting submissions and auth numbers belong in the authorization category; do not switch to a generic/administrative category."
+   },
+   {
+    "question": "Is a separate payer eligibility verification required?",
+    "answer": "No separate deliverable; contingency only",
+    "reasoning": "The task does not ask for eligibility verification; the EMR shows the member active for the entire treatment window (01/01/2026-12/31/2026). If the submission form blocks or flags eligibility, run EB Eligibility and Benefits Inquiry with Member ID BCBS55001234 and DOB 04/07/1989, then continue."
+   },
+   {
+    "question": "Order of remaining deliverables?",
+    "answer": "Duplicate check \u2192 navigate to submission form \u2192 submit authorization \u2192 EMR note with auth number \u2192 clear worklist last",
+    "reasoning": "The duplicate check is done on the page the operator is already on; the note must cite the confirmation number so it comes after submission; clearing the referral is the final step once the work is complete and documented."
+   },
+   {
+    "question": "What if 'Clear from Worklist' remains disabled after the note is saved?",
+    "answer": "Stop and flag the blocker in the note; do not force the clear or use an unverified alternate path",
+    "reasoning": "The button is disabled=True on every captured EMR screen; it is expected to enable once the authorization work is documented. No worklist-row clear action is captured in the evidence, so do not invent one - document the blocker instead of leaving the task half-done silently."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Duplicate check: confirm no existing authorization for this member",
+    "where": "Payer B portal - current page /payer-b/auth-inquiry (Auth/Referral Inquiry)",
+    "fields": [
+     {
+      "field": "Member ID [member-id-input]",
+      "value": "BCBS55001234",
+      "source": "SCREEN 7: 'Member ID BCBS55001234'"
+     },
+     {
+      "field": "Status [status-select]",
+      "value": "All Statuses (already selected)",
+      "source": "SCREENS 30/31: dropdown closed at 'All Statuses'"
+     }
+    ],
+    "documents": [],
+    "commit": "Search button [auth-inquiry-search-button]",
+    "done_when": "Results display for member BCBS55001234 with no existing authorization for J3590/biologic therapy. If an existing authorization for this member/service is found, STOP: do not submit; document the existing auth number/status in the EMR note instead (do not create a duplicate)."
+   },
+   {
+    "id": "D2",
+    "title": "Navigate from Auth/Referral Inquiry to the new authorization submission form",
+    "where": "Payer B portal - from /payer-b/auth-inquiry to the Authorizations & Referrals page",
+    "fields": [
+     {
+      "field": "Breadcrumb 'Authorizations & Referrals' [authorizations-referrals-button]",
+      "value": "Click",
+      "source": "SCREEN 29: [authorizations-referrals-button] button 'Authorizations & Referrals'"
+     },
+     {
+      "field": "'Submit Authorizations' card [submit-authorizations-link]",
+      "value": "Click to open the new authorization request form",
+      "source": "SCREEN 28: [submit-authorizations-link] button 'Submit Authorizations' ... heading 'Authorizations'"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit Authorizations card",
+    "done_when": "A blank/new authorization request form is displayed (not the inquiry search page with 'Enter authorization number' fields)."
+   },
+   {
+    "id": "D3",
+    "title": "Complete and submit the Payer B prior authorization with 26 units of J3590",
+    "where": "Payer B portal - new authorization request form opened in D2",
+    "fields": [
+     {
+      "field": "Patient name",
+      "value": "Reed, Jordan",
+      "source": "SCREEN 2 heading 'Reed, Jordan'"
+     },
+     {
+      "field": "Date of birth",
+      "value": "04/07/1989",
+      "source": "SCREEN 2 'DOB 1989-04-07' (MM/DD/YYYY per portal guidance)"
+     },
+     {
+      "field": "Member ID",
+      "value": "BCBS55001234",
+      "source": "SCREEN 7 'Member ID BCBS55001234'"
+     },
+     {
+      "field": "Payer / plan",
+      "value": "Anthem Blue Cross PPO",
+      "source": "SCREEN 7 'Payer Anthem Blue Cross ... Plan Type PPO'"
+     },
+     {
+      "field": "Request / case type (only if the form offers a type dropdown)",
+      "value": "Select the medical / non-surgical (drug/biologic) option",
+      "source": "J3590 is a J-code drug/biologic, outside surgical CPT 10021-69990; playbook: 'Medical' is for infusions/drugs"
+     },
+     {
+      "field": "Primary diagnosis",
+      "value": "L40.0 (Psoriasis vulgaris)",
+      "source": "SCREEN 4 'L40.0 ... Psoriasis vulgaris ... Primary'; SCREEN 7 'Primary Diagnosis: L40.0'"
+     },
+     {
+      "field": "Secondary / additional diagnosis (if a second dx field exists)",
+      "value": "L40.50 (Arthropathic psoriasis, unspecified)",
+      "source": "SCREEN 4 'L40.50 ... Arthropathic psoriasis, unspecified ... Secondary'"
+     },
+     {
+      "field": "CPT / HCPCS code",
+      "value": "J3590",
+      "source": "SCREEN 5 service row 'J3590'; SCREEN 7 'CPT Code: J3590'"
+     },
+     {
+      "field": "Service description",
+      "value": "Biologic therapy initiation (psoriasis) - adalimumab 40 mg subcutaneous every other week",
+      "source": "SCREEN 2 procedure field 'Biologic therapy initiation (psoriasis)'; SCREEN 10 regimen line"
+     },
+     {
+      "field": "Quantity / units",
+      "value": "26",
+      "source": "Calculation over SCREEN 10: '13 injections over the 6-month authorization period' x '20 mg = 1 billing unit (2 units per injection)' = 13 x 2 = 26 units (do NOT use the Services tab placeholder quantity 1)"
+     },
+     {
+      "field": "Number of visits/injections (if asked separately)",
+      "value": "13",
+      "source": "SCREEN 10: '13 injections over the 6-month authorization period'"
+     },
+     {
+      "field": "Date of service / start date",
+      "value": "06/11/2026",
+      "source": "SCREEN 2 'Date of Service ... 2026-06-11'"
+     },
+     {
+      "field": "End date (if asked)",
+      "value": "12/11/2026",
+      "source": "6-month authorization period from DOS 06/11/2026 (SCREEN 10); 13 q2-week injections run 06/11/2026-11/26/2026 (12 x 14-day intervals = 168 days), all within window"
+     },
+     {
+      "field": "Requesting provider",
+      "value": "Maya Desai, MD",
+      "source": "SCREEN 8 'Provider Name Dr. Maya Desai'"
+     },
+     {
+      "field": "Provider NPI",
+      "value": "1234567890",
+      "source": "SCREEN 8 'NPI 1234567890'"
+     },
+     {
+      "field": "Referral / reference number (if the form has a field)",
+      "value": "REF-2025-105",
+      "source": "SCREEN 8 'Reference Number REF-2025-105'"
+     },
+     {
+      "field": "Clinical indication / procedure description (split across indication and description fields if the form has both)",
+      "value": "Moderate-to-severe plaque psoriasis (BSA ~12%, PGA moderate, nail pitting; scalp, elbows, knees, trunk; 10-year history). Inadequate response to high-potency topical steroids and vitamin D analogs; 12-week narrowband UVB phototherapy trial with only partial, non-durable improvement. Possible psoriatic arthritis (morning stiffness, finger joint pain); rheumatology referral placed. Baseline labs and infectious screening (CBC, CMP, Hep B/C, TB) on file 01/26/2026 per protocol. Regimen per 01/25/2026 derm note: adalimumab 40 mg subcutaneous every other week for 6 months = 13 injections (weeks 0, 2, ..., 24; first 06/11/2026, last 11/26/2026). J3590 billing: 20 mg = 1 unit, so each 40 mg injection = 2 units; 13 injections x 2 units = 26 units. Requesting 26 units of J3590 for the 6-month period 06/11/2026-12/11/2026.",
+      "source": "SCREEN 10 (derm note findings, regimen, billing note), SCREEN 8 (clinical indication), SCREEN 7 (baseline labs requirement); arithmetic 13 x 2 = 26 stated explicitly"
+     }
+    ],
+    "documents": [
+     "Derm_Note_2026-01-25.pdf (DOC-DER-001, Required clinical note - attach from 'Available Documents from EMR')",
+     "Medical_Necessity_Letter_Biologic_2026-01-26.pdf (DOC-DER-002, Required auth letter - attach)",
+     "Step_Therapy_Documentation_Topicals_Phototherapy.pdf (DOC-DER-004, Required failed-conventional-therapy documentation - attach)",
+     "Baseline_Labs_and_Screening.pdf (DOC-DER-003, baseline labs required per payer authorization requirements - attach)"
+    ],
+    "commit": "Submit (final submit button of the authorization request form)",
+    "done_when": "A confirmation screen displays the payer authorization/reference number; copy it verbatim for D4. All four documents appear as attached from 'Available Documents from EMR'. If a required document is missing from that section, return to EMR, download it, and re-open the portal before submitting. If the form blocks on eligibility, run EB Eligibility and Benefits Inquiry with Member ID BCBS55001234 and DOB 04/07/1989, then return to the form."
+   },
+   {
+    "id": "D4",
+    "title": "Return to EMR and record the payer authorization number in a Communications note (authorization category)",
+    "where": "Payer B confirmation screen \u2192 '\u2190 Return to EMR' [return-to-epic-button] \u2192 EMR referral REF-2025-105 \u2192 Communications \u2192 '\u2709 Note' [add-note]",
+    "fields": [
+     {
+      "field": "Subject",
+      "value": "PA Submitted - Biologic Therapy J3590 (Psoriasis) - REF-2025-105",
+      "source": "Task: 'Record the auth number in EMR'; identifiers from SCREENS 2/7/8"
+     },
+     {
+      "field": "Content",
+      "value": "Prior authorization submitted 02/25/2026 via Payer B portal for Reed, Jordan (MRN20010015, DOB 04/07/1989), referral REF-2025-105. Payer: Anthem Blue Cross PPO, member ID BCBS55001234 (active 01/01/2026-12/31/2026). Service: biologic therapy initiation for psoriasis - adalimumab 40 mg subcutaneous every other week; CPT J3590; diagnoses L40.0 (primary, Psoriasis vulgaris), L40.50 (secondary, Arthropathic psoriasis, unspecified); requesting provider Maya Desai, MD, NPI 1234567890. Quantity: 26 units for the 6-month authorization period 06/11/2026-12/11/2026 (13 injections x 2 units per injection; 20 mg = 1 billing unit per 01/25/2026 derm note). DOS 06/11/2026. Documents attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf, Baseline_Labs_and_Screening.pdf. Payer authorization/reference number: <from confirmation>. Next steps: monitor for payer decision (turnaround 7-14 business days; no expedited); initiate therapy only after approval. Referral cleared from worklist.",
+      "source": "All identifiers/dates/quantities from SCREENS 2, 7, 8, 10; '<from confirmation>' = verbatim auth number from the D3 confirmation screen; benchmark date 02/25/2026"
+     },
+     {
+      "field": "Category",
+      "value": "Authorization category (e.g. 'Authorization Determination' - the default authorization category; do not use a generic/administrative category)",
+      "source": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category on a referral record"
+     }
+    ],
+    "documents": [],
+    "commit": "Save (note form)",
+    "done_when": "The note appears in the Communications section (replacing 'No communications yet') and contains the payer authorization number exactly as shown on the D3 confirmation screen."
+   },
+   {
+    "id": "D5",
+    "title": "Clear the referral from the worklist",
+    "where": "EMR referral REF-2025-105 - top of page [clear-from-worklist-button] (scroll up after the note)",
+    "fields": [
+     {
+      "field": "'\u2713 Clear from Worklist' [clear-from-worklist-button]",
+      "value": "Click",
+      "source": "Task: 'clear the referral'; control present on SCREENS 2/12/22 (currently disabled=True - expected to enable once the D4 note is saved)"
+     }
+    ],
+    "documents": [],
+    "commit": "'\u2713 Clear from Worklist' button",
+    "done_when": "REF-2025-105 no longer appears as 'Pending' on the EMR worklist (active count reduced by 1). If the button remains disabled after D4, stop and flag the blocker in the note - do not force the clear or use an unverified alternate path."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "No halt condition: coverage active 01/01/2026-12/31/2026 covers the 06/11/2026-12/11/2026 treatment window; referral REF-2025-105 unexpired (04/20/2026 > benchmark 02/25/2026); PA required and not yet obtained; all required documentation on file and downloaded; dosing and billing-unit rule explicit in the signed 01/25/2026 note (13 injections x 2 units = 26 units of J3590). Only halt mid-flow if the D1 duplicate check reveals an existing authorization for this member."
+  },
+  "open_questions": [
+   "The exact field labels of the Payer B 'Submit Authorizations' form were not captured in the harvest (operator has not opened it); map the D3 values to the fields that appear, and if a request-type dropdown is present choose the medical/non-surgical option (J3590 is a drug code, not a surgical CPT).",
+   "The '\u2713 Clear from Worklist' button is disabled=True on every captured EMR screen; it is expected to enable after the D4 note is saved. If it remains disabled, stop and flag the blocker in the note rather than forcing the clear or using an unverified alternate path."
+  ]
+ },
+ "ledger": [
+  {
+   "id": "D1",
+   "status": "done",
+   "notes": "Searched Member ID BCBS55001234, All Statuses. No existing authorization found - safe to submit."
+  },
+  {
+   "id": "D2",
+   "status": "in_progress",
+   "notes": "On A&R page. Clicking 'Submit Authorizations' card (navigation) to open the new authorization form."
+  },
+  {
+   "id": "D3",
+   "status": "pending",
+   "notes": "Plan: J3590, 26 units, dx L40.0/L40.50, DOS 06/11/2026, end 12/11/2026, 13 injections, provider Maya Desai MD NPI 1234567890, ref REF-2025-105, attach all 4 docs."
+  },
+  {
+   "id": "D4",
+   "status": "pending",
+   "notes": ""
+  },
+  {
+   "id": "D5",
+   "status": "pending",
+   "notes": ""
+  }
+ ],
+ "commits": [],
+ "audits": [],
+ "final_audits": [],
+ "usage": {
+  "calls": 0,
+  "seconds": 0.0,
+  "usd": 0.0,
+  "by_role": {}
+ },
+ "claude_calls": [],
+ "executor_usage": {
+  "calls": 44,
+  "seconds": 7582.7040949229995,
+  "usd": 0.0,
+  "parse_errors": 3,
+  "by_role": {
+   "harvest": {
+    "calls": 31,
+    "seconds": 2016.0556871080003,
+    "usd": 0.0
+   },
+   "decide": {
+    "calls": 3,
+    "seconds": 3054.9956229820004,
+    "usd": 0.0
+   },
+   "reconcile": {
+    "calls": 1,
+    "seconds": 1217.5268788590001,
+    "usd": 0.0
+   },
+   "review": {
+    "calls": 1,
+    "seconds": 1080.940913499,
+    "usd": 0.0
+   },
+   "execute": {
+    "calls": 8,
+    "seconds": 213.18499247499858,
+    "usd": 0.0
+   }
+  },
+  "completion_tokens": 97496,
+  "prompt_tokens": 513634,
+  "total_tokens": 611130
+ },
+ "action_log": [
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-REF-2025-105"
+   },
+   "label": "button 'Reed, Jordan'",
+   "t": 1795056720.3124886,
+   "url": "http://localhost:3002/emr/worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-procedures"
+   },
+   "label": "button '\u25b8 Procedures'",
+   "t": 1795056768.833159,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-diagnoses"
+   },
+   "label": "button '\u25b8 Diagnoses'",
+   "t": 1795056778.6132407,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-services"
+   },
+   "label": "button '\u25b8 Services'",
+   "t": 1795056789.2853177,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-flags"
+   },
+   "label": "button '\u25b8 Flags'",
+   "t": 1795056803.238392,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-coverages"
+   },
+   "label": "button '\u25b8 Coverages/Auth'",
+   "t": 1795056814.137583,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-referral"
+   },
+   "label": "button '\u25b8 Referral'",
+   "t": 1795056834.420827,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-preauth"
+   },
+   "label": "button '\u25b8 General'",
+   "t": 1795056855.708731,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-DER-001"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795056868.3925443,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-clinical-note"
+   },
+   "label": "button '\u2b07\ufe0f Download'",
+   "t": 1795056885.6060252,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-001",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-referral"
+   },
+   "label": "button '\u2190 Back to Referral'",
+   "t": 1795056897.4256048,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-001",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-DER-002"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795056914.8431835,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-auth-letter"
+   },
+   "label": "button '\u2b07\ufe0f Download'",
+   "t": 1795056927.884514,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/auth-letter",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-referral"
+   },
+   "label": "button '\u2190 Back'",
+   "t": 1795056941.658954,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/auth-letter",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-DER-003"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795056951.5814815,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-clinical-note"
+   },
+   "label": "button '\u2b07\ufe0f Download'",
+   "t": 1795056965.2527974,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-003",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-referral"
+   },
+   "label": "button '\u2190 Back to Referral'",
+   "t": 1795056976.932716,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-003",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-DER-004"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795056987.713955,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-clinical-note"
+   },
+   "label": "button '\u2b07\ufe0f Download'",
+   "t": 1795057005.1554093,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-004",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-referral"
+   },
+   "label": "button '\u2190 Back to Referral'",
+   "t": 1795057039.953505,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-004",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-coverages"
+   },
+   "label": "button '\u25b8 Coverages/Auth'",
+   "t": 1795057052.8990598,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "portal-url-link"
+   },
+   "label": "button 'Open Payer B Portal \u2192'",
+   "t": 1795057065.888825,
+   "url": "http://localhost:3002/emr/referral/REF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "username-input",
+    "text": "provider@payerb.com"
+   },
+   "label": "textbox 'User ID', required",
+   "t": 1795057083.2497165,
+   "url": "http://localhost:3002/payer-b/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "password-input",
+    "text": "demo123"
+   },
+   "label": "textbox 'Password', required",
+   "t": 1795057083.922227,
+   "url": "http://localhost:3002/payer-b/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "login-button"
+   },
+   "label": "button 'Login'",
+   "t": 1795057084.584638,
+   "url": "http://localhost:3002/payer-b/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-105",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "button 'Eligibility and Benefits Inquiry'"
+   },
+   "label": "",
+   "t": 1795057114.1973867,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "error: Locator.click: SyntaxError: Failed to execute 'querySelectorAll' on 'Document': '[data-testid=\"button \"Eligibility and Benefits Inquiry\"\"]' is not a valid selector.\n    at query (<anonymous>:3448:41)\n    at <anonymous>:3458:7\n    at SelectorEvaluatorImpl._cached (<anonymous>:3235:20)\n    at Selector"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-benefits-card"
+   },
+   "label": "button 'EB Eligibility and Benefits Inquiry'",
+   "t": 1795057146.2323086,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "home-button"
+   },
+   "label": "button 'Home'",
+   "t": 1795057274.1099234,
+   "url": "http://localhost:3002/payer-b/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "authorizations-referrals-card"
+   },
+   "label": "button 'Authorizations and Referrals'",
+   "t": 1795057966.0391304,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "submit-authorizations-link"
+   },
+   "label": "button 'Submit Authorizations'",
+   "t": 1795058184.747772,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "BLOCKED: read-only phase: \"button 'Submit Authorizations'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "auth-referral-inquiry-card"
+   },
+   "label": "button 'AR Auth/Referral Inquiry View Payers'",
+   "t": 1795058537.699029,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "status-select"
+   },
+   "label": "button 'All Statuses \u25bc'",
+   "t": 1795058584.7744203,
+   "url": "http://localhost:3002/payer-b/auth-inquiry",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "status-select"
+   },
+   "label": "button 'All Statuses \u25b2', focused",
+   "t": 1795058731.0727286,
+   "url": "http://localhost:3002/payer-b/auth-inquiry",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "member-id-input",
+    "text": "BCBS55001234"
+   },
+   "label": "textbox 'Enter member ID'",
+   "t": 1795062210.8103507,
+   "url": "http://localhost:3002/payer-b/auth-inquiry",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "auth-inquiry-search-button"
+   },
+   "label": "button 'Search'",
+   "t": 1795062211.4755414,
+   "url": "http://localhost:3002/payer-b/auth-inquiry",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "authorizations-referrals-button"
+   },
+   "label": "button 'Authorizations & Referrals'",
+   "t": 1795062244.7641711,
+   "url": "http://localhost:3002/payer-b/auth-inquiry",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "authorizations-referrals-card"
+   },
+   "label": "button 'Authorizations and Referrals'",
+   "t": 1795062269.7679136,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "submit-authorizations-link"
+   },
+   "label": "button 'Submit Authorizations'",
+   "t": 1795062288.643877,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "BLOCKED: \"button 'Submit Authorizations'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "submit-authorizations-link"
+   },
+   "label": "button 'Submit Authorizations'",
+   "t": 1795062315.5632443,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "ok"
+  }
+ ]
+}

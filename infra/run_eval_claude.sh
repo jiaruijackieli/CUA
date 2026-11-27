@@ -4,7 +4,7 @@
 #   TASKS=id1,id2 ./run_eval_claude.sh                     # just these task ids
 #   META=test_nogdrive NUM_ENVS=20 ./run_eval_claude.sh    # 361 tasks (official, no Google Drive)
 #   CLOSURE=1 ./run_eval_claude.sh                         # Constraint Closure agent (= POLICY=closurefirst)
-#   POLICY=end ./run_eval_claude.sh                        # baseline: none|end|periodic|after_change|llm|closure_detect|closurefirst|optimal
+#   POLICY=none ./run_eval_claude.sh                       # plain AnthropicAgent (POLICY: none|closurefirst)
 #   POLICY=closurefirst EXTRA="--no_closure_reopen" ./run_eval_claude.sh   # ablation
 set -euo pipefail
 META=${META:-test_small}

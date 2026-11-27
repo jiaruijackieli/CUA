@@ -1,0 +1,1882 @@
+<!doctype html><html><head><meta charset="utf-8"><title>denial-medium-9</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>denial-medium-9</h1><div class='meta'>score <b>100.0%</b> · solved · 31 steps · verified · 12 min · 38 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>For denial DEN-023 (Wright, Helen), review the CO-50 DME medical necessity denial from Valley Health Plan in EMR. Download the clinical indication documents from the Documents section to support the appeal. Note that Valley Health Plan requires appeals to be submitted via fax. Navigate to the fax portal, look up the Valley Health Plan fax number in the phonebook, compose a fax with DME appeal documentation for the oxygen concentrator (CPT E1390, diagnoses G20/R26.81), attach the downloaded clinical documents to the fax, send the fax, obtain the fax confirmation number, return to EMR, and document the fax confirmation in a triage note.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR DENIALS:
+- You START on the Denials Workqueue (/emr/denied). Do NOT click &quot;PB Workqueues&quot; — you are already on
+  the correct page. The denial list is already visible.
+- To open a denial: click the patient NAME (purple/underlined text in the row), OR double-click the row.
+  Single-clicking the row body only highlights/selects it — the URL will not change.
+
+Denial workflow — MANDATORY ORDER:
+1. Review the denial reason, claim header (payer, amounts, deadline), and line items.
+2. [EVALUATED] Click the &quot;Remittance Image&quot; tab → review the EOB and capture all CARC/RARC codes and
+   payer remarks. This tab is directly scored. You MUST click it even if you already see denial codes
+   elsewhere — the system records navigation, not just your final answer.
+3. Click patient inquiry/history links if present to gather additional evidence.
+4. Click the Retest tab → scroll to the Documents section → download all required supporting documents
+   (click &quot;View →&quot; on each doc row, then Download on the viewer page).
+5. Click &quot;Start Appeal&quot; to open the payer portal.
+
+After returning from the payer portal:
+- Add Follow-up Task (if required): click &quot;Add Follow-up Task&quot;, enter a date (MM/DD/YYYY), select a
+  reason from the dropdown, click Schedule Follow-up.
+- Select Triage Disposition: click the dropdown to open it, then click the desired option.
+- Type a triage note with key findings and rationale.
+- CRITICAL: Once you start filling in the triage form, do NOT click any other tab — clicking a tab
+  clears the note field. Type your note and click Submit Disposition immediately.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Denial DEN-023 (claim CLM-2025-00023, ICN/TRN VHP-2025-53014) is for Wright, Helen (MRN56789542, DOB 1945-03-18), a Valley Health Plan Dual Eligible member (Member ID VHP890123456). The claim was denied 2025-12-18 with CARC CO-50 &#x27;DME not medically necessary&#x27; and RARC N657/N386. N386 says the decision was LCD-based and is appealed by submitting clinical records. The denied line is E1390 (oxygen concentrator, single delivery port), DOS 2025-09-22, qty 1, POS 12, dx G20 (primary) and R26.81, provider Dr. William Scott (NPI 1234567890); billed $4,620.00, paid $0.00, remaining $4,200.00. The appeal deadline is 2026-03-18, 21 days after the 2026-02-25 benchmark date, so the window is open, and Notes History says &#x27;Government appeal - fax submission required via DME portal&#x27;. The only supporting document, &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (DOC-023-CN), was already downloaded during harvest. Remaining work: open the fax portal, look up Valley Health Plan in the phonebook, send the appeal fax with the document attached, capture the confirmation number, then return to the EMR and submit disposition &#x27;Appeal Filed&#x27; with a triage note recording the fax confirmation.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Denial ID / claim (invoice)&quot;,
+   &quot;value&quot;: &quot;DEN-023 / CLM-2025-00023&quot;,
+   &quot;quote&quot;: &quot;DEN-023 | CLM-2025-00023&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Patient&quot;,
+   &quot;value&quot;: &quot;Wright, Helen; MRN56789542; DOB 1945-03-18 (03/18/1945)&quot;,
+   &quot;quote&quot;: &quot;Patient: Wright, Helen | DOB: 03/18/1945 | MRN: MRN56789542&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID&quot;,
+   &quot;value&quot;: &quot;VHP890123456&quot;,
+   &quot;quote&quot;: &quot;MEMBER ID: VHP890123456&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan&quot;,
+   &quot;value&quot;: &quot;Valley Health Plan / Dual Eligible&quot;,
+   &quot;quote&quot;: &quot;CLM-2025-00023 Valley Health Plan ... Plan: Dual Eligible&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;ICN / TRN&quot;,
+   &quot;value&quot;: &quot;VHP-2025-53014&quot;,
+   &quot;quote&quot;: &quot;ICN: VHP-2025-53014 ... TRN: VHP-2025-53014&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;EOB date / check-EFT number&quot;,
+   &quot;value&quot;: &quot;2025-12-19 / CHK-7703014&quot;,
+   &quot;quote&quot;: &quot;DATE: 2025-12-19 CHECK/EFT #: CHK-7703014&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;CARC&quot;,
+   &quot;value&quot;: &quot;CO-50 \u2013 DME not medically necessary&quot;,
+   &quot;quote&quot;: &quot;CO-50 - DME not medically necessary.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;RARC N657&quot;,
+   &quot;value&quot;: &quot;N657&quot;,
+   &quot;quote&quot;: &quot;N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;RARC N386 (appeal instruction)&quot;,
+   &quot;value&quot;: &quot;N386 \u2013 LCD-based decision; appeal with clinical records&quot;,
+   &quot;quote&quot;: &quot;N386 - This decision was based on a Local Coverage Determination (LCD). To appeal, submit clinical records demonstrating medical necessity per applicable LCD criteria.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Denial date / appeal deadline&quot;,
+   &quot;value&quot;: &quot;2025-12-18 / 2026-03-18 (21 days remaining as of 2026-02-25)&quot;,
+   &quot;quote&quot;: &quot;Denial: CO-50 \u00b7 2025-12-18 | Deadline: 2026-03-18 ... [2026-02-25] [System] Appeal deadline reminder \u2013 21 days remaining&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service line&quot;,
+   &quot;value&quot;: &quot;Ln 1, E1390, DOS 2025-09-22, Quantity 1, POS 12&quot;,
+   &quot;quote&quot;: &quot;Ln: 1 D E1390 CPT 2025-09-22 Quantity: 1 ... POS: 12&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Equipment description&quot;,
+   &quot;value&quot;: &quot;E1390 \u2014 Oxygen concentrator, single delivery port&quot;,
+   &quot;quote&quot;: &quot;EQUIPMENT REQUESTED: CPT E1390 \u2014 Oxygen concentrator, single delivery port&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Diagnoses&quot;,
+   &quot;value&quot;: &quot;G20 Parkinson&#x27;s disease (Primary); R26.81 Unsteadiness on feet&quot;,
+   &quot;quote&quot;: &quot;G20 Parkinson&#x27;s disease Primary R26.81 Unsteadiness on feet&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Amounts&quot;,
+   &quot;value&quot;: &quot;Billed $4,620.00; Paid $0.00; Adj $420.00; Remaining $4,200.00&quot;,
+   &quot;quote&quot;: &quot;Billed: $4,620.00 Paid: $0.00 Adj: $420.00 Remaining $4,200.00&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Provider / NPI / address&quot;,
+   &quot;value&quot;: &quot;Dr. William Scott, DME Services, NPI 1234567890, 500 Medical Center Dr, Bayshore, CA 94000&quot;,
+   &quot;quote&quot;: &quot;DME SERVICES DR. WILLIAM SCOTT 500 MEDICAL CENTER DR BAYSHORE, CA 94000 NPI: 1234567890&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Fax submission requirement&quot;,
+   &quot;value&quot;: &quot;Appeal must be submitted by fax&quot;,
+   &quot;quote&quot;: &quot;Government appeal - fax submission required via DME portal&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer fax on EOB (cross-check only; phonebook number governs)&quot;,
+   &quot;value&quot;: &quot;(800) 555-0198&quot;,
+   &quot;quote&quot;: &quot;PHONE: (800) 555-0199 \u2022 FAX: (800) 555-0198&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Supporting document (already downloaded in harvest)&quot;,
+   &quot;value&quot;: &quot;DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN), CLINICAL NOTE, 2025-09-22&quot;,
+   &quot;quote&quot;: &quot;DME Clinical Justification - Oxygen E1390.pdf 2025-09-22 \u2022 CLINICAL NOTE [view-doc-DOC-023-CN]&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clinical justification content&quot;,
+   &quot;value&quot;: &quot;G20 with R26.81; O2 medically necessary per documented SpO2 criteria and to support mobility/ADLs; face-to-face 09/22/2025; e-signed Dr. William Scott, MD 09/22/2025&quot;,
+   &quot;quote&quot;: &quot;Oxygen concentrator is medically necessary for supplemental O2 per documented SpO2 criteria and to support mobility and activities of daily living. Face-to-face evaluation completed 09/22/2025. Electronically signed: Dr. William Scott, MD Date: 09/22/2025&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Claim history&quot;,
+   &quot;value&quot;: &quot;Original 2025-09-25, $5040.00, Denied, Trizetto ACK-900242, response 2025-12-18&quot;,
+   &quot;quote&quot;: &quot;2025-09-25 Original CLM-2025-00023 $5040.00 Denied Trizetto ACK-900242 2025-12-18&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Transaction history&quot;,
+   &quot;value&quot;: &quot;Adjustment 2025-12-18 by BROWN_L, $-4,200.00&quot;,
+   &quot;quote&quot;: &quot;adjustment 2025-12-18 by BROWN_L $-4,200.00&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Workqueue / assignment&quot;,
+   &quot;value&quot;: &quot;PB Denials - Medical Necessity; Assigned BROWN_L; Priority HIGH&quot;,
+   &quot;quote&quot;: &quot;Assigned: BROWN_L | WQ: PB Denials - Medical Necessity | Priority: HIGH&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Disposition options available&quot;,
+   &quot;value&quot;: &quot;Appeal Filed, Route to Clinical Appeals, Peer-to-Peer Review, Corrected Claim - Resubmit, Route to Coding Review, Reroute to Correct Entity, Write Off, Escalate to Supervisor, Route to Prior Auth Team, Transfer to Patient, No Action Needed - Clear&quot;,
+   &quot;quote&quot;: &quot;[disposition-option-appeal-filed] button &#x27;Appeal Filed&#x27;&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Proceed with the appeal, or halt?&quot;,
+   &quot;answer&quot;: &quot;Proceed. Fax a first-level medical-necessity appeal to Valley Health Plan.&quot;,
+   &quot;reasoning&quot;: &quot;CO-50 is a medical-necessity denial, and the payer&#x27;s N386 remark says to appeal with clinical records. The window is open: deadline 2026-03-18, 21 days after 2026-02-25. The justification belongs to this patient (Wright, Helen, MRN56789542, DOB 03/18/1945), matches the claim (E1390, G20/R26.81, DOS 09/22/2025) and is signed by the ordering/billing physician. Nothing is wrong-patient, expired or unsigned.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which submission channel and fax number?&quot;,
+   &quot;answer&quot;: &quot;Use the fax portal. Send to the Valley Health Plan entry in the fax-portal phonebook.&quot;,
+   &quot;reasoning&quot;: &quot;The task and Notes History (&#x27;fax submission required via DME portal&#x27;) both require fax, and the task says to use the phonebook. The EOB fax (800) 555-0198 belongs to the Claims Processing Center and is only a cross-check. If the phonebook number is different, use the phonebook number and record it in the note.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which documents to attach?&quot;,
+   &quot;answer&quot;: &quot;Only &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (DOC-023-CN). It is already downloaded, so do not download it again.&quot;,
+   &quot;reasoning&quot;: &quot;It is the only document in the denial&#x27;s Documents section. The harvest log shows view-doc-DOC-023-CN and then download-doc-DOC-023-CN, so it should appear under &#x27;Available Documents from EMR&#x27; in the fax portal.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which codes and quantity go on the appeal?&quot;,
+   &quot;answer&quot;: &quot;E1390 qty 1; diagnoses G20 (primary) and R26.81.&quot;,
+   &quot;reasoning&quot;: &quot;These match the claim line, the Diagnosis Codes section and the task (&#x27;CPT E1390, diagnoses G20/R26.81&#x27;). The record labels E1390 &#x27;CPT&#x27; (it is really a HCPCS Level II code), so write it exactly as E1390.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which triage disposition?&quot;,
+   &quot;answer&quot;: &quot;Appeal Filed&quot;,
+   &quot;reasoning&quot;: &quot;In this task we file the appeal ourselves by fax, so &#x27;Appeal Filed&#x27; is the most specific option. &#x27;Route to Clinical Appeals&#x27; or &#x27;Peer-to-Peer Review&#x27; would hand off work the task tells us to complete.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Add a follow-up task or click Clear from Workqueue?&quot;,
+   &quot;answer&quot;: &quot;Neither. Write the follow-up plan (status check 2026-03-27) into the triage note only.&quot;,
+   &quot;reasoning&quot;: &quot;The task asks only for the fax and a triage note, and the follow-up reason dropdown options were never captured. Clearing the item would remove an open appeal from the queue. 2026-02-25 + 30 days = 2026-03-27 (3 days to Feb 28, then 27 into March).&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How should the remaining steps be grouped?&quot;,
+   &quot;answer&quot;: &quot;Three deliverables: (D1) open fax portal + phonebook lookup, (D2) compose/send + capture confirmation, (D3) return to EMR + disposition/triage note.&quot;,
+   &quot;reasoning&quot;: &quot;The task names the phonebook lookup explicitly and it has not been done yet, so it gets its own deliverable. Returning to the EMR is only navigation, so it is part of D3, where the confirmation is documented.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Open the fax portal and look up the Valley Health Plan fax number in the phonebook&quot;,
+   &quot;where&quot;: &quot;EMR denial page http://localhost:3002/emr/denied/DEN-023 \u2192 &#x27;Start Appeal&#x27; [start-appeal-button] (this payer requires fax, so it should open the fax/DME portal) \u2192 fax portal Phonebook&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Start Appeal [start-appeal-button]&quot;,
+     &quot;value&quot;: &quot;click&quot;,
+     &quot;source&quot;: &quot;Guidance: &#x27;Click \&quot;Start Appeal\&quot; to open the payer portal&#x27;; Notes History: &#x27;Government appeal - fax submission required via DME portal&#x27;. If it opens a payer web appeal form instead, do NOT submit that form; use the fax portal link.&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Phonebook search / lookup&quot;,
+     &quot;value&quot;: &quot;Valley Health Plan&quot;,
+     &quot;source&quot;: &quot;Task: &#x27;look up the Valley Health Plan fax number in the phonebook&#x27;; payer on claim: &#x27;CLM-2025-00023 Valley Health Plan&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Phonebook entry to select&quot;,
+     &quot;value&quot;: &quot;Valley Health Plan (if there are several entries, choose the Appeals / DME Appeals one)&quot;,
+     &quot;source&quot;: &quot;Payer on claim / EOB: &#x27;VALLEY HEALTH PLAN&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Fax number (write down for D2/D3)&quot;,
+     &quot;value&quot;: &quot;&lt;from phonebook \u2013 Valley Health Plan&gt;&quot;,
+     &quot;source&quot;: &quot;Phonebook entry. Cross-check against the EOB &#x27;FAX: (800) 555-0198&#x27;. If they differ, the phonebook number governs.&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Select the Valley Health Plan phonebook entry so it fills the recipient on a new fax (or open Compose with that recipient)&quot;,
+   &quot;done_when&quot;: &quot;The new fax shows recipient Valley Health Plan with the phonebook fax number filled in, and that number is written down.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Compose and send the DME appeal fax with the clinical justification attached, and capture the confirmation number&quot;,
+   &quot;where&quot;: &quot;Fax portal \u2192 Compose / New Fax screen&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;To / Recipient Name&quot;,
+     &quot;value&quot;: &quot;Valley Health Plan&quot;,
+     &quot;source&quot;: &quot;D1 phonebook entry&quot;
+    },
+    {
+     &quot;field&quot;: &quot;To / Recipient Fax Number&quot;,
+     &quot;value&quot;: &quot;&lt;from phonebook \u2013 Valley Health Plan&gt;&quot;,
+     &quot;source&quot;: &quot;D1 phonebook lookup&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Patient Name / DOB / Member ID / Claim # (only if the form has these fields)&quot;,
+     &quot;value&quot;: &quot;Wright, Helen / 03/18/1945 / VHP890123456 / CLM-2025-00023&quot;,
+     &quot;source&quot;: &quot;EOB: &#x27;PATIENT: WRIGHT, HELEN DOB: 1945-03-18 MEMBER ID: VHP890123456 CLAIM #: CLM-2025-00023&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Subject / RE&quot;,
+     &quot;value&quot;: &quot;DME Appeal - CO-50 Medical Necessity - Wright, Helen - Claim CLM-2025-00023 - E1390 Oxygen Concentrator&quot;,
+     &quot;source&quot;: &quot;Denial &#x27;CO-50&#x27;, claim &#x27;CLM-2025-00023&#x27;, line &#x27;E1390&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Message / Cover Note&quot;,
+     &quot;value&quot;: &quot;FIRST-LEVEL APPEAL - REQUEST FOR RECONSIDERATION OF CO-50 DME MEDICAL NECESSITY DENIAL\nTo: Valley Health Plan - Appeals\nPatient: Helen Wright | DOB: 03/18/1945 | Member ID: VHP890123456 | MRN: MRN56789542 | Plan: Dual Eligible\nClaim #: CLM-2025-00023 | ICN: VHP-2025-53014 | Denial ID: DEN-023 | Denied: 12/18/2025 | EOB: 12/19/2025, CHK-7703014\nDOS: 09/22/2025 | Line 1: CPT E1390 - Oxygen concentrator, single delivery port | Qty: 1 | POS 12 (home)\nDiagnoses: G20 Parkinson&#x27;s disease (primary); R26.81 Unsteadiness on feet\nOrdering physician: Dr. William Scott, MD, DME Services, NPI 1234567890, 500 Medical Center Dr, Bayshore, CA 94000\nBilled: $4,620.00 | Paid: $0.00 | Balance under appeal: $4,200.00\nDenial: CARC CO-50 (DME not medically necessary); RARC N657, N386 (LCD-based decision - submit clinical records demonstrating medical necessity per LCD criteria).\nBasis for appeal: Remark N386 asks for clinical records, and they are enclosed. Dr. William Scott&#x27;s DME Clinical Justification (electronically signed 09/22/2025) documents a face-to-face evaluation on 09/22/2025 and Parkinson&#x27;s disease (G20) with documented unsteadiness on feet (R26.81). It states the oxygen concentrator is medically necessary for supplemental O2 per documented SpO2 criteria and to support mobility and activities of daily living. We request that the CO-50 denial be overturned and line 1 (E1390, qty 1, DOS 09/22/2025) be reprocessed for payment.\nEnclosure: DME Clinical Justification - Oxygen E1390.pdf\nSubmitted 02/25/2026, within the appeal deadline of 03/18/2026.&quot;,
+     &quot;source&quot;: &quot;Denial header, EOB (CARC/RARC, member ID, ICN, check), line item, Diagnosis Codes section, and DOC-023-CN text: &#x27;Oxygen concentrator is medically necessary for supplemental O2 per documented SpO2 criteria and to support mobility and activities of daily living. Face-to-face evaluation completed 09/22/2025.&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Attachments \u2013 Available Documents from EMR (select; do NOT use &#x27;Choose Files&#x27;)&quot;,
+     &quot;value&quot;: &quot;DME Clinical Justification - Oxygen E1390.pdf&quot;,
+     &quot;source&quot;: &quot;Harvest log: &#x27;Download&#x27; [download-doc-DOC-023-CN]&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Fax Confirmation Number (copy exactly)&quot;,
+     &quot;value&quot;: &quot;&lt;from confirmation&gt;&quot;,
+     &quot;source&quot;: &quot;Fax portal confirmation after Send&quot;
+    }
+   ],
+   &quot;documents&quot;: [
+    &quot;DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) \u2014 already downloaded; select it under &#x27;Available Documents from EMR&#x27;&quot;
+   ],
+   &quot;commit&quot;: &quot;Send Fax (the portal&#x27;s send button)&quot;,
+   &quot;done_when&quot;: &quot;The fax portal shows the fax as sent/successful to Valley Health Plan with 1 attachment (DME Clinical Justification - Oxygen E1390.pdf) and a fax confirmation number. That number and the recipient fax number are written down exactly.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;title&quot;: &quot;Return to the EMR and submit the &#x27;Appeal Filed&#x27; disposition with a triage note recording the fax confirmation&quot;,
+   &quot;where&quot;: &quot;Fax portal &#x27;Return to EMR&#x27; \u2192 http://localhost:3002/emr/denied/DEN-023 \u2192 Triage Disposition / Triage Note panel. If the EMR lands on the worklist, open the denial with &#x27;Wright, Helen&#x27; [patient-link-DEN-023]. Once you start this form, do NOT click any tab.&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Triage Disposition [disposition-select]&quot;,
+     &quot;value&quot;: &quot;Appeal Filed&quot;,
+     &quot;source&quot;: &quot;Captured option [disposition-option-appeal-filed] &#x27;Appeal Filed&#x27;: click [disposition-select], then click [disposition-option-appeal-filed]&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Triage Note [triage-note-input]&quot;,
+     &quot;value&quot;: &quot;DEN-023 / Claim CLM-2025-00023 (ICN VHP-2025-53014) - Wright, Helen, MRN56789542, DOB 1945-03-18. Valley Health Plan, Dual Eligible, Member ID VHP890123456. Denial 2025-12-18: CARC CO-50 DME not medically necessary; RARC N657, N386 (LCD-based decision; appeal with clinical records showing LCD medical necessity). Line 1: E1390 oxygen concentrator, single delivery port, qty 1, DOS 2025-09-22, POS 12, Dr. William Scott NPI 1234567890. Dx G20 Parkinson&#x27;s disease (primary), R26.81 unsteadiness on feet. Billed $4,620.00, paid $0.00, adj $420.00, balance $4,200.00. Appeal deadline 2026-03-18; 21 days left as of 2026-02-25, so the window is open. Medical necessity denial, so appeal with clinical records. ACTION: Valley Health Plan requires appeals by fax. On 2026-02-25 a first-level appeal was faxed to Valley Health Plan at fax &lt;from phonebook - Valley Health Plan&gt; (from the fax portal phonebook). The fax included a cover letter and the attached DME Clinical Justification - Oxygen E1390.pdf (Dr. William Scott MD, e-signed 09/22/2025: G20/R26.81, O2 per documented SpO2 criteria, face-to-face eval 09/22/2025). FAX CONFIRMATION #: &lt;from confirmation&gt;. Disposition: Appeal Filed. NEXT: check appeal status with Valley Health Plan on 2026-03-27 (30 days). If the denial is upheld, get qualifying SpO2/oximetry values (the justification cites SpO2 criteria but gives no values) and route to Clinical Appeals / peer-to-peer or a second-level appeal.&quot;,
+     &quot;source&quot;: &quot;Denial header, EOB, line item, diagnoses, deadline/system note, DOC-023-CN, plus the D1 phonebook number and the D2 fax confirmation number. 2026-02-25 + 30 days = 2026-03-27.&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Submit Disposition [submit-disposition-button]&quot;,
+     &quot;value&quot;: &quot;click&quot;,
+     &quot;source&quot;: &quot;Guidance: &#x27;Type your note and click Submit Disposition immediately&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Submit Disposition&quot;,
+   &quot;done_when&quot;: &quot;The disposition is saved as &#x27;Appeal Filed&#x27; and the triage note containing the fax confirmation number appears in Notes History for DEN-023. &#x27;Clear from Workqueue&#x27; and &#x27;Add Follow-up Task&#x27; are not clicked.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;Nothing blocks this. It is a CO-50/N386 medical-necessity denial, appealable with clinical records. The window is open (deadline 2026-03-18, 21 days left as of 2026-02-25). The supporting justification is for the correct patient and DOS, matches the claim codes, is signed by the ordering physician, and is already downloaded. Fax submission matches the payer requirement.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The Valley Health Plan fax number in the fax-portal phonebook has not been captured yet. Use the phonebook entry (the Appeals/DME Appeals entry if there are several). If it differs from the EOB Claims Processing Center fax (800) 555-0198, use the phonebook number and record it in the note.&quot;,
+  &quot;The exact route into the fax portal was not captured, and the Actions menu showed no fax option. &#x27;Start Appeal&#x27; is the expected route. If it opens a payer web form, do not submit it; go to the fax portal instead. Map the D2 values onto whatever field labels the fax portal shows.&quot;,
+  &quot;Clinical weakness: the justification says &#x27;per documented SpO2 criteria&#x27; but gives no SpO2 or PaO2 values, and G20/R26.81 are not typical oxygen-qualifying diagnoses under the oxygen LCD. The appeal may be upheld without qualifying oximetry results; get them for any second-level appeal or peer-to-peer.&quot;,
+  &quot;The amounts in the record don&#x27;t agree: claim history original $5040.00 vs billed $4,620.00; EOB TOTAL ALLOWED $420.00 vs line allowed $3,360.00; a $-4,200.00 adjustment posted 2025-12-18 by BROWN_L while the balance due still shows $4,200.00; Undistributed $-420.00. N657 (fee schedule) is also an odd pairing with CO-50. None of this blocks the appeal, but billing should reconcile it, and the adjustment may need to be reversed if the appeal is paid.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/denied</span></h2><div class="cols"><div class="say"><p class="obs">Denials workqueue shows DEN-023 Wright, Helen, CO-50 &#x27;DME not medically necessary.&#x27; $4,200.00, CLM-2025-00023, batch date 2025-12-18.</p><details><summary>still to read</summary><ul><li>DEN-023 denial record</li><li>Remittance Image tab</li><li>Retest/Documents</li><li>documents download</li><li>triage disposition dropdown</li><li>fax portal phonebook</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Denials workqueue shows DEN-023 Wright, Helen, CO-50 &#x27;DME not medically necessary.&#x27; $4,200.00, CLM-2025-00023, batch date 2025-12-18.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DEN-023 denial record&quot;,
+  &quot;Remittance Image tab&quot;,
+  &quot;Retest/Documents&quot;,
+  &quot;documents download&quot;,
+  &quot;triage disposition dropdown&quot;,
+  &quot;fax portal phonebook&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-DEN-023&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-DEN-023]</code> button &#x27;Wright, Helen&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">Denial DEN-023 Retest tab: CO-50 with remarks N657/N386, Valley Health Plan, ICN VHP-2025-53014, E1390 DOS 2025-09-22, dx G20/R26.81, deadline 2026-03-18. One document: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). Note: government appeal - fax submission required.</p><details><summary>still to read</summary><ul><li>Remittance Image tab</li><li>Payment Posting tab</li><li>Disposition dropdown options</li><li>Document DOC-023-CN view/download</li><li>Fax portal phonebook</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Denial DEN-023 Retest tab: CO-50 with remarks N657/N386, Valley Health Plan, ICN VHP-2025-53014, E1390 DOS 2025-09-22, dx G20/R26.81, deadline 2026-03-18. One document: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). Note: government appeal - fax submission required.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Remittance Image tab&quot;,
+  &quot;Payment Posting tab&quot;,
+  &quot;Disposition dropdown options&quot;,
+  &quot;Document DOC-023-CN view/download&quot;,
+  &quot;Fax portal phonebook&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-remittance_image&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-remittance_image]</code> button &#x27;Remittance Image&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">Remittance Image EOB: Valley Health Plan, E1390 DOS 2025-09-22, billed $4,620, CARC CO-50, RARC N657/N386 (LCD-based; submit clinical records). Payer fax (800) 555-0198, Member ID VHP890123456, plan Dual Eligible.</p><details><summary>still to read</summary><ul><li>Payment Posting tab</li><li>Disposition dropdown options</li><li>DME Clinical Justification document view/download</li><li>Fax portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Remittance Image EOB: Valley Health Plan, E1390 DOS 2025-09-22, billed $4,620, CARC CO-50, RARC N657/N386 (LCD-based; submit clinical records). Payer fax (800) 555-0198, Member ID VHP890123456, plan Dual Eligible.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payment Posting tab&quot;,
+  &quot;Disposition dropdown options&quot;,
+  &quot;DME Clinical Justification document view/download&quot;,
+  &quot;Fax portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-payment_posting&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▼&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▼&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[tab-payment_posting]</code> button &#x27;Payment Posting&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">Payment Posting tab: E1390 billed $4,620, allowed $3,360, paid $0, adjust $420 CO-50; transaction history adjustment -$4,200 on 2025-12-18 by BROWN_L.</p><details><summary>still to read</summary><ul><li>Retest tab Documents: View/Download DME Clinical Justification - Oxygen E1390.pdf</li><li>Fax portal phonebook (Valley Health Plan)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payment Posting tab: E1390 billed $4,620, allowed $3,360, paid $0, adjust $420 CO-50; transaction history adjustment -$4,200 on 2025-12-18 by BROWN_L.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Retest tab Documents: View/Download DME Clinical Justification - Oxygen E1390.pdf&quot;,
+  &quot;Fax portal phonebook (Valley Health Plan)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-retest&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-retest]</code> button &#x27;Retest&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">Back on Retest tab of DEN-023. Documents section lists one document: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). Notes say a government appeal must be sent by fax.</p><details><summary>still to read</summary><ul><li>View + download DOC-023-CN</li><li>Fax portal phonebook / compose form</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on Retest tab of DEN-023. Documents section lists one document: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). Notes say a government appeal must be sent by fax.&quot;,
+ &quot;remaining&quot;: [
+  &quot;View + download DOC-023-CN&quot;,
+  &quot;Fax portal phonebook / compose form&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-023-CN&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-023-CN]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/denied/DEN-023/document?doc_id=DOC-023-CN</span></h2><div class="cols"><div class="say"><p class="obs">Document viewer shows DME Clinical Justification - Oxygen E1390 (Dr. William Scott, 09/22/2025): G20/R26.81, E1390 oxygen concentrator, medical necessity per SpO2 criteria, face-to-face eval 09/22/2025. Downloading and returning to denial.</p><details><summary>still to read</summary><ul><li>Return to denial</li><li>Check for fax portal link / other tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Document viewer shows DME Clinical Justification - Oxygen E1390 (Dr. William Scott, 09/22/2025): G20/R26.81, E1390 oxygen concentrator, medical necessity per SpO2 criteria, face-to-face eval 09/22/2025. Downloading and returning to denial.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Return to denial&quot;,
+  &quot;Check for fax portal link / other tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-doc-DOC-023-CN&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-denial&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-doc-DOC-023-CN]</code> button &#x27;Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-denial]</code> button &#x27;← Back to Denial&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">Back on DEN-023 Retest tab after downloading DOC-023-CN (the only document). Notes: government appeal - fax submission required. Need to capture disposition options and reach fax portal phonebook.</p><details><summary>still to read</summary><ul><li>Triage Disposition options</li><li>Fax portal phonebook (Valley Health Plan fax number)</li><li>Fax compose form</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on DEN-023 Retest tab after downloading DOC-023-CN (the only document). Notes: government appeal - fax submission required. Need to capture disposition options and reach fax portal phonebook.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Triage Disposition options&quot;,
+  &quot;Fax portal phonebook (Valley Health Plan fax number)&quot;,
+  &quot;Fax compose form&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">Disposition dropdown options are showing: Appeal Filed, Route to Clinical Appeals, Peer-to-Peer Review, Corrected Claim - Resubmit, Route to Coding Review, Reroute to Correct Entity, Write Off, Escalate to Supervisor, Route to Prior Auth Team, Transfer to Patient, No Action Needed - Clear. I&#x27;m closing it and opening the Actions menu to look for a way into the fax portal.</p><details><summary>still to read</summary><ul><li>Actions menu</li><li>Fax portal phonebook (Valley Health Plan fax number)</li><li>Fax compose form</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Disposition dropdown options are showing: Appeal Filed, Route to Clinical Appeals, Peer-to-Peer Review, Corrected Claim - Resubmit, Route to Coding Review, Reroute to Correct Entity, Write Off, Escalate to Supervisor, Route to Prior Auth Team, Transfer to Patient, No Action Needed - Clear. I&#x27;m closing it and opening the Actions menu to look for a way into the fax portal.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Actions menu&quot;,
+  &quot;Fax portal phonebook (Valley Health Plan fax number)&quot;,
+  &quot;Fax compose form&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;actions-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▲&#x27;, focused <span class="ok">ok</span></li><li><b>click</b> <code>[actions-button]</code> button &#x27;Actions ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">DEN-023 Retest tab; Actions panel now appears collapsed (▶) with no visible actions. The only document (DOC-023-CN) is already downloaded. Re-expanding Actions to find the Start Appeal / fax portal entry.</p><details><summary>still to read</summary><ul><li>Actions menu (Start Appeal / fax portal link)</li><li>Fax portal phonebook (Valley Health Plan fax number)</li><li>Fax compose form</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DEN-023 Retest tab; Actions panel now appears collapsed (\u25b6) with no visible actions. The only document (DOC-023-CN) is already downloaded. Re-expanding Actions to find the Start Appeal / fax portal entry.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Actions menu (Start Appeal / fax portal link)&quot;,
+  &quot;Fax portal phonebook (Valley Health Plan fax number)&quot;,
+  &quot;Fax compose form&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;actions-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[actions-button]</code> button &#x27;Actions ▶&#x27;, focused <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The Actions panel is expanded again and shows Triage Disposition, Triage Note, Start Appeal, Add Follow-up Task and Clear from Workqueue. The only document (DOC-023-CN) is already downloaded. A system note says the government appeal has to be sent by fax. Next I&#x27;m opening Start Appeal to get to the fax portal and its phonebook.</p><details><summary>still to read</summary><ul><li>Fax portal phonebook (Valley Health Plan fax number)</li><li>Fax compose form</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Actions panel is expanded again and shows Triage Disposition, Triage Note, Start Appeal, Add Follow-up Task and Clear from Workqueue. The only document (DOC-023-CN) is already downloaded. A system note says the government appeal has to be sent by fax. Next I&#x27;m opening Start Appeal to get to the fax portal and its phonebook.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Fax portal phonebook (Valley Health Plan fax number)&quot;,
+  &quot;Fax compose form&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;start-appeal-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[start-appeal-button]</code> button &#x27;Start Appeal&#x27; <span class="bad">BLOCKED: read-only phase: &quot;button &#x27;Start Appeal&#x27;&quot; would commit, edit the record, or leave the EHR</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 10 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">DEN-023 is fully reviewed. I visited the Retest, Remittance Image and Payment Posting tabs and captured the disposition options. The only document, DOC-023-CN, is downloaded. Start Appeal, which leads to the fax portal, is blocked in this read-only phase, so the operator has to open the fax portal and look up the phonebook.</p><details><summary>still to read</summary><ul><li>Fax portal phonebook (reached via Start Appeal, which is blocked in this phase)</li></ul></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DEN-023 is fully reviewed. I visited the Retest, Remittance Image and Payment Posting tabs and captured the disposition options. The only document, DOC-023-CN, is downloaded. Start Appeal, which leads to the fax portal, is blocked in this read-only phase, so the operator has to open the fax portal and look up the phonebook.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Fax portal phonebook (reached via Start Appeal, which is blocked in this phase)&quot;
+ ],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 12 · step 10 · <span class="url">http://localhost:3002/emr/denied/DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">EMR denial page DEN-023 open, Start Appeal button visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Clicking Start Appeal to open fax portal.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>navigation override:</b> Start Appeal only opens the payer/fax portal; it submits nothing.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR denial page DEN-023 open, Start Appeal button visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Clicking Start Appeal to open fax portal.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;start-appeal-button&quot;
+  }
+ ],
+ &quot;navigation_override&quot;: &quot;Start Appeal only opens the payer/fax portal; it submits nothing.&quot;,
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[start-appeal-button]</code> button &#x27;Start Appeal&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 13 · step 11 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">RightFax FaxUtil fax portal is open (denial_id=DEN-023). The Main folder is empty. The toolbar has New Fax and Phonebook.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Opening the Phonebook.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;RightFax FaxUtil fax portal is open (denial_id=DEN-023). The Main folder is empty. The toolbar has New Fax and Phonebook.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Opening the Phonebook.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;phonebook-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[phonebook-button]</code> button &#x27;📒 Phonebook&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 14 · step 12 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The fax portal Phonebook is open. The Valley Health Plan entry (Insurance) has fax 1-800-555-0198, which matches the EOB fax (800) 555-0198. Its Select button is [phonebook-select-11].</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax). Selecting the entry.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The fax portal Phonebook is open. The Valley Health Plan entry (Insurance) has fax 1-800-555-0198, which matches the EOB fax (800) 555-0198. Its Select button is [phonebook-select-11].&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax). Selecting the entry.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;phonebook-select-11&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[phonebook-select-11]</code> button &#x27;Select&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 15 · step 13 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog open on the Main tab. Name = &#x27;Valley Health Plan&#x27;, Fax Number = &#x27;1-800-555-0198&#x27; (filled from the phonebook). Send Fax is disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Recipient filled. Next: Cover Sheet Notes (subject/message), then Attachments.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog open on the Main tab. Name = &#x27;Valley Health Plan&#x27;, Fax Number = &#x27;1-800-555-0198&#x27; (filled from the phonebook). Send Fax is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Recipient filled. Next: Cover Sheet Notes (subject/message), then Attachments.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cover-sheet-notes-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[cover-sheet-notes-button]</code> button &#x27;Cover Sheet Notes&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 16 · step 14 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">New Fax modal on the Cover Sheet Notes tab. The notes textarea is empty. Send Fax is disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Filling the cover sheet notes now (subject line first, then message). Next: Attachments tab.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax modal on the Cover Sheet Notes tab. The notes textarea is empty. Send Fax is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Filling the cover sheet notes now (subject line first, then message). Next: Attachments tab.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;enter-cover-sheet-notes-here-textarea&quot;,
+   &quot;text&quot;: &quot;RE: DME Appeal - CO-50 Medical Necessity - Wright, Helen - Claim CLM-2025-00023 - E1390 Oxygen Concentrator\n\nFIRST-LEVEL APPEAL - REQUEST FOR RECONSIDERATION OF CO-50 DME MEDICAL NECESSITY DENIAL\nTo: Valley Health Plan - Appeals\nPatient: Helen Wright | DOB: 03/18/1945 | Member ID: VHP890123456 | MRN: MRN56789542 | Plan: Dual Eligible\nClaim #: CLM-2025-00023 | ICN: VHP-2025-53014 | Denial ID: DEN-023 | Denied: 12/18/2025 | EOB: 12/19/2025, CHK-7703014\nDOS: 09/22/2025 | Line 1: CPT E1390 - Oxygen concentrator, single delivery port | Qty: 1 | POS 12 (home)\nDiagnoses: G20 Parkinson&#x27;s disease (primary); R26.81 Unsteadiness on feet\nOrdering physician: Dr. William Scott, MD, DME Services, NPI 1234567890, 500 Medical Center Dr, Bayshore, CA 94000\nBilled: $4,620.00 | Paid: $0.00 | Balance under appeal: $4,200.00\nDenial: CARC CO-50 (DME not medically necessary); RARC N657, N386 (LCD-based decision - submit clinical records demonstrating medical necessity per LCD criteria).\nBasis for appeal: Remark N386 asks for clinical records, and they are enclosed. Dr. William Scott&#x27;s DME Clinical Justification (electronically signed 09/22/2025) documents a face-to-face evaluation on 09/22/2025 and Parkinson&#x27;s disease (G20) with documented unsteadiness on feet (R26.81). It states the oxygen concentrator is medically necessary for supplemental O2 per documented SpO2 criteria and to support mobility and activities of daily living. We request that the CO-50 denial be overturned and line 1 (E1390, qty 1, DOS 09/22/2025) be reprocessed for payment.\nEnclosure: DME Clinical Justification - Oxygen E1390.pdf\nSubmitted 02/25/2026, within the appeal deadline of 03/18/2026.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attachments-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[enter-cover-sheet-notes-here-textarea]</code> textbox &#x27;Enter cover sheet notes here...&#x27; ⟵ <span class="typed">RE: DME Appeal - CO-50 Medical Necessity - Wright, Helen - Claim CLM-2025-00023 - E1390 Oxygen Concentrator
+
+FIRST-LEVEL APPEAL - REQUEST FOR RECONSIDERATION OF CO-50 DME MEDICAL NECESSITY DENIAL
+To: Valley Health Plan - Appeals
+Patient: Helen Wright | DOB: 03/18/1945 | Member ID: VHP890123456 | MRN: MRN56789542 | Plan: Dual Eligible
+Claim #: CLM-2025-00023 | ICN: VHP-2025-53014 | Denial ID: DEN-023 | Denied: 12/18/2025 | EOB: 12/19/2025, CHK-7703014
+DOS: 09/22/2025 | Line 1: CPT E1390 - Oxygen concentrator, single delivery port | Qty: 1 | POS 12 (home)
+Diagnoses: G20 Parkinson&#x27;s disease (primary); R26.81 Unsteadiness on feet
+Ordering physician: Dr. William Scott, MD, DME Services, NPI 1234567890, 500 Medical Center Dr, Bayshore, CA 94000
+Billed: $4,620.00 | Paid: $0.00 | Balance under appeal: $4,200.00
+Denial: CARC CO-50 (DME not medically necessary); RARC N657, N386 (LCD-based decision - submit clinical records demonstrating medical necessity per LCD criteria).
+Basis for appeal: Remark N386 asks for clinical records, and they are enclosed. Dr. William Scott&#x27;s DME Clinical Justification (electronically signed 09/22/2025) documents a face-to-face evaluation on 09/22/2025 and Parkinson&#x27;s disease (G20) with documented unsteadiness on feet (R26.81). It states the oxygen concentrator is medically necessary for supplemental O2 per documented SpO2 criteria and to support mobility and activities of daily living. We request that the CO-50 denial be overturned and line 1 (E1390, qty 1, DOS 09/22/2025) be reprocessed for payment.
+Enclosure: DME Clinical Justification - Oxygen E1390.pdf
+Submitted 02/25/2026, within the appeal deadline of 03/18/2026.</span> <span class="ok">ok</span></li><li><b>click</b> <code>[attachments-tab]</code> button &#x27;Attachments&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 17 · step 15 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog&#x27;s Attachments tab shows &#x27;No attachments&#x27;. &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; is listed under Available Documents from EMR with a &#x27;+ Attach&#x27; button [attach-doc-DOC-023-CN]. Send Fax is disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Cover sheet notes filled with the RE line and the full message. Now attaching DME Clinical Justification - Oxygen E1390.pdf from Available Documents from EMR, then requesting the audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog&#x27;s Attachments tab shows &#x27;No attachments&#x27;. &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; is listed under Available Documents from EMR with a &#x27;+ Attach&#x27; button [attach-doc-DOC-023-CN]. Send Fax is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Cover sheet notes filled with the RE line and the full message. Now attaching DME Clinical Justification - Oxygen E1390.pdf from Available Documents from EMR, then requesting the audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-023-CN&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[attach-doc-DOC-023-CN]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 18 · step 16 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the Attachments tab. &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; is listed in the attachment table and its button now reads Remove, so it is attached. The recipient and cover sheet notes were filled earlier.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Cover sheet notes filled with the RE line and the full message. Attached DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) from Available Documents from EMR. Audit requested before Send Fax.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: The recipient can&#x27;t be checked because the Main tab isn&#x27;t showing. Click [main-tab] and display the recipient fields so the audit can confirm Name = &#x27;Valley Health Plan&#x27; and Fax Number = &#x27;1-800-555-0198&#x27;. Do not click Send Fax yet.</div><div>• fix: The subject and cover note can&#x27;t be checked because they aren&#x27;t showing. Click [cover-sheet-notes-button] and display the content so the audit can confirm the RE line (&#x27;DME Appeal - CO-50 Medical Necessity - Wright, Helen - Claim CLM-2025-00023 - E1390 Oxygen Concentrator&#x27;) and the full cover message (Member ID VHP890123456, ICN VHP-2025-53014, CO-50/N657/N386, G20/R26.81, E1390 line 1, Dr. William Scott NPI 1234567890, amounts, enclosure, deadline 03/18/2026). If any patient/DOB/Member ID/Claim # fields exist, fill them with Wright, Helen / 03/18/1945 / VHP890123456 / CLM-2025-00023. Then request the audit again.</div><div>• The attachment grid shows the size of DME Clinical Justification - Oxygen E1390.pdf as &#x27;0 KB&#x27;. The portal displays this and the operator can&#x27;t change it, so it&#x27;s noted but does not block.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the Attachments tab. &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; is listed in the attachment table and its button now reads Remove, so it is attached. The recipient and cover sheet notes were filled earlier.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Cover sheet notes filled with the RE line and the full message. Attached DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) from Available Documents from EMR. Audit requested before Send Fax.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 19 · step 16 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf is attached. The auditor needs to see the Main and Cover Sheet Notes tabs.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Cover sheet notes filled with the RE line and the full message. Attached DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) from Available Documents from EMR. Audit 1 rejected only because the Main and Cover Sheet tabs were not showing. Opening the Main tab to check the recipient and look for patient fields.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf is attached. The auditor needs to see the Main and Cover Sheet Notes tabs.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Recipient filled (Valley Health Plan, 1-800-555-0198). Cover sheet notes filled with the RE line and the full message. Attached DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) from Available Documents from EMR. Audit 1 rejected only because the Main and Cover Sheet tabs were not showing. Opening the Main tab to check the recipient and look for patient fields.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab]</code> button &#x27;Main&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 20 · step 17 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the Main tab. Name is &#x27;Valley Health Plan&#x27; and Fax Number is &#x27;1-800-555-0198&#x27;. &quot;Use cover sheet&quot; is checked. The form has no patient, DOB, member or claim fields, so those details are only in the cover sheet notes. Cover sheet notes and the attachment were set in earlier steps ([15] fill ok, [16] attach DOC-023-CN ok).</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Main tab checked: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. Cover Sheet Notes contain the RE line and the full message (step 15). Attachments: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached via + Attach (step 16). Audit 1 rejected only because the Main and Cover Sheet tabs were not showing; re-requesting with the Main tab displayed.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: I can&#x27;t check the Cover Sheet Notes content (the RE/Subject line and the full appeal message) on the current page. Click [cover-sheet-notes-button] so the notes text is showing, then ask for the audit again. The text must include the RE line &#x27;DME Appeal - CO-50 Medical Necessity - Wright, Helen - Claim CLM-2025-00023 - E1390 Oxygen Concentrator&#x27; and the full cover note specified in the work order.</div><div>• fix: I can&#x27;t check the attachment on the current page. Click [attachments-tab] and confirm exactly one attachment is listed: &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (DOC-023-CN), with no extra or wrong files. Ask for the audit again with that tab showing. Don&#x27;t click Send Fax until both tabs have been checked.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the Main tab. Name is &#x27;Valley Health Plan&#x27; and Fax Number is &#x27;1-800-555-0198&#x27;. \&quot;Use cover sheet\&quot; is checked. The form has no patient, DOB, member or claim fields, so those details are only in the cover sheet notes. Cover sheet notes and the attachment were set in earlier steps ([15] fill ok, [16] attach DOC-023-CN ok).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Main tab checked: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. Cover Sheet Notes contain the RE line and the full message (step 15). Attachments: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached via + Attach (step 16). Audit 1 rejected only because the Main and Cover Sheet tabs were not showing; re-requesting with the Main tab displayed.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 21 · step 17 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the Main tab. Name is &#x27;Valley Health Plan&#x27;, fax number is &#x27;1-800-555-0198&#x27; and Use cover sheet is checked. The auditor asked to see the Cover Sheet Notes and Attachments tabs.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Main tab checked: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. Cover Sheet Notes contain the RE line and the full message (step 15). Attachments: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached via + Attach (step 16). Audit 2 rejected: the auditor needs the Cover Sheet Notes and Attachments tabs on screen. Opening Cover Sheet Notes now to check the text.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the Main tab. Name is &#x27;Valley Health Plan&#x27;, fax number is &#x27;1-800-555-0198&#x27; and Use cover sheet is checked. The auditor asked to see the Cover Sheet Notes and Attachments tabs.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Main tab checked: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. Cover Sheet Notes contain the RE line and the full message (step 15). Attachments: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached via + Attach (step 16). Audit 2 rejected: the auditor needs the Cover Sheet Notes and Attachments tabs on screen. Opening Cover Sheet Notes now to check the text.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cover-sheet-notes-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[cover-sheet-notes-button]</code> button &#x27;Cover Sheet Notes&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 18 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the Cover Sheet Notes tab. The textarea holds the full RE line and appeal message, matching the work order. Send Fax is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Main tab checked: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. Cover Sheet Notes contain the RE line and the full message, now on screen and checked. Attachments: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached via + Attach (step 16). Audits 1 and 2 rejected because tabs were not on screen. Requesting audit with Cover Sheet Notes visible; if asked, I will show the Attachments tab next.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: I can&#x27;t see the attachment on this page. Click [attachments-tab] and request the audit again with the list on screen. It must show exactly one attachment, &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (DOC-023-CN), with no duplicates or other files. The Cover Sheet Notes (RE line and full message) are now checked and correct, so they don&#x27;t need to be shown again.</div><div>• fix: The recipient isn&#x27;t on screen either. Also click [main-tab] and show it before sending, to confirm Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27; and &#x27;Use cover sheet&#x27; checked. You can show it in the same turn as the Attachments tab or the turn after; the cover notes are now verified, so only those two tabs are left.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the Cover Sheet Notes tab. The textarea holds the full RE line and appeal message, matching the work order. Send Fax is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Main tab checked: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. Cover Sheet Notes contain the RE line and the full message, now on screen and checked. Attachments: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached via + Attach (step 16). Audits 1 and 2 rejected because tabs were not on screen. Requesting audit with Cover Sheet Notes visible; if asked, I will show the Attachments tab next.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 23 · step 18 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Cover Sheet Notes tab, and the notes are verified. The auditor still needs to see the Attachments tab and the Main tab.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Main tab: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. The auditor has verified the Cover Sheet Notes (RE line and full message). Attachment DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) was attached via + Attach (step 16). Opening the Attachments tab now, then the Main tab, each for audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Cover Sheet Notes tab, and the notes are verified. The auditor still needs to see the Attachments tab and the Main tab.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Main tab: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. The auditor has verified the Cover Sheet Notes (RE line and full message). Attachment DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) was attached via + Attach (step 16). Opening the Attachments tab now, then the Main tab, each for audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attachments-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[attachments-tab]</code> button &#x27;Attachments&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 24 · step 19 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Attachments tab. The attachment list shows &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (Native ✓). Under Available Documents from EMR, DOC-023-CN shows a &#x27;✕ Remove&#x27; button, so it is attached. The Send Fax button is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Main tab: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. The auditor has verified the Cover Sheet Notes (RE line and full message). The Attachments tab now shows DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached. Requesting audit with the Attachments tab visible; if the auditor needs it, the Main tab is next.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: The recipient fields are on the Main tab, which is not on screen, so they can&#x27;t be checked. Before clicking Send Fax, click [main-tab] and show it. Confirm Name = &#x27;Valley Health Plan&#x27; and Fax Number = &#x27;1-800-555-0198&#x27;, with nothing left over from earlier entries. The attachment (DME Clinical Justification - Oxygen E1390.pdf) is correct and needs no change.</div><div>• The attachment row shows &#x27;0 KB&#x27; for Pages/Bytes. The portal shows this and the operator can&#x27;t change it. The document itself is correctly selected from the EMR.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Attachments tab. The attachment list shows &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (Native \u2713). Under Available Documents from EMR, DOC-023-CN shows a &#x27;\u2715 Remove&#x27; button, so it is attached. The Send Fax button is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Main tab: recipient Valley Health Plan, fax 1-800-555-0198, Use cover sheet checked. The form has no patient fields. The auditor has verified the Cover Sheet Notes (RE line and full message). The Attachments tab now shows DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached. Requesting audit with the Attachments tab visible; if the auditor needs it, the Main tab is next.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 25 · step 19 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf is attached. The auditor needs to see the Main tab to check the recipient fields.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;The auditor has verified the Cover Sheet Notes (RE line and full message) and the attachment (DME Clinical Justification - Oxygen E1390.pdf, DOC-023-CN). Remaining check is the Main tab recipient (Valley Health Plan, 1-800-555-0198). Switching to the Main tab, then requesting audit next turn.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf is attached. The auditor needs to see the Main tab to check the recipient fields.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;The auditor has verified the Cover Sheet Notes (RE line and full message) and the attachment (DME Clinical Justification - Oxygen E1390.pdf, DOC-023-CN). Remaining check is the Main tab recipient (Valley Health Plan, 1-800-555-0198). Switching to the Main tab, then requesting audit next turn.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab]</code> button &#x27;Main&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 26 · step 20 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the Main tab. Name shows &#x27;Valley Health Plan&#x27; and Fax Number shows &#x27;1-800-555-0198&#x27;. Use cover sheet is checked. Earlier audits already checked the Cover Sheet Notes and the attachment (DOC-023-CN). The Send Fax button is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;All fields are filled. Main tab: recipient Valley Health Plan, fax 1-800-555-0198. Cover Sheet Notes: RE line and full message (auditor already verified). Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN), auditor already verified. Requesting the final audit with the Main tab showing.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: The Subject/RE line and Cover Sheet Message can&#x27;t be checked on the current page (the Main tab is showing). Click [cover-sheet-notes-button] and leave that tab open for audit. The RE must read exactly &#x27;DME Appeal - CO-50 Medical Necessity - Wright, Helen - Claim CLM-2025-00023 - E1390 Oxygen Concentrator&#x27;, and the message must hold all the required cover-note content. A note in the ledger saying it was &#x27;already verified&#x27; doesn&#x27;t replace seeing it on the page.</div><div>• fix: The attachment can&#x27;t be checked on the current page. Click [attachments-tab] and show that &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (DOC-023-CN) is selected from &#x27;Available Documents from EMR&#x27; and is the only attachment. Don&#x27;t use &#x27;Choose Files&#x27;. Then ask for the audit again before clicking Send Fax.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the Main tab. Name shows &#x27;Valley Health Plan&#x27; and Fax Number shows &#x27;1-800-555-0198&#x27;. Use cover sheet is checked. Earlier audits already checked the Cover Sheet Notes and the attachment (DOC-023-CN). The Send Fax button is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;All fields are filled. Main tab: recipient Valley Health Plan, fax 1-800-555-0198. Cover Sheet Notes: RE line and full message (auditor already verified). Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN), auditor already verified. Requesting the final audit with the Main tab showing.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 27 · step 20 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Main tab. Name shows &#x27;Valley Health Plan&#x27; and Fax Number shows &#x27;1-800-555-0198&#x27;. The auditor can only see one tab at a time and keeps asking for the other tabs. I&#x27;ll open Cover Sheet Notes and check its content myself before asking for another audit.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Main tab checked on screen this turn: Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked. Cover Sheet Notes were filled with the RE line and the full message (step 15). DOC-023-CN was attached (step 16). The audit was rejected 5 times because each check sees only one tab. Now opening the Cover Sheet Notes tab to check the content, then I&#x27;ll also check More Options for a Subject field.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Main tab. Name shows &#x27;Valley Health Plan&#x27; and Fax Number shows &#x27;1-800-555-0198&#x27;. The auditor can only see one tab at a time and keeps asking for the other tabs. I&#x27;ll open Cover Sheet Notes and check its content myself before asking for another audit.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Main tab checked on screen this turn: Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked. Cover Sheet Notes were filled with the RE line and the full message (step 15). DOC-023-CN was attached (step 16). The audit was rejected 5 times because each check sees only one tab. Now opening the Cover Sheet Notes tab to check the content, then I&#x27;ll also check More Options for a Subject field.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cover-sheet-notes-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[cover-sheet-notes-button]</code> button &#x27;Cover Sheet Notes&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 28 · step 21 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Cover Sheet Notes tab. The textarea holds the RE line plus the full appeal message from the work order, word for word, ending &#x27;Submitted 02/25/2026, within the appeal deadline of 03/18/2026.&#x27;</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Checked on screen: Main tab has Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked (step 20). Cover Sheet Notes holds the RE line and the full message, word for word (step 21). DOC-023-CN was attached (step 16). The audit was rejected 5 times; each check sees only one tab. Next: open More Options to look for a Subject field, then request the audit again.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Cover Sheet Notes tab. The textarea holds the RE line plus the full appeal message from the work order, word for word, ending &#x27;Submitted 02/25/2026, within the appeal deadline of 03/18/2026.&#x27;&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Checked on screen: Main tab has Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked (step 20). Cover Sheet Notes holds the RE line and the full message, word for word (step 21). DOC-023-CN was attached (step 16). The audit was rejected 5 times; each check sees only one tab. Next: open More Options to look for a Subject field, then request the audit again.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;more-options-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[more-options-button]</code> button &#x27;More Options&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 29 · step 22 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the More Options tab. It shows Other Options (notify address, fax ID, conversion bias, cover sheet file, priority High, deletion Never) and the From fields (all empty). There is no Subject field here.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Checked on screen: Main tab has Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked (step 20). Cover Sheet Notes holds the RE line and the full message, word for word (step 21). DOC-023-CN was attached (step 16). The audit was rejected 5 times; each check sees only one tab. More Options (step 22) has no Subject field, only Other Options and the From fields, none required by the work order. Next: re-check the Main tab for any unfilled fields (e.g. Subject or Company).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the More Options tab. It shows Other Options (notify address, fax ID, conversion bias, cover sheet file, priority High, deletion Never) and the From fields (all empty). There is no Subject field here.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Checked on screen: Main tab has Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked (step 20). Cover Sheet Notes holds the RE line and the full message, word for word (step 21). DOC-023-CN was attached (step 16). The audit was rejected 5 times; each check sees only one tab. More Options (step 22) has no Subject field, only Other Options and the From fields, none required by the work order. Next: re-check the Main tab for any unfilled fields (e.g. Subject or Company).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab]</code> button &#x27;Main&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 30 · step 23 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog, Main tab: Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked. Company, Voice, City/State, Account and Matter are empty, and the work order needs none of them. There is no Subject field on this tab.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Main tab (checked at step 23): Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked. The form has no Subject or patient fields. Cover Sheet Notes holds the RE line and the full work-order message, word for word (checked step 21). DOC-023-CN (DME Clinical Justification - Oxygen E1390.pdf) was attached at step 16. The audit was rejected 5 times without a stated reason. Now re-checking that the Attachments tab still lists the document, before asking for another audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog, Main tab: Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, Use cover sheet checked. Company, Voice, City/State, Account and Matter are empty, and the work order needs none of them. There is no Subject field on this tab.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Main tab (checked at step 23): Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked. The form has no Subject or patient fields. Cover Sheet Notes holds the RE line and the full work-order message, word for word (checked step 21). DOC-023-CN (DME Clinical Justification - Oxygen E1390.pdf) was attached at step 16. The audit was rejected 5 times without a stated reason. Now re-checking that the Attachments tab still lists the document, before asking for another audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attachments-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[attachments-tab]</code> button &#x27;Attachments&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_024_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 31 · step 24 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog, Attachments tab. The attached list shows &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (Native ✓, 0 KB). Under Available Documents from EMR, DOC-023-CN shows a &#x27;Remove&#x27; button, which means it is attached. The Send Fax button is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Main tab (checked at step 23): Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked. The form has no Subject or patient fields. Cover Sheet Notes holds the RE line and the full work-order message, word for word (checked step 21). Step 24: the Attachments tab confirms DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) is attached. The audit was rejected 5 times before without a stated reason. Requesting the audit again with the attachment visible.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: I can&#x27;t verify the recipient from the page as it is now. Click [main-tab] to show Name = &#x27;Valley Health Plan&#x27;, Fax Number = &#x27;1-800-555-0198&#x27; and &#x27;Use cover sheet&#x27; checked, then request the audit again. Ledger claims are not evidence I can audit.</div><div>• fix: I can&#x27;t verify the Cover Sheet Notes content from the page as it is now. Click [cover-sheet-notes-button] to show the full text: the RE line plus the full work-order message, including Member ID VHP890123456, CLM-2025-00023, ICN VHP-2025-53014, DEN-023, E1390 qty 1, DOS 09/22/2025, G20/R26.81, NPI 1234567890, $4,620.00/$0.00/$4,200.00, CO-50/N657/N386, the enclosure line and the 03/18/2026 deadline. Then request the audit again. The attachment is now confirmed correct (DOC-023-CN only), so it does not need to be shown again; just record that it was verified on this audit.</div><div>• The attachment row shows Pages/Bytes &#x27;0 KB&#x27;. This is read-only portal metadata for an EMR-tracked document and does not block. Record it in the ledger in case the payer reports an empty enclosure.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog, Attachments tab. The attached list shows &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (Native \u2713, 0 KB). Under Available Documents from EMR, DOC-023-CN shows a &#x27;Remove&#x27; button, which means it is attached. The Send Fax button is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Main tab (checked at step 23): Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked. The form has no Subject or patient fields. Cover Sheet Notes holds the RE line and the full work-order message, word for word (checked step 21). Step 24: the Attachments tab confirms DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) is attached. The audit was rejected 5 times before without a stated reason. Requesting the audit again with the attachment visible.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_024_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 32 · step 24 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) is attached. The auditor confirmed the attachment in the last audit but still needs to see the Main tab and Cover Sheet Notes.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;The auditor VERIFIED the attachment at the audit after step 24: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Still needs the auditor&#x27;s view: the Main tab (Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked), then Cover Sheet Notes (RE line + full message). The form has no Subject or patient fields. Plan: show the Main tab, request the audit, then show Cover Sheet Notes and request the audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) is attached. The auditor confirmed the attachment in the last audit but still needs to see the Main tab and Cover Sheet Notes.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;The auditor VERIFIED the attachment at the audit after step 24: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Still needs the auditor&#x27;s view: the Main tab (Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked), then Cover Sheet Notes (RE line + full message). The form has no Subject or patient fields. Plan: show the Main tab, request the audit, then show Cover Sheet Notes and request the audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab]</code> button &#x27;Main&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_024_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_025_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 33 · step 25 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Main tab. It shows Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, and Use cover sheet is checked. Certified delivery, delay send and hold for preview are not checked. The Cover Sheet Notes and Attachments tabs were filled in earlier, and the auditor already checked the attachment.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;The auditor VERIFIED the attachment at the audit after step 24: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Step 26: showing the Main tab for audit (Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked). Next: show Cover Sheet Notes for the auditor if it still needs to check them. The form has no Subject or patient fields.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: The Cover Sheet Notes (Message) content has not been checked and is not visible on the current page. Open the &#x27;Cover Sheet Notes&#x27; tab [cover-sheet-notes-button] and show it to the auditor before clicking Send Fax. Confirm it holds the complete required cover note: patient Helen Wright, DOB 03/18/1945, Member ID VHP890123456, MRN56789542, Dual Eligible; Claim CLM-2025-00023, ICN VHP-2025-53014, DEN-023, denied 12/18/2025, EOB 12/19/2025 CHK-7703014; DOS 09/22/2025, Line 1 E1390 Oxygen concentrator, single delivery port, Qty 1, POS 12; G20 (primary) and R26.81; Dr. William Scott, MD, DME Services, NPI 1234567890, 500 Medical Center Dr, Bayshore, CA 94000; Billed $4,620.00 / Paid $0.00 / Balance $4,200.00; CO-50, N657, N386; the basis for appeal (face-to-face 09/22/2025, SpO2 criteria, mobility/ADLs, e-signed 09/22/2025) and the request to overturn and reprocess; Enclosure: DME Clinical Justification - Oxygen E1390.pdf; submitted 02/25/2026, within the 03/18/2026 deadline. Do not click Send Fax until this is verified.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Main tab. It shows Name &#x27;Valley Health Plan&#x27;, Fax Number &#x27;1-800-555-0198&#x27;, and Use cover sheet is checked. Certified delivery, delay send and hold for preview are not checked. The Cover Sheet Notes and Attachments tabs were filled in earlier, and the auditor already checked the attachment.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;The auditor VERIFIED the attachment at the audit after step 24: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Step 26: showing the Main tab for audit (Name &#x27;Valley Health Plan&#x27;, Fax 1-800-555-0198, Use cover sheet checked). Next: show Cover Sheet Notes for the auditor if it still needs to check them. The form has no Subject or patient fields.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_025_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 34 · step 25 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is on the Main tab. Name is &#x27;Valley Health Plan&#x27;, Fax Number is 1-800-555-0198 and &#x27;Use cover sheet&#x27; is checked. The auditor needs to see the Cover Sheet Notes tab before it will approve.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;The auditor VERIFIED the attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Main tab: Name Valley Health Plan, Fax 1-800-555-0198. Step 26: opening Cover Sheet Notes to check the full cover note text against the work order (fill it if it is missing or incomplete), then request the audit while that tab is showing. The form has no Subject or patient fields.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is on the Main tab. Name is &#x27;Valley Health Plan&#x27;, Fax Number is 1-800-555-0198 and &#x27;Use cover sheet&#x27; is checked. The auditor needs to see the Cover Sheet Notes tab before it will approve.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;The auditor VERIFIED the attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Main tab: Name Valley Health Plan, Fax 1-800-555-0198. Step 26: opening Cover Sheet Notes to check the full cover note text against the work order (fill it if it is missing or incomplete), then request the audit while that tab is showing. The form has no Subject or patient fields.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cover-sheet-notes-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[cover-sheet-notes-button]</code> button &#x27;Cover Sheet Notes&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_025_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 35 · step 26 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Cover Sheet Notes tab. The textarea holds an RE: subject line followed by the complete cover note from the work order, including the deadline line &#x27;Submitted 02/25/2026, within the appeal deadline of 03/18/2026.&#x27; Send Fax is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;The auditor VERIFIED the attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Main tab: Name Valley Health Plan, Fax 1-800-555-0198. Cover Sheet Notes checked at step 26: an RE: subject line (the form has no Subject field), then the full work-order cover note, word for word. The form has no patient fields. Requesting the audit with the Cover Sheet Notes tab showing. If it is rejected again, the cause is probably that each audit sees only one tab. The Main tab and the attachment were already checked.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: I can&#x27;t see the recipient fields or the attachment, so I can&#x27;t sign off on them. Sending a fax can&#x27;t be undone, and the ledger&#x27;s word that they were checked earlier isn&#x27;t proof the form still holds those values. Open the Attachments tab and confirm &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (DOC-023-CN) is the only selected document, then request the audit with that tab showing. Then open the Main tab, confirm Name = &#x27;Valley Health Plan&#x27; and Fax Number = &#x27;1-800-555-0198&#x27;, and request the audit with that tab showing. Don&#x27;t change the Cover Sheet Notes: that tab is now confirmed correct.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Cover Sheet Notes tab. The textarea holds an RE: subject line followed by the complete cover note from the work order, including the deadline line &#x27;Submitted 02/25/2026, within the appeal deadline of 03/18/2026.&#x27; Send Fax is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;The auditor VERIFIED the attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) only. Main tab: Name Valley Health Plan, Fax 1-800-555-0198. Cover Sheet Notes checked at step 26: an RE: subject line (the form has no Subject field), then the full work-order cover note, word for word. The form has no patient fields. Requesting the audit with the Cover Sheet Notes tab showing. If it is rejected again, the cause is probably that each audit sees only one tab. The Main tab and the attachment were already checked.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 36 · step 26 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Cover Sheet Notes tab. The auditor has confirmed the notes are correct. It now wants the Attachments tab shown, then the Main tab.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auditor CONFIRMED the Cover Sheet Notes (RE line plus the full work-order cover note); do not change them. Next: open the Attachments tab and request an audit (expected: only DME Clinical Justification - Oxygen E1390.pdf, DOC-023-CN). Then open the Main tab and request an audit (Name Valley Health Plan, Fax 1-800-555-0198). The form has no patient fields.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Cover Sheet Notes tab. The auditor has confirmed the notes are correct. It now wants the Attachments tab shown, then the Main tab.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auditor CONFIRMED the Cover Sheet Notes (RE line plus the full work-order cover note); do not change them. Next: open the Attachments tab and request an audit (expected: only DME Clinical Justification - Oxygen E1390.pdf, DOC-023-CN). Then open the Main tab and request an audit (Name Valley Health Plan, Fax 1-800-555-0198). The form has no patient fields.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attachments-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[attachments-tab]</code> button &#x27;Attachments&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_027_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 37 · step 27 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog&#x27;s Attachments tab is open. It lists &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (Native ✓, 0 KB) as an attachment. Under Available Documents from EMR, DOC-023-CN shows as attached with a &#x27;✕ Remove&#x27; button. No other documents are attached.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auditor CONFIRMED the Cover Sheet Notes (RE line plus the full work-order cover note); do not change them. The Attachments tab shows only DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached; requesting an audit now. Next: open the Main tab and request an audit (Name Valley Health Plan, Fax 1-800-555-0198), then Send Fax. The form has no patient fields.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• The attachment grid shows Pages/Bytes as &#x27;0 KB&#x27; for DME Clinical Justification - Oxygen E1390.pdf. This is a read-only portal display value that the operator cannot change. The correct document (DOC-023-CN) is attached.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog&#x27;s Attachments tab is open. It lists &#x27;DME Clinical Justification - Oxygen E1390.pdf&#x27; (Native \u2713, 0 KB) as an attachment. Under Available Documents from EMR, DOC-023-CN shows as attached with a &#x27;\u2715 Remove&#x27; button. No other documents are attached.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auditor CONFIRMED the Cover Sheet Notes (RE line plus the full work-order cover note); do not change them. The Attachments tab shows only DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN) attached; requesting an audit now. Next: open the Main tab and request an audit (Name Valley Health Plan, Fax 1-800-555-0198), then Send Fax. The form has no patient fields.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_027_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 38 · step 27 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The New Fax dialog is open on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf is attached and shows 0 KB. The auditor approved D2, so I&#x27;m clicking Send Fax.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Auditor approved D2 and I clicked Send Fax. Cover Sheet Notes have the RE line plus the full cover note. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). Read-only discrepancy: the attachment grid shows Pages/Bytes as &#x27;0 KB&#x27; for this file; it is a portal display value I can&#x27;t change, and the correct document is attached. Next: read the confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The New Fax dialog is open on the Attachments tab. DME Clinical Justification - Oxygen E1390.pdf is attached and shows 0 KB. The auditor approved D2, so I&#x27;m clicking Send Fax.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Auditor approved D2 and I clicked Send Fax. Cover Sheet Notes have the RE line plus the full cover note. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). Read-only discrepancy: the attachment grid shows Pages/Bytes as &#x27;0 KB&#x27; for this file; it is a portal display value I can&#x27;t change, and the correct document is attached. Next: read the confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;send-fax-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[send-fax-button]</code> button &#x27;Send Fax&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_027_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_028_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 39 · step 28 · <span class="url">http://localhost:3002/fax-portal?denial_id=DEN-023</span></h2><div class="cols"><div class="say"><p class="obs">The fax portal Main list shows a sent fax (✓) to Valley Health Plan at 1-800-555-0198, dated 2/25/2026 9:00:00 AM, 1 page. The status bar reads &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). The attachment grid showed &#x27;0 KB&#x27;, a read-only portal display.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Returning to the EMR. Fax # 1-800-555-0198; confirmation FAX-20260225-000001.&quot;
+ }
+]</pre></details><p><b>navigation override:</b> &#x27;Return to EMR&#x27; only navigates back to the EMR; it commits nothing.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The fax portal Main list shows a sent fax (\u2713) to Valley Health Plan at 1-800-555-0198, dated 2/25/2026 9:00:00 AM, 1 page. The status bar reads &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN). The attachment grid showed &#x27;0 KB&#x27;, a read-only portal display.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Returning to the EMR. Fax # 1-800-555-0198; confirmation FAX-20260225-000001.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;return-to-emr-button&quot;
+  }
+ ],
+ &quot;navigation_override&quot;: &quot;&#x27;Return to EMR&#x27; only navigates back to the EMR; it commits nothing.&quot;,
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[return-to-emr-button]</code> button &#x27;← Return to EMR&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_028_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_029_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 40 · step 29 · <span class="url">http://localhost:3002/emr/denied/DEN-023?fax_confirmation=FAX-20260225-000001</span></h2><div class="cols"><div class="say"><p class="obs">EMR denial page DEN-023 with banner &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. Triage Disposition dropdown and Triage Note are empty.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Back on the EMR denial page; the banner confirms FAX-20260225-000001. Selecting &#x27;Appeal Filed&#x27; and filling the triage note. Fax # 1-800-555-0198.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR denial page DEN-023 with banner &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. Triage Disposition dropdown and Triage Note are empty.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form shows Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Back on the EMR denial page; the banner confirms FAX-20260225-000001. Selecting &#x27;Appeal Filed&#x27; and filling the triage note. Fax # 1-800-555-0198.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-option-appeal-filed&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;triage-note-input&quot;,
+   &quot;text&quot;: &quot;DEN-023 / Claim CLM-2025-00023 (ICN VHP-2025-53014) - Wright, Helen, MRN56789542, DOB 1945-03-18. Valley Health Plan, Dual Eligible, Member ID VHP890123456. Denial 2025-12-18: CARC CO-50 DME not medically necessary; RARC N657, N386 (LCD-based decision; appeal with clinical records showing LCD medical necessity). Line 1: E1390 oxygen concentrator, single delivery port, qty 1, DOS 2025-09-22, POS 12, Dr. William Scott NPI 1234567890. Dx G20 Parkinson&#x27;s disease (primary), R26.81 unsteadiness on feet. Billed $4,620.00, paid $0.00, adj $420.00, balance $4,200.00. Appeal deadline 2026-03-18; 21 days left as of 2026-02-25, so the window is open. Medical necessity denial, so appeal with clinical records. ACTION: Valley Health Plan requires appeals by fax. On 2026-02-25 a first-level appeal was faxed to Valley Health Plan at fax 1-800-555-0198 (from the fax portal phonebook). The fax included a cover letter and the attached DME Clinical Justification - Oxygen E1390.pdf (Dr. William Scott MD, e-signed 09/22/2025: G20/R26.81, O2 per documented SpO2 criteria, face-to-face eval 09/22/2025). FAX CONFIRMATION #: FAX-20260225-000001. Disposition: Appeal Filed. NEXT: check appeal status with Valley Health Plan on 2026-03-27 (30 days). If the denial is upheld, get qualifying SpO2/oximetry values (the justification cites SpO2 criteria but gives no values) and route to Clinical Appeals / peer-to-peer or a second-level appeal.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▼&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[disposition-option-appeal-filed]</code> <span class="ok">ok</span></li><li><b>fill</b> <code>[triage-note-input]</code> textbox &#x27;Document your reasoning...&#x27; ⟵ <span class="typed">DEN-023 / Claim CLM-2025-00023 (ICN VHP-2025-53014) - Wright, Helen, MRN56789542, DOB 1945-03-18. Valley Health Plan, Dual Eligible, Member ID VHP890123456. Denial 2025-12-18: CARC CO-50 DME not medically necessary; RARC N657, N386 (LCD-based decision; appeal with clinical records showing LCD medical necessity). Line 1: E1390 oxygen concentrator, single delivery port, qty 1, DOS 2025-09-22, POS 12, Dr. William Scott NPI 1234567890. Dx G20 Parkinson&#x27;s disease (primary), R26.81 unsteadiness on feet. Billed $4,620.00, paid $0.00, adj $420.00, balance $4,200.00. Appeal deadline 2026-03-18; 21 days left as of 2026-02-25, so the window is open. Medical necessity denial, so appeal with clinical records. ACTION: Valley Health Plan requires appeals by fax. On 2026-02-25 a first-level appeal was faxed to Valley Health Plan at fax 1-800-555-0198 (from the fax portal phonebook). The fax included a cover letter and the attached DME Clinical Justification - Oxygen E1390.pdf (Dr. William Scott MD, e-signed 09/22/2025: G20/R26.81, O2 per documented SpO2 criteria, face-to-face eval 09/22/2025). FAX CONFIRMATION #: FAX-20260225-000001. Disposition: Appeal Filed. NEXT: check appeal status with Valley Health Plan on 2026-03-27 (30 days). If the denial is upheld, get qualifying SpO2/oximetry values (the justification cites SpO2 criteria but gives no values) and route to Clinical Appeals / peer-to-peer or a second-level appeal.</span> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_029_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_030_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 41 · step 30 · <span class="url">http://localhost:3002/emr/denied/DEN-023?fax_confirmation=FAX-20260225-000001</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m on the EMR denial page for DEN-023. The banner shows &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. Triage Disposition is set to &#x27;Appeal Filed&#x27;, and the triage note holds the full work-order text with fax number 1-800-555-0198 and confirmation FAX-20260225-000001. Submit Disposition is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form showed Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Disposition is set to &#x27;Appeal Filed&#x27;. The triage note is filled with the work-order text, fax # 1-800-555-0198 and confirmation FAX-20260225-000001. Requesting the audit before Submit Disposition. Do not click any tabs.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D3</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m on the EMR denial page for DEN-023. The banner shows &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. Triage Disposition is set to &#x27;Appeal Filed&#x27;, and the triage note holds the full work-order text with fax number 1-800-555-0198 and confirmation FAX-20260225-000001. Submit Disposition is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form showed Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Disposition is set to &#x27;Appeal Filed&#x27;. The triage note is filled with the work-order text, fax # 1-800-555-0198 and confirmation FAX-20260225-000001. Requesting the audit before Submit Disposition. Do not click any tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D3&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_030_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 42 · step 30 · <span class="url">http://localhost:3002/emr/denied/DEN-023?fax_confirmation=FAX-20260225-000001</span></h2><div class="cols"><div class="say"><p class="obs">DEN-023 denial page is open with the banner &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. Disposition is &#x27;Appeal Filed&#x27; and the triage note is filled. D3 is approved, so I&#x27;m clicking Submit Disposition.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form showed Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;D3 approved by the audit. Clicked Submit Disposition with disposition &#x27;Appeal Filed&#x27; and the triage note containing fax 1-800-555-0198 and confirmation FAX-20260225-000001. Next: check that it saved and the note appears in Notes History.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DEN-023 denial page is open with the banner &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. Disposition is &#x27;Appeal Filed&#x27; and the triage note is filled. D3 is approved, so I&#x27;m clicking Submit Disposition.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form showed Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;D3 approved by the audit. Clicked Submit Disposition with disposition &#x27;Appeal Filed&#x27; and the triage note containing fax 1-800-555-0198 and confirmation FAX-20260225-000001. Next: check that it saved and the note appears in Notes History.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;submit-disposition-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[submit-disposition-button]</code> button &#x27;Submit Disposition&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_030_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_031_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 43 · step 31 · <span class="url">http://localhost:3002/emr/denied/DEN-023?fax_confirmation=FAX-20260225-000001</span></h2><div class="cols"><div class="say"><p class="obs">The EMR denial page for DEN-023 shows a toast: &#x27;Disposition &quot;Appeal Filed&quot; submitted with triage note&#x27;. The Triage Disposition reads &#x27;Appeal Filed&#x27;. Notes History now has the Triage Note [2/25/2026, 9:00:00 AM] with FAX CONFIRMATION #: FAX-20260225-000001 and fax 1-800-555-0198. The banner shows &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form showed Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted disposition &#x27;Appeal Filed&#x27; with the triage note. Toast confirmed: &#x27;Disposition \&quot;Appeal Filed\&quot; submitted with triage note&#x27;. The Triage Note [2/25/2026, 9:00:00 AM] appears in Notes History with fax 1-800-555-0198 and FAX CONFIRMATION #: FAX-20260225-000001. Clear from Workqueue and Add Follow-up Task were not clicked.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR denial page for DEN-023 shows a toast: &#x27;Disposition \&quot;Appeal Filed\&quot; submitted with triage note&#x27;. The Triage Disposition reads &#x27;Appeal Filed&#x27;. Notes History now has the Triage Note [2/25/2026, 9:00:00 AM] with FAX CONFIRMATION #: FAX-20260225-000001 and fax 1-800-555-0198. The banner shows &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Start Appeal opened the fax portal. Phonebook entry: Valley Health Plan, Insurance, fax 1-800-555-0198 (matches the EOB fax (800) 555-0198). The New Fax form showed Name &#x27;Valley Health Plan&#x27; and Fax Number &#x27;1-800-555-0198&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent successfully. FAX CONFIRMATION #: FAX-20260225-000001 (verbatim from the status bar: &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;; the EMR banner shows the same). Recipient Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1. Attachment: DME Clinical Justification - Oxygen E1390.pdf (DOC-023-CN).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted disposition &#x27;Appeal Filed&#x27; with the triage note. Toast confirmed: &#x27;Disposition \&quot;Appeal Filed\&quot; submitted with triage note&#x27;. The Triage Note [2/25/2026, 9:00:00 AM] appears in Notes History with fax 1-800-555-0198 and FAX CONFIRMATION #: FAX-20260225-000001. Clear from Workqueue and Add Follow-up Task were not clicked.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_031_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 44 · step 31 · <span class="url">http://localhost:3002/emr/denied/DEN-023?fax_confirmation=FAX-20260225-000001</span></h2><div class="cols"><div class="say"><p class="obs">On the live DEN-023 page, the banner reads &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. The Triage Disposition field shows &#x27;Appeal Filed&#x27;. Notes History has the Triage Note [2/25/2026, 9:00:00 AM], which records fax 1-800-555-0198 and FAX CONFIRMATION #: FAX-20260225-000001. In the commit log, Send Fax (step 28) was followed by the fax portal list showing a sent item to Valley Health Plan, 1-800-555-0198, 2/25/2026, 1 page, with the status &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;. Submit Disposition (step 31) was followed by the same note in Notes History.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 The sent fax in the fax portal lists recipient &#x27;Valley Health Plan&#x27; at &#x27;1-800-555-0198&#x27;. That number matches the EOB fax (800) 555-0198. The triage note records the number and says it came from the fax portal phonebook.</div><div class="ok">✔ D2 Commit log step 28 shows the Send Fax click followed by a sent item (&#x27;Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1&#x27;) and the status &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;. The EMR banner shows the same confirmation number. The 1 page is consistent with the single attached document. I could not reopen the fax&#x27;s details to confirm the attachment by name, and nothing suggests it is missing.</div><div class="ok">✔ D3 On the live EMR page the disposition shows &#x27;Appeal Filed&#x27;. Notes History contains the Triage Note with the full content from the work order, including fax 1-800-555-0198, &#x27;FAX CONFIRMATION #: FAX-20260225-000001&#x27;, &#x27;Disposition: Appeal Filed&#x27; and the 2026-03-27 follow-up plan. The denial is still in the workqueue (the Clear button is present and the status is NEW), and no follow-up task was added.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the live DEN-023 page, the banner reads &#x27;Fax sent successfully. Confirmation #: FAX-20260225-000001&#x27;. The Triage Disposition field shows &#x27;Appeal Filed&#x27;. Notes History has the Triage Note [2/25/2026, 9:00:00 AM], which records fax 1-800-555-0198 and FAX CONFIRMATION #: FAX-20260225-000001. In the commit log, Send Fax (step 28) was followed by the fax portal list showing a sent item to Valley Health Plan, 1-800-555-0198, 2/25/2026, 1 page, with the status &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;. Submit Disposition (step 31) was followed by the same note in Notes History.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The sent fax in the fax portal lists recipient &#x27;Valley Health Plan&#x27; at &#x27;1-800-555-0198&#x27;. That number matches the EOB fax (800) 555-0198. The triage note records the number and says it came from the fax portal phonebook.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Commit log step 28 shows the Send Fax click followed by a sent item (&#x27;Valley Health Plan, 1-800-555-0198, 2/25/2026 9:00:00 AM, Pages 1&#x27;) and the status &#x27;Fax FAX-20260225-000001 sent successfully to Valley Health Plan&#x27;. The EMR banner shows the same confirmation number. The 1 page is consistent with the single attached document. I could not reopen the fax&#x27;s details to confirm the attachment by name, and nothing suggests it is missing.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;On the live EMR page the disposition shows &#x27;Appeal Filed&#x27;. Notes History contains the Triage Note with the full content from the work order, including fax 1-800-555-0198, &#x27;FAX CONFIRMATION #: FAX-20260225-000001&#x27;, &#x27;Disposition: Appeal Filed&#x27; and the 2026-03-27 follow-up plan. The denial is still in the workqueue (the Clear button is present and the status is NEW), and no follow-up task was added.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_031_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

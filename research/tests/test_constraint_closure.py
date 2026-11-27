@@ -18,7 +18,7 @@ from constraint_closure.closure import POLICIES, ClosureLedger, build_schedule
 from constraint_closure.graph import (COMMIT, NAVIGATE, Action, Constraint, TaskGraph, build_precedence,
                                                 closure_objective, closure_points, is_valid_order, perturb)
 from constraint_closure.optimizer import RULES, closure_first, optimal_order, planner_order
-from constraint_closure.sim.experiments import frontier, variant_cfg
+from constraint_closure.sim.experiments import variant_cfg
 from constraint_closure.open_agent import extract_ledger_calls
 from constraint_closure.planner import (ClaudeClient, OpenAICompatClient, apply_review, complete, generate_graph, merge_graphs,
                                         parse_graph, parse_plan)
@@ -124,23 +124,12 @@ class ScheduleTest(unittest.TestCase):
             self.assertEqual(order.index(f"V:{cid}"), order.index(last) + 1)
         self.assertEqual(order[-1], "A9")
 
-    def test_closure_detect_keeps_planner_order(self):
+    def test_none_keeps_planner_order_without_verification(self):
         g = budget_email()
-        sched = build_schedule(g, "closure_detect")
+        sched = build_schedule(g, "none")
         self.assertEqual(sched.order, g.action_ids())
         self.assertEqual(sched.objective, sched.planner_objective)
-
-    def test_baseline_placements(self):
-        g = budget_email()
-        end = ids(build_schedule(g, "end"))
-        self.assertEqual(end[-4:], ["V:C1@1", "V:C2@1", "V:C3@1", "A9"])
-        after = build_schedule(g, "after_change")
-        n_writes = sum(len(a.affects) for a in g.actions)
-        self.assertEqual(sum(1 for s in after.steps if s.kind == "verify"), n_writes)
-        self.assertFalse(any(s.kind == "verify" for s in build_schedule(g, "none").steps))
-        self.assertFalse(any(s.kind == "verify" for s in build_schedule(g, "llm").steps))
-        periodic = ids(build_schedule(g, "periodic", period=3))
-        self.assertEqual(periodic[3:5], ["V:C1@1", "V:C2@1"])  # after A1-A3
+        self.assertFalse(any(s.kind == "verify" for s in sched.steps))
 
 
 class LedgerTest(unittest.TestCase):
@@ -217,7 +206,7 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(L.status("C1"), "CLOSED")
 
     def test_baseline_ledger_accepts_any_time_verification_without_gates(self):
-        L = ClosureLedger(self.g, build_schedule(self.g, "llm"))
+        L = ClosureLedger(self.g, build_schedule(self.g, "none"))
         self.assertIn("VERIFIED", L.verify("C1", True, "ok"))
         self.assertTrue(L.request_commit("A9").startswith("APPROVED"))
         self.assertEqual(L.completion_gate(), [])
@@ -233,8 +222,6 @@ class SimulatorTest(unittest.TestCase):
         cfg = SimConfig(p_err=0, p_miss=0, p_replan=0)
         g = random_task(14, 4, random.Random(0))
         for p in POLICIES:
-            if p == "llm":
-                continue
             e = simulate(g, g, p, cfg, random.Random(0))
             self.assertTrue(e.success, p)
             self.assertEqual(e.actions, len(g.actions))
@@ -245,7 +232,6 @@ class SimulatorTest(unittest.TestCase):
         e = simulate(g, g, "closurefirst", cfg, random.Random(0))
         self.assertEqual(e.verifications, 5)
         self.assertEqual(e.stale_verifications, 0)
-        self.assertGreater(simulate(g, g, "after_change", cfg, random.Random(0)).verifications, 5)
 
     def test_no_verification_fails_when_errors_happen(self):
         cfg = SimConfig(p_err=1.0, p_miss=0, p_replan=0)
@@ -339,7 +325,7 @@ class SimulatorKnobTest(unittest.TestCase):
 
     def test_default_knobs_keep_the_random_stream(self):
         g = random_task(14, 4, random.Random(2))
-        for p in ("closurefirst", "periodic", "after_change"):
+        for p in POLICIES:
             for seed in range(20):
                 a = simulate(g, g, p, SimConfig(), random.Random(seed))
                 b = simulate(g, g, p, SimConfig(miss_corr=0.0, closure_checks=1, progress_every=0), random.Random(seed))
@@ -371,17 +357,8 @@ class SimulatorKnobTest(unittest.TestCase):
     def test_variant_parsing(self):
         c = variant_cfg(SimConfig(), "prog4+checks2+noreopen")
         self.assertEqual((c.progress_every, c.closure_checks, c.reopen), (4, 2, False))
-        self.assertEqual(variant_cfg(SimConfig(), "k6").period, 6)
         with self.assertRaises(ValueError):
             variant_cfg(SimConfig(), "bogus")
-
-    def test_frontier_and_cost_matching(self):
-        res = {"periodic+k1": {"verifications": 10, "success": 0.9}, "periodic+k4": {"verifications": 4, "success": 0.7},
-               "a": {"verifications": 7, "success": 0.95}, "b": {"verifications": 8, "success": 0.6}}
-        f = frontier(res)
-        self.assertEqual({p for p, on in f["on_frontier"].items() if on}, {"periodic+k4", "a"})
-        self.assertAlmostEqual(f["periodic_at_same_calls"]["a"], 0.8)
-        self.assertAlmostEqual(f["periodic_at_same_calls"]["b"], 0.7 + 0.2 * 4 / 6)
 
 
 class GraphEnsembleTest(unittest.TestCase):
@@ -500,7 +477,7 @@ class ClaudeClientTest(unittest.TestCase):
                          {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "QUJD"}})
         self.assertEqual(kw["max_tokens"], 150)
         self.assertEqual(kw["output_config"], {"effort": "medium"})
-        self.assertNotIn("temperature", kw)  # Opus 5.5 rejects sampling parameters
+        self.assertNotIn("temperature", kw)  # Sonnet / Opus 5.5 reject sampling parameters
         self.assertEqual(client.usage, [{"input_tokens": 10}])
 
     def test_truncated_or_refused_reply_raises_so_the_planner_retries(self):
@@ -578,13 +555,6 @@ class OpenAgentIntegrationTest(unittest.TestCase):
         self.assertIn("computer_use action=finished, status=failure", sent_text(sent[2]))  # not [INFEASIBLE]
         self.assertEqual(agent.ledger.status("C1"), "OPEN")  # redoing A1 reopened it
 
-    def test_llm_timing_policy_has_no_gates(self):
-        agent = self.make_agent(verification_policy="llm")
-        replies = iter([turn("Finish", computer_call(action="finished", status="success"))])
-        [(_, codes)], sent = self.run_turns(agent, replies)
-        self.assertEqual(codes, ["DONE"])
-        self.assertIn("CONSTRAINT_TRACKING", sent[0]["messages"][0]["content"][0]["text"])
-
     def test_planner_failure_falls_back_to_plain_agent(self):
         agent = self.make_agent()
         replies = iter([turn("Click", computer_call(action="left_click", coordinate="[10, 10]"))])
@@ -624,7 +594,7 @@ class ClosureRunnerTest(unittest.TestCase):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         import osworld_closure
         args = types.SimpleNamespace(model="Qwen3.8-27B", base_url="http://127.0.0.1:9/v1", max_tokens=16384,
-                                     policy="closurefirst", closure_rule="ratio_ls", closure_period=3,
+                                     policy="closurefirst", closure_rule="ratio_ls",
                                      no_closure_reopen=False, planner_model=None, planner_base_url=None,
                                      no_planner_thinking=False, graph_samples=1, graph_review=False,
                                      planner_provider="openai", planner_effort="medium")
@@ -660,7 +630,7 @@ class ClosureRunnerTest(unittest.TestCase):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
         import osworld_closure
         args = types.SimpleNamespace(model="Qwen3.8-27B", base_url="http://127.0.0.1:9/v1", max_tokens=16384,
-                                     policy="closurefirst", closure_rule="ratio_ls", closure_period=3,
+                                     policy="closurefirst", closure_rule="ratio_ls",
                                      no_closure_reopen=False, planner_model=None, planner_base_url=None,
                                      no_planner_thinking=False, graph_samples=1, graph_review=False,
                                      planner_provider="openai", planner_effort="medium")
@@ -679,7 +649,7 @@ class FormatRetryTest(unittest.TestCase):
     """Both arms re-ask a reply the parser cannot execute instead of ending the episode on it."""
 
     ARGS = dict(model="Qwen3.8-27B", base_url="http://127.0.0.1:9/v1", max_tokens=16384,
-                policy="closurefirst", closure_rule="ratio_ls", closure_period=3,
+                policy="closurefirst", closure_rule="ratio_ls",
                 no_closure_reopen=False, planner_model=None, planner_base_url=None,
                 no_planner_thinking=False, graph_samples=1, graph_review=False,
                 planner_provider="openai", planner_effort="medium")
@@ -812,6 +782,56 @@ class ClosureBenchScoringTest(unittest.TestCase):
         self.assertAlmostEqual(s["complete_writers"], 2 / 3)
         self.assertEqual(s["D"]["precision"], 1.0)
 
+
+
+class TestClosureTuning(unittest.TestCase):
+    """2026-11-02 additions for the Pointer-harness closurefirst arm."""
+
+    def graph(self):
+        from constraint_closure.graph import Action, Constraint, TaskGraph
+        return TaskGraph(constraints=[Constraint("C1", weight=1), Constraint("C2", weight=1)], actions=[
+            Action("A1", kind="navigate"),  # writes nothing
+            Action("A2", affects=["C1"]), Action("A3", affects=["C2"]), Action("A4", kind="read"),
+            Action("A5", affects=["C1"])])
+
+    def test_exact_rule_is_optimal_and_keeps_planner_order_on_ties(self):
+        from constraint_closure.graph import build_precedence, closure_objective
+        from constraint_closure.optimizer import optimal_order
+        g = self.graph()
+        preds = build_precedence(g).preds
+        exact = closure_first(g, preds, "exact")
+        self.assertEqual(closure_objective(exact, g), closure_objective(optimal_order(g, preds), g))
+        # C2 closes first (A3), then C1 (A2, A5); A2 before A5 as the planner had it
+        self.assertEqual([a for a in exact if a in ("A2", "A3", "A5")], ["A3", "A2", "A5"])
+        # A graph where the planner order is already optimal is left alone
+        from constraint_closure.graph import Action, Constraint, TaskGraph
+        g2 = TaskGraph(constraints=[Constraint("C1")], actions=[Action("A1", affects=["C1"]), Action("A2", affects=["C1"])])
+        self.assertEqual(closure_first(g2, build_precedence(g2).preds, "exact"), ["A1", "A2"])
+
+    def test_unrelated_actions_stay_in_place(self):
+        g = self.graph()
+        moved = build_schedule(g, "closurefirst", "exact")
+        kept = build_schedule(g, "closurefirst", "exact", unrelated_in_place=True)
+        self.assertEqual(moved.order[-2:], ["A1", "A4"])  # default: actions writing nothing go last
+        self.assertEqual(kept.order[0], "A1")
+        self.assertEqual(kept.closure_point, moved.closure_point)
+        self.assertEqual(kept.order.index("A4"), kept.order.index("A3") + 1)  # after its planner predecessor
+
+    def test_json_objects_in_a_row_are_merged(self):
+        from constraint_closure.planner import _extract_json
+        self.assertEqual(_extract_json('{"actions": [1]}\n\n{"derived": []}'), {"actions": [1], "derived": []})
+        self.assertEqual(_extract_json('```json\n{"a": {"b": 1}}\n```'), {"a": {"b": 1}})
+        with self.assertRaises(ValueError):
+            _extract_json('{"a": 1} {"b": }')
+
+    def test_derived_constraints_inherit_writers(self):
+        from constraint_closure.graph import Action, Constraint, TaskGraph
+        from constraint_closure.planner import apply_derived
+        g = TaskGraph(constraints=[Constraint("C1"), Constraint("C2"), Constraint("C3")], actions=[
+            Action("A1", affects=["C1"]), Action("A2", affects=["C2"]), Action("A3", kind="commit", affects=["C1"])])
+        out, added = apply_derived('{"derived": [{"id": "C2", "from": ["C1"]}, {"id": "C3", "from": ["C2"]}]}', g)
+        self.assertEqual(sorted(added), [("A1", "C2"), ("A1", "C3"), ("A2", "C3")])
+        self.assertEqual(out.by_id()["A3"].affects, ["C1"])  # commits are left alone
 
 if __name__ == "__main__":
     unittest.main()

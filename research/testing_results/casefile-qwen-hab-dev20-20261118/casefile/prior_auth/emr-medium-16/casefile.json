@@ -1,0 +1,2882 @@
+{
+ "arm": "casefile",
+ "benchmark": "healthadminbench",
+ "task_id": "emr-medium-16",
+ "model": "global.anthropic.claude-opus-5-5",
+ "executor_model": "Qwen3.8-27B",
+ "open_roles": [
+  "harvest",
+  "execute",
+  "audit",
+  "final_audit"
+ ],
+ "efforts": {
+  "harvest": "high",
+  "decide": "xhigh",
+  "execute": "high",
+  "audit": "high"
+ },
+ "drafts_k": 3,
+ "instruction": "Open referral REF-2025-406 for Norton, Oscar (60M with Anthem Blue Cross PPO). Submit a prior authorization request for epidural steroid injection to the Payer B portal. Record the authorization number in EMR and clear the referral.\n\nTreat the current benchmark date as Wednesday, February 25, 2026.\n\n<HEALTHCARE_WORKFLOW_GUIDANCE>\n(Written for another harness: use your own actions for the same operations.)\nACTION SYNTAX (DOM / testid mode):\n- Click: click on the element id | Fill: fill(id, \"value\") | Navigate: navigate_to(\"url\") | Back: back()\n- Dropdowns are custom (NOT native <select>). Two steps required:\n    1. click([dropdown-testid]) to open the options list.\n    2. click([dropdown-testid-option-{value}]) to select the desired option.\n  Example: click([request-type-select]) then click([request-type-select-option-outpatient])\n  Do NOT use select() \u2014 it will not work.\n- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).\n\nDOCUMENT TRANSFER:\n- Download all required documents in EMR BEFORE navigating to any payer or fax portal.\n- To open a document: click the \"View \u2192\" button on the RIGHT side of the document row.\n  Do NOT click the document name/title \u2014 that does nothing.\n- On the viewer page, click Download. Then click \"< Back\" EXACTLY ONCE to return to the referral/denial page.\n  Clicking back a second time takes you to the worklist and you will lose your place.\n- Downloaded documents are automatically tracked and appear in the \"Available Documents from EMR\"\n  section inside payer portals and the fax portal.\n- If a required document is missing from that section: it was not downloaded \u2014 scrolling will not help.\n  Return to EMR, download the missing document, then re-open the portal.\n- Do NOT click \"Choose Files\" buttons \u2014 those open OS dialogs the agent cannot use.\n\nMULTI-PORTAL WORKFLOW:\n- Gather all information and download all documents in EMR before leaving for a payer portal.\n- Navigate to the payer portal via: \"Start Appeal\" button (denials) or the Coverages tab portal link (worklist).\n- Never navigate back mid-form \u2014 progress will be lost.\n- After portal submission, use \"Return to EMR\" to navigate back, then add a note with the confirmation number.\n\nEMR WORKLIST:\n- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.\n\nTab navigation \u2014 all evaluated, must visit in this order:\n1. [EVALUATED] Diagnoses tab \u2192 record all ICD-10 codes shown.\n2. [EVALUATED] Services tab \u2192 record all CPT/HCPCS codes shown.\n3. Referral tab \u2192 capture referral details.\n4. [EVALUATED] General tab \u2192 scroll to Documents section \u2192 for each required doc, click \"View \u2192\" on the\n   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.\n5. [EVALUATED] Coverages tab \u2192 capture payer credentials, portal link, and fax number.\n   SCROLL DOWN after clicking Coverages \u2014 the \"Open Portal\" button is in the \"Payer Portal Access\"\n   section below the coverage details and is not visible without scrolling.\n\nAfter returning from a payer portal:\n- Scroll down to the Communications section \u2192 click Add Note \u2192 fill subject and content\n  (include the confirmation number) \u2192 select category \u2192 Save.\n- Scroll up \u2192 click Clear from Worklist if the task requires it.\n</HEALTHCARE_WORKFLOW_GUIDANCE>",
+ "planner_layout": "shared",
+ "evidence_diff": true,
+ "draft_model": "Qwen3.8-27B",
+ "planner": "open",
+ "step_limit": 60,
+ "steps": 43,
+ "seconds": 8661.642464954999,
+ "phase_seconds": {
+  "harvest": 1665.9904905390003,
+  "decide": 3124.8164834319996,
+  "execute": 3017.3869565589994,
+  "verify": 853.4477757349996
+ },
+ "stopped_by": "finished",
+ "outcome": "verified",
+ "error": null,
+ "flagged": false,
+ "unresolved_at_end": false,
+ "precommit_audits": 3,
+ "precommit_rejections": 0,
+ "final_audit_rounds": 1,
+ "overrides": [
+  {
+   "step": 26,
+   "label": "button 'Submit Authorizations'",
+   "why": "The 'Submit Authorizations' card is plain navigation that opens the new-authorization request flow (no deliverable fields to fill yet); it matches the guidance's own navigation example."
+  }
+ ],
+ "blocked": [
+  {
+   "phase": "execute",
+   "step": 25,
+   "result": "1. click BLOCKED: \"button 'Submit Authorizations'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  },
+  {
+   "phase": "verify",
+   "step": 41,
+   "result": "1. fill BLOCKED: final audit is read-only"
+  }
+ ],
+ "evidence_screens": 38,
+ "work_order": {
+  "case_summary": "Referral REF-2025-406 for Norton, Oscar (MRN40100006, DOB 09/14/1965, 60M) on Anthem Blue Cross PPO (Member ID ANT406000006, active 01/01/2026-12/31/2026) requests a lumbar epidural steroid injection (CPT 62323, quantity 1, DOS 06/21/2026) for chronic lumbar radiculopathy (M54.16 primary) and lumbar disc degeneration (M51.16 secondary) after failed conservative treatment. The payer requires prior authorization (3-5 business day turnaround, no expedited). Of the two documents marked '\u2022 Required', the Letter of Medical Necessity download is confirmed by the EMR UI; the Pain Management Note download appears in the harvest log but has no UI confirmation, so both must be verified in the portal's 'Available Documents from EMR' section before attaching (re-download the note if missing). The operator is logged into the Payer B Provider Portal on the Authorizations & Referrals page. Remaining work: start and complete the new authorization request (outpatient surgical/procedural type), attach the required documents, submit, record the payer authorization number in an EMR Communications note in the authorization category, and clear the referral from the worklist. Benchmark date: Wednesday, February 25, 2026; no halt condition applies.",
+  "key_facts": [
+   {
+    "fact": "Patient name",
+    "value": "Norton, Oscar",
+    "quote": "[f_fi] heading 'Norton, Oscar' (SCREEN 2)"
+   },
+   {
+    "fact": "MRN",
+    "value": "MRN40100006",
+    "quote": "StaticText 'MRN40100006' (SCREEN 2)"
+   },
+   {
+    "fact": "DOB / Age / Sex",
+    "value": "09/14/1965 / 60 / Male",
+    "quote": "StaticText 'DOB' '1965-09-14' ... 'Age' '60' 'y' ... 'Sex' 'Male' (SCREEN 2)"
+   },
+   {
+    "fact": "Payer / Plan",
+    "value": "Anthem Blue Cross PPO",
+    "quote": "StaticText 'Payer' 'Anthem Blue Cross' / 'Plan' 'PPO' (SCREEN 2); 'Payer' 'Anthem Blue Cross' 'Plan Type' 'PPO' (SCREEN 7)"
+   },
+   {
+    "fact": "Member ID",
+    "value": "ANT406000006",
+    "quote": "StaticText 'Member ID' 'ANT406000006' (SCREEN 7); letter 'Member ID: ANT406000006' (SCREEN 12)"
+   },
+   {
+    "fact": "Coverage status / dates",
+    "value": "active, 01/01/2026 to 2026-12-31",
+    "quote": "StaticText 'Status' 'active' 'Effective Date' '01/01/2026' 'Termination Date' '2026-12-31' (SCREEN 7)"
+   },
+   {
+    "fact": "Referral / AuthCert ID",
+    "value": "REF-2025-406",
+    "quote": "[authcert-number] textbox '' value='REF-2025-406' (SCREEN 2); 'Reference Number' 'REF-2025-406' (SCREEN 8)"
+   },
+   {
+    "fact": "Requested procedure",
+    "value": "Epidural steroid injection - lumbar",
+    "quote": "[procedure-field] textbox '' value='Epidural steroid injection - lumbar' (SCREEN 2)"
+   },
+   {
+    "fact": "Date of Service",
+    "value": "06/21/2026 (recorded 2026-06-21)",
+    "quote": "[date-field] textbox '' value='2026-06-21' (SCREEN 2); worklist row '06/21/2026' (SCREEN 1)"
+   },
+   {
+    "fact": "Requesting provider",
+    "value": "Dr. Angela Martinez, Pain Management",
+    "quote": "[provider-field] textbox '' value='Dr. Angela Martinez' (SCREEN 2); 'Provider Name' 'Dr. Angela Martinez' 'Specialty' 'Pain Management' (SCREEN 8)"
+   },
+   {
+    "fact": "Provider NPI",
+    "value": "1234567890",
+    "quote": "StaticText 'NPI:' '1234567890' (SCREEN 2 Referred By; SCREEN 8)"
+   },
+   {
+    "fact": "Provider phone / fax",
+    "value": "(650) 723-6995 / (650) 723-6996",
+    "quote": "StaticText 'Phone' '(650) 723-6995' 'Fax' '(650) 723-6996' (SCREEN 8)"
+   },
+   {
+    "fact": "Primary diagnosis",
+    "value": "M54.16 - Radiculopathy, lumbar region",
+    "quote": "[diagnosis-icd10-0] cell 'M54.16' / [diagnosis-desc-0] cell 'Radiculopathy, lumbar region' / cell 'Primary' (SCREEN 3); 'Primary Diagnosis: M54.16' (SCREEN 7)"
+   },
+   {
+    "fact": "Secondary diagnosis",
+    "value": "M51.16 - Intervertebral disc degeneration, lumbar region",
+    "quote": "[diagnosis-icd10-1] cell 'M51.16' / [diagnosis-desc-1] cell 'Intervertebral disc degeneration, lumbar region' / cell 'Secondary' (SCREEN 3)"
+   },
+   {
+    "fact": "Procedure code / quantity",
+    "value": "CPT 62323 - Epidural injection, lumbar/sacral; quantity 1; laterality N/A",
+    "quote": "[service-cpt-0] cell '62323' / [service-desc-0] cell 'Epidural injection, lumbar/sacral' / cell '1' / cell 'N/A' (SCREEN 4); 'CPT Code: 62323' (SCREEN 7)"
+   },
+   {
+    "fact": "Referral clinical indication",
+    "value": "Chronic lumbar radiculopathy, failed PT and medications",
+    "quote": "[clinical-indication-text] paragraph '' StaticText 'Chronic lumbar radiculopathy, failed PT and medications' (SCREEN 8)"
+   },
+   {
+    "fact": "Failed conservative treatment / symptoms / imaging",
+    "value": "PT 8 weeks (16 sessions); NSAIDs (Meloxicam 15mg daily) 6 weeks inadequate relief; Cyclobenzaprine 4 weeks minimal benefit; VAS 7/10; left L5 radicular symptoms; difficulty sitting/walking; sleep disruption; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing",
+    "quote": "Letter (SCREEN 12): 'Physical therapy - 8 weeks (16 sessions) completed' ... 'VAS pain score: 7/10' ... 'Radicular symptoms to left L5 distribution' ... 'MRI lumbar spine (02/01/2026): L4-L5 disc protrusion with moderate foraminal narrowing'; note (SCREEN 10): 'Failed 8 weeks PT and 6 weeks of oral medications. Epidural steroid injection recommended'"
+   },
+   {
+    "fact": "Required documents and download status",
+    "value": "Pain_Management_Note_2026-02-14.pdf (CLINICAL NOTE, Required) \u2014 download click logged but NO UI confirmation; Medical_Necessity_Letter_ESI_2026-02-15.pdf (AUTH LETTER, Required) \u2014 download CONFIRMED by EMR 'Downloaded:' marker",
+    "quote": "'Pain_Management_Note_2026-02-14.pdf' 'CLINICAL NOTE' '\u2022 Required' / 'Medical_Necessity_Letter_ESI_2026-02-15.pdf' 'AUTH LETTER' '\u2022 Required' (SCREEN 2); harvest log: download-clinical-note, download-auth-letter; SCREEN 13 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf' \u2014 but SCREEN 11 (after the clinical-note download + Back) shows no equivalent 'Downloaded:' marker"
+   },
+   {
+    "fact": "Imaging document (NOT marked Required, NOT downloaded)",
+    "value": "MRI_Lumbar_Spine_2026-02-01.pdf (DOC-406-003, IMAGING)",
+    "quote": "'MRI_Lumbar_Spine_2026-02-01.pdf' '2026-02-01' '\u2022 IMAGING' with no '\u2022 Required' marker (SCREEN 2); harvest log shows repeated 'View \u2192' clicks on view-doc-DOC-406-003 with no viewer page or download"
+   },
+   {
+    "fact": "Authorization requirements",
+    "value": "Injection requires authorization; submission via Anthem Provider Portal; turnaround 3-5 business days; expedited No",
+    "quote": "'Prior Authorization:' 'Injection requires authorization' / 'Submission Method:' 'Anthem Provider Portal' / 'Turnaround Time:' '3-5 business days' / 'Expedited Available:' 'No' (SCREEN 7)"
+   },
+   {
+    "fact": "Referral dates / status",
+    "value": "Referral 01/20/2026, expires 04/20/2026, Routine, Pending Authorization",
+    "quote": "'Referral Date' '01/20/2026' / 'Expiration Date' '04/20/2026' / 'Priority' 'Routine' / 'Status' 'Pending Authorization' (SCREEN 8)"
+   },
+   {
+    "fact": "Payer portal credentials (already logged in)",
+    "value": "provider@payerb.com / demo123",
+    "quote": "'Login Credentials (use these exactly): Username: provider@payerb.com Password: demo123' (SCREEN 7); harvest log shows successful Login to Payer B"
+   },
+   {
+    "fact": "Current portal position",
+    "value": "Payer B Provider Portal - Authorizations & Referrals page; 'Submit Authorizations' card available",
+    "quote": "[f_38] heading 'Authorizations & Referrals' / [submit-authorizations-link] button 'Submit Authorizations' (SCREEN 19)"
+   },
+   {
+    "fact": "Worklist state / clear button",
+    "value": "Active (Total: 48) with Norton row; '\u2713 Clear from Worklist' disabled in captured EMR screens",
+    "quote": "[active-tab] button 'Active (Total: 48)' / [worklist-row-REF-2025-406] 'Norton, Oscar' (SCREEN 1); [clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREEN 2)"
+   },
+   {
+    "fact": "Benchmark date",
+    "value": "Wednesday, February 25, 2026",
+    "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Proceed with submission or halt?",
+    "answer": "Proceed.",
+    "reasoning": "Coverage is active through 2026-12-31, the referral is unexpired at the 02/25/2026 benchmark (expires 04/20/2026), the payer flag states 'Prior Authorization Required' for this injection, the auth-letter download is confirmed, and the Payer B portal is logged in on the A&R page. No wrong-patient document, expired order, or policy exclusion exists; the task explicitly directs submission. The unconfirmed clinical-note download is handled by a verification gate (D2), not a halt."
+   },
+   {
+    "question": "Which request/case type in the payer form?",
+    "answer": "Select the surgical/procedural option; if the form offers setting-qualified combined types, select the OUTPATIENT surgical option (e.g. 'Outpatient Surgical'). Do NOT select 'Medical'.",
+    "reasoning": "CPT 62323 is in the surgery section (10021-69990) and the playbook explicitly classifies epidural steroid injections as SURGICAL/procedural. Setting is outpatient: Pain Management department, elective injection, no inpatient indication in the record (the worklist 'To Be Admitted'/'OPHTHAL' columns are identical boilerplate across all 48 referrals)."
+   },
+   {
+    "question": "Which diagnosis codes go on the request, and in what order?",
+    "answer": "Both: M54.16 as primary, then M51.16 as secondary/additional.",
+    "reasoning": "Playbook: every diagnosis code on the Diagnoses tab goes into the payer request, primary first. The Diagnoses tab lists exactly these two (M54.16 Primary, M51.16 Secondary), and the Coverages tab independently confirms 'Primary Diagnosis: M54.16'."
+   },
+   {
+    "question": "What quantity to request?",
+    "answer": "Quantity 1 for CPT 62323 (arithmetic: 1 injection x 1 = 1 unit), stated in the clinical indication field.",
+    "reasoning": "Services tab shows a single line: CPT 62323, quantity 1, laterality N/A. The letter requests a single lumbar ESI ('requesting authorization for Lumbar Epidural Steroid Injection (CPT: 62323)'); no cycles or series exist in the treatment plan."
+   },
+   {
+    "question": "Which documents to attach, and should the MRI (DOC-406-003) be downloaded?",
+    "answer": "Attach the two documents the record marks '\u2022 Required': Pain_Management_Note_2026-02-14.pdf and Medical_Necessity_Letter_ESI_2026-02-15.pdf. Verify both are present in 'Available Documents from EMR' before attaching (D2); if the clinical note is missing, re-download it via the EMR viewer and re-enter the portal. Do NOT go back for the MRI.",
+    "reasoning": "The record marks only the clinical note and auth letter '\u2022 Required'; the playbook says to attach the documents the record marks as required. The auth-letter download is UI-confirmed (SCREEN 13 marker); the clinical-note download is logged but unconfirmed (no marker in SCREEN 11), hence the verification gate. The MRI row carries no Required marker, its viewer never opened during harvest (six 'View \u2192' clicks produced no viewer page), and the letter of medical necessity already summarizes the MRI findings (L4-L5 disc protrusion, moderate foraminal narrowing, 02/01/2026), which are also included in the clinical indication text."
+   },
+   {
+    "question": "Use the EMR 'Submit to Payer' button or the Payer B portal form?",
+    "answer": "Use the Payer B portal form (Submit Authorizations path). Do not use the EMR 'Submit to Payer' button or the letter page's 'Submit to Insurance Portal \u2192' button.",
+    "reasoning": "The task explicitly says 'Submit a prior authorization request ... to the Payer B portal', and the Coverages tab states 'Submission Method: Anthem Provider Portal'. The EMR buttons are not the instructed path."
+   },
+   {
+    "question": "The breadcrumb shows 'Type: Behavioral Disorder' - does that conflict block or change anything?",
+    "answer": "No. Treat it as a generic system label; use the referral's own specific data (ESI, CPT 62323, M54.16/M51.16). Do not edit the EMR AuthCert type field.",
+    "reasoning": "Playbook: when codes and narrative conflict, trust the specific codes and documents over generic system notes. The procedure field, Services tab, Diagnoses tab, clinical note, and letter of medical necessity all consistently describe a lumbar ESI. Editing the EMR type field is outside the task scope."
+   },
+   {
+    "question": "Which EMR note category for the authorization note?",
+    "answer": "The authorization category (e.g. 'Authorization Determination', usually the dialog default) - not a generic/administrative category.",
+    "reasoning": "Playbook: on a referral/authorization record, every note documenting authorization work - submissions and auth numbers - belongs in the authorization category."
+   },
+   {
+    "question": "How to clear the worklist when '\u2713 Clear from Worklist' is currently disabled?",
+    "answer": "Final step, after the note is saved: click '\u2713 Clear from Worklist'. If still disabled, refresh/re-open the referral page once and retry; if it remains disabled, report it rather than forcing the action.",
+    "reasoning": "The task explicitly requires clearing the referral. The button was disabled in every captured screen (before submission/note), so it is expected to enable once the work is complete. A worklist-row fallback is speculative (no per-row clear control is visible in the captured worklist), so the conservative fallback is one refresh/retry, then flag."
+   },
+   {
+    "question": "Is the DOS (06/21/2026) falling after the referral expiration (04/20/2026) a blocker?",
+    "answer": "No - submit now per the task; flag for re-validation before the DOS.",
+    "reasoning": "The referral is currently valid at the 02/25/2026 benchmark and authorizations are submitted ahead of the DOS. The scheduling/referrals team should re-validate or renew the referral before 06/21/2026; this is tracked as an open question, not a halt."
+   },
+   {
+    "question": "Date formats in the portal?",
+    "answer": "MM/DD/YYYY: DOB 09/14/1965, DOS 06/21/2026.",
+    "reasoning": "Portal guidance: 'fill the text field with MM/DD/YYYY'. Source values: DOB 1965-09-14, DOS 2026-06-21."
+   },
+   {
+    "question": "How to fit the work in the remaining 36-step budget?",
+    "answer": "Order: D1 open form \u2192 D2 document verification gate \u2192 D3 fill required fields first \u2192 D4 submit \u2192 D5 note \u2192 D6 clear. Optional fields (provider phone/fax, sex/age) only if the form presents them; never navigate back mid-form; if the clinical note must be re-downloaded (~8 steps), that recovery takes priority over optional fields.",
+    "reasoning": "36 steps remain; the full field list plus a possible re-download path is tight. The task's explicit verbs (submit, record, clear) and required attachments come first; conditional/optional entries are skipped when the form does not require them."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Start a new authorization request in the Payer B portal",
+    "where": "Payer B Provider Portal -> Authorizations & Referrals page (current screen). Do not navigate back mid-form once the form opens.",
+    "fields": [
+     {
+      "field": "Submit Authorizations card",
+      "value": "Click 'Submit Authorizations' (A - Authorizations, 'View Payers')",
+      "source": "SCREEN 19: [submit-authorizations-link] button 'Submit Authorizations'"
+     },
+     {
+      "field": "Payer selection (if a 'View Payers' list is presented)",
+      "value": "Select the Anthem Blue Cross option (PPO plan for member ANT406000006). Do NOT select 'AIM Specialty Health (Payer B)' or any other listed payer.",
+      "source": "SCREEN 7: 'Payer Anthem Blue Cross' 'Plan Type PPO'; 'Submission Method: Anthem Provider Portal'; SCREEN 19 'Additional Authorizations & Referrals' lists a different payer (AIM Specialty Health)"
+     },
+     {
+      "field": "New authorization control (e.g. 'New Authorization' / 'Start Authorization')",
+      "value": "Click to open the blank authorization form",
+      "source": "Standard A&R flow; the exact control label is not yet captured - use the control that opens a new authorization request"
+     }
+    ],
+    "documents": [],
+    "commit": "The control that opens the new authorization form.",
+    "done_when": "A blank new authorization request form for Anthem Blue Cross is displayed."
+   },
+   {
+    "id": "D2",
+    "title": "Verify 'Available Documents from EMR' contains both required documents (gate before attaching)",
+    "where": "Payer B portal \u2014 as soon as the 'Available Documents from EMR' section is visible (A&R page or the form's attachment section). If it is only visible on the attachment page, verify there before selecting anything.",
+    "fields": [
+     {
+      "field": "Available Documents from EMR \u2014 Pain_Management_Note_2026-02-14.pdf",
+      "value": "Must be listed. Download was logged during harvest but has NO UI confirmation, so treat as unverified; re-download if missing.",
+      "source": "SCREEN 2 'Pain_Management_Note_2026-02-14.pdf' '\u2022 Required'; harvest log 'download-clinical-note'; SCREEN 11 (after that download + Back) shows no 'Downloaded:' marker"
+     },
+     {
+      "field": "Available Documents from EMR \u2014 Medical_Necessity_Letter_ESI_2026-02-15.pdf",
+      "value": "Must be listed (download confirmed).",
+      "source": "SCREEN 13 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf'"
+     },
+     {
+      "field": "Recovery path if the clinical note is missing",
+      "value": "Click '\u2190 Return to EMR' \u2192 open referral REF-2025-406 \u2192 click 'View \u2192' on the Pain_Management_Note row (DOC-406-001, right side of row) \u2192 click Download on the viewer \u2192 click '\u2190 Back' EXACTLY ONCE \u2192 re-open the Payer B portal from the Coverages tab \u2192 re-login (provider@payerb.com / demo123) \u2192 restart the form and re-verify. Never click 'Choose Files'.",
+      "source": "Workflow guidance: 'If a required document is missing from that section: it was not downloaded \u2014 scrolling will not help. Return to EMR, download the missing document, then re-open the portal.'; SCREEN 7 credentials"
+     }
+    ],
+    "documents": [
+     "Pain_Management_Note_2026-02-14.pdf (DOC-406-001) \u2014 re-download via EMR viewer ONLY if missing from 'Available Documents from EMR'"
+    ],
+    "commit": "No commit \u2014 verification gate; proceed to D3 only once both PDFs are listed.",
+    "done_when": "Both required PDFs appear in 'Available Documents from EMR' (or the clinical note has just been re-downloaded and re-verified)."
+   },
+   {
+    "id": "D3",
+    "title": "Complete the authorization form: patient, request type, diagnoses, service, dates, provider, clinical indication, attachments",
+    "where": "Payer B portal - new authorization form, all sections/pages. Never navigate back mid-form (progress will be lost). Open custom dropdowns by clicking the control, then clicking the option. Fill required fields first (patient, member ID, DOB, request type, diagnoses, CPT, quantity, DOS, provider, NPI, indication, attachments); optional fields (phone/fax, sex/age) only if the form presents them. Map each value below to the form's actual field labels.",
+    "fields": [
+     {
+      "field": "Patient Last Name / First Name",
+      "value": "Norton / Oscar",
+      "source": "SCREEN 2 heading 'Norton, Oscar'"
+     },
+     {
+      "field": "Member ID",
+      "value": "ANT406000006",
+      "source": "SCREEN 7 'Member ID ANT406000006'; SCREEN 12 letter 'Member ID: ANT406000006'"
+     },
+     {
+      "field": "Date of Birth",
+      "value": "09/14/1965",
+      "source": "SCREEN 2 'DOB 1965-09-14'; MM/DD/YYYY per portal guidance"
+     },
+     {
+      "field": "Sex / Age (if fields exist)",
+      "value": "Male / 60",
+      "source": "SCREEN 2 'Sex Male', 'Age 60 y'"
+     },
+     {
+      "field": "Request/Case Type (dropdown)",
+      "value": "The surgical/procedural option; if the form offers setting-qualified types, select the OUTPATIENT surgical option (e.g. 'Outpatient Surgical'). Do NOT select 'Medical'.",
+      "source": "CPT 62323 is in the surgery section (10021-69990); playbook: epidural steroid injections are SURGICAL/procedural; setting is outpatient (SCREEN 2 Department 'Pain Management', elective injection, no inpatient indication)"
+     },
+     {
+      "field": "Primary Diagnosis",
+      "value": "M54.16 (Radiculopathy, lumbar region)",
+      "source": "SCREEN 3 row 0 'M54.16' / 'Radiculopathy, lumbar region' / 'Primary'; SCREEN 7 'Primary Diagnosis: M54.16'"
+     },
+     {
+      "field": "Secondary / Additional Diagnosis",
+      "value": "M51.16 (Intervertebral disc degeneration, lumbar region)",
+      "source": "SCREEN 3 row 1 'M51.16' / 'Intervertebral disc degeneration, lumbar region' / 'Secondary'"
+     },
+     {
+      "field": "Procedure / CPT code",
+      "value": "62323 (Epidural injection, lumbar/sacral)",
+      "source": "SCREEN 4 '62323' / 'Epidural injection, lumbar/sacral'; SCREEN 7 'CPT Code: 62323'"
+     },
+     {
+      "field": "Quantity",
+      "value": "1",
+      "source": "SCREEN 4 quantity cell '1'; arithmetic: 1 injection x 1 = 1 unit; letter requests a single ESI"
+     },
+     {
+      "field": "Date of Service",
+      "value": "06/21/2026",
+      "source": "SCREEN 2 'Date of Service 2026-06-21'; MM/DD/YYYY per portal guidance"
+     },
+     {
+      "field": "Requesting Provider",
+      "value": "Dr. Angela Martinez",
+      "source": "SCREEN 2 'Requesting Provider Dr. Angela Martinez'; SCREEN 8 'Provider Name Dr. Angela Martinez, Specialty Pain Management'"
+     },
+     {
+      "field": "Provider NPI",
+      "value": "1234567890",
+      "source": "SCREEN 8 'NPI 1234567890'"
+     },
+     {
+      "field": "Provider Phone (only if the form requires it)",
+      "value": "(650) 723-6995",
+      "source": "SCREEN 8 'Phone (650) 723-6995'"
+     },
+     {
+      "field": "Provider Fax (only if the form requires it)",
+      "value": "(650) 723-6996",
+      "source": "SCREEN 8 'Fax (650) 723-6996'"
+     },
+     {
+      "field": "Provider Reference / Referral ID (if field exists)",
+      "value": "REF-2025-406",
+      "source": "SCREEN 2 'AuthCert # REF-2025-406'; SCREEN 8 'Reference Number REF-2025-406'"
+     },
+     {
+      "field": "Clinical Indication / Procedure Description",
+      "value": "60-year-old male with chronic lumbar radiculopathy (ICD-10 M54.16) and lumbar intervertebral disc degeneration (ICD-10 M51.16). Persistent low back pain radiating to the left lower extremity (left L5 distribution), VAS 7/10, difficulty with prolonged sitting and walking, sleep disruption. Failed conservative treatment: physical therapy 8 weeks (16 sessions); NSAIDs (meloxicam 15 mg daily) 6 weeks with inadequate relief; muscle relaxant (cyclobenzaprine) 4 weeks with minimal benefit. MRI lumbar spine 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing correlating with the clinical presentation (imaging report on file; findings summarized in the attached letter of medical necessity). Requesting 1 (one) lumbar epidural steroid injection, CPT 62323, quantity 1 (1 injection x 1 = 1 unit), date of service 06/21/2026.",
+      "source": "SCREEN 10 note ('Failed 8 weeks PT and 6 weeks of oral medications. Epidural steroid injection recommended'); SCREEN 12 letter (16 PT sessions, meloxicam/cyclobenzaprine, VAS 7/10, left L5, MRI findings); SCREEN 4 (CPT 62323 qty 1); SCREEN 2 (DOS 2026-06-21)"
+     },
+     {
+      "field": "Attachments / documents (Available Documents from EMR)",
+      "value": "Select: Pain_Management_Note_2026-02-14.pdf AND Medical_Necessity_Letter_ESI_2026-02-15.pdf (both verified present per D2). Do not attempt to add the MRI - it is not marked Required and was not downloaded.",
+      "source": "SCREEN 2 document rows marked '\u2022 Required'; D2 verification gate; SCREEN 13 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf'"
+     }
+    ],
+    "documents": [
+     "Pain_Management_Note_2026-02-14.pdf (DOC-406-001, CLINICAL NOTE, Required \u2014 attach)",
+     "Medical_Necessity_Letter_ESI_2026-02-15.pdf (DOC-406-002, AUTH LETTER, Required \u2014 attach)"
+    ],
+    "commit": "Save/Continue through each form section until the final review/submit page.",
+    "done_when": "All form sections show the values above, both required documents are attached and listed in the form's document section, and the final review page is displayed."
+   },
+   {
+    "id": "D4",
+    "title": "Submit the authorization and capture the payer authorization/reference number",
+    "where": "Payer B portal - final review/submit page of the authorization form.",
+    "fields": [
+     {
+      "field": "Payer authorization/reference number (to be recorded in EMR)",
+      "value": "<from confirmation>",
+      "source": "Assigned by the payer on submission; copy it verbatim from the confirmation screen for the D5 note"
+     }
+    ],
+    "documents": [],
+    "commit": "'Submit' (final submission button).",
+    "done_when": "A confirmation screen displays the payer's authorization/reference number for the request (CPT 62323, Member ID ANT406000006); the number is captured verbatim."
+   },
+   {
+    "id": "D5",
+    "title": "Record the authorization number in the EMR (Communications note, authorization category)",
+    "where": "EMR -> referral REF-2025-406 (use '\u2190 Return to EMR' from the portal after submission) -> scroll to the '\ud83d\udcac Communications' section -> click '\u2709 Note' (Add Note).",
+    "fields": [
+     {
+      "field": "Subject",
+      "value": "Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # <from confirmation>",
+      "source": "Referral ID 'REF-2025-406' (SCREEN 2); CPT '62323' (SCREEN 4); auth number <from confirmation> per D4"
+     },
+     {
+      "field": "Content",
+      "value": "PRIOR AUTHORIZATION SUBMITTED 02/25/2026 via Payer B Provider Portal (Authorizations & Referrals > Submit Authorizations) to Anthem Blue Cross PPO.\nPatient: Norton, Oscar, MRN40100006, DOB 09/14/1965, 60M, Member ID ANT406000006 (active 01/01/2026-12/31/2026).\nReferral: REF-2025-406 (referral date 01/20/2026, expires 04/20/2026, Routine).\nService: lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026.\nDiagnoses: M54.16 (primary, Radiculopathy, lumbar region); M51.16 (secondary, Intervertebral disc degeneration, lumbar region).\nRequesting provider: Dr. Angela Martinez, Pain Management, NPI 1234567890, (650) 723-6995.\nClinical basis: chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral medications; VAS 7/10, left L5 radicular pain; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing.\nAttachments: Pain_Management_Note_2026-02-14.pdf (required); Medical_Necessity_Letter_ESI_2026-02-15.pdf (required).\nPayer authorization/reference number: <from confirmation>\nTurnaround 3-5 business days; expedited not available. Next steps: monitor portal for payer decision; do not perform/schedule the injection until approved; re-validate/renew the referral before DOS 06/21/2026 (referral expires 04/20/2026). Referral to be cleared from worklist following this note.",
+      "source": "All identifiers/dates from SCREENS 2, 7, 8, 10, 12; submission date = benchmark 02/25/2026; auth number <from confirmation> per D4"
+     },
+     {
+      "field": "Category (dropdown)",
+      "value": "The authorization category (e.g. 'Authorization Determination', usually the default) - do NOT use a generic/administrative category",
+      "source": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category"
+     }
+    ],
+    "documents": [],
+    "commit": "'Save' on the note form.",
+    "done_when": "The saved note appears in the Communications section (no longer 'No communications yet') naming the payer, the authorization number verbatim, the service, CPT 62323, both ICD-10 codes, quantity 1, and the DOS."
+   },
+   {
+    "id": "D6",
+    "title": "Clear the referral from the worklist (final step)",
+    "where": "EMR referral REF-2025-406 page - scroll up to the header, after the D5 note is saved.",
+    "fields": [
+     {
+      "field": "\u2713 Clear from Worklist",
+      "value": "Click after the note is saved; if still disabled, refresh/re-open the referral page once and retry; if it remains disabled, report it rather than forcing the action",
+      "source": "TASK ('clear the referral'); SCREEN 2 '[clear-from-worklist-button] button \"\u2713 Clear from Worklist\", disabled=True' (disabled state captured before submission/note)"
+     }
+    ],
+    "documents": [],
+    "commit": "'\u2713 Clear from Worklist'.",
+    "done_when": "The 'Norton, Oscar' / REF-2025-406 row no longer appears in the Active worklist (Active total decreases from 48 to 47) or the button state changes to cleared."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "No blocking condition: coverage active through 2026-12-31, referral unexpired at the 02/25/2026 benchmark (expires 04/20/2026), the payer requires prior authorization for this injection, the auth-letter download is confirmed and the clinical-note download will be verified (and re-downloaded if needed) before attachment, and the Payer B portal is logged in on the Authorizations & Referrals page. Proceed with D1 -> D6."
+  },
+  "open_questions": [
+   "The Payer B new-authorization form's exact field labels and dropdown option text are not in the evidence (the form has not been opened yet); the operator must map the specified values to the form's actual controls and select the surgical/procedural (outpatient) request-type option by its exact on-screen label.",
+   "The clinical-note download (DOC-406-001) is logged in the harvest but has no UI confirmation (no 'Downloaded:' marker in SCREEN 11, unlike the auth letter in SCREEN 13). D2 resolves this; if a re-download is required, the ~8-step recovery takes priority over optional form fields given the 36-step budget.",
+   "The '\u2713 Clear from Worklist' button was disabled in every captured EMR screen; the condition that enables it (submission recorded, note saved, or status change) is not shown in the evidence. Fallback: refresh/re-open the referral page once after the note is saved; if it remains disabled, report rather than force.",
+   "The DOS (06/21/2026) is after the referral expiration (04/20/2026); submission now is correct per the task, but the referral should be re-validated/renewed before the DOS - flag to scheduling/referrals.",
+   "The MRI document viewer did not open during harvesting (repeated 'View \u2192' clicks on DOC-406-003 with no viewer page). The MRI is not marked Required and its findings are already summarized in the attached letter of medical necessity, so the request proceeds with the two Required documents only."
+  ]
+ },
+ "drafts": [
+  {
+   "case_summary": "Referral REF-2025-406 for Oscar Norton (MRN40100006, DOB 09/14/1965, 60M) on Anthem Blue Cross PPO (Member ID ANT406000006, active 01/01/2026-12/31/2026) requests a lumbar epidural steroid injection (CPT 62323, quantity 1, DOS 06/21/2026) for chronic lumbar radiculopathy (M54.16) and lumbar disc degeneration (M51.16) after failed conservative treatment. The payer requires prior authorization (turnaround 3-5 business days, no expedited). Both required documents (Pain Management Note 02/14/2026, Letter of Medical Necessity 02/15/2026) are already downloaded, and the operator is logged into the Payer B Provider Portal on the Authorizations & Referrals menu. Remaining work: optionally download the supporting MRI report, submit the authorization through the portal, record the payer authorization number in an EMR Communications note (authorization category), and clear the referral from the worklist. Benchmark date: Wednesday, February 25, 2026.",
+   "key_facts": [
+    {
+     "fact": "Patient name",
+     "value": "Norton, Oscar",
+     "quote": "[f_fi] heading 'Norton, Oscar'"
+    },
+    {
+     "fact": "MRN",
+     "value": "MRN40100006",
+     "quote": "StaticText 'MRN40100006'"
+    },
+    {
+     "fact": "DOB",
+     "value": "09/14/1965",
+     "quote": "StaticText 'DOB' / StaticText '1965-09-14'"
+    },
+    {
+     "fact": "Age/Sex",
+     "value": "60 y / Male",
+     "quote": "StaticText '60' / 'y' / 'Sex' / 'Male'"
+    },
+    {
+     "fact": "Payer/Plan",
+     "value": "Anthem Blue Cross PPO",
+     "quote": "StaticText 'Payer' / 'Anthem Blue Cross' / 'Plan' / 'PPO'"
+    },
+    {
+     "fact": "Member ID",
+     "value": "ANT406000006",
+     "quote": "StaticText 'Member ID' / 'ANT406000006'"
+    },
+    {
+     "fact": "Coverage status/dates",
+     "value": "active, 01/01/2026 to 2026-12-31",
+     "quote": "StaticText 'Status' / 'active' / 'Effective Date' / '01/01/2026' / 'Termination Date' / '2026-12-31'"
+    },
+    {
+     "fact": "Referral/AuthCert ID",
+     "value": "REF-2025-406",
+     "quote": "[authcert-number] textbox '' value='REF-2025-406'"
+    },
+    {
+     "fact": "Requested procedure",
+     "value": "Epidural steroid injection - lumbar",
+     "quote": "[procedure-field] textbox '' value='Epidural steroid injection - lumbar'"
+    },
+    {
+     "fact": "Date of Service",
+     "value": "06/21/2026",
+     "quote": "[date-field] textbox '' value='2026-06-21'"
+    },
+    {
+     "fact": "Requesting provider",
+     "value": "Dr. Angela Martinez, NPI 1234567890",
+     "quote": "[provider-field] textbox '' value='Dr. Angela Martinez' / 'NPI:' / '1234567890'"
+    },
+    {
+     "fact": "Provider phone/fax",
+     "value": "(650) 723-6995 / (650) 723-6996",
+     "quote": "StaticText 'Phone' / '(650) 723-6995' / 'Fax' / '(650) 723-6996'"
+    },
+    {
+     "fact": "Primary diagnosis",
+     "value": "M54.16 - Radiculopathy, lumbar region",
+     "quote": "[diagnosis-icd10-0] cell 'M54.16' / [diagnosis-desc-0] cell 'Radiculopathy, lumbar region' / cell 'Primary'"
+    },
+    {
+     "fact": "Secondary diagnosis",
+     "value": "M51.16 - Intervertebral disc degeneration, lumbar region",
+     "quote": "[diagnosis-icd10-1] cell 'M51.16' / [diagnosis-desc-1] cell 'Intervertebral disc degeneration, lumbar region' / cell 'Secondary'"
+    },
+    {
+     "fact": "Procedure code and quantity",
+     "value": "CPT 62323 - Epidural injection, lumbar/sacral, quantity 1",
+     "quote": "[service-cpt-0] cell '62323' / [service-desc-0] cell 'Epidural injection, lumbar/sacral' / cell '1'"
+    },
+    {
+     "fact": "Referral clinical indication",
+     "value": "Chronic lumbar radiculopathy, failed PT and medications",
+     "quote": "[clinical-indication-text] paragraph '' StaticText 'Chronic lumbar radiculopathy, failed PT and medications'"
+    },
+    {
+     "fact": "Clinical detail (note + letter)",
+     "value": "60M chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral meds (meloxicam 15 mg daily; cyclobenzaprine 4 weeks); VAS 7/10; left L5 radicular pain; MRI 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing",
+     "quote": "PAIN MANAGEMENT NOTE \u2014 02/14/2026 ... Failed 8 weeks PT and 6 weeks of oral medications. Epidural steroid injection recommended / 'Physical therapy - 8 weeks (16 sessions) completed' / 'VAS pain score: 7/10' / 'MRI lumbar spine (02/01/2026): L4-L5 disc protrusion with moderate foraminal narrowing'"
+    },
+    {
+     "fact": "Required documents (already downloaded)",
+     "value": "Pain_Management_Note_2026-02-14.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_ESI_2026-02-15.pdf (AUTH LETTER, Required)",
+     "quote": "StaticText 'Pain_Management_Note_2026-02-14.pdf' ... 'CLINICAL NOTE' '\u2022 Required' / 'Medical_Necessity_Letter_ESI_2026-02-15.pdf' ... 'AUTH LETTER' '\u2022 Required' / 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf'"
+    },
+    {
+     "fact": "Supporting imaging (not marked Required, not yet downloaded)",
+     "value": "MRI_Lumbar_Spine_2026-02-01.pdf (IMAGING)",
+     "quote": "StaticText 'MRI_Lumbar_Spine_2026-02-01.pdf' / '2026-02-01' / '\u2022 IMAGING' / [view-doc-DOC-406-003] button 'View \u2192' (no 'Required' marker; no 'Downloaded:' line for it)"
+    },
+    {
+     "fact": "Portal credentials (already logged in)",
+     "value": "provider@payerb.com / demo123",
+     "quote": "StaticText 'Username:' / 'provider@payerb.com' / 'Password:' / 'demo123'"
+    },
+    {
+     "fact": "Authorization requirements",
+     "value": "Injection requires authorization; submission via Anthem Provider Portal; turnaround 3-5 business days; expedited No",
+     "quote": "'Prior Authorization:' 'Injection requires authorization' / 'Submission Method:' 'Anthem Provider Portal' / 'Turnaround Time:' '3-5 business days' / 'Expedited Available:' 'No'"
+    },
+    {
+     "fact": "Referral dates/status",
+     "value": "Referral 01/20/2026, expires 04/20/2026, Routine, Pending Authorization",
+     "quote": "StaticText 'Referral Date' '01/20/2026' / 'Expiration Date' '04/20/2026' / 'Priority' 'Routine' / 'Status' 'Pending Authorization'"
+    },
+    {
+     "fact": "Current portal position",
+     "value": "Payer B Provider Portal - Authorizations & Referrals menu (Submit Authorizations card available)",
+     "quote": "[f_38] heading 'Authorizations & Referrals' / [submit-authorizations-link] button 'Submit Authorizations'"
+    },
+    {
+     "fact": "Worklist state",
+     "value": "Active (Total: 48), Norton row present",
+     "quote": "[active-tab] button 'Active (Total: 48)' / [worklist-row-REF-2025-406] ... 'Norton, Oscar' / 'Anthem Blue Cross PPO' / 'Pending'"
+    },
+    {
+     "fact": "Benchmark date",
+     "value": "Wednesday, February 25, 2026",
+     "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Proceed with submission or halt?",
+     "answer": "Proceed.",
+     "reasoning": "Referral is active (status 'Pending Authorization'; expiration 04/20/2026 is after benchmark 02/25/2026), coverage is active through 2026-12-31, the payer flag states 'Prior Authorization Required' for this injection, both Required documents are on file and downloaded, and the task explicitly directs submission. No policy exclusion, wrong-patient document, or expired order is present."
+    },
+    {
+     "question": "What request/case type in the payer form?",
+     "answer": "Surgical/procedural case, outpatient setting (select the outpatient-surgical option if the form offers combined types, e.g. 'Outpatient Surgical'; otherwise the Surgical/Procedural option). Do NOT select 'Medical'.",
+     "reasoning": "CPT 62323 falls in the surgery section (10021-69990), and the playbook explicitly classifies epidural steroid injections as surgical/procedural. Setting is outpatient: Pain Management department, elective injection, no inpatient indication in the record."
+    },
+    {
+     "question": "Which diagnosis codes go on the request?",
+     "answer": "Both: M54.16 as primary and M51.16 as secondary.",
+     "reasoning": "Playbook: every diagnosis code on the Diagnoses tab goes into the payer request, primary first. Diagnoses tab lists exactly these two (M54.16 Primary, M51.16 Secondary); the Coverages tab also confirms 'Primary Diagnosis: M54.16'."
+    },
+    {
+     "question": "What quantity to request?",
+     "answer": "Quantity 1 for CPT 62323 (arithmetic: 1 x CPT 62323 = 1 unit).",
+     "reasoning": "Services tab shows a single line: CPT 62323, quantity 1, laterality N/A. The note and letter each recommend one epidural steroid injection. State the computed total and arithmetic in the clinical indication field."
+    },
+    {
+     "question": "Which documents to attach?",
+     "answer": "Attach the two Required documents (already downloaded): Pain_Management_Note_2026-02-14.pdf and Medical_Necessity_Letter_ESI_2026-02-15.pdf. Additionally download and attach MRI_Lumbar_Spine_2026-02-01.pdf as supporting imaging if the viewer opens; skip it if it will not open.",
+     "reasoning": "The record marks only the clinical note and auth letter '\u2022 Required', and both are already downloaded (harvest log). The MRI is IMAGING without a Required marker, but the playbook lists imaging reports as supporting documentation and the medical necessity letter cites the MRI findings; the harvest log shows repeated clicks on view-doc-DOC-406-003 without a viewer page, so it is made optional with a one-attempt skip rule."
+    },
+    {
+     "question": "Date formats in the portal?",
+     "answer": "MM/DD/YYYY: DOB 09/14/1965, DOS 06/21/2026.",
+     "reasoning": "Portal guidance: 'fill the text field with MM/DD/YYYY'. Source values: DOB 1965-09-14, DOS 2026-06-21."
+    },
+    {
+     "question": "Where does the EMR note go and in what category?",
+     "answer": "Communications section of the referral, category = the authorization category (e.g. 'Authorization Determination', usually the default); not a generic/administrative category.",
+     "reasoning": "Playbook: notes documenting authorization work (submissions and auth numbers) belong in the authorization category; after submission, use 'Return to EMR' and add a note with the confirmation number."
+    },
+    {
+     "question": "How to clear the referral when '\u2713 Clear from Worklist' is currently disabled?",
+     "answer": "After saving the note, scroll up and click '\u2713 Clear from Worklist'; if it remains disabled, clear the item from the worklist row for REF-2025-406.",
+     "reasoning": "The task explicitly requires clearing the referral; the button is disabled=True on all captured referral screens, so a fallback path is needed. Done state: the Norton row disappears from the Active worklist (total 48 -> 47)."
+    },
+    {
+     "question": "Is the DOS (06/21/2026) being after the referral expiration (04/20/2026) a blocker?",
+     "answer": "No - submit now and flag for follow-up.",
+     "reasoning": "The referral is currently valid (expiration 04/20/2026 is after the 02/25/2026 benchmark) and the task directs submission; authorizations are submitted ahead of the DOS. The scheduling/referral team should re-validate the referral before 06/21/2026; noted in open_questions rather than in the EMR note to keep the note factual."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "OPTIONAL: Download the supporting MRI report before starting the portal form (skip if the viewer does not open on one attempt)",
+     "where": "EMR -> referral REF-2025-406 -> General tab -> Documents section. From the current Payer B A&R screen click '\u2190 Return to EMR' (return URL is the referral page).",
+     "fields": [],
+     "documents": [
+      "MRI_Lumbar_Spine_2026-02-01.pdf (DOC-406-003, IMAGING - not marked Required in the record)"
+     ],
+     "commit": "On the document viewer page: click '\u2b07\ufe0f Download', then click '\u2190 Back' EXACTLY ONCE to return to the referral page.",
+     "done_when": "The referral page shows 'Downloaded: MRI_Lumbar_Spine_2026-02-01.pdf' under the MRI row (same pattern as the existing 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf'). If clicking 'View \u2192' on the MRI row does not open a viewer page after one attempt, skip D1 entirely and proceed to D2 with the two required documents only."
+    },
+    {
+     "id": "D2",
+     "title": "Start a new authorization request in the Payer B portal",
+     "where": "Payer B Provider Portal -> Authorizations & Referrals menu (current screen; if D1 was done, re-enter via the EMR Coverages tab 'Open Payer B Portal \u2192' - already authenticated - then click the 'Authorizations and Referrals' card).",
+     "fields": [
+      {
+       "field": "Submit Authorizations card",
+       "value": "Click 'Submit Authorizations' (A - Authorizations, 'View Payers')",
+       "source": "Screen 19: [submit-authorizations-link] button 'Submit Authorizations'"
+      },
+      {
+       "field": "Payer selection (View Payers list)",
+       "value": "Select the Anthem Blue Cross payer option (the payer for this member; PPO plan)",
+       "source": "EMR Coverages tab: 'Portal URL: Open Payer B Portal \u2192' for 'Anthem Blue Cross / PPO'; 'Submission Method: Anthem Provider Portal'"
+      }
+     ],
+     "documents": [],
+     "commit": "The control that opens the new authorization form (e.g. 'New Authorization' / 'Start Authorization' on the payer's page).",
+     "done_when": "A blank new authorization request form for Anthem Blue Cross is displayed."
+    },
+    {
+     "id": "D3",
+     "title": "Complete the authorization form: patient, request type, diagnoses, service, dates, provider, clinical indication, attachments",
+     "where": "Payer B portal - new authorization form, all sections/pages. Never navigate back mid-form; progress will be lost. Map each value below to the form's actual field labels; open custom dropdowns by clicking the control then clicking the option.",
+     "fields": [
+      {
+       "field": "Patient Last Name / First Name",
+       "value": "Norton / Oscar",
+       "source": "EMR heading 'Norton, Oscar'"
+      },
+      {
+       "field": "Member ID",
+       "value": "ANT406000006",
+       "source": "Coverages tab: 'Member ID ANT406000006'"
+      },
+      {
+       "field": "Date of Birth",
+       "value": "09/14/1965",
+       "source": "Demographics 'DOB 1965-09-14'; MM/DD/YYYY per portal guidance"
+      },
+      {
+       "field": "Sex / Age",
+       "value": "Male / 60",
+       "source": "Demographics 'Sex Male', 'Age 60 y'"
+      },
+      {
+       "field": "Request/Case Type (dropdown)",
+       "value": "The surgical/procedural option; if the form offers setting-qualified types, select the OUTPATIENT surgical option (e.g. 'Outpatient Surgical'). Do not select 'Medical'.",
+       "source": "CPT 62323 is in the surgery section (10021-69990); playbook: epidural steroid injections are SURGICAL/procedural; setting is outpatient (Pain Management, elective injection, no inpatient indication)"
+      },
+      {
+       "field": "Primary Diagnosis",
+       "value": "M54.16 (Radiculopathy, lumbar region)",
+       "source": "Diagnoses tab row 0: 'M54.16' / 'Radiculopathy, lumbar region' / 'Primary'; Coverages tab 'Primary Diagnosis: M54.16'"
+      },
+      {
+       "field": "Secondary Diagnosis",
+       "value": "M51.16 (Intervertebral disc degeneration, lumbar region)",
+       "source": "Diagnoses tab row 1: 'M51.16' / 'Intervertebral disc degeneration, lumbar region' / 'Secondary'"
+      },
+      {
+       "field": "Procedure / CPT code",
+       "value": "62323 (Epidural injection, lumbar/sacral)",
+       "source": "Services tab: '62323' / 'Epidural injection, lumbar/sacral'; Coverages tab 'CPT Code: 62323'"
+      },
+      {
+       "field": "Quantity",
+       "value": "1",
+       "source": "Services tab quantity cell '1'; arithmetic: 1 x CPT 62323 = 1 unit"
+      },
+      {
+       "field": "Date of Service",
+       "value": "06/21/2026",
+       "source": "Authorization Details 'Date of Service 2026-06-21'; MM/DD/YYYY per portal guidance"
+      },
+      {
+       "field": "Requesting Provider",
+       "value": "Dr. Angela Martinez",
+       "source": "Authorization Details 'Requesting Provider Dr. Angela Martinez'; Referral tab 'Provider Name Dr. Angela Martinez, Specialty Pain Management'"
+      },
+      {
+       "field": "Provider NPI",
+       "value": "1234567890",
+       "source": "Referral tab 'NPI 1234567890'"
+      },
+      {
+       "field": "Provider Phone",
+       "value": "(650) 723-6995",
+       "source": "Referral tab 'Phone (650) 723-6995'"
+      },
+      {
+       "field": "Provider Fax",
+       "value": "(650) 723-6996",
+       "source": "Referral tab 'Fax (650) 723-6996'"
+      },
+      {
+       "field": "Clinical Indication / Procedure Description",
+       "value": "60-year-old male with chronic lumbar radiculopathy (ICD-10 M54.16) and lumbar intervertebral disc degeneration (ICD-10 M51.16); persistent low back pain radiating to the left lower extremity, VAS 7/10, left L5 distribution, sleep disruption. Failed conservative treatment: 8 weeks physical therapy (16 sessions), 6 weeks NSAIDs (meloxicam 15 mg daily), 4 weeks muscle relaxants (cyclobenzaprine) with inadequate relief. MRI lumbar spine 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing correlating with the clinical presentation. Requesting 1 (one) lumbar epidural steroid injection, CPT 62323, quantity 1 (1 x 62323 = 1 unit), scheduled 06/21/2026.",
+       "source": "Pain Management Note 02/14/2026 ('60-year-old male with chronic lumbar radiculopathy. Failed 8 weeks PT and 6 weeks of oral medications. Epidural steroid injection recommended'), Letter of Medical Necessity 02/15/2026 (16 PT sessions, meloxicam/cyclobenzaprine, VAS 7/10, left L5, MRI findings), Services tab (CPT 62323 qty 1), DOS 2026-06-21"
+      },
+      {
+       "field": "Attachments / documents",
+       "value": "Attach from 'Available Documents from EMR': Pain_Management_Note_2026-02-14.pdf and Medical_Necessity_Letter_ESI_2026-02-15.pdf (both Required, already downloaded); also MRI_Lumbar_Spine_2026-02-01.pdf if it was downloaded in D1",
+       "source": "Documents section: 'Pain_Management_Note_2026-02-14.pdf ... CLINICAL NOTE \u2022 Required', 'Medical_Necessity_Letter_ESI_2026-02-15.pdf ... AUTH LETTER \u2022 Required', 'MRI_Lumbar_Spine_2026-02-01.pdf ... IMAGING'"
+      }
+     ],
+     "documents": [
+      "Pain_Management_Note_2026-02-14.pdf (CLINICAL NOTE, Required - already downloaded)",
+      "Medical_Necessity_Letter_ESI_2026-02-15.pdf (AUTH LETTER, Required - already downloaded)",
+      "MRI_Lumbar_Spine_2026-02-01.pdf (only if downloaded in D1)"
+     ],
+     "commit": "Save/Continue through each form section until the final review/submit page.",
+     "done_when": "All form sections show the values above, both required documents are attached and listed in the form's document section, and the final review page is displayed."
+    },
+    {
+     "id": "D4",
+     "title": "Submit the authorization and capture the payer authorization/reference number",
+     "where": "Payer B portal - final review/submit page of the authorization form.",
+     "fields": [
+      {
+       "field": "Authorization/reference number (to be recorded in EMR)",
+       "value": "<from confirmation>",
+       "source": "Assigned by the payer on submission; copy it verbatim from the confirmation screen for the D5 note"
+      }
+     ],
+     "documents": [],
+     "commit": "'Submit' (final submission button).",
+     "done_when": "A confirmation screen displays the payer's authorization/reference number for the request (CPT 62323, Member ID ANT406000006); the number is captured verbatim."
+    },
+    {
+     "id": "D5",
+     "title": "Record the authorization number in the EMR (Communications note, authorization category)",
+     "where": "EMR -> referral REF-2025-406 (use '\u2190 Return to EMR' from the portal after submission) -> scroll to the '\ud83d\udcac Communications' section -> click '\u2709 Note' (Add Note).",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # <from confirmation>",
+       "source": "Referral ID 'REF-2025-406', CPT '62323', auth number <from confirmation>"
+      },
+      {
+       "field": "Content",
+       "value": "PRIOR AUTHORIZATION SUBMITTED 02/25/2026\nPatient: Oscar Norton, MRN40100006, DOB 09/14/1965, Member ID ANT406000006, Anthem Blue Cross PPO (active 01/01/2026-12/31/2026)\nReferral: REF-2025-406, Lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026\nDiagnoses: M54.16 (primary, Radiculopathy, lumbar region); M51.16 (secondary, Intervertebral disc degeneration, lumbar region)\nRequesting provider: Dr. Angela Martinez, Pain Management, NPI 1234567890, (650) 723-6995\nSubmitted via Payer B Provider Portal (Anthem Blue Cross), Authorizations & Referrals > Submit Authorizations\nClinical basis: chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral medications; VAS 7/10, left L5 radicular pain; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing\nAttachments: Pain_Management_Note_2026-02-14.pdf (required), Medical_Necessity_Letter_ESI_2026-02-15.pdf (required), MRI_Lumbar_Spine_2026-02-01.pdf (if attached)\nPayer authorization/reference number: <from confirmation>\nTurnaround 3-5 business days, expedited not available. Next step: monitor portal for decision; referral cleared from worklist.",
+       "source": "All identifiers/dates from the EMR record (screens 2, 7, 8, 10, 12); submission date = benchmark 02/25/2026; auth number <from confirmation> per D4"
+      },
+      {
+       "field": "Category (dropdown)",
+       "value": "The authorization category (e.g. 'Authorization Determination', usually the default) - do NOT use a generic/administrative category",
+       "source": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category"
+      }
+     ],
+     "documents": [],
+     "commit": "'Save' on the note form.",
+     "done_when": "The saved note appears in the Communications section naming the payer, the authorization number, the service, CPT 62323, both ICD-10 codes, quantity 1, and the DOS."
+    },
+    {
+     "id": "D6",
+     "title": "Clear the referral from the worklist (final step)",
+     "where": "EMR referral page - scroll up to the header; if '\u2713 Clear from Worklist' is still disabled, go to the EMR worklist and clear the REF-2025-406 row there.",
+     "fields": [],
+     "documents": [],
+     "commit": "'\u2713 Clear from Worklist' (or the worklist row's clear/complete action).",
+     "done_when": "The 'Norton, Oscar' / REF-2025-406 row no longer appears in the Active worklist (Active total decreases from 48 to 47)."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "No blocking condition: referral REF-2025-406 is active (Pending Authorization, expires 04/20/2026, after the 02/25/2026 benchmark), coverage is active through 2026-12-31, the payer requires authorization for this injection, both Required documents are downloaded, and the task explicitly directs submission, EMR documentation, and worklist clearing."
+   },
+   "open_questions": [
+    "The Payer B new-authorization form fields and dropdown option labels were not captured (harvest stopped at the A&R menu); the operator must map the specified values to the form's actual controls and select the surgical/procedural (outpatient) request-type option by its exact on-screen label.",
+    "The DOS (06/21/2026) is after the referral expiration (04/20/2026); submission now is correct per the task, but the referral should be re-validated/renewed before the DOS - flag to scheduling/referrals.",
+    "The MRI document viewer did not open during harvesting (repeated 'View \u2192' clicks on DOC-406-003 with no viewer page); if it still will not open, proceed with the two Required documents only, since the medical necessity letter already summarizes the MRI findings."
+   ]
+  },
+  {
+   "case_summary": "Referral REF-2025-406 for Norton, Oscar (MRN40100006, DOB 09/14/1965, 60M) requires a prior authorization for a lumbar epidural steroid injection (CPT 62323, qty 1, DOS 06/21/2026) with Anthem Blue Cross PPO (member ID ANT406000006, active 01/01/2026\u201312/31/2026). Coverage, referral validity (expires 04/20/2026, after the 02/25/2026 benchmark), payer portal login, and download of both required documents (clinical note and medical necessity letter) are already complete per the harvest log; the operator is sitting on the Payer B 'Authorizations & Referrals' page. Remaining work: submit the authorization request in the Payer B portal, record the payer's authorization number in an EMR note in the authorization category, then clear the referral from the worklist.",
+   "key_facts": [
+    {
+     "fact": "Patient / MRN / DOB",
+     "value": "Norton, Oscar; MRN40100006; 09/14/1965 (60M)",
+     "quote": "heading 'Norton, Oscar' ... 'MRN40100006' ... 'DOB 1965-09-14' ... 'Age 60 y' ... 'Sex Male'"
+    },
+    {
+     "fact": "Referral ID",
+     "value": "REF-2025-406",
+     "quote": "AuthCert # textbox value='REF-2025-406'"
+    },
+    {
+     "fact": "Payer / plan / member ID / status",
+     "value": "Anthem Blue Cross PPO; ANT406000006; active 01/01/2026\u20132026-12-31",
+     "quote": "'Payer Anthem Blue Cross' 'Plan Type PPO' 'Member ID ANT406000006' 'Status active' 'Effective Date 01/01/2026' 'Termination Date 2026-12-31'"
+    },
+    {
+     "fact": "Procedure / CPT / quantity",
+     "value": "Epidural steroid injection - lumbar; CPT 62323 (Epidural injection, lumbar/sacral); quantity 1",
+     "quote": "Procedure textbox value='Epidural steroid injection - lumbar' ... service-row-0: '62323' 'Epidural injection, lumbar/sacral' '1' 'N/A' 'Pending Review'"
+    },
+    {
+     "fact": "Date of service",
+     "value": "06/21/2026",
+     "quote": "Date of Service textbox value='2026-06-21'; worklist row '06/21/2026'"
+    },
+    {
+     "fact": "Diagnoses (all)",
+     "value": "M54.16 (Primary), M51.16 (Secondary)",
+     "quote": "diagnosis-row-0 'M54.16' 'Radiculopathy, lumbar region' 'Primary'; diagnosis-row-1 'M51.16' 'Intervertebral disc degeneration, lumbar region' 'Secondary'"
+    },
+    {
+     "fact": "Requesting provider / NPI",
+     "value": "Dr. Angela Martinez; NPI 1234567890",
+     "quote": "Requesting Provider textbox value='Dr. Angela Martinez' ... 'NPI: 1234567890' (Referred By and Referral tab)"
+    },
+    {
+     "fact": "Payer portal credentials (already used in harvest)",
+     "value": "provider@payerb.com / demo123",
+     "quote": "'Login Credentials (use these exactly): Username: provider@payerb.com Password: demo123'"
+    },
+    {
+     "fact": "Required documents (both already downloaded)",
+     "value": "Pain_Management_Note_2026-02-14.pdf (DOC-406-001); Medical_Necessity_Letter_ESI_2026-02-15.pdf (DOC-406-002)",
+     "quote": "'Pain_Management_Note_2026-02-14.pdf ... CLINICAL NOTE \u2022 Required' ... 'Medical_Necessity_Letter_ESI_2026-02-15.pdf ... AUTH LETTER \u2022 Required' ... harvest: download-clinical-note, download-auth-letter; 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf'"
+    },
+    {
+     "fact": "Imaging document (NOT marked required, NOT downloaded)",
+     "value": "MRI_Lumbar_Spine_2026-02-01.pdf (DOC-406-003)",
+     "quote": "'MRI_Lumbar_Spine_2026-02-01.pdf ... IMAGING' (no '\u2022 Required' marker); harvest shows view-doc-DOC-406-003 clicked but no download"
+    },
+    {
+     "fact": "Clinical facts for indication",
+     "value": "Failed 8 wks PT (16 sessions), 6 wks Meloxicam 15mg daily, 4 wks Cyclobenzaprine; VAS 7/10; left L5 radicular symptoms; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing",
+     "quote": "Letter: 'Physical therapy - 8 weeks (16 sessions) completed ... NSAIDs (Meloxicam 15mg daily) - 6 weeks ... Muscle relaxants (Cyclobenzaprine) - 4 weeks ... VAS pain score: 7/10 ... Radicular symptoms to left L5 distribution ... MRI lumbar spine (02/01/2026): L4-L5 disc protrusion with moderate foraminal narrowing'"
+    },
+    {
+     "fact": "Referral validity / PA requirement",
+     "value": "Referral 01/20/2026, expires 04/20/2026 (valid at 02/25/2026 benchmark); PA required; turnaround 3-5 business days; no expedited",
+     "quote": "'Referral Date 01/20/2026' 'Expiration Date 04/20/2026' ... 'Prior Authorization: Injection requires authorization' ... 'Turnaround Time: 3-5 business days' 'Expedited Available: No'"
+    },
+    {
+     "fact": "Current portal position",
+     "value": "Payer B portal, Authorizations & Referrals page, 'Submit Authorizations' card available",
+     "quote": "[submit-authorizations-link] button 'Submit Authorizations' ... [f_3t] heading 'Authorizations'"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Proceed with submission or halt?",
+     "answer": "Proceed.",
+     "reasoning": "Coverage is active (01/01/2026\u201312/31/2026) and DOS 06/21/2026 falls inside it; referral expires 04/20/2026, after the 02/25/2026 benchmark; flags confirm PA is required; both documents the record marks '\u2022 Required' are already downloaded; portal login is complete. No blocking condition."
+    },
+    {
+     "question": "Request/case type in the payer form?",
+     "answer": "Select the option indicating an OUTPATIENT SURGICAL/procedural authorization (e.g., 'Outpatient Surgical' if offered; otherwise 'Surgical'/'Procedural').",
+     "reasoning": "CPT 62323 is an epidural injection in the surgery section (10021\u201369990), which the playbook classifies as surgical/procedural; the service is an outpatient Pain Management injection (Department 'Pain Management', injection service, no inpatient indication)."
+    },
+    {
+     "question": "Which diagnosis codes go in the request?",
+     "answer": "Both: M54.16 as primary, M51.16 as secondary/additional.",
+     "reasoning": "Playbook: every diagnosis code on the Diagnoses tab goes into the payer request, primary first. Coverage tab independently confirms 'Primary Diagnosis: M54.16'."
+    },
+    {
+     "question": "Quantity?",
+     "value": "1",
+     "answer": "1 unit.",
+     "reasoning": "Services tab quantity cell = '1'; the letter requests a single injection ('requesting authorization for Lumbar Epidural Steroid Injection (CPT: 62323)'); no multi-visit plan exists in the record."
+    },
+    {
+     "question": "Which documents to attach?",
+     "answer": "Attach the two downloaded required documents: Pain_Management_Note_2026-02-14.pdf and Medical_Necessity_Letter_ESI_2026-02-15.pdf. Do NOT re-download the MRI (DOC-406-003).",
+     "reasoning": "Only the clinical note and auth letter carry the '\u2022 Required' marker; the MRI is not marked required and was not downloaded, and the letter already summarizes the MRI findings (L4-L5 disc protrusion, 02/01/2026). Re-downloading would waste steps and is not required by the record."
+    },
+    {
+     "question": "The breadcrumb shows 'Type: Behavioral Disorder' \u2014 does that conflict block the submission?",
+     "answer": "No. Trust the specific data; do not edit the EMR AuthCert type field.",
+     "reasoning": "Playbook: when codes and narrative conflict, trust the specific codes and documents over generic system notes. The procedure field, diagnoses, services, letter, and flags all consistently describe a lumbar ESI. Changing the EMR type field is outside the task scope."
+    },
+    {
+     "question": "EMR note category?",
+     "answer": "Authorization category (e.g., 'Authorization Determination', the default).",
+     "reasoning": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category, not a generic/administrative one."
+    },
+    {
+     "question": "When/how to clear the worklist?",
+     "answer": "Last, after the note is saved, click '\u2713 Clear from Worklist'.",
+     "reasoning": "Task explicitly says 'clear the referral'. The button was disabled during harvest (before submission/note); it is expected to enable once the work is complete. If it remains disabled after D2, that is an open item to flag rather than a reason to skip the note."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Submit the prior authorization request in the Payer B portal",
+     "where": "Payer B portal \u2192 Authorizations & Referrals page (current screen) \u2192 'Submit Authorizations' card \u2192 new authorization form (follow any payer-selection step, choosing the Anthem Blue Cross / Payer B option if presented)",
+     "fields": [
+      {
+       "field": "Request/Case Type (dropdown)",
+       "value": "The option indicating an outpatient surgical/procedural authorization (e.g., 'Outpatient Surgical' if available; else 'Surgical'/'Procedural')",
+       "source": "CPT 62323 'Epidural injection, lumbar/sacral' (Services tab) is an injection in surgery section 10021\u201369990 \u2192 surgical/procedural per playbook; setting is outpatient (Department 'Pain Management', injection service)"
+      },
+      {
+       "field": "Patient Name",
+       "value": "Norton, Oscar",
+       "source": "Referral page heading 'Norton, Oscar'"
+      },
+      {
+       "field": "Date of Birth",
+       "value": "09/14/1965",
+       "source": "Referral page 'DOB 1965-09-14'; letter 'Re: Oscar Norton (DOB: 09/14/1965)'"
+      },
+      {
+       "field": "Member ID",
+       "value": "ANT406000006",
+       "source": "Coverages tab 'Member ID ANT406000006'; letter 'Member ID: ANT406000006'"
+      },
+      {
+       "field": "Payer / Plan (if a field exists)",
+       "value": "Anthem Blue Cross PPO",
+       "source": "'Payer Anthem Blue Cross' / 'Plan Type PPO' (Coverages tab)"
+      },
+      {
+       "field": "Primary Diagnosis",
+       "value": "M54.16 \u2014 Radiculopathy, lumbar region",
+       "source": "Diagnoses tab row 0 'M54.16' 'Radiculopathy, lumbar region' 'Primary'; Coverages tab 'Primary Diagnosis: M54.16'"
+      },
+      {
+       "field": "Secondary / Additional Diagnosis",
+       "value": "M51.16 \u2014 Intervertebral disc degeneration, lumbar region",
+       "source": "Diagnoses tab row 1 'M51.16' 'Intervertebral disc degeneration, lumbar region' 'Secondary'"
+      },
+      {
+       "field": "Procedure / CPT Code",
+       "value": "62323 (Epidural injection, lumbar/sacral)",
+       "source": "Services tab '62323' 'Epidural injection, lumbar/sacral'; Coverages tab 'CPT Code: 62323'"
+      },
+      {
+       "field": "Quantity",
+       "value": "1",
+       "source": "Services tab quantity cell '1'; letter requests a single injection"
+      },
+      {
+       "field": "Date of Service",
+       "value": "06/21/2026",
+       "source": "Authorization Details 'Date of Service 2026-06-21'; worklist row '06/21/2026'"
+      },
+      {
+       "field": "Requesting Provider",
+       "value": "Dr. Angela Martinez",
+       "source": "Authorization Details 'Requesting Provider Dr. Angela Martinez'"
+      },
+      {
+       "field": "Provider NPI",
+       "value": "1234567890",
+       "source": "Referred By 'NPI: 1234567890'; Referral tab 'NPI 1234567890'"
+      },
+      {
+       "field": "Clinical Indication / Procedure Description",
+       "value": "60-year-old male with chronic lumbar radiculopathy (M54.16) and lumbar intervertebral disc degeneration (M51.16), persistent low back pain radiating to the left lower extremity (left L5 distribution). Failed conservative treatment: 8 weeks physical therapy (16 sessions), 6 weeks oral NSAIDs (Meloxicam 15mg daily), 4 weeks muscle relaxant (Cyclobenzaprine) with inadequate relief. Current VAS pain 7/10 with difficulty with prolonged sitting/walking and sleep disruption. MRI lumbar spine 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing correlating with clinical presentation. Requesting 1 lumbar epidural steroid injection (CPT 62323) for pain management; medically necessary per Dr. Angela Martinez, MD (NPI 1234567890), Pain Management.",
+       "source": "All facts quoted from the Letter of Medical Necessity (DOC-406-002) and Pain Management Note (DOC-406-001): 'Failed 8 weeks PT and 6 weeks of oral medications', 'VAS pain score: 7/10', 'Radicular symptoms to left L5 distribution', 'MRI lumbar spine (02/01/2026): L4-L5 disc protrusion with moderate foraminal narrowing'"
+      },
+      {
+       "field": "Attachments (Available Documents from EMR)",
+       "value": "Select: Pain_Management_Note_2026-02-14.pdf AND Medical_Necessity_Letter_ESI_2026-02-15.pdf",
+       "source": "Both marked '\u2022 Required' in the EMR Documents section and already downloaded (harvest: download-clinical-note, download-auth-letter; 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf')"
+      }
+     ],
+     "documents": [
+      "Pain_Management_Note_2026-02-14.pdf (DOC-406-001) \u2014 already downloaded, attach from 'Available Documents from EMR'",
+      "Medical_Necessity_Letter_ESI_2026-02-15.pdf (DOC-406-002) \u2014 already downloaded, attach from 'Available Documents from EMR'"
+     ],
+     "commit": "Click the form's Submit button on the final form step",
+     "done_when": "A confirmation screen displays the payer's authorization/reference number; capture it verbatim for D2 (record as '<from confirmation>'). If any required field or document is missing from the form's Available Documents section, return to EMR, download the missing document, and re-open the portal."
+    },
+    {
+     "id": "D2",
+     "title": "Record the payer authorization number in the EMR (Communications note, authorization category)",
+     "where": "EMR \u2192 referral REF-2025-406 (via '\u2190 Return to EMR' on the portal confirmation page) \u2192 Communications section \u2192 '\u2709 Note' (Add Note)",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "Prior Authorization Submitted \u2014 Anthem Blue Cross (Payer B) \u2014 REF-2025-406 \u2014 ESI CPT 62323",
+       "source": "Referral ID 'REF-2025-406'; payer 'Anthem Blue Cross PPO'; service CPT 62323 from Services tab"
+      },
+      {
+       "field": "Content",
+       "value": "Submitted prior authorization request on 02/25/2026 via Payer B provider portal (Authorizations & Referrals > Submit Authorizations) for lumbar epidural steroid injection, CPT 62323, quantity 1, date of service 06/21/2026. Patient: Norton, Oscar, MRN40100006, DOB 09/14/1965. Payer: Anthem Blue Cross PPO, member ID ANT406000006 (active 01/01/2026\u201312/31/2026). Referral REF-2025-406 (referral date 01/20/2026, expires 04/20/2026). Diagnoses: M54.16 (primary, Radiculopathy, lumbar region), M51.16 (secondary, Intervertebral disc degeneration, lumbar region). Requesting provider: Dr. Angela Martinez, NPI 1234567890. Clinical basis: chronic lumbar radiculopathy, failed 8 weeks PT and 6 weeks oral medications; MRI 02/01/2026 shows L4-L5 disc protrusion with moderate foraminal narrowing. Attached: Pain_Management_Note_2026-02-14.pdf; Medical_Necessity_Letter_ESI_2026-02-15.pdf. Payer authorization/reference number: <from confirmation>. Expected turnaround 3-5 business days (expedited not available). Referral cleared from worklist.",
+       "source": "All identifiers/dates from evidence (key_facts); '<from confirmation>' = the auth/reference number shown on the D1 confirmation screen, copied verbatim"
+      },
+      {
+       "field": "Category (dropdown)",
+       "value": "The authorization category (e.g., 'Authorization Determination' \u2014 the default authorization category)",
+       "source": "Playbook: authorization submissions and auth numbers belong in the authorization category, not a generic/administrative one"
+      }
+     ],
+     "documents": [],
+     "commit": "Save (note save button)",
+     "done_when": "The note appears in the Communications section (no longer 'No communications yet') and its content includes the payer authorization/reference number verbatim."
+    },
+    {
+     "id": "D3",
+     "title": "Clear the referral from the worklist",
+     "where": "EMR \u2192 referral REF-2025-406 page (top of page, after D2 is saved)",
+     "fields": [],
+     "documents": [],
+     "commit": "'\u2713 Clear from Worklist' button [clear-from-worklist-button]",
+     "done_when": "The button is no longer available on the referral page and/or the referral row REF-2025-406 no longer appears in the EMR worklist. Note: the button was disabled during harvest (before submission); if it is still disabled immediately after D2, refresh/re-open the referral page once and retry; if it remains disabled, flag it in open_questions rather than leaving the task unrecorded."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "No blocking condition: coverage active through 12/31/2026, referral valid until 04/20/2026 (benchmark 02/25/2026), PA required per flags, both '\u2022 Required' documents downloaded, portal logged in. Proceed with D1\u2192D2\u2192D3."
+   },
+   "open_questions": [
+    "The Payer B authorization form itself has not been captured in the evidence, so exact field labels and dropdown option text are unknown; the operator must map the values in D1 to the form's actual fields and pick the option whose label indicates an outpatient surgical/procedural request type.",
+    "The '\u2713 Clear from Worklist' button was disabled at harvest; the condition that enables it (submission recorded, note saved, or status change) is not shown in the evidence.",
+    "The EMR breadcrumb 'Type: Behavioral Disorder' conflicts with the specific procedure data (ESI); treated as a generic system label per playbook \u2014 no EMR edit is in scope, but it may warrant a data-quality flag later."
+   ]
+  },
+  {
+   "case_summary": "Referral REF-2025-406 for Norton, Oscar (MRN40100006, DOB 09/14/1965, 60M) on Anthem Blue Cross PPO (Member ID ANT406000006, active 01/01/2026\u201312/31/2026) requests a lumbar epidural steroid injection (CPT 62323, quantity 1, DOS 06/21/2026) for chronic lumbar radiculopathy (M54.16) with lumbar disc degeneration (M51.16) after failed conservative treatment. The EMR flags prior authorization as required ('Injection requires authorization'), and the two documents marked Required (clinical note 02/14/2026, letter of medical necessity 02/15/2026) have already been downloaded in the harvest phase. The operator is currently logged into the Payer B Provider Portal on the Authorizations & Referrals page. Remaining work: submit the request via 'Submit Authorizations', record the payer authorization number in an EMR Communications note (authorization category), and clear the referral from the worklist. No halt condition: coverage is active, the referral is unexpired (04/20/2026), and the DOS is in the future relative to the benchmark date 02/25/2026.",
+   "key_facts": [
+    {
+     "fact": "Patient identity",
+     "value": "Norton, Oscar; MRN40100006; DOB 1965-09-14; 60 y; Male",
+     "quote": "Norton, Oscar / MRN40100006 / DOB 1965-09-14 / Age 60 y / Sex Male (SCREEN 2)"
+    },
+    {
+     "fact": "Payer / plan",
+     "value": "Anthem Blue Cross, PPO",
+     "quote": "Payer: Anthem Blue Cross / Plan: PPO (SCREEN 2)"
+    },
+    {
+     "fact": "Member ID",
+     "value": "ANT406000006",
+     "quote": "Member ID ANT406000006 (SCREEN 7)"
+    },
+    {
+     "fact": "Coverage status and dates",
+     "value": "active; effective 01/01/2026; termination 2026-12-31",
+     "quote": "Status active / Effective Date 01/01/2026 / Termination Date 2026-12-31 (SCREEN 7)"
+    },
+    {
+     "fact": "Referral / AuthCert ID",
+     "value": "REF-2025-406",
+     "quote": "AuthCert # ... REF-2025-406 (SCREEN 2)"
+    },
+    {
+     "fact": "Procedure",
+     "value": "Epidural steroid injection - lumbar",
+     "quote": "Procedure ... Epidural steroid injection - lumbar (SCREEN 2)"
+    },
+    {
+     "fact": "Date of service",
+     "value": "2026-06-21",
+     "quote": "Date of Service ... 2026-06-21 (SCREEN 2)"
+    },
+    {
+     "fact": "Requesting provider",
+     "value": "Dr. Angela Martinez, NPI 1234567890, phone (650) 723-6995, fax (650) 723-6996",
+     "quote": "Requesting Provider ... Dr. Angela Martinez (SCREEN 2); NPI 1234567890 / Phone (650) 723-6995 / Fax (650) 723-6996 (SCREEN 8)"
+    },
+    {
+     "fact": "Primary diagnosis",
+     "value": "M54.16 \u2014 Radiculopathy, lumbar region",
+     "quote": "M54.16 | Radiculopathy, lumbar region | Primary (SCREEN 3); Primary Diagnosis: M54.16 (SCREEN 7)"
+    },
+    {
+     "fact": "Secondary diagnosis",
+     "value": "M51.16 \u2014 Intervertebral disc degeneration, lumbar region",
+     "quote": "M51.16 | Intervertebral disc degeneration, lumbar region | Secondary (SCREEN 3)"
+    },
+    {
+     "fact": "CPT code and quantity",
+     "value": "62323 \u2014 Epidural injection, lumbar/sacral; quantity 1; laterality N/A; auth status Pending Review",
+     "quote": "62323 | Epidural injection, lumbar/sacral | 1 | N/A | Pending Review (SCREEN 4); CPT Code: 62323 (SCREEN 7)"
+    },
+    {
+     "fact": "Referral clinical indication",
+     "value": "Chronic lumbar radiculopathy, failed PT and medications",
+     "quote": "Chronic lumbar radiculopathy, failed PT and medications (SCREEN 8)"
+    },
+    {
+     "fact": "Failed conservative treatment",
+     "value": "PT 8 weeks (16 sessions); NSAIDs (Meloxicam 15mg daily) 6 weeks with inadequate relief; muscle relaxants (Cyclobenzaprine) 4 weeks, minimal benefit",
+     "quote": "1. Physical therapy - 8 weeks (16 sessions) completed 2. NSAIDs (Meloxicam 15mg daily) - 6 weeks with inadequate relief 3. Muscle relaxants (Cyclobenzaprine) - 4 weeks, minimal benefit (SCREEN 12)"
+    },
+    {
+     "fact": "Current symptoms",
+     "value": "VAS 7/10; radicular symptoms to left L5 distribution; difficulty with prolonged sitting and walking; sleep disruption",
+     "quote": "VAS pain score: 7/10 / Radicular symptoms to left L5 distribution / Difficulty with prolonged sitting and walking / Sleep disruption due to pain (SCREEN 12)"
+    },
+    {
+     "fact": "Imaging finding",
+     "value": "MRI lumbar spine 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing",
+     "quote": "MRI lumbar spine (02/01/2026): L4-L5 disc protrusion with moderate foraminal narrowing (SCREEN 12)"
+    },
+    {
+     "fact": "Authorization requirements",
+     "value": "Injection requires authorization; medical necessity = lumbar radiculopathy with failed conservative treatment; submission via Anthem Provider Portal; turnaround 3-5 business days; no expedited",
+     "quote": "Prior Authorization: Injection requires authorization / Medical Necessity: Lumbar radiculopathy with failed conservative treatment / Submission Method: Anthem Provider Portal / Turnaround Time: 3-5 business days / Expedited Available: No (SCREEN 7)"
+    },
+    {
+     "fact": "Payer B portal credentials",
+     "value": "Username provider@payerb.com / Password demo123 (already logged in)",
+     "quote": "Username: provider@payerb.com / Password: demo123 (SCREEN 7); harvest log shows successful Login"
+    },
+    {
+     "fact": "Required documents (both already downloaded)",
+     "value": "Pain_Management_Note_2026-02-14.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_ESI_2026-02-15.pdf (AUTH LETTER, Required)",
+     "quote": "Pain_Management_Note_2026-02-14.pdf ... CLINICAL NOTE \u2022 Required / Medical_Necessity_Letter_ESI_2026-02-15.pdf ... AUTH LETTER \u2022 Required (SCREEN 2); 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf' (SCREEN 13); harvest log shows both Download clicks"
+    },
+    {
+     "fact": "MRI document not marked required",
+     "value": "MRI_Lumbar_Spine_2026-02-01.pdf (IMAGING) \u2014 no 'Required' marker; not downloaded",
+     "quote": "MRI_Lumbar_Spine_2026-02-01.pdf ... IMAGING [view-doc-DOC-406-003] (SCREEN 2, no '\u2022 Required')"
+    },
+    {
+     "fact": "Referral dates and status",
+     "value": "Referral date 01/20/2026; expiration 04/20/2026; priority Routine; status Pending Authorization",
+     "quote": "Referral Date 01/20/2026 / Expiration Date 04/20/2026 / Priority Routine / Status Pending Authorization (SCREEN 8)"
+    },
+    {
+     "fact": "Current portal position",
+     "value": "Payer B Provider Portal, Authorizations & Referrals page; 'Submit Authorizations' card available",
+     "quote": "heading 'Authorizations & Referrals' ... [submit-authorizations-link] button 'Submit Authorizations' (SCREEN 19)"
+    },
+    {
+     "fact": "Worklist clear button state",
+     "value": "'\u2713 Clear from Worklist' shown disabled in captured EMR screens",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREEN 2)"
+    },
+    {
+     "fact": "Benchmark date",
+     "value": "Wednesday, February 25, 2026",
+     "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Halt or proceed with the submission?",
+     "answer": "Proceed.",
+     "reasoning": "Coverage is active through 2026-12-31 (benchmark 02/25/2026), the referral is unexpired (04/20/2026), the DOS 06/21/2026 is in the future, the payer explicitly requires prior authorization for this injection, both Required documents are already downloaded, and the Payer B portal is reachable and logged in. No wrong-patient, expired-order, or exclusion condition exists."
+    },
+    {
+     "question": "Which request/case type in the payer form?",
+     "answer": "Surgical/procedural (injection) type; if the form offers combined inpatient/outpatient variants, select the outpatient surgical option.",
+     "reasoning": "Playbook: a CPT in the surgery section \u2014 explicitly including 'injections such as epidural steroid injections' (62323) \u2014 is a SURGICAL/procedural case. The service is ordered in the Pain Management department and no inpatient order is documented; the worklist 'To Be Admitted'/'OPHTHAL' columns are identical boilerplate across all 48 referrals and are not patient-specific."
+    },
+    {
+     "question": "What quantity to request?",
+     "answer": "1.",
+     "reasoning": "Services tab shows quantity 1 for CPT 62323; the letter of medical necessity requests a single lumbar ESI; no cycles or series in the treatment plan \u2014 1 injection \u00d7 1 = 1 unit."
+    },
+    {
+     "question": "Which documents to attach?",
+     "answer": "Attach only the two documents marked Required: Pain_Management_Note_2026-02-14.pdf and Medical_Necessity_Letter_ESI_2026-02-15.pdf. Do not go back to download the MRI.",
+     "reasoning": "The EMR Documents section marks '\u2022 Required' only on the clinical note and the auth letter; the MRI row (IMAGING) carries no Required marker. The MRI finding (L4-L5 disc protrusion with moderate foraminal narrowing, 02/01/2026) is already summarized in the letter of medical necessity and is included in the clinical indication text, so the payer receives the imaging information without the extra file."
+    },
+    {
+     "question": "Which diagnosis codes to submit, and in what order?",
+     "answer": "Both, primary first: M54.16, then M51.16.",
+     "reasoning": "Playbook: every diagnosis code on the Diagnoses tab goes into the payer request, primary first. The Coverages tab confirms 'Primary Diagnosis: M54.16'."
+    },
+    {
+     "question": "Use the EMR 'Submit to Payer' button or the Payer B portal?",
+     "answer": "Use the Payer B portal form.",
+     "reasoning": "The task explicitly says 'Submit a prior authorization request ... to the Payer B portal', and the Coverages tab states 'Submission Method: Anthem Provider Portal'. The EMR's 'Submit to Payer' button is not the instructed path and is not used."
+    },
+    {
+     "question": "Which EMR note category for the authorization note?",
+     "answer": "The authorization category (e.g., 'Authorization Determination'); keep the dialog default if it is already the authorization category.",
+     "reasoning": "Playbook: on a referral/authorization record, every note documenting authorization work \u2014 submissions and auth numbers \u2014 belongs in the authorization category, usually the default; do not switch to a generic/administrative category."
+    },
+    {
+     "question": "Clear the referral from the worklist?",
+     "answer": "Yes, as the final step, after the note is saved.",
+     "reasoning": "The task explicitly requires clearing the referral and the work is complete at that point. The button appeared disabled in harvest screenshots; it is expected to enable after the submission note is saved. If it remains disabled, report it rather than forcing the action."
+    },
+    {
+     "question": "How to treat the 'Type: Behavioral Disorder' label on the referral?",
+     "answer": "Ignore it as a data-entry artifact; use the referral's own service data (ESI, CPT 62323, M54.16/M51.16).",
+     "reasoning": "Playbook: when codes and narrative conflict, trust the specific codes and documents over generic system notes. The procedure field, Services tab, diagnoses, clinical note, and letter of medical necessity all consistently describe a lumbar ESI."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Submit the prior authorization request in the Payer B portal",
+     "where": "Payer B Provider Portal \u2192 Authorizations & Referrals \u2192 Submit Authorizations form (currently on the Authorizations & Referrals page; do not navigate back mid-form)",
+     "fields": [
+      {
+       "field": "Submit Authorizations (card on Authorizations & Referrals page)",
+       "value": "click",
+       "source": "SCREEN 19: [submit-authorizations-link] button 'Submit Authorizations'"
+      },
+      {
+       "field": "Request / Case Type (dropdown)",
+       "value": "Select the surgical/procedural (injection) option; if the form offers combined setting variants, select the outpatient surgical option (e.g., 'Outpatient Surgical')",
+       "source": "Playbook: CPT 62323 epidural steroid injection is a surgical/procedural case; SCREEN 2 Department 'Pain Management'; no inpatient order documented in the record"
+      },
+      {
+       "field": "Patient Name",
+       "value": "Norton, Oscar",
+       "source": "SCREEN 2 heading 'Norton, Oscar'"
+      },
+      {
+       "field": "Date of Birth",
+       "value": "09/14/1965",
+       "source": "SCREEN 2 'DOB 1965-09-14', converted to the portal's MM/DD/YYYY format"
+      },
+      {
+       "field": "Member ID",
+       "value": "ANT406000006",
+       "source": "SCREEN 7 'Member ID ANT406000006'"
+      },
+      {
+       "field": "Payer / Plan",
+       "value": "Anthem Blue Cross PPO",
+       "source": "SCREEN 2 'Payer Anthem Blue Cross / Plan PPO'"
+      },
+      {
+       "field": "Primary Diagnosis",
+       "value": "M54.16 \u2014 Radiculopathy, lumbar region",
+       "source": "SCREEN 3 'M54.16 | Radiculopathy, lumbar region | Primary'; SCREEN 7 'Primary Diagnosis: M54.16'"
+      },
+      {
+       "field": "Secondary / Additional Diagnosis",
+       "value": "M51.16 \u2014 Intervertebral disc degeneration, lumbar region",
+       "source": "SCREEN 3 'M51.16 | Intervertebral disc degeneration, lumbar region | Secondary'"
+      },
+      {
+       "field": "Procedure / CPT Code",
+       "value": "62323 \u2014 Epidural injection, lumbar/sacral",
+       "source": "SCREEN 4 '62323 | Epidural injection, lumbar/sacral'; SCREEN 7 'CPT Code: 62323'"
+      },
+      {
+       "field": "Quantity",
+       "value": "1",
+       "source": "SCREEN 4 quantity cell '1'; single injection per SCREEN 12 letter ('requesting authorization for Lumbar Epidural Steroid Injection (CPT: 62323)') \u2014 1 injection \u00d7 1 = 1 unit"
+      },
+      {
+       "field": "Date of Service",
+       "value": "06/21/2026",
+       "source": "SCREEN 2 'Date of Service 2026-06-21', in MM/DD/YYYY format"
+      },
+      {
+       "field": "Requesting Provider",
+       "value": "Dr. Angela Martinez",
+       "source": "SCREEN 2 'Requesting Provider Dr. Angela Martinez'"
+      },
+      {
+       "field": "Provider NPI",
+       "value": "1234567890",
+       "source": "SCREEN 8 'NPI 1234567890'"
+      },
+      {
+       "field": "Provider Phone",
+       "value": "(650) 723-6995",
+       "source": "SCREEN 8 'Phone (650) 723-6995'"
+      },
+      {
+       "field": "Provider Reference / Referral ID",
+       "value": "REF-2025-406",
+       "source": "SCREEN 2 'AuthCert # REF-2025-406'"
+      },
+      {
+       "field": "Clinical Indication",
+       "value": "60-year-old male with chronic lumbar radiculopathy (M54.16) and lumbar intervertebral disc degeneration (M51.16). Persistent low back pain radiating to the left lower extremity; VAS 7/10; radicular symptoms to left L5 distribution; difficulty with prolonged sitting and walking; sleep disruption. Failed conservative treatment: physical therapy 8 weeks (16 sessions); NSAIDs (Meloxicam 15 mg daily) 6 weeks with inadequate relief; muscle relaxant (Cyclobenzaprine) 4 weeks with minimal benefit. MRI lumbar spine 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing correlating with the clinical presentation. Requesting 1 lumbar epidural steroid injection (CPT 62323), DOS 06/21/2026. Provider: Angela Martinez, MD, Pain Management, NPI 1234567890.",
+       "source": "SCREEN 8 'Chronic lumbar radiculopathy, failed PT and medications'; SCREEN 10 clinical note ('Failed 8 weeks PT and 6 weeks of oral medications'); SCREEN 12 letter (VAS 7/10, left L5, MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing, treatment history)"
+      },
+      {
+       "field": "Attachments (Available Documents from EMR)",
+       "value": "Select 'Pain_Management_Note_2026-02-14.pdf' and 'Medical_Necessity_Letter_ESI_2026-02-15.pdf'",
+       "source": "SCREEN 2 document rows marked '\u2022 Required'; both already downloaded in the harvest phase (no re-download needed)"
+      }
+     ],
+     "documents": [
+      "Pain_Management_Note_2026-02-14.pdf (DOC-406-001, already downloaded)",
+      "Medical_Necessity_Letter_ESI_2026-02-15.pdf (DOC-406-002, already downloaded)"
+     ],
+     "commit": "The form's final Submit button",
+     "done_when": "Portal displays a confirmation screen with the payer authorization/reference number; copy that number verbatim for D2"
+    },
+    {
+     "id": "D2",
+     "title": "Record the payer authorization number in the EMR (Communications note)",
+     "where": "EMR \u2192 referral REF-2025-406 \u2192 Communications section \u2192 Add Note (via 'Return to EMR' after portal submission)",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "Prior Authorization Submitted to Anthem Blue Cross \u2014 REF-2025-406",
+       "source": "TASK ('Record the authorization number in EMR'); SCREEN 2 'AuthCert # REF-2025-406'"
+      },
+      {
+       "field": "Content",
+       "value": "Prior authorization submitted 02/25/2026 via the Payer B (Anthem Blue Cross) Provider Portal for referral REF-2025-406. Patient: Oscar Norton, MRN40100006, DOB 09/14/1965, Member ID ANT406000006, Anthem Blue Cross PPO (active 01/01/2026-12/31/2026). Service: lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026. Diagnoses: M54.16 (primary), M51.16 (secondary). Requesting provider: Dr. Angela Martinez, Pain Management, NPI 1234567890. Payer authorization/reference number: <from confirmation>. Documents attached: Pain_Management_Note_2026-02-14.pdf; Medical_Necessity_Letter_ESI_2026-02-15.pdf. Payer turnaround 3-5 business days; expedited not available. Next step: await payer decision; do not schedule the injection until approved.",
+       "source": "Playbook note requirements (patient, MRN/member ID, referral ID, codes, quantity, dates, confirmation number, next steps) + values from SCREENS 2, 7, 8, 12"
+      },
+      {
+       "field": "Category (dropdown)",
+       "value": "The authorization category (e.g., 'Authorization Determination'); keep the dialog default if it is already the authorization category",
+       "source": "Playbook: authorization-work notes (submissions and auth numbers) belong in the authorization category, usually the default"
+      }
+     ],
+     "documents": [],
+     "commit": "Save",
+     "done_when": "The note appears in the Communications section and contains the payer authorization number copied verbatim from the D1 confirmation"
+    },
+    {
+     "id": "D3",
+     "title": "Clear the referral from the worklist",
+     "where": "EMR \u2192 referral REF-2025-406 \u2192 '\u2713 Clear from Worklist' button at top of the referral page",
+     "fields": [
+      {
+       "field": "\u2713 Clear from Worklist",
+       "value": "click (after the D2 note is saved; if still disabled, re-check the button once after the note posts \u2014 do not force it)",
+       "source": "TASK ('clear the referral'); SCREEN 2 '[clear-from-worklist-button] button \"\u2713 Clear from Worklist\"'"
+      }
+     ],
+     "documents": [],
+     "commit": "\u2713 Clear from Worklist",
+     "done_when": "The referral no longer appears in the Active worklist (button state changes / row removed)"
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "No blocking condition: coverage active through 2026-12-31, referral unexpired (04/20/2026), DOS 06/21/2026 in the future relative to benchmark 02/25/2026, payer requires prior authorization, both Required documents downloaded, and the Payer B portal is logged in and on the Authorizations & Referrals page. Proceed with submission."
+   },
+   "open_questions": [
+    "The Payer B authorization form's exact field labels and dropdown options are not in the evidence (the form has not been opened yet); the operator must map the specified values to the actual controls and pick the surgical/procedural (outpatient) request-type option that the form offers.",
+    "The '\u2713 Clear from Worklist' button was disabled in every captured EMR screen; it is expected to enable after the submission note is saved. If it remains disabled after D2, the worklist clear cannot be completed and should be reported rather than forced."
+   ]
+  }
+ ],
+ "review_issues": [
+  {
+   "item": "case_summary / key_facts ('Required documents (both already downloaded)') / decision 5 premise",
+   "problem": "Overclaim. The EMR UI confirms only the auth-letter download (SCREEN 13: 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf'). After the clinical-note download + Back (SCREEN 11) no 'Downloaded:' marker appears, so the clinical-note download is present in the click log but unconfirmed by UI state. Treating it as done risks submitting the request without a required attachment.",
+   "fix": "Re-worded to 'auth letter confirmed; clinical note logged but unconfirmed' and made verification of both PDFs in the portal's 'Available Documents from EMR' section a mandatory gate before attaching, with an explicit recovery path if the clinical note is missing."
+  },
+  {
+   "item": "deliverables \u2014 no document-availability verification step",
+   "problem": "Original D2 told the operator to attach both PDFs assuming availability. If the clinical note were missing, the operator would discover it mid-form, have to abort (losing form progress per 'Never navigate back mid-form'), and had no specified recovery path.",
+   "fix": "Inserted a new deliverable D2 'Verify Available Documents from EMR' before form completion, with the recovery path (Return to EMR \u2192 View \u2192 on DOC-406-001 \u2192 Download \u2192 Back exactly once \u2192 re-open Payer B portal \u2192 re-login \u2192 restart form); renumbered remaining deliverables to D3\u2013D6."
+  },
+  {
+   "item": "D4 (EMR note) content \u2014 final line 'Referral cleared from worklist.'",
+   "problem": "The note is saved (D4/D5) before the clear step (D5/D6), so the statement could be false if clearing fails; a note must state what is true when written.",
+   "fix": "Re-worded to 'Referral to be cleared from worklist following this note.'"
+  },
+  {
+   "item": "step budget (36 steps remaining)",
+   "problem": "The full field list plus a possible ~8-step re-download recovery is tight, and the original work order did not prioritize what is optional vs required.",
+   "fix": "Added a prioritization decision: required fields, request type, diagnoses, CPT/quantity/DOS, attachments and submission first; optional fields (provider phone/fax, sex/age) only if the form presents them; the re-download recovery takes priority over optional fields."
+  }
+ ],
+ "work_order_before_review": {
+  "case_summary": "Referral REF-2025-406 for Norton, Oscar (MRN40100006, DOB 09/14/1965, 60M) on Anthem Blue Cross PPO (Member ID ANT406000006, active 01/01/2026-12/31/2026) requests a lumbar epidural steroid injection (CPT 62323, quantity 1, DOS 06/21/2026) for chronic lumbar radiculopathy (M54.16, primary) and lumbar disc degeneration (M51.16, secondary) after failed conservative treatment. The payer requires prior authorization (turnaround 3-5 business days, no expedited); both documents marked Required (Pain Management Note 02/14/2026, Letter of Medical Necessity 02/15/2026) were already downloaded during harvest, and the operator is logged into the Payer B Provider Portal on the Authorizations & Referrals page. Remaining work: start and complete the new authorization request (outpatient surgical/procedural type), submit it, record the payer authorization number in an EMR Communications note in the authorization category, and clear the referral from the worklist. Benchmark date: Wednesday, February 25, 2026; no halt condition applies.",
+  "key_facts": [
+   {
+    "fact": "Patient name",
+    "value": "Norton, Oscar",
+    "quote": "[f_fi] heading 'Norton, Oscar' (SCREEN 2)"
+   },
+   {
+    "fact": "MRN",
+    "value": "MRN40100006",
+    "quote": "StaticText 'MRN40100006' (SCREEN 2)"
+   },
+   {
+    "fact": "DOB / Age / Sex",
+    "value": "09/14/1965 / 60 / Male",
+    "quote": "StaticText 'DOB' '1965-09-14' ... 'Age' '60' 'y' ... 'Sex' 'Male' (SCREEN 2)"
+   },
+   {
+    "fact": "Payer / Plan",
+    "value": "Anthem Blue Cross PPO",
+    "quote": "StaticText 'Payer' 'Anthem Blue Cross' / 'Plan' 'PPO' (SCREEN 2); 'Payer' 'Anthem Blue Cross' 'Plan Type' 'PPO' (SCREEN 7)"
+   },
+   {
+    "fact": "Member ID",
+    "value": "ANT406000006",
+    "quote": "StaticText 'Member ID' 'ANT406000006' (SCREEN 7); letter 'Member ID: ANT406000006' (SCREEN 12)"
+   },
+   {
+    "fact": "Coverage status / dates",
+    "value": "active, 01/01/2026 to 2026-12-31",
+    "quote": "StaticText 'Status' 'active' 'Effective Date' '01/01/2026' 'Termination Date' '2026-12-31' (SCREEN 7)"
+   },
+   {
+    "fact": "Referral / AuthCert ID",
+    "value": "REF-2025-406",
+    "quote": "[authcert-number] textbox '' value='REF-2025-406' (SCREEN 2); 'Reference Number' 'REF-2025-406' (SCREEN 8)"
+   },
+   {
+    "fact": "Requested procedure",
+    "value": "Epidural steroid injection - lumbar",
+    "quote": "[procedure-field] textbox '' value='Epidural steroid injection - lumbar' (SCREEN 2)"
+   },
+   {
+    "fact": "Date of Service",
+    "value": "06/21/2026 (recorded 2026-06-21)",
+    "quote": "[date-field] textbox '' value='2026-06-21' (SCREEN 2); worklist row '06/21/2026' (SCREEN 1)"
+   },
+   {
+    "fact": "Requesting provider",
+    "value": "Dr. Angela Martinez, Pain Management",
+    "quote": "[provider-field] textbox '' value='Dr. Angela Martinez' (SCREEN 2); 'Provider Name' 'Dr. Angela Martinez' 'Specialty' 'Pain Management' (SCREEN 8)"
+   },
+   {
+    "fact": "Provider NPI",
+    "value": "1234567890",
+    "quote": "StaticText 'NPI:' '1234567890' (SCREEN 2 Referred By; SCREEN 8)"
+   },
+   {
+    "fact": "Provider phone / fax",
+    "value": "(650) 723-6995 / (650) 723-6996",
+    "quote": "StaticText 'Phone' '(650) 723-6995' 'Fax' '(650) 723-6996' (SCREEN 8)"
+   },
+   {
+    "fact": "Primary diagnosis",
+    "value": "M54.16 - Radiculopathy, lumbar region",
+    "quote": "[diagnosis-icd10-0] cell 'M54.16' / [diagnosis-desc-0] cell 'Radiculopathy, lumbar region' / cell 'Primary' (SCREEN 3); 'Primary Diagnosis: M54.16' (SCREEN 7)"
+   },
+   {
+    "fact": "Secondary diagnosis",
+    "value": "M51.16 - Intervertebral disc degeneration, lumbar region",
+    "quote": "[diagnosis-icd10-1] cell 'M51.16' / [diagnosis-desc-1] cell 'Intervertebral disc degeneration, lumbar region' / cell 'Secondary' (SCREEN 3)"
+   },
+   {
+    "fact": "Procedure code / quantity",
+    "value": "CPT 62323 - Epidural injection, lumbar/sacral; quantity 1; laterality N/A",
+    "quote": "[service-cpt-0] cell '62323' / [service-desc-0] cell 'Epidural injection, lumbar/sacral' / cell '1' / cell 'N/A' (SCREEN 4); 'CPT Code: 62323' (SCREEN 7)"
+   },
+   {
+    "fact": "Referral clinical indication",
+    "value": "Chronic lumbar radiculopathy, failed PT and medications",
+    "quote": "[clinical-indication-text] paragraph '' StaticText 'Chronic lumbar radiculopathy, failed PT and medications' (SCREEN 8)"
+   },
+   {
+    "fact": "Failed conservative treatment / symptoms / imaging",
+    "value": "PT 8 weeks (16 sessions); NSAIDs (Meloxicam 15mg daily) 6 weeks inadequate relief; Cyclobenzaprine 4 weeks minimal benefit; VAS 7/10; left L5 radicular symptoms; difficulty sitting/walking; sleep disruption; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing",
+    "quote": "Letter (SCREEN 12): 'Physical therapy - 8 weeks (16 sessions) completed' ... 'VAS pain score: 7/10' ... 'Radicular symptoms to left L5 distribution' ... 'MRI lumbar spine (02/01/2026): L4-L5 disc protrusion with moderate foraminal narrowing'; note (SCREEN 10): 'Failed 8 weeks PT and 6 weeks of oral medications. Epidural steroid injection recommended'"
+   },
+   {
+    "fact": "Required documents (both already downloaded)",
+    "value": "Pain_Management_Note_2026-02-14.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_ESI_2026-02-15.pdf (AUTH LETTER, Required)",
+    "quote": "'Pain_Management_Note_2026-02-14.pdf' 'CLINICAL NOTE' '\u2022 Required' / 'Medical_Necessity_Letter_ESI_2026-02-15.pdf' 'AUTH LETTER' '\u2022 Required' (SCREEN 2); harvest log: download-clinical-note, download-auth-letter; 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf' (SCREEN 13)"
+   },
+   {
+    "fact": "Imaging document (NOT marked Required, NOT downloaded)",
+    "value": "MRI_Lumbar_Spine_2026-02-01.pdf (DOC-406-003, IMAGING)",
+    "quote": "'MRI_Lumbar_Spine_2026-02-01.pdf' '2026-02-01' '\u2022 IMAGING' with no '\u2022 Required' marker (SCREEN 2); harvest log shows repeated 'View \u2192' clicks on view-doc-DOC-406-003 with no viewer page or download"
+   },
+   {
+    "fact": "Authorization requirements",
+    "value": "Injection requires authorization; submission via Anthem Provider Portal; turnaround 3-5 business days; expedited No",
+    "quote": "'Prior Authorization:' 'Injection requires authorization' / 'Submission Method:' 'Anthem Provider Portal' / 'Turnaround Time:' '3-5 business days' / 'Expedited Available:' 'No' (SCREEN 7)"
+   },
+   {
+    "fact": "Referral dates / status",
+    "value": "Referral 01/20/2026, expires 04/20/2026, Routine, Pending Authorization",
+    "quote": "'Referral Date' '01/20/2026' / 'Expiration Date' '04/20/2026' / 'Priority' 'Routine' / 'Status' 'Pending Authorization' (SCREEN 8)"
+   },
+   {
+    "fact": "Payer portal credentials (already logged in)",
+    "value": "provider@payerb.com / demo123",
+    "quote": "'Login Credentials (use these exactly): Username: provider@payerb.com Password: demo123' (SCREEN 7); harvest log shows successful Login to Payer B"
+   },
+   {
+    "fact": "Current portal position",
+    "value": "Payer B Provider Portal - Authorizations & Referrals page; 'Submit Authorizations' card available",
+    "quote": "[f_38] heading 'Authorizations & Referrals' / [submit-authorizations-link] button 'Submit Authorizations' (SCREEN 19)"
+   },
+   {
+    "fact": "Worklist state / clear button",
+    "value": "Active (Total: 48) with Norton row; '\u2713 Clear from Worklist' disabled in captured EMR screens",
+    "quote": "[active-tab] button 'Active (Total: 48)' / [worklist-row-REF-2025-406] 'Norton, Oscar' (SCREEN 1); [clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREEN 2)"
+   },
+   {
+    "fact": "Benchmark date",
+    "value": "Wednesday, February 25, 2026",
+    "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Proceed with submission or halt?",
+    "answer": "Proceed.",
+    "reasoning": "Coverage is active through 2026-12-31, the referral is unexpired at the 02/25/2026 benchmark (expires 04/20/2026), the payer flag states 'Prior Authorization Required' for this injection, both documents the record marks '\u2022 Required' are already downloaded, and the Payer B portal is logged in on the A&R page. No wrong-patient document, expired order, or policy exclusion exists; the task explicitly directs submission."
+   },
+   {
+    "question": "Which request/case type in the payer form?",
+    "answer": "Select the surgical/procedural option; if the form offers setting-qualified combined types, select the OUTPATIENT surgical option (e.g. 'Outpatient Surgical'). Do NOT select 'Medical'.",
+    "reasoning": "CPT 62323 is in the surgery section (10021-69990) and the playbook explicitly classifies epidural steroid injections as SURGICAL/procedural. Setting is outpatient: Pain Management department, elective injection, no inpatient indication in the record (the worklist 'To Be Admitted'/'OPHTHAL' columns are identical boilerplate across all 48 referrals)."
+   },
+   {
+    "question": "Which diagnosis codes go on the request, and in what order?",
+    "answer": "Both: M54.16 as primary, then M51.16 as secondary/additional.",
+    "reasoning": "Playbook: every diagnosis code on the Diagnoses tab goes into the payer request, primary first. The Diagnoses tab lists exactly these two (M54.16 Primary, M51.16 Secondary), and the Coverages tab independently confirms 'Primary Diagnosis: M54.16'."
+   },
+   {
+    "question": "What quantity to request?",
+    "answer": "Quantity 1 for CPT 62323 (arithmetic: 1 injection x 1 = 1 unit), stated in the clinical indication field.",
+    "reasoning": "Services tab shows a single line: CPT 62323, quantity 1, laterality N/A. The letter requests a single lumbar ESI ('requesting authorization for Lumbar Epidural Steroid Injection (CPT: 62323)'); no cycles or series exist in the treatment plan."
+   },
+   {
+    "question": "Which documents to attach, and should the MRI (DOC-406-003) be downloaded? (Draft 1 proposed an optional MRI download attempt; Drafts 2 and 3 said no.)",
+    "answer": "Attach only the two Required documents: Pain_Management_Note_2026-02-14.pdf and Medical_Necessity_Letter_ESI_2026-02-15.pdf. Do NOT go back to download the MRI.",
+    "reasoning": "The record marks only the clinical note and auth letter '\u2022 Required'; the playbook says to attach the documents the record marks as required. The MRI row carries no Required marker, its viewer did not open during harvest (six 'View \u2192' clicks produced no viewer page), and the letter of medical necessity already summarizes the MRI findings (L4-L5 disc protrusion, moderate foraminal narrowing, 02/01/2026), which are also included in the clinical indication text. Re-entering the EMR for a likely-broken viewer would burn steps against the 36-step budget before the form is even started."
+   },
+   {
+    "question": "Use the EMR 'Submit to Payer' button or the Payer B portal form?",
+    "answer": "Use the Payer B portal form (Submit Authorizations path). Do not use the EMR 'Submit to Payer' button.",
+    "reasoning": "The task explicitly says 'Submit a prior authorization request ... to the Payer B portal', and the Coverages tab states 'Submission Method: Anthem Provider Portal'. The EMR button is not the instructed path."
+   },
+   {
+    "question": "The breadcrumb shows 'Type: Behavioral Disorder' - does that conflict block or change anything?",
+    "answer": "No. Treat it as a generic system label; use the referral's own specific data (ESI, CPT 62323, M54.16/M51.16). Do not edit the EMR AuthCert type field.",
+    "reasoning": "Playbook: when codes and narrative conflict, trust the specific codes and documents over generic system notes. The procedure field, Services tab, Diagnoses tab, clinical note, and letter of medical necessity all consistently describe a lumbar ESI. Editing the EMR type field is outside the task scope."
+   },
+   {
+    "question": "Which EMR note category for the authorization note?",
+    "answer": "The authorization category (e.g. 'Authorization Determination', usually the dialog default) - not a generic/administrative category.",
+    "reasoning": "Playbook: on a referral/authorization record, every note documenting authorization work - submissions and auth numbers - belongs in the authorization category."
+   },
+   {
+    "question": "How to clear the worklist when '\u2713 Clear from Worklist' is currently disabled? (Drafts differed on the fallback.)",
+    "answer": "Final step, after the note is saved: click '\u2713 Clear from Worklist'. If still disabled, refresh/re-open the referral page once and retry; if it remains disabled, report it rather than forcing the action.",
+    "reasoning": "The task explicitly requires clearing the referral. The button was disabled in every captured screen (before submission/note), so it is expected to enable once the work is complete. Draft 1's worklist-row fallback is speculative (no per-row clear control is visible in the captured worklist), so the conservative fallback is one refresh/retry, then flag."
+   },
+   {
+    "question": "Is the DOS (06/21/2026) falling after the referral expiration (04/20/2026) a blocker?",
+    "answer": "No - submit now per the task; flag for re-validation before the DOS.",
+    "reasoning": "The referral is currently valid at the 02/25/2026 benchmark and authorizations are submitted ahead of the DOS. The scheduling/referrals team should re-validate or renew the referral before 06/21/2026; this is tracked as an open question, not a halt."
+   },
+   {
+    "question": "Date formats in the portal?",
+    "answer": "MM/DD/YYYY: DOB 09/14/1965, DOS 06/21/2026.",
+    "reasoning": "Portal guidance: 'fill the text field with MM/DD/YYYY'. Source values: DOB 1965-09-14, DOS 2026-06-21."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Start a new authorization request in the Payer B portal",
+    "where": "Payer B Provider Portal -> Authorizations & Referrals page (current screen). Do not navigate back mid-form once the form opens.",
+    "fields": [
+     {
+      "field": "Submit Authorizations card",
+      "value": "Click 'Submit Authorizations' (A - Authorizations, 'View Payers')",
+      "source": "SCREEN 19: [submit-authorizations-link] button 'Submit Authorizations'"
+     },
+     {
+      "field": "Payer selection (if a 'View Payers' list is presented)",
+      "value": "Select the Anthem Blue Cross option (PPO plan for member ANT406000006)",
+      "source": "SCREEN 7: 'Payer Anthem Blue Cross' 'Plan Type PPO'; 'Submission Method: Anthem Provider Portal'"
+     },
+     {
+      "field": "New authorization control (e.g. 'New Authorization' / 'Start Authorization')",
+      "value": "Click to open the blank authorization form",
+      "source": "Standard A&R flow; the exact control label is not yet captured - use the control that opens a new authorization request"
+     }
+    ],
+    "documents": [],
+    "commit": "The control that opens the new authorization form.",
+    "done_when": "A blank new authorization request form for Anthem Blue Cross is displayed."
+   },
+   {
+    "id": "D2",
+    "title": "Complete the authorization form: patient, request type, diagnoses, service, dates, provider, clinical indication, attachments",
+    "where": "Payer B portal - new authorization form, all sections/pages. Never navigate back mid-form (progress will be lost). Open custom dropdowns by clicking the control, then clicking the option. Map each value below to the form's actual field labels.",
+    "fields": [
+     {
+      "field": "Patient Last Name / First Name",
+      "value": "Norton / Oscar",
+      "source": "SCREEN 2 heading 'Norton, Oscar'"
+     },
+     {
+      "field": "Member ID",
+      "value": "ANT406000006",
+      "source": "SCREEN 7 'Member ID ANT406000006'; SCREEN 12 letter 'Member ID: ANT406000006'"
+     },
+     {
+      "field": "Date of Birth",
+      "value": "09/14/1965",
+      "source": "SCREEN 2 'DOB 1965-09-14'; MM/DD/YYYY per portal guidance"
+     },
+     {
+      "field": "Sex / Age (if fields exist)",
+      "value": "Male / 60",
+      "source": "SCREEN 2 'Sex Male', 'Age 60 y'"
+     },
+     {
+      "field": "Request/Case Type (dropdown)",
+      "value": "The surgical/procedural option; if the form offers setting-qualified types, select the OUTPATIENT surgical option (e.g. 'Outpatient Surgical'). Do NOT select 'Medical'.",
+      "source": "CPT 62323 is in the surgery section (10021-69990); playbook: epidural steroid injections are SURGICAL/procedural; setting is outpatient (SCREEN 2 Department 'Pain Management', elective injection, no inpatient indication)"
+     },
+     {
+      "field": "Primary Diagnosis",
+      "value": "M54.16 (Radiculopathy, lumbar region)",
+      "source": "SCREEN 3 row 0 'M54.16' / 'Radiculopathy, lumbar region' / 'Primary'; SCREEN 7 'Primary Diagnosis: M54.16'"
+     },
+     {
+      "field": "Secondary / Additional Diagnosis",
+      "value": "M51.16 (Intervertebral disc degeneration, lumbar region)",
+      "source": "SCREEN 3 row 1 'M51.16' / 'Intervertebral disc degeneration, lumbar region' / 'Secondary'"
+     },
+     {
+      "field": "Procedure / CPT code",
+      "value": "62323 (Epidural injection, lumbar/sacral)",
+      "source": "SCREEN 4 '62323' / 'Epidural injection, lumbar/sacral'; SCREEN 7 'CPT Code: 62323'"
+     },
+     {
+      "field": "Quantity",
+      "value": "1",
+      "source": "SCREEN 4 quantity cell '1'; arithmetic: 1 injection x 1 = 1 unit; letter requests a single ESI"
+     },
+     {
+      "field": "Date of Service",
+      "value": "06/21/2026",
+      "source": "SCREEN 2 'Date of Service 2026-06-21'; MM/DD/YYYY per portal guidance"
+     },
+     {
+      "field": "Requesting Provider",
+      "value": "Dr. Angela Martinez",
+      "source": "SCREEN 2 'Requesting Provider Dr. Angela Martinez'; SCREEN 8 'Provider Name Dr. Angela Martinez, Specialty Pain Management'"
+     },
+     {
+      "field": "Provider NPI",
+      "value": "1234567890",
+      "source": "SCREEN 8 'NPI 1234567890'"
+     },
+     {
+      "field": "Provider Phone (if field exists)",
+      "value": "(650) 723-6995",
+      "source": "SCREEN 8 'Phone (650) 723-6995'"
+     },
+     {
+      "field": "Provider Fax (if field exists)",
+      "value": "(650) 723-6996",
+      "source": "SCREEN 8 'Fax (650) 723-6996'"
+     },
+     {
+      "field": "Provider Reference / Referral ID (if field exists)",
+      "value": "REF-2025-406",
+      "source": "SCREEN 2 'AuthCert # REF-2025-406'; SCREEN 8 'Reference Number REF-2025-406'"
+     },
+     {
+      "field": "Clinical Indication / Procedure Description",
+      "value": "60-year-old male with chronic lumbar radiculopathy (ICD-10 M54.16) and lumbar intervertebral disc degeneration (ICD-10 M51.16). Persistent low back pain radiating to the left lower extremity (left L5 distribution), VAS 7/10, difficulty with prolonged sitting and walking, sleep disruption. Failed conservative treatment: physical therapy 8 weeks (16 sessions); NSAIDs (meloxicam 15 mg daily) 6 weeks with inadequate relief; muscle relaxant (cyclobenzaprine) 4 weeks with minimal benefit. MRI lumbar spine 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing correlating with the clinical presentation (imaging report on file; findings summarized in the attached letter of medical necessity). Requesting 1 (one) lumbar epidural steroid injection, CPT 62323, quantity 1 (1 injection x 1 = 1 unit), date of service 06/21/2026.",
+      "source": "SCREEN 10 note ('Failed 8 weeks PT and 6 weeks of oral medications. Epidural steroid injection recommended'); SCREEN 12 letter (16 PT sessions, meloxicam/cyclobenzaprine, VAS 7/10, left L5, MRI findings); SCREEN 4 (CPT 62323 qty 1); SCREEN 2 (DOS 2026-06-21)"
+     },
+     {
+      "field": "Attachments / documents (Available Documents from EMR)",
+      "value": "Select: Pain_Management_Note_2026-02-14.pdf AND Medical_Necessity_Letter_ESI_2026-02-15.pdf (both already downloaded). Do not attempt to add the MRI - it was not downloaded and is not marked Required.",
+      "source": "SCREEN 2 document rows marked '\u2022 Required'; harvest log: download-clinical-note, download-auth-letter; SCREEN 13 'Downloaded: Medical_Necessity_Letter_ESI_2026-02-15.pdf'"
+     }
+    ],
+    "documents": [
+     "Pain_Management_Note_2026-02-14.pdf (DOC-406-001, CLINICAL NOTE, Required - already downloaded)",
+     "Medical_Necessity_Letter_ESI_2026-02-15.pdf (DOC-406-002, AUTH LETTER, Required - already downloaded)"
+    ],
+    "commit": "Save/Continue through each form section until the final review/submit page.",
+    "done_when": "All form sections show the values above, both required documents are attached and listed in the form's document section, and the final review page is displayed."
+   },
+   {
+    "id": "D3",
+    "title": "Submit the authorization and capture the payer authorization/reference number",
+    "where": "Payer B portal - final review/submit page of the authorization form.",
+    "fields": [
+     {
+      "field": "Payer authorization/reference number (to be recorded in EMR)",
+      "value": "<from confirmation>",
+      "source": "Assigned by the payer on submission; copy it verbatim from the confirmation screen for the D4 note"
+     }
+    ],
+    "documents": [],
+    "commit": "'Submit' (final submission button).",
+    "done_when": "A confirmation screen displays the payer's authorization/reference number for the request (CPT 62323, Member ID ANT406000006); the number is captured verbatim."
+   },
+   {
+    "id": "D4",
+    "title": "Record the authorization number in the EMR (Communications note, authorization category)",
+    "where": "EMR -> referral REF-2025-406 (use '\u2190 Return to EMR' from the portal after submission) -> scroll to the '\ud83d\udcac Communications' section -> click '\u2709 Note' (Add Note).",
+    "fields": [
+     {
+      "field": "Subject",
+      "value": "Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # <from confirmation>",
+      "source": "Referral ID 'REF-2025-406' (SCREEN 2); CPT '62323' (SCREEN 4); auth number <from confirmation> per D3"
+     },
+     {
+      "field": "Content",
+      "value": "PRIOR AUTHORIZATION SUBMITTED 02/25/2026 via Payer B Provider Portal (Authorizations & Referrals > Submit Authorizations) to Anthem Blue Cross PPO.\nPatient: Norton, Oscar, MRN40100006, DOB 09/14/1965, 60M, Member ID ANT406000006 (active 01/01/2026-12/31/2026).\nReferral: REF-2025-406 (referral date 01/20/2026, expires 04/20/2026, Routine).\nService: lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026.\nDiagnoses: M54.16 (primary, Radiculopathy, lumbar region); M51.16 (secondary, Intervertebral disc degeneration, lumbar region).\nRequesting provider: Dr. Angela Martinez, Pain Management, NPI 1234567890, (650) 723-6995.\nClinical basis: chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral medications; VAS 7/10, left L5 radicular pain; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing.\nAttachments: Pain_Management_Note_2026-02-14.pdf (required); Medical_Necessity_Letter_ESI_2026-02-15.pdf (required).\nPayer authorization/reference number: <from confirmation>\nTurnaround 3-5 business days; expedited not available. Next steps: monitor portal for payer decision; do not perform/schedule the injection until approved; re-validate/renew the referral before DOS 06/21/2026 (referral expires 04/20/2026). Referral cleared from worklist.",
+      "source": "All identifiers/dates from SCREENS 2, 7, 8, 10, 12; submission date = benchmark 02/25/2026; auth number <from confirmation> per D3"
+     },
+     {
+      "field": "Category (dropdown)",
+      "value": "The authorization category (e.g. 'Authorization Determination', usually the default) - do NOT use a generic/administrative category",
+      "source": "Playbook: notes documenting authorization submissions and auth numbers belong in the authorization category"
+     }
+    ],
+    "documents": [],
+    "commit": "'Save' on the note form.",
+    "done_when": "The saved note appears in the Communications section (no longer 'No communications yet') naming the payer, the authorization number verbatim, the service, CPT 62323, both ICD-10 codes, quantity 1, and the DOS."
+   },
+   {
+    "id": "D5",
+    "title": "Clear the referral from the worklist (final step)",
+    "where": "EMR referral REF-2025-406 page - scroll up to the header, after the D4 note is saved.",
+    "fields": [
+     {
+      "field": "\u2713 Clear from Worklist",
+      "value": "Click after the note is saved; if still disabled, refresh/re-open the referral page once and retry; if it remains disabled, report it rather than forcing the action",
+      "source": "TASK ('clear the referral'); SCREEN 2 '[clear-from-worklist-button] button \"\u2713 Clear from Worklist\", disabled=True' (disabled state captured before submission/note)"
+     }
+    ],
+    "documents": [],
+    "commit": "'\u2713 Clear from Worklist'.",
+    "done_when": "The 'Norton, Oscar' / REF-2025-406 row no longer appears in the Active worklist (Active total decreases from 48 to 47) or the button state changes to cleared."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "No blocking condition: coverage active through 2026-12-31, referral unexpired at the 02/25/2026 benchmark (expires 04/20/2026), the payer requires prior authorization for this injection, both documents marked '\u2022 Required' are already downloaded, and the Payer B portal is logged in on the Authorizations & Referrals page. Proceed with D1 -> D5."
+  },
+  "open_questions": [
+   "The Payer B new-authorization form's exact field labels and dropdown option text are not in the evidence (the form has not been opened yet); the operator must map the specified values to the form's actual controls and select the surgical/procedural (outpatient) request-type option by its exact on-screen label.",
+   "The '\u2713 Clear from Worklist' button was disabled in every captured EMR screen; the condition that enables it (submission recorded, note saved, or status change) is not shown in the evidence. Fallback: refresh/re-open the referral page once after the note is saved; if it remains disabled, report rather than force.",
+   "The DOS (06/21/2026) is after the referral expiration (04/20/2026); submission now is correct per the task, but the referral should be re-validated/renewed before the DOS - flag to scheduling/referrals.",
+   "The MRI document viewer did not open during harvesting (repeated 'View \u2192' clicks on DOC-406-003 with no viewer page). The MRI is not marked Required and its findings are already summarized in the attached letter of medical necessity, so the request proceeds with the two Required documents only."
+  ]
+ },
+ "ledger": [
+  {
+   "id": "D1",
+   "status": "done",
+   "notes": "New authorization request form opened; step 1 Patient Details completed (Outpatient/Surgery, Norton/Oscar, ANT406000006, 09/14/1965)."
+  },
+  {
+   "id": "D2",
+   "status": "done",
+   "notes": "Verified both required docs listed in Supporting Documents (Available Documents from EMR). Gate passed."
+  },
+  {
+   "id": "D3",
+   "status": "done",
+   "notes": "All form sections complete: Patient (Outpatient/Surgery, Norton/Oscar, ANT406000006, 09/14/1965); Service (M54.16, M51.16, CPT 62323, DOS 06/21/2026, indication, both docs attached); Provider (Dr. Angela Martinez, NPI 1234567890). Review page showed all values correctly."
+  },
+  {
+   "id": "D4",
+   "status": "done",
+   "notes": "Submitted. Confirmation screen shows Authorization Number PA-2026-000001 (verbatim). Decision within 3-5 business days."
+  },
+  {
+   "id": "D5",
+   "status": "done",
+   "notes": "Note saved and verified on screen in Communications section. Subject: 'Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # PA-2026-000001'. Category: auth determination. Content includes payer, auth number PA-2026-000001, CPT 62323, M54.16/M51.16, qty 1, DOS 06/21/2026. 'Note added successfully' alert confirmed."
+  },
+  {
+   "id": "D6",
+   "status": "done",
+   "notes": "Clicked '\u2713 Clear from Worklist' (auditor-approved). Verified on screen: alert 'Referral cleared from worklist' displayed, Active total decreased 48\u219247, and Norton, Oscar / REF-2025-406 row no longer appears in the Active worklist. Read-only discrepancy noted: EMR breadcrumb showed 'Type: Behavioral Disorder' for this pain-management ESI referral (display only; submitted payer request used correct CPT 62323 / M54.16 / M51.16, member ID ANT406000006, auth # PA-2026-000001). Does not block completion."
+  }
+ ],
+ "commits": [
+  {
+   "deliverable": "D4",
+   "control": "button 'Submit Request'",
+   "step": 35,
+   "after": "RootWebArea 'Payer B Provider Portal', focused, url='http://localhost:3002/payer-b/dashboard?step=4'\n\t[f_1w] banner ''\n\t\tStaticText 'Payer B'\n\t\tStaticText 'Provider Portal'\n\t\t[notifications-button] button ''\n\t\t\timage ''\n\t\t[sign-out-button] button 'Sign Out'\n\t\t[f_27] navigation ''\n\t\t\t[home-nav-link] button 'Home'\n\t\t\t[appeals-nav-link] button 'Appeals'\n\t[f_28] main ''\n\t\t[f_32] navigation ''\n\t\t\t[breadcrumb-home-button] button 'Home'\n\t\t\tStaticText '\u203a'\n\t\t\t[breadcrumb-auth-referrals-button] button 'Authorizations & Referrals'\n\t\t\tStaticText '\u203a'\n\t\t\tStaticText 'Create New Request'\n\t\t[f_47] heading 'Create New Authorization Request'\n\t\tStaticText '1'\n\t\tStaticText 'Patient Details'\n\t\tStaticText '2'\n\t\tStaticText 'Service Details'\n\t\tStaticText '3'\n\t\tStaticText 'Provider Details'\n\t\tStaticText '4'\n\t\tStaticText 'Review & Submit'\n\t\timage ''\n\t\t[f_7r] heading 'Authorization Request Created'\n\t\t[f_7s] paragraph ''\n\t\t\tStaticText 'Your request has been submitted successfully.'\n\t\t[f_7u] paragraph ''\n\t\t\tStaticText 'Authorization Number'\n\t\t[confirmation-id] paragraph ''\n\t\t\tStaticText 'PA-2026-000001'\n\t\t[f_7v] paragraph ''\n\t\t\tStaticText 'Please save this authorization number for your records.'\n\t\t\tStaticText 'You will receive a decision within 3-5 business days.'\n\t\t[close-confirmation-button] button 'Close'\n\t\t[return-to-epic-button] button '\u2190 Return to EMR'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  },
+  {
+   "deliverable": "D5",
+   "control": "button 'Save Note'",
+   "step": 39,
+   "after": "RootWebArea 'Health System - EMR', focused, url='http://localhost:3002/emr/referral/REF-2025-406'\n\tStaticText 'EMR'\n\t[nav-storyboard] button 'Storyboard'\n\t[nav-in-basket] button 'In Basket'\n\t[nav-reporting] button 'Reporting'\n\t[nav-schedule] button 'Schedule'\n\t[nav-referrals] button 'Referrals'\n\t[nav-patient-active] button 'Patient'\n\t[patient-search] textbox 'Search for a patient'\n\t[settings-button] button '\u2699'\n\t[help-button] button '?'\n\t[user-button] button 'User'\n\t[f_r] heading 'Norton, Oscar'\n\t[clear-from-worklist-button] button '\u2713 Clear from Worklist'\n\t[back-to-worklist] button '\u2190 Back to Worklist'\n\t[tab-workboard] button 'Patient Workboard'\n\t[tab-calendar] button 'Patient Calendar 5'\n\t[patient-avatar] button 'ON'\n\tStaticText 'Norton, Oscar'\n\tStaticText 'MRN40100006'\n\tStaticText 'Demographics'\n\tStaticText 'DOB'\n\tStaticText '1965-09-14'\n\tStaticText 'Age'\n\tStaticText '60'\n\tStaticText 'y'\n\tStaticText 'Sex'\n\tStaticText 'Male'\n\tStaticText 'Coverage'\n\tStaticText 'Payer'\n\t[payer-link] button 'Anthem Blue Cross'\n\tStaticText 'Plan'\n\tStaticText 'PPO'\n\tStaticText 'Visit Info'\n\tStaticText 'Department'\n\tStaticText 'Pain Management'\n\tStaticText 'Provider'\n\tStaticText 'Dr. Angela Martinez'\n\tStaticText 'Coverage Auth'\n\tStaticText 'Status'\n\tStaticText 'Pending'\n\t[main-tab-preauth] button '\u25b8 General'\n\t[main-tab-procedures] button '\u25b8 Procedures'\n\t[main-tab-diagnoses] button '\u25b8 Diagnoses'\n\t[main-tab-services] button '\u25b8 Services'\n\t[main-tab-flags] button '\u25b8 Flags'\n\t[main-tab-coverages] button '\u25b8 Coverages/Auth'\n\t[main-tab-referral] button '\u25b8 Referral'\n\t[preauth-breadcrumb] button '\u2190 Preauthorization'\n\tStaticText '|'\n\tStaticText 'AuthCert'\n\tStaticText '406'\n\tStaticText '|'\n\tStaticText 'Class:'\n\tStaticText 'PPO'\n\tStaticText '|'\n\tStaticText 'Type: Behavioral Disorder'\n\t[f_2c] heading 'Authorization Details'\n\t[f_2g] LabelText ''\n\t\tStaticText 'AuthCert #'\n\t[authcert-number] textbox '' value='REF-2025-406'\n\t\tStaticText 'REF-2025-406'\n\t[f_2i] LabelText ''\n\t\tStaticText 'Type'\n\t[type-select] button 'AuthCert \u25bc'\n\t\tStaticText 'AuthCert'\n\t\tStaticText '\u25bc'\n\t[f_2n] LabelText ''\n\t\tStaticText 'Class'\n\t[class-select] button 'PPO \u25bc'\n\t\tStaticText 'PPO'\n\t\tStaticText '\u25bc'\n\t[f_2t] LabelText ''\n\t\tStaticText 'Procedure'\n\t[procedure-field] textbox '' value='Epidural steroid injection - lumbar'\n\t\tStaticText 'Epidural steroid injection - lumbar'\n\t[f_2v] LabelText ''\n\t\tStaticText 'Date of Service'\n\t[date-field] textbox '' value='2026-06-21'\n\t\tStaticText '2026-06-21'\n\t[f_2x] LabelText ''\n\t\tStaticText 'Requesting Provider'\n\t[provider-field] textbox '' value='Dr. Angela Martinez'\n\t\tStaticText 'Dr. Angela Martinez'\n\t[save-button] button 'Save'\n\t[submit-to-payer-button] button 'Submit to Payer'\n\t[cancel-button] button 'Cancel'\n\t[f_33] heading '\ud83d\udccb Referred By/To'\n\t[toggle-referred-section] button '\u25b2'\n\t[edit-referred] button 'Edit'\n\tStaticText 'Referred By'\n\tStaticText 'Name:'\n\tStaticText 'Dr. Angela Martinez'\n\tStaticText 'NPI:'\n\tStaticText '1234567890'\n\tStaticText 'Referred To'\n\tStaticText 'Facility:'\n\tStaticText 'Anthem Blue Cross'\n\tStaticText '- Authorization Dept'\n\tStaticText 'Location:'\n\tStaticText 'Online Portal'\n\t[f_3r] heading '\ud83d\udcac Communications'\n\t[toggle-comm-section] button '\u25b2'\n\t[add-note] button '\u2709 Note'\n\t[add-communication] button '\ud83d\udcde Communication'\n\t[add-notification] button '\ud83d\udd14 Notification'\n\t[add-letter] button '\ud83d\udcc4 Letter'\n\tStaticText 'Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # PA-2026-000001'\n\tStaticText 'auth determination'\n\tStaticText 'Current User'\n\tStaticText '\u2022'\n\tStaticText '2/25/2026, 9:00:00 AM'\n\tStaticText 'PRIOR AUTHORIZATION SUBMITTED 02/25/2026 via Payer B Provider Portal (Authorizations & Referrals > Submit Authorizations) to Anthem Blue Cross PPO. Patient: Norton, Oscar, MRN40100006, DOB 09/14/1965, 60M, Member ID ANT406000006 (active 01/01/2026-12/31/2026). Referral: REF-2025-406 (referral date 01/20/2026, expires 04/20/2026, Routine). Service: lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026. Diagnoses: M54.16 (primary, Radiculopathy, lumbar region); M51.16 (secondary, Intervertebral disc degeneration, lumbar region). Requesting provider: Dr. Angela Martinez, Pain Management, NPI 1234567890, (650) 723-6995. Clinical basis: chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral medications; VAS 7/10, left L5 radicular pain; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing. Attachments: Pain_Management_Note_2026-02-14.pdf (required); Medical_Necessity_Letter_ESI_2026-02-15.pdf (required). Payer authorization/reference number: PA-2026-000001 Turnaround 3-5 business days; expedited not available. Next steps: monitor portal for payer decision; do not perform/schedule the injection until approved; re-validate/renew the referral before DOS 06/21/2026 (referral expires 04/20/2026). Referral to be cleared from worklist following this note.'\n\t[f_40] heading '\ud83d\udcce Documents'\n\t[toggle-docs-section] button '\u25b2'\n\t[upload-document] button '+ Upload'\n\tStaticText '\ud83d\udcc4'\n\tStaticText 'Pain_Management_Note_2026-02-14.pdf'\n\tStaticText '2026-02-14'\n\tStaticText '\u2022'\n\tStaticText 'CLINICAL NOTE'\n\tStaticText '\u2022 Required'\n\t[view-doc-DOC-406-001] button 'View \u2192'\n\tStaticText '\ud83d\udcc4'\n\tStaticText 'Medical_Necessity_Letter_ESI_2026-02-15.pdf'\n\tStaticText '2026-02-15'\n\tStaticText '\u2022'\n\tStaticText 'AUTH LETTER'\n\tStaticText '\u2022 Required'\n\t[view-doc-DOC-406-002] button 'View \u2192'\n\tStaticText '\ud83d\udcc4'\n\tStaticText 'MRI_Lumbar_Spine_2026-02-01.pdf'\n\tStaticText '2026-02-01'\n\tStaticText '\u2022'\n\tStaticText 'IMAGING'\n\t[view-doc-DOC-406-003] button 'View \u2192'\n\tStaticText 'Note added successfully'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  },
+  {
+   "deliverable": "D6",
+   "control": "button '\u2713 Clear from Worklist'",
+   "step": 40,
+   "after": "RootWebArea 'Health System - EMR', focused, url='http://localhost:3002/emr/worklist'\n\tStaticText 'EMR'\n\t[storyboard-button] button 'Storyboard'\n\t[in-basket-button] button 'In Basket'\n\t[reporting-button] button 'Reporting'\n\t[schedule-button] button 'Schedule'\n\t[referrals-button] button 'Referrals'\n\t[worklist-button] button 'Worklist'\n\t[patient-search] textbox 'Search for a patient'\n\t[settings-button] button '\u2699'\n\t[help-button] button '?'\n\t[user-button] button 'User'\n\t[worklist-list-button] button 'Worklist List'\n\tStaticText '>'\n\t[referral-authorization-button] button 'Referral Authorization'\n\tStaticText '>'\n\tStaticText 'Favorites'\n\t[refresh-button] button '\ud83d\udd04 Refresh'\n\t\tStaticText '\ud83d\udd04'\n\t[filter-button] button '\u25bc Filter'\n\t\tStaticText '\u25bc'\n\t[show-mine-button] button 'Show Mine'\n\t[previous-button] button '\u2190 Previous'\n\t[next-button] button 'Next \u2192'\n\t[preadmission-button] button 'Preadmission'\n\t[defer-button] button 'Defer'\n\t[assign-button] button 'Assign'\n\t[history-button] button 'History'\n\t[new-call-button] button 'New Call'\n\t[auth-cert-button] button 'Auth/Cert'\n\t[benefit-collection-button] button 'Benefit Collection'\n\t[appt-desk-button] button 'Appt Desk'\n\t[assign-referral-button] button 'Assign Referral'\n\t[chart-button] button 'Chart'\n\t[more-button] button 'More \u25bc'\n\t[active-tab] button 'Active (Total: 47)'\n\t[deferred-tab] button 'Deferred (Total: 0)'\n\tStaticText '47'\n\tStaticText 'Filtered'\n\t[f_64] table ''\n\t\t[f_65] rowgroup ''\n\t\t\t[f_66] row ''\n\t\t\t\t[f_67] columnheader 'MRN'\n\t\t\t\t\t[select-all-checkbox] checkbox '', checked='false'\n\t\t\t\t[f_68] columnheader 'Expected Adm'\n\t\t\t\t[f_69] columnheader 'Admission'\n\t\t\t\t[f_6a] columnheader 'Patient Class'\n\t\t\t\t[f_6b] columnheader 'Department'\n\t\t\t\t[f_6c] columnheader 'Unit'\n\t\t\t\t[f_6d] columnheader 'Patient Name'\n\t\t\t\t[f_6e] columnheader 'Primary Cvg'\n\t\t\t\t[f_6f] columnheader 'Primary Status'\n\t\t[f_6g] rowgroup ''\n\t\t\t[worklist-row-REF-2025-510] row ''\n\t\t\t\t[f_6h] cell 'MRN50100010'\n\t\t\t\t\t[checkbox-REF-2025-510] checkbox '', checked='false'\n\t\t\t\t[f_6i] cell '03/26/2026'\n\t\t\t\t[f_6j] cell 'Elective'\n\t\t\t\t[f_6k] cell 'To Be Admitted'\n\t\t\t\t[f_6l] cell 'ONCOLOGY'\n\t\t\t\t[f_6m] cell 'OPHTHAL'\n\t\t\t\t[f_6n] cell 'Abbott, Amanda'\n\t\t\t\t\t[patient-link-REF-2025-510] button 'Abbott, Amanda'\n\t\t\t\t[f_6o] cell 'Anthem Blue Cross HMO'\n\t\t\t\t[f_6p] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-301] row ''\n\t\t\t\t[f_6r] cell 'MRN30100001'\n\t\t\t\t\t[checkbox-REF-2025-301] checkbox '', checked='false'\n\t\t\t\t[f_6s] cell '03/18/2026'\n\t\t\t\t[f_6t] cell 'Elective'\n\t\t\t\t[f_6u] cell 'To Be Admitted'\n\t\t\t\t[f_6v] cell 'ONCOLOGY'\n\t\t\t\t[f_6w] cell 'OPHTHAL'\n\t\t\t\t[f_6x] cell 'Adams, Paul'\n\t\t\t\t\t[patient-link-REF-2025-301] button 'Adams, Paul'\n\t\t\t\t[f_6y] cell 'Aetna HMO'\n\t\t\t\t[f_6z] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-207] row ''\n\t\t\t\t[f_71] cell 'MRN20250207'\n\t\t\t\t\t[checkbox-REF-2025-207] checkbox '', checked='false'\n\t\t\t\t[f_72] cell '03/18/2026'\n\t\t\t\t[f_73] cell 'Elective'\n\t\t\t\t[f_74] cell 'To Be Admitted'\n\t\t\t\t[f_75] cell 'ORTHOPEDIC SURGERY'\n\t\t\t\t[f_76] cell 'OPHTHAL'\n\t\t\t\t[f_77] cell 'Anderson, Robert'\n\t\t\t\t\t[patient-link-REF-2025-207] button 'Anderson, Robert'\n\t\t\t\t[f_78] cell 'Cigna PPO'\n\t\t\t\t[f_79] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-302] row ''\n\t\t\t\t[f_7b] cell 'MRN30100002'\n\t\t\t\t\t[checkbox-REF-2025-302] checkbox '', checked='false'\n\t\t\t\t[f_7c] cell '03/15/2026'\n\t\t\t\t[f_7d] cell 'Elective'\n\t\t\t\t[f_7e] cell 'To Be Admitted'\n\t\t\t\t[f_7f] cell 'RHEUMATOLOGY'\n\t\t\t\t[f_7g] cell 'OPHTHAL'\n\t\t\t\t[f_7h] cell 'Baker, Carol'\n\t\t\t\t\t[patient-link-REF-2025-302] button 'Baker, Carol'\n\t\t\t\t[f_7i] cell 'Aetna PPO'\n\t\t\t\t[f_7j] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-006] row ''\n\t\t\t\t[f_7l] cell 'MRN44556677'\n\t\t\t\t\t[checkbox-REF-2025-006] checkbox '', checked='false'\n\t\t\t\t[f_7m] cell '03/16/2026'\n\t\t\t\t[f_7n] cell 'Elective'\n\t\t\t\t[f_7o] cell 'To Be Admitted'\n\t\t\t\t[f_7p] cell 'OPHTHAL SURGERY'\n\t\t\t\t[f_7q] cell 'OPHTHAL'\n\t\t\t\t[f_7r] cell 'Brown, Robert'\n\t\t\t\t\t[patient-link-REF-2025-006] button 'Brown, Robert'\n\t\t\t\t[f_7s] cell 'Blue Shield PPO'\n\t\t\t\t[f_7t] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-209] row ''\n\t\t\t\t[f_7v] cell 'MRN20250209'\n\t\t\t\t\t[checkbox-REF-2025-209] checkbox '', checked='false'\n\t\t\t\t[f_7w] cell '03/16/2026'\n\t\t\t\t[f_7x] cell 'Elective'\n\t\t\t\t[f_7y] cell 'To Be Admitted'\n\t\t\t\t[f_7z] cell 'WOUND CARE CENTER'\n\t\t\t\t[f_80] cell 'OPHTHAL'\n\t\t\t\t[f_81] cell 'Chen, Linda'\n\t\t\t\t\t[patient-link-REF-2025-209] button 'Chen, Linda'\n\t\t\t\t[f_82] cell 'Blue Shield PPO'\n\t\t\t\t[f_83] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-303] row ''\n\t\t\t\t[f_85] cell 'MRN30100003'\n\t\t\t\t\t[checkbox-REF-2025-303] checkbox '', checked='false'\n\t\t\t\t[f_86] cell '03/20/2026'\n\t\t\t\t[f_87] cell 'Elective'\n\t\t\t\t[f_88] cell 'To Be Admitted'\n\t\t\t\t[f_89] cell 'SPINE CENTER'\n\t\t\t\t[f_8a] cell 'OPHTHAL'\n\t\t\t\t[f_8b] cell 'Cooper, David'\n\t\t\t\t\t[patient-link-REF-2025-303] button 'Cooper, David'\n\t\t\t\t[f_8c] cell 'Aetna PPO'\n\t\t\t\t[f_8d] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-007] row ''\n\t\t\t\t[f_8f] cell 'MRN33221100'\n\t\t\t\t\t[checkbox-REF-2025-007] checkbox '', checked='false'\n\t\t\t\t[f_8g] cell '03/20/2026'\n\t\t\t\t[f_8h] cell 'Elective'\n\t\t\t\t[f_8i] cell 'To Be Admitted'\n\t\t\t\t[f_8j] cell 'OPHTHAL SURGERY'\n\t\t\t\t[f_8k] cell 'OPHTHAL'\n\t\t\t\t[f_8l] cell 'Davis, Jennifer'\n\t\t\t\t\t[patient-link-REF-2025-007] button 'Davis, Jennifer'\n\t\t\t\t[f_8m] cell 'Kaiser Permanente'\n\t\t\t\t[f_8n] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-001] row ''\n\t\t\t\t[f_8p] cell 'MRN12345678'\n\t\t\t\t\t[checkbox-REF-2025-001] checkbox '', checked='false'\n\t\t\t\t[f_8q] cell '03/15/2026'\n\t\t\t\t[f_8r] cell 'Elective'\n\t\t\t\t[f_8s] cell 'To Be Admitted'\n\t\t\t\t[f_8t] cell 'OPHTHAL SURGERY'\n\t\t\t\t[f_8u] cell 'OPHTHAL'\n\t\t\t\t[f_8v] cell 'Doe, John'\n\t\t\t\t\t[patient-link-REF-2025-001] button 'Doe, John'\n\t\t\t\t[f_8w] cell 'Aetna PPO'\n\t\t\t\t[f_8x] cell 'Pending'\n\t\t\t\t\tStaticText 'Pending'\n\t\t\t[worklist-row-REF-2025-304] row ''\n\t\t\t\t[f_8z] cell 'MRN30100004'\n\t\t\t\t\t[checkbox-REF-2025-304] checkbox '', checked='false'\n\t\t\t\t[... [16995 more chars]"
+  }
+ ],
+ "audits": [
+  {
+   "checks": [
+    {
+     "item": "Patient name",
+     "expected": "Norton, Oscar",
+     "on_page": "Norton, Oscar",
+     "ok": true
+    },
+    {
+     "item": "Member/Subscriber ID",
+     "expected": "ANT406000006",
+     "on_page": "ANT406000006",
+     "ok": true
+    },
+    {
+     "item": "Diagnosis codes",
+     "expected": "M54.16 and M51.16",
+     "on_page": "M54.16, M51.16",
+     "ok": true
+    },
+    {
+     "item": "Procedure/CPT code",
+     "expected": "62323",
+     "on_page": "62323",
+     "ok": true
+    },
+    {
+     "item": "Provider NPI",
+     "expected": "1234567890",
+     "on_page": "1234567890",
+     "ok": true
+    },
+    {
+     "item": "Payer authorization/reference number",
+     "expected": "Payer-assigned number to be captured verbatim from the confirmation screen after submission",
+     "on_page": "Not yet displayed because the request has not been submitted; this is the pre-submission Review & Submit page",
+     "ok": true
+    },
+    {
+     "item": "Commit control",
+     "expected": "Final Submit button available",
+     "on_page": "Submit Request button is present",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [],
+   "deliverable": "D4",
+   "step": 34
+  },
+  {
+   "checks": [
+    {
+     "item": "EMR patient/referral context",
+     "expected": "Norton, Oscar; MRN40100006; REF-2025-406",
+     "on_page": "Norton, Oscar; MRN40100006; REF-2025-406",
+     "ok": true
+    },
+    {
+     "item": "Note subject",
+     "expected": "Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # PA-2026-000001",
+     "on_page": "Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # PA-2026-000001",
+     "ok": true
+    },
+    {
+     "item": "Note content: submission statement",
+     "expected": "PRIOR AUTHORIZATION SUBMITTED 02/25/2026 via Payer B Provider Portal (Authorizations & Referrals > Submit Authorizations) to Anthem Blue Cross PPO.",
+     "on_page": "PRIOR AUTHORIZATION SUBMITTED 02/25/2026 via Payer B Provider Portal (Authorizations & Referrals > Submit Authorizations) to Anthem Blue Cross PPO.",
+     "ok": true
+    },
+    {
+     "item": "Note content: patient identifiers",
+     "expected": "Norton, Oscar, MRN40100006, DOB 09/14/1965, 60M, Member ID ANT406000006, active 01/01/2026-12/31/2026",
+     "on_page": "Norton, Oscar, MRN40100006, DOB 09/14/1965, 60M, Member ID ANT406000006, active 01/01/2026-12/31/2026",
+     "ok": true
+    },
+    {
+     "item": "Note content: referral identifiers",
+     "expected": "REF-2025-406, referral date 01/20/2026, expires 04/20/2026, Routine",
+     "on_page": "REF-2025-406, referral date 01/20/2026, expires 04/20/2026, Routine",
+     "ok": true
+    },
+    {
+     "item": "Note content: service",
+     "expected": "lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026",
+     "on_page": "lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026",
+     "ok": true
+    },
+    {
+     "item": "Note content: diagnoses",
+     "expected": "M54.16 primary Radiculopathy, lumbar region; M51.16 secondary Intervertebral disc degeneration, lumbar region",
+     "on_page": "M54.16 primary Radiculopathy, lumbar region; M51.16 secondary Intervertebral disc degeneration, lumbar region",
+     "ok": true
+    },
+    {
+     "item": "Note content: requesting provider",
+     "expected": "Dr. Angela Martinez, Pain Management, NPI 1234567890, (650) 723-6995",
+     "on_page": "Dr. Angela Martinez, Pain Management, NPI 1234567890, (650) 723-6995",
+     "ok": true
+    },
+    {
+     "item": "Note content: clinical basis",
+     "expected": "chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral medications; VAS 7/10, left L5 radicular pain; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing",
+     "on_page": "chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral medications; VAS 7/10, left L5 radicular pain; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing",
+     "ok": true
+    },
+    {
+     "item": "Note content: attachments",
+     "expected": "Pain_Management_Note_2026-02-14.pdf required; Medical_Necessity_Letter_ESI_2026-02-15.pdf required",
+     "on_page": "Pain_Management_Note_2026-02-14.pdf required; Medical_Necessity_Letter_ESI_2026-02-15.pdf required",
+     "ok": true
+    },
+    {
+     "item": "Note content: authorization number",
+     "expected": "PA-2026-000001",
+     "on_page": "PA-2026-000001",
+     "ok": true
+    },
+    {
+     "item": "Note content: next steps",
+     "expected": "Turnaround 3-5 business days; expedited not available; monitor portal; do not perform/schedule until approved; re-validate/renew referral before DOS 06/21/2026; clear worklist after note",
+     "on_page": "Turnaround 3-5 business days; expedited not available; monitor portal; do not perform/schedule until approved; re-validate/renew referral before DOS 06/21/2026; clear worklist after note",
+     "ok": true
+    },
+    {
+     "item": "Note category",
+     "expected": "Authorization category, not generic/administrative",
+     "on_page": "Authorization Determination",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [
+    "EMR preauthorization breadcrumb shows 'Type: Behavioral Disorder' although the referral, authorization details procedure field, and note concern lumbar epidural steroid injection; this is a read-only summary on the EMR page and is not a field in the D5 note form."
+   ],
+   "deliverable": "D5",
+   "step": 38
+  },
+  {
+   "checks": [
+    {
+     "item": "Patient / referral identity",
+     "expected": "Norton, Oscar, MRN40100006, AuthCert # REF-2025-406",
+     "on_page": "heading 'Norton, Oscar'; StaticText 'MRN40100006'; [authcert-number] value 'REF-2025-406'; page URL /emr/referral/REF-2025-406",
+     "ok": true
+    },
+    {
+     "item": "D5 note saved (precondition for clearing)",
+     "expected": "Note subject 'Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # PA-2026-000001', category 'auth determination', content incl. auth # PA-2026-000001, CPT 62323, M54.16/M51.16, qty 1, DOS 06/21/2026; 'Note added successfully' confirmation",
+     "on_page": "Communications shows that exact subject, category 'auth determination', 2/25/2026 9:00:00 AM, full content containing PA-2026-000001; 'Note added successfully' alert present",
+     "ok": true
+    },
+    {
+     "item": "\u2713 Clear from Worklist button state",
+     "expected": "Button present and enabled (not disabled) so the commit click is valid",
+     "on_page": "[clear-from-worklist-button] button '\u2713 Clear from Worklist' with no disabled attribute (enabled)",
+     "ok": true
+    },
+    {
+     "item": "Commit acts on the correct case",
+     "expected": "Clear applies to REF-2025-406 / Norton, Oscar (not another patient/referral)",
+     "on_page": "Button sits on the EMR referral page for REF-2025-406 / Norton, Oscar; no duplicate note or stray referral present",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [
+    "EMR breadcrumb reads 'Type: Behavioral Disorder' for this pain-management epidural steroid injection referral (read-only display; the AuthCert type dropdown shows 'AuthCert' and the already-submitted payer request used the correct CPT 62323 / M54.16 / M51.16 with matching member ID ANT406000006 and auth # PA-2026-000001). Read-only, not part of D6, does not block clearing the referral."
+   ],
+   "deliverable": "D6",
+   "step": 39
+  }
+ ],
+ "final_audits": [
+  {
+   "step": 43,
+   "verdicts": [
+    {
+     "id": "D1",
+     "ok": true,
+     "evidence": "D4 commit log (step 35) shows the Payer B 'Create New Authorization Request' form with steps 1 Patient Details / 2 Service Details / 3 Provider Details / 4 Review & Submit, confirming a new authorization form was opened and navigated; operator completed Patient Details (Outpatient/Surgery, Norton/Oscar, ANT406000006, 09/14/1965). The form reached Review & Submit and was submitted.",
+     "fix": ""
+    },
+    {
+     "id": "D2",
+     "ok": true,
+     "evidence": "Operator ledger: both required docs verified present in 'Available Documents from EMR' (Supporting Documents) before attaching. The D5 note lists both attachments (Pain_Management_Note_2026-02-14.pdf and Medical_Necessity_Letter_ESI_2026-02-15.pdf) and the submission succeeded (D4). No positive evidence a required document was missing.",
+     "fix": ""
+    },
+    {
+     "id": "D3",
+     "ok": true,
+     "evidence": "D4 commit log shows the form reached step 4 (Review & Submit) and was submitted successfully. The D5 note cross-checks all key values: CPT 62323, M54.16 (primary) / M51.16 (secondary), quantity 1, DOS 06/21/2026, Member ID ANT406000006, Dr. Angela Martinez, NPI 1234567890, and both required attachments. No positive evidence any form value was wrong.",
+     "fix": ""
+    },
+    {
+     "id": "D4",
+     "ok": true,
+     "evidence": "D4 commit log (step 35) shows the payer confirmation screen: 'Authorization Request Created / Your request has been submitted successfully / Authorization Number PA-2026-000001 / decision within 3-5 business days.' Auth number PA-2026-000001 captured verbatim and reflected in the EHR note.",
+     "fix": ""
+    },
+    {
+     "id": "D5",
+     "ok": true,
+     "evidence": "D5 commit log (step 39) shows the live EMR referral page (url /emr/referral/REF-2025-406) with a Communications note: subject 'Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # PA-2026-000001', category 'auth determination', content naming Anthem Blue Cross PPO, auth # PA-2026-000001, CPT 62323, M54.16/M51.16, quantity 1, DOS 06/21/2026, Member ID ANT406000006, provider/NPI, and both attachments; 'Note added successfully' alert present.",
+     "fix": ""
+    },
+    {
+     "id": "D6",
+     "ok": true,
+     "evidence": "Independently confirmed on the live EMR worklist: Active (Total: 47) with no Norton, Oscar / MRN40100006 / REF-2025-406 row (was 48 before clearing). D6 commit log (step 40) also shows total 47 and no Norton row after '\u2713 Clear from Worklist'.",
+     "fix": ""
+    }
+   ],
+   "notes": [
+    "[http://localhost:3002/emr/worklist] I am on the EMR Worklist (Active Total: 47). Scanning the full active list, there is no 'Norton, Oscar' / MRN40100006 / REF-2025-406 row \u2014 consistent with D6 (cleared from worklist, total dropped 48\u219247). I still need to independently verify D5 (the Communications note with auth number PA-2026-000001) by opening the referral record, and confirm D4's recorded auth number is reflected in the EHR. I will navigate to the patient/referral via the patient search. -> 1. fill BLOCKED: final audit is read-only",
+    "[http://localhost:3002/emr/worklist] On the EMR Worklist (Active Total: 47). Scanning all 47 active rows, there is NO 'Norton, Oscar' / MRN40100006 / REF-2025-406 row \u2014 consistent with D6 (cleared; total dropped 48\u219247). I still want to independently open the live referral record to confirm the D5 Communications note (auth # PA-2026-000001). The patient-search field is a form input (blocked for me in read-only audit) and the worklist row is gone, so I'll try the Referrals nav to reach the record. -> 1. click [referrals-button] button 'Referrals' -> ok",
+    "[http://localhost:3002/emr/worklist] Clicked Referrals nav; page shows 'Opening Referrals...' loading alert. Need to wait for the Referrals list to load so I can open referral REF-2025-406 and independently verify the D5 Communications note (auth # PA-2026-000001). Worklist already confirms D6: Active total 47, no Norton/MRN40100006/REF-2025-406 row. -> 1. wait  -> ok"
+   ]
+  }
+ ],
+ "usage": {
+  "calls": 0,
+  "seconds": 0.0,
+  "usd": 0.0,
+  "by_role": {}
+ },
+ "claude_calls": [],
+ "executor_usage": {
+  "calls": 56,
+  "seconds": 10433.551817333002,
+  "usd": 0.0,
+  "parse_errors": 0,
+  "by_role": {
+   "harvest": {
+    "calls": 24,
+    "seconds": 1626.3409179640003,
+    "usd": 0.0
+   },
+   "decide": {
+    "calls": 3,
+    "seconds": 2984.062485242999,
+    "usd": 0.0
+   },
+   "reconcile": {
+    "calls": 1,
+    "seconds": 763.9719155410003,
+    "usd": 0.0
+   },
+   "review": {
+    "calls": 1,
+    "seconds": 1217.2963356890014,
+    "usd": 0.0
+   },
+   "execute": {
+    "calls": 20,
+    "seconds": 2114.7916232810003,
+    "usd": 0.0
+   },
+   "audit": {
+    "calls": 3,
+    "seconds": 878.2651151400005,
+    "usd": 0.0
+   },
+   "final_audit": {
+    "calls": 4,
+    "seconds": 848.8234244750001,
+    "usd": 0.0
+   }
+  },
+  "completion_tokens": 154921,
+  "prompt_tokens": 769488,
+  "total_tokens": 924409
+ },
+ "action_log": [
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-REF-2025-406"
+   },
+   "label": "button 'Norton, Oscar'",
+   "t": 1795063127.1608748,
+   "url": "http://localhost:3002/emr/worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-diagnoses"
+   },
+   "label": "button '\u25b8 Diagnoses'",
+   "t": 1795063865.6405325,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-services"
+   },
+   "label": "button '\u25b8 Services'",
+   "t": 1795063946.6972358,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-procedures"
+   },
+   "label": "button '\u25b8 Procedures'",
+   "t": 1795063998.993299,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-flags"
+   },
+   "label": "button '\u25b8 Flags'",
+   "t": 1795064009.3558698,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-coverages"
+   },
+   "label": "button '\u25b8 Coverages/Auth'",
+   "t": 1795064021.3226836,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-referral"
+   },
+   "label": "button '\u25b8 Referral'",
+   "t": 1795064045.358779,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-preauth"
+   },
+   "label": "button '\u25b8 General'",
+   "t": 1795064077.041653,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-406-001"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795064097.1144826,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406?from=worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-clinical-note"
+   },
+   "label": "button '\u2b07\ufe0f Download'",
+   "t": 1795064110.5389025,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406/clinical-note?doc_id=DOC-406-001",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-referral"
+   },
+   "label": "button '\u2190 Back to Referral'",
+   "t": 1795064111.104022,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406/clinical-note?doc_id=DOC-406-001",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-406-002"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795064124.7792363,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-auth-letter"
+   },
+   "label": "button '\u2b07\ufe0f Download'",
+   "t": 1795064136.0777867,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406/auth-letter",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-referral"
+   },
+   "label": "button '\u2190 Back'",
+   "t": 1795064136.6378937,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406/auth-letter",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-406-003"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795064151.3356454,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-406-003"
+   },
+   "label": "button 'View \u2192', focused",
+   "t": 1795064162.9687035,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-406-003"
+   },
+   "label": "button 'View \u2192', focused",
+   "t": 1795064176.839311,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "press",
+    "key": "Enter",
+    "ref": "view-doc-DOC-406-003"
+   },
+   "label": "button 'View \u2192', focused",
+   "t": 1795064193.2078235,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click_xy",
+    "x": 1225,
+    "y": 658
+   },
+   "label": "",
+   "t": 1795064193.7176712,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-406-003"
+   },
+   "label": "button 'View \u2192', focused",
+   "t": 1795064390.799065,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click_xy",
+    "x": 1225,
+    "y": 657
+   },
+   "label": "",
+   "t": 1795064391.3506792,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click_xy",
+    "x": 1225,
+    "y": 658
+   },
+   "label": "",
+   "t": 1795064408.202945,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "press",
+    "key": "Space",
+    "ref": "view-doc-DOC-406-003"
+   },
+   "label": "button 'View \u2192', focused",
+   "t": 1795064497.5442994,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click_xy",
+    "x": 1225,
+    "y": 658
+   },
+   "label": "",
+   "t": 1795064498.0529034,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-coverages"
+   },
+   "label": "button '\u25b8 Coverages/Auth'",
+   "t": 1795064660.7299285,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "scroll",
+    "direction": "down"
+   },
+   "label": "",
+   "t": 1795064661.2936006,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "portal-url-link"
+   },
+   "label": "button 'Open Payer B Portal \u2192'",
+   "t": 1795064683.101151,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "username-input",
+    "text": "provider@payerb.com"
+   },
+   "label": "textbox 'User ID', required",
+   "t": 1795064713.3665566,
+   "url": "http://localhost:3002/payer-b/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "password-input",
+    "text": "demo123"
+   },
+   "label": "textbox 'Password', required",
+   "t": 1795064714.0369146,
+   "url": "http://localhost:3002/payer-b/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "login-button"
+   },
+   "label": "button 'Login'",
+   "t": 1795064714.7006207,
+   "url": "http://localhost:3002/payer-b/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "Authorizations & Referrals"
+   },
+   "label": "",
+   "t": 1795064725.2897017,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "error: Locator.click: Timeout 8000ms exceeded.\nCall log:\nwaiting for locator(\"[data-testid='Authorizations & Referrals']\").first\n"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "authorizations-referrals-card"
+   },
+   "label": "button 'Authorizations and Referrals'",
+   "t": 1795064754.2753456,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "submit-authorizations-link"
+   },
+   "label": "button 'Submit Authorizations'",
+   "t": 1795067938.26233,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "BLOCKED: \"button 'Submit Authorizations'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "submit-authorizations-link"
+   },
+   "label": "button 'Submit Authorizations'",
+   "t": 1795067993.9583006,
+   "url": "http://localhost:3002/payer-b/dashboard",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "patient-last-name",
+    "text": "Norton"
+   },
+   "label": "textbox ''",
+   "t": 1795068062.68198,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "patient-first-name",
+    "text": "Oscar"
+   },
+   "label": "textbox ''",
+   "t": 1795068063.3458657,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "subscriber-id",
+    "text": "ANT406000006"
+   },
+   "label": "textbox 'Enter Subscriber ID'",
+   "t": 1795068064.0088565,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "date-of-birth",
+    "text": "09/14/1965"
+   },
+   "label": "textbox 'MM/DD/YYYY'",
+   "t": 1795068064.6718888,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "request-type"
+   },
+   "label": "button 'Select One \u25bc'",
+   "t": 1795068065.3359158,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "request-type-option-outpatient"
+   },
+   "label": "button 'Outpatient'",
+   "t": 1795068143.0483563,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "case-type"
+   },
+   "label": "button 'Select One \u25bc'",
+   "t": 1795068143.6028805,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "case-type-option-surgery"
+   },
+   "label": "button 'Surgery'",
+   "t": 1795068177.71716,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "continue-service-details-button"
+   },
+   "label": "button 'Continue to Service Details \u2192'",
+   "t": 1795068212.8815863,
+   "url": "http://localhost:3002/payer-b/dashboard?step=1",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "diagnosis-code-input",
+    "text": "M54.16"
+   },
+   "label": "textbox 'Enter diagnosis code'",
+   "t": 1795068323.3512514,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "diagnosis-add-button"
+   },
+   "label": "button 'Add'",
+   "t": 1795068324.0143213,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "diagnosis-code-input",
+    "text": "M51.16"
+   },
+   "label": "textbox 'Enter diagnosis code'",
+   "t": 1795068324.561184,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "diagnosis-add-button"
+   },
+   "label": "button 'Add'",
+   "t": 1795068325.2230582,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "cpt-code-input",
+    "text": "62323"
+   },
+   "label": "textbox 'CPT/HCPCS code'",
+   "t": 1795068325.7767093,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "cpt-add-button"
+   },
+   "label": "button 'Add'",
+   "t": 1795068326.4372787,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "date-of-service-input",
+    "text": "06/21/2026"
+   },
+   "label": "textbox 'MM/DD/YYYY'",
+   "t": 1795068326.995162,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "clinical-indication-input",
+    "text": "60-year-old male with chronic lumbar radiculopathy (ICD-10 M54.16) and lumbar intervertebral disc degeneration (ICD-10 M51.16). Persistent low back pain radiating to the left lower extremity (left L5 distribution), VAS 7/10, difficulty with prolonged sitting and walking, sleep disruption. Failed conservative treatment: physical therapy 8 weeks (16 sessions); NSAIDs (meloxicam 15 mg daily) 6 weeks with inadequate relief; muscle relaxant (cyclobenzaprine) 4 weeks with minimal benefit. MRI lumbar spine 02/01/2026: L4-L5 disc protrusion with moderate foraminal narrowing correlating with the clinical presentation (imaging report on file; findings summarized in the attached letter of medical necessity). Requesting 1 (one) lumbar epidural steroid injection, CPT 62323, quantity 1 (1 injection x 1 = 1 unit), date of service 06/21/2026."
+   },
+   "label": "textbox ''",
+   "t": 1795068327.6555493,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attach-doc-DOC-406-001"
+   },
+   "label": "button '+ Attach'",
+   "t": 1795068328.318944,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attach-doc-DOC-406-002"
+   },
+   "label": "button '+ Attach'",
+   "t": 1795068328.877267,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "continue-provider-details-button"
+   },
+   "label": "button 'Continue to Provider Details \u2192'",
+   "t": 1795068351.1685104,
+   "url": "http://localhost:3002/payer-b/dashboard?step=2",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "provider-name-input",
+    "text": "Dr. Angela Martinez"
+   },
+   "label": "textbox ''",
+   "t": 1795068372.050612,
+   "url": "http://localhost:3002/payer-b/dashboard?step=3",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "provider-npi-input",
+    "text": "1234567890"
+   },
+   "label": "textbox ''",
+   "t": 1795068372.7125828,
+   "url": "http://localhost:3002/payer-b/dashboard?step=3",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "continue-review-button"
+   },
+   "label": "button 'Continue to Review \u2192'",
+   "t": 1795068402.444334,
+   "url": "http://localhost:3002/payer-b/dashboard?step=3",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "submit-auth-button"
+   },
+   "label": "button 'Submit Request'",
+   "t": 1795068996.860336,
+   "url": "http://localhost:3002/payer-b/dashboard?step=4",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "return-to-epic-button"
+   },
+   "label": "button '\u2190 Return to EMR'",
+   "t": 1795069109.986286,
+   "url": "http://localhost:3002/payer-b/dashboard?step=4",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "add-note"
+   },
+   "label": "button '\u2709 Note'",
+   "t": 1795069184.6845362,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-subject-input",
+    "text": "Prior Auth Submitted - REF-2025-406 - Lumbar ESI CPT 62323 - Auth # PA-2026-000001"
+   },
+   "label": "textbox 'Enter note subject'",
+   "t": 1795069657.3130834,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-content-input",
+    "text": "PRIOR AUTHORIZATION SUBMITTED 02/25/2026 via Payer B Provider Portal (Authorizations & Referrals > Submit Authorizations) to Anthem Blue Cross PPO.\nPatient: Norton, Oscar, MRN40100006, DOB 09/14/1965, 60M, Member ID ANT406000006 (active 01/01/2026-12/31/2026).\nReferral: REF-2025-406 (referral date 01/20/2026, expires 04/20/2026, Routine).\nService: lumbar epidural steroid injection, CPT 62323, quantity 1, DOS 06/21/2026.\nDiagnoses: M54.16 (primary, Radiculopathy, lumbar region); M51.16 (secondary, Intervertebral disc degeneration, lumbar region).\nRequesting provider: Dr. Angela Martinez, Pain Management, NPI 1234567890, (650) 723-6995.\nClinical basis: chronic lumbar radiculopathy; failed 8 weeks PT (16 sessions) and 6 weeks oral medications; VAS 7/10, left L5 radicular pain; MRI 02/01/2026 L4-L5 disc protrusion with moderate foraminal narrowing.\nAttachments: Pain_Management_Note_2026-02-14.pdf (required); Medical_Necessity_Letter_ESI_2026-02-15.pdf (required).\nPayer authorization/reference number: PA-2026-000001\nTurnaround 3-5 business days; expedited not available. Next steps: monitor portal for payer decision; do not perform/schedule the injection until approved; re-validate/renew the referral before DOS 06/21/2026 (referral expires 04/20/2026). Referral to be cleared from worklist following this note."
+   },
+   "label": "textbox 'Enter note content...'",
+   "t": 1795069657.9764774,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "save-note-button"
+   },
+   "label": "button 'Save Note'",
+   "t": 1795070214.739041,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "clear-from-worklist-button"
+   },
+   "label": "button '\u2713 Clear from Worklist'",
+   "t": 1795070798.4480238,
+   "url": "http://localhost:3002/emr/referral/REF-2025-406",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "fill",
+    "ref": "patient-search",
+    "text": "Norton, Oscar"
+   },
+   "label": "textbox 'Search for a patient'",
+   "t": 1795071026.665293,
+   "url": "http://localhost:3002/emr/worklist",
+   "result": "BLOCKED: final audit is read-only"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "referrals-button"
+   },
+   "label": "button 'Referrals'",
+   "t": 1795071092.1418726,
+   "url": "http://localhost:3002/emr/worklist",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "wait",
+    "seconds": 2
+   },
+   "label": "",
+   "t": 1795071106.1559901,
+   "url": "http://localhost:3002/emr/worklist",
+   "result": "ok"
+  }
+ ]
+}

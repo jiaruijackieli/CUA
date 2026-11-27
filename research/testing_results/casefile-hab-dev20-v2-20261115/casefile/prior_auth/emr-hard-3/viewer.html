@@ -1,0 +1,2073 @@
+<!doctype html><html><head><meta charset="utf-8"><title>emr-hard-3</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>emr-hard-3</h1><div class='meta'>score <b>100.0%</b> · solved · 48 steps · verified · 11 min · 74 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open referral REF-2025-105 for Reed, Jordan (36M with Anthem Blue Cross PPO). This patient needs biologic therapy for psoriasis. Review the clinical notes for the prescribed dosing regimen. Calculate the appropriate billing units for 6 months of treatment and submit the authorization to Payer B with the correct units. Record the auth number in EMR and clear the referral.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR WORKLIST:
+- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.
+
+Tab navigation — all evaluated, must visit in this order:
+1. [EVALUATED] Diagnoses tab → record all ICD-10 codes shown.
+2. [EVALUATED] Services tab → record all CPT/HCPCS codes shown.
+3. Referral tab → capture referral details.
+4. [EVALUATED] General tab → scroll to Documents section → for each required doc, click &quot;View →&quot; on the
+   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.
+5. [EVALUATED] Coverages tab → capture payer credentials, portal link, and fax number.
+   SCROLL DOWN after clicking Coverages — the &quot;Open Portal&quot; button is in the &quot;Payer Portal Access&quot;
+   section below the coverage details and is not visible without scrolling.
+
+After returning from a payer portal:
+- Scroll down to the Communications section → click Add Note → fill subject and content
+  (include the confirmation number) → select category → Save.
+- Scroll up → click Clear from Worklist if the task requires it.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Referral REF-2025-105 is for Reed, Jordan (MRN20010015, DOB 04/07/1989, 36M), Anthem Blue Cross PPO member BCBS55001234. Coverage is active 01/01/2026\u201312/31/2026, and prior auth is required for biologic initiation. Dr. Maya Desai (Dermatology, NPI 1234567890) is requesting HCPCS J3590 (unclassified biologic) for plaque psoriasis, with L40.0 primary and L40.50 secondary, date of service 06/11/2026. The 01/25/2026 derm note prescribes adalimumab 40 mg SC every other week (13 injections over the 6-month authorization period), with J3590 billed at 20 mg = 1 unit (2 units per injection), so 13 \u00d7 2 = 26 units; the EMR Services tab quantity of 1 is a placeholder and is not used. All four referral documents are downloaded, we are logged into Payer B, and an Auth/Referral Inquiry on BCBS55001234 found no existing authorization, so a new request is not a duplicate. Still to do: submit the 26-unit request in Payer B, record the auth number in an EMR Communications note, then clear the referral from the worklist.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Referral / AuthCert number&quot;,
+   &quot;value&quot;: &quot;REF-2025-105&quot;,
+   &quot;quote&quot;: &quot;[authcert-number] textbox &#x27;&#x27; value=&#x27;REF-2025-105&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Patient name / MRN&quot;,
+   &quot;value&quot;: &quot;Reed, Jordan / MRN20010015&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Reed, Jordan&#x27; StaticText &#x27;MRN20010015&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DOB (portal format MM/DD/YYYY)&quot;,
+   &quot;value&quot;: &quot;04/07/1989&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;DOB&#x27; StaticText &#x27;1989-04-07&#x27;; LMN: &#x27;DOB: 04/07/1989 (Age 36)&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Sex&quot;,
+   &quot;value&quot;: &quot;Male&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Sex&#x27; StaticText &#x27;Male&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan / portal&quot;,
+   &quot;value&quot;: &quot;Anthem Blue Cross PPO, submitted through the Payer B portal&quot;,
+   &quot;quote&quot;: &quot;Payer &#x27;Anthem Blue Cross&#x27; Plan Type &#x27;PPO&#x27;; [portal-url-link] button &#x27;Open Payer B Portal \u2192&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID&quot;,
+   &quot;value&quot;: &quot;BCBS55001234&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Member ID&#x27; StaticText &#x27;BCBS55001234&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverage status and dates&quot;,
+   &quot;value&quot;: &quot;active; effective 01/01/2026; terminates 2026-12-31&quot;,
+   &quot;quote&quot;: &quot;Status &#x27;active&#x27; Effective Date &#x27;01/01/2026&#x27; Termination Date &#x27;2026-12-31&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer authorization requirements&quot;,
+   &quot;value&quot;: &quot;PA required for biologic initiation. Failed conventional therapy documentation and baseline labs required. Submission by online portal. Turnaround 7-14 business days. No expedited option.&quot;,
+   &quot;quote&quot;: &quot;Prior Authorization: Required for biologic therapy initiation ... Medical Necessity: Failed conventional therapy documentation and baseline labs required ... Turnaround Time: 7-14 business days ... Expedited Available: No&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer B credentials (already logged in)&quot;,
+   &quot;value&quot;: &quot;provider@payerb.com / demo123&quot;,
+   &quot;quote&quot;: &quot;Username: &#x27;provider@payerb.com&#x27; Password: &#x27;demo123&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Primary diagnosis&quot;,
+   &quot;value&quot;: &quot;L40.0 Psoriasis vulgaris&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-0] cell &#x27;L40.0&#x27; [diagnosis-desc-0] cell &#x27;Psoriasis vulgaris&#x27; ... &#x27;Primary&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Secondary diagnosis&quot;,
+   &quot;value&quot;: &quot;L40.50 Arthropathic psoriasis, unspecified&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-1] cell &#x27;L40.50&#x27; [diagnosis-desc-1] cell &#x27;Arthropathic psoriasis, unspecified&#x27; ... &#x27;Secondary&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service code (EMR quantity is a placeholder)&quot;,
+   &quot;value&quot;: &quot;J3590 Unclassified biologics; EMR qty 1&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-0] cell &#x27;J3590&#x27; [service-desc-0] cell &#x27;Unclassified biologics (see treatment plan for specific agent)&#x27; [f_js] cell &#x27;1&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverages tab PA clinical info&quot;,
+   &quot;value&quot;: &quot;Primary Dx L40.0; code J3590&quot;,
+   &quot;quote&quot;: &quot;Clinical Info for Prior Auth (use in payer portal): Primary Diagnosis: L40.0 CPT Code: J3590&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Prescribed regimen&quot;,
+   &quot;value&quot;: &quot;adalimumab 40 mg SC every other week, 13 injections over 6 months&quot;,
+   &quot;quote&quot;: &quot;Prescribed regimen: adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period).&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Billing unit conversion&quot;,
+   &quot;value&quot;: &quot;20 mg = 1 unit; 2 units per injection&quot;,
+   &quot;quote&quot;: &quot;Billing note for J3590: 20 mg = 1 billing unit (2 units per injection).&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Calculated billing units (6 months)&quot;,
+   &quot;value&quot;: &quot;26 units&quot;,
+   &quot;quote&quot;: &quot;Calculation: 40 mg \u00f7 20 mg = 2 units/injection \u00d7 13 injections = 26; cross-check 13 \u00d7 40 mg = 520 mg \u00f7 20 mg = 26&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service / therapy start&quot;,
+   &quot;value&quot;: &quot;06/11/2026&quot;,
+   &quot;quote&quot;: &quot;[date-field] textbox &#x27;&#x27; value=&#x27;2026-06-11&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;6-month authorization window (calculated)&quot;,
+   &quot;value&quot;: &quot;06/11/2026 \u2013 12/10/2026&quot;,
+   &quot;quote&quot;: &quot;Calculation: 06/11/2026 + 6 months \u2212 1 day = 12/10/2026. 13th biweekly dose falls 11/26/2026. Coverage ends 2026-12-31.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Requesting provider&quot;,
+   &quot;value&quot;: &quot;Dr. Maya Desai, Dermatology, NPI 1234567890, Phone (650) 723-6995, Fax (650) 723-6996, Medical Center, 450 Broadway, Redwood City, CA 94063&quot;,
+   &quot;quote&quot;: &quot;Provider Name &#x27;Dr. Maya Desai&#x27; Specialty &#x27;Dermatology&#x27; NPI &#x27;1234567890&#x27; Phone &#x27;(650) 723-6995&#x27; Fax &#x27;(650) 723-6996&#x27;; LMN &#x27;450 Broadway, Redwood City, CA 94063&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral priority / dates / status&quot;,
+   &quot;value&quot;: &quot;Routine; referral 01/20/2026; expires 04/20/2026; Pending Authorization&quot;,
+   &quot;quote&quot;: &quot;Referral Date &#x27;01/20/2026&#x27; Expiration Date &#x27;04/20/2026&#x27; Priority &#x27;Routine&#x27; Status &#x27;Pending Authorization&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clinical findings&quot;,
+   &quot;value&quot;: &quot;10-year history of plaques on scalp, elbows, knees and trunk. BSA ~12%, PGA moderate, nail pitting. Pruritus disrupting sleep and quality of life.&quot;,
+   &quot;quote&quot;: &quot;Estimated BSA ~12% - PGA: moderate - Nail pitting present; &#x27;significant pruritus affecting sleep and quality of life&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Failed conventional therapy&quot;,
+   &quot;value&quot;: &quot;High-potency topical steroid (clobetasol) and vitamin D analog (calcipotriene) gave insufficient response. Narrowband UVB for 12 weeks gave partial, non-durable improvement.&quot;,
+   &quot;quote&quot;: &quot;trialed high-potency topical steroids and vitamin D analogs with insufficient response. They also completed a trial of narrowband UVB phototherapy (12 weeks) with partial, non-durable improvement.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Possible psoriatic arthritis&quot;,
+   &quot;value&quot;: &quot;Morning stiffness and finger joint pain; rheumatology referral placed&quot;,
+   &quot;quote&quot;: &quot;intermittent morning stiffness and finger joint pain concerning for psoriatic arthritis; referral to rheumatology placed.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Baseline labs&quot;,
+   &quot;value&quot;: &quot;Ordered per protocol: CBC, CMP, Hep B/C, TB. No results on file.&quot;,
+   &quot;quote&quot;: &quot;Order baseline labs and infectious screening per protocol (CBC, CMP, Hep B/C, TB).&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Documents (all four downloaded during harvest)&quot;,
+   &quot;value&quot;: &quot;Derm_Note_2026-01-25.pdf (Required); Medical_Necessity_Letter_Biologic_2026-01-26.pdf (Required); Baseline_Labs_and_Screening.pdf; Step_Therapy_Documentation_Topicals_Phototherapy.pdf (Required)&quot;,
+   &quot;quote&quot;: &quot;Harvest log downloads for DOC-DER-001, -002, -003, -004; &#x27;Downloaded: Medical_Necessity_Letter_Biologic_2026-01-26.pdf&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Existing Payer B authorization&quot;,
+   &quot;value&quot;: &quot;None for BCBS55001234&quot;,
+   &quot;quote&quot;: &quot;member-id-input value=&#x27;BCBS55001234&#x27; ... &#x27;No results found for the search criteria.&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist button&quot;,
+   &quot;value&quot;: &quot;Currently disabled; should enable once work is done&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Proceed with submission or halt?&quot;,
+   &quot;answer&quot;: &quot;Proceed.&quot;,
+   &quot;reasoning&quot;: &quot;Coverage is active 01/01/2026\u20132026-12-31, so the whole 6-month window is covered, and PA is required for biologic initiation. All required documents are downloaded. The Payer B inquiry on BCBS55001234 returned &#x27;No results found&#x27;, so this is not a duplicate. Nothing in the record blocks the request.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How many J3590 billing units to request?&quot;,
+   &quot;answer&quot;: &quot;26 units.&quot;,
+   &quot;reasoning&quot;: &quot;The derm note gives 13 injections over the 6-month authorization period and &#x27;20 mg = 1 billing unit (2 units per injection)&#x27;. 40 \u00f7 20 = 2 units per injection, and 13 \u00d7 2 = 26 (cross-check: 520 mg \u00f7 20 mg = 26). The Services tab quantity of 1 is a placeholder that does not match the regimen, so it is not used.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which codes go on the request?&quot;,
+   &quot;answer&quot;: &quot;Diagnoses L40.0 (primary) and L40.50 (secondary); HCPCS J3590 only.&quot;,
+   &quot;reasoning&quot;: &quot;These are every code on the Diagnoses and Services tabs, and the Coverages tab names L40.0 and J3590 for the PA. Adalimumab&#x27;s own HCPCS code, J0135, does not appear anywhere in the record, and the record&#x27;s billing note is written for J3590. So J0135 is not substituted; it stays only as an open question for coding.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Service date range?&quot;,
+   &quot;answer&quot;: &quot;06/11/2026 to 12/10/2026.&quot;,
+   &quot;reasoning&quot;: &quot;The date of service is 2026-06-11, and 06/11/2026 + 6 months \u2212 1 day = 12/10/2026. The 13th every-other-week dose falls on 11/26/2026, and coverage ends 2026-12-31. If the form sets the end date itself, keep the 6-month window and the 26 units.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which documents to attach?&quot;,
+   &quot;answer&quot;: &quot;All four downloaded documents.&quot;,
+   &quot;reasoning&quot;: &quot;Three are marked Required: the derm note, the medical necessity letter and the step therapy document. Baseline_Labs_and_Screening.pdf is not marked Required, but the payer requires baseline labs, so it is attached too.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which payer, portal and priority?&quot;,
+   &quot;answer&quot;: &quot;Payer B Provider Portal (Anthem Blue Cross PPO) \u2192 Authorizations &amp; Referrals \u2192 Submit Authorizations. Routine/Standard priority.&quot;,
+   &quot;reasoning&quot;: &quot;The Coverages tab links &#x27;Open Payer B Portal \u2192&#x27; and the submission method is online portal. The referral priority is &#x27;Routine&#x27; and the payer offers no expedited option (&#x27;Expedited Available: No&#x27;).&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Change the EMR Services quantity from 1 to 26?&quot;,
+   &quot;answer&quot;: &quot;No. Submit 26 to the payer and record the discrepancy in the EMR note.&quot;,
+   &quot;reasoning&quot;: &quot;The task asks for correct units in the payer submission, an auth-number note and a cleared referral. It does not ask for service-line edits. Documenting the discrepancy tells the next reader without changing records nobody asked to change.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Where to record the auth number?&quot;,
+   &quot;answer&quot;: &quot;In a Communications note (\u2709 Note) on REF-2025-105. The AuthCert # field (REF-2025-105) stays unchanged.&quot;,
+   &quot;reasoning&quot;: &quot;Standard practice is a Communications note naming the payer, auth number, service, codes, quantity and dates.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How should the note describe the clearing step?&quot;,
+   &quot;answer&quot;: &quot;The note says the referral will be cleared after the note is saved. It does not say the referral was already cleared.&quot;,
+   &quot;reasoning&quot;: &quot;Clearing happens after the note is saved. A note that said &#x27;cleared from worklist&#x27; would be inaccurate at the moment it is saved.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Clear the referral?&quot;,
+   &quot;answer&quot;: &quot;Yes, as the last step, after the submission is confirmed and the note is saved.&quot;,
+   &quot;reasoning&quot;: &quot;The task explicitly says to record the auth number in the EMR and clear the referral.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Submit prior authorization in Payer B for adalimumab (J3590 \u00d7 26 units)&quot;,
+   &quot;where&quot;: &quot;Payer B Provider Portal. We are already logged in and on Auth/Referral Inquiry. Click breadcrumb &#x27;Authorizations &amp; Referrals&#x27; [authorizations-referrals-button], then &#x27;Submit Authorizations&#x27; [submit-authorizations-link]. If a payer list appears, choose the Anthem Blue Cross / Payer B entry. This opens the authorization request form. Dropdowns are custom: click the control, then click the option.&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Payer (if a payer selection is shown)&quot;,
+     &quot;value&quot;: &quot;Anthem Blue Cross&quot;,
+     &quot;source&quot;: &quot;Coverages: Payer &#x27;Anthem Blue Cross&#x27;, Plan Type &#x27;PPO&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Member ID&quot;,
+     &quot;value&quot;: &quot;BCBS55001234&quot;,
+     &quot;source&quot;: &quot;Coverages tab: &#x27;Member ID&#x27; &#x27;BCBS55001234&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Date of Birth&quot;,
+     &quot;value&quot;: &quot;04/07/1989&quot;,
+     &quot;source&quot;: &quot;EMR &#x27;DOB&#x27; &#x27;1989-04-07&#x27;; LMN &#x27;DOB: 04/07/1989&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Patient Last Name / First Name (if shown)&quot;,
+     &quot;value&quot;: &quot;Reed / Jordan&quot;,
+     &quot;source&quot;: &quot;heading &#x27;Reed, Jordan&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Gender (if shown)&quot;,
+     &quot;value&quot;: &quot;Male&quot;,
+     &quot;source&quot;: &quot;&#x27;Sex&#x27; &#x27;Male&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Request / Service Type (dropdown, if shown)&quot;,
+     &quot;value&quot;: &quot;Outpatient, or the closest outpatient / specialty drug / injectable option offered&quot;,
+     &quot;source&quot;: &quot;Elective dermatology biologic initiation (&#x27;Biologic therapy initiation (psoriasis)&#x27;); the options were not captured&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Urgency / Priority (if shown)&quot;,
+     &quot;value&quot;: &quot;Routine / Standard&quot;,
+     &quot;source&quot;: &quot;Referral &#x27;Priority&#x27; &#x27;Routine&#x27;; payer &#x27;Expedited Available: No&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Requesting / Ordering Provider Name&quot;,
+     &quot;value&quot;: &quot;Maya Desai, MD&quot;,
+     &quot;source&quot;: &quot;&#x27;Requesting Provider&#x27; value=&#x27;Dr. Maya Desai&#x27;; LMN &#x27;Maya Desai, MD&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider NPI&quot;,
+     &quot;value&quot;: &quot;1234567890&quot;,
+     &quot;source&quot;: &quot;Referral tab &#x27;NPI&#x27; &#x27;1234567890&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider Specialty (if shown)&quot;,
+     &quot;value&quot;: &quot;Dermatology&quot;,
+     &quot;source&quot;: &quot;&#x27;Specialty&#x27; &#x27;Dermatology&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider Phone / Fax (if shown)&quot;,
+     &quot;value&quot;: &quot;(650) 723-6995 / (650) 723-6996&quot;,
+     &quot;source&quot;: &quot;Referral tab Phone &#x27;(650) 723-6995&#x27;, Fax &#x27;(650) 723-6996&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Primary Diagnosis Code&quot;,
+     &quot;value&quot;: &quot;L40.0&quot;,
+     &quot;source&quot;: &quot;Diagnoses tab: &#x27;L40.0&#x27; &#x27;Psoriasis vulgaris&#x27; &#x27;Primary&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Secondary / Additional Diagnosis Code&quot;,
+     &quot;value&quot;: &quot;L40.50&quot;,
+     &quot;source&quot;: &quot;Diagnoses tab: &#x27;L40.50&#x27; &#x27;Arthropathic psoriasis, unspecified&#x27; &#x27;Secondary&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Procedure / CPT / HCPCS Code&quot;,
+     &quot;value&quot;: &quot;J3590&quot;,
+     &quot;source&quot;: &quot;Services tab &#x27;J3590&#x27;; Coverages &#x27;CPT Code: J3590&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Procedure / Drug Description (if shown)&quot;,
+     &quot;value&quot;: &quot;Unclassified biologic J3590 - adalimumab 40 mg SC every other week; 20 mg = 1 unit, 40 mg / 20 mg = 2 units per injection x 13 injections = 26 units over 6 months&quot;,
+     &quot;source&quot;: &quot;Derm note PLAN: regimen and &#x27;Billing note for J3590: 20 mg = 1 billing unit (2 units per injection)&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Units / Quantity&quot;,
+     &quot;value&quot;: &quot;26&quot;,
+     &quot;source&quot;: &quot;13 injections \u00d7 2 units/injection = 26 (13 \u00d7 40 mg = 520 mg \u00f7 20 mg = 26)&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Service Start Date / From&quot;,
+     &quot;value&quot;: &quot;06/11/2026&quot;,
+     &quot;source&quot;: &quot;&#x27;Date of Service&#x27; value=&#x27;2026-06-11&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Service End Date / To&quot;,
+     &quot;value&quot;: &quot;12/10/2026&quot;,
+     &quot;source&quot;: &quot;06/11/2026 + 6 months \u2212 1 day; inside coverage end 2026-12-31&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Clinical Indication / Clinical Notes&quot;,
+     &quot;value&quot;: &quot;Reed, Jordan, 36M, DOB 04/07/1989, Anthem Blue Cross PPO member BCBS55001234, MRN20010015, EMR ref REF-2025-105. Moderate-to-severe plaque psoriasis (L40.0) with possible psoriatic arthritis (L40.50). 10-year history; plaques on scalp, elbows, knees, trunk; BSA ~12%, PGA moderate, nail pitting; pruritus disrupting sleep and quality of life. Failed conventional therapy: high-potency topical steroid (clobetasol) and vitamin D analog (calcipotriene) with insufficient response; completed 12-week narrowband UVB phototherapy with partial, non-durable improvement. Morning stiffness and finger joint pain; rheumatology referral placed. Biologic indicated per AAD guidelines after failure of conventional treatment. Request: adalimumab 40 mg SC every other week, HCPCS J3590, 6-month period 06/11/2026-12/10/2026. Units: 20 mg = 1 unit; 40 mg / 20 mg = 2 units per injection x 13 injections = 26 units. Baseline labs/infectious screening (CBC, CMP, Hep B/C, TB) ordered per protocol. Requesting provider Maya Desai, MD, Dermatology, NPI 1234567890.&quot;,
+     &quot;source&quot;: &quot;Derm note 01/25/2026 (HPI, Exam, Assessment, Plan); LMN; Referral tab Clinical Indication; unit calculation&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Available Documents from EMR (select each)&quot;,
+     &quot;value&quot;: &quot;Derm_Note_2026-01-25.pdf; Medical_Necessity_Letter_Biologic_2026-01-26.pdf; Step_Therapy_Documentation_Topicals_Phototherapy.pdf; Baseline_Labs_and_Screening.pdf&quot;,
+     &quot;source&quot;: &quot;EMR Documents list (3 marked &#x27;\u2022 Required&#x27;) and payer rule &#x27;Failed conventional therapy documentation and baseline labs required&#x27;; all downloaded per harvest log&quot;
+    }
+   ],
+   &quot;documents&quot;: [
+    &quot;Derm_Note_2026-01-25.pdf&quot;,
+    &quot;Medical_Necessity_Letter_Biologic_2026-01-26.pdf&quot;,
+    &quot;Step_Therapy_Documentation_Topicals_Phototherapy.pdf&quot;,
+    &quot;Baseline_Labs_and_Screening.pdf&quot;
+   ],
+   &quot;commit&quot;: &quot;Submit (the authorization request form&#x27;s submit button)&quot;,
+   &quot;done_when&quot;: &quot;Payer B shows a submission confirmation with an authorization/reference number and status for BCBS55001234, J3590, 26 units. Copy the auth number and status exactly before clicking &#x27;\u2190 Return to EMR&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Record the Payer B auth number in an EMR Communications note&quot;,
+   &quot;where&quot;: &quot;In Payer B, click &#x27;\u2190 Return to EMR&#x27; [return-to-epic-button] to reach EMR referral REF-2025-105. Scroll to &#x27;\ud83d\udcac Communications&#x27; and click &#x27;\u2709 Note&#x27; [add-note].&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Subject&quot;,
+     &quot;value&quot;: &quot;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # &lt;from confirmation&gt;&quot;,
+     &quot;source&quot;: &quot;Auth number from the D1 confirmation; units 13 \u00d7 2 = 26&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Content&quot;,
+     &quot;value&quot;: &quot;Prior authorization submitted 02/25/2026 to Anthem Blue Cross PPO via Payer B Provider Portal. Payer B Authorization/Reference #: &lt;from confirmation&gt;. Status: &lt;from confirmation&gt;. Patient: Reed, Jordan, MRN20010015, DOB 04/07/1989, Member ID BCBS55001234 (coverage active 01/01/2026-12/31/2026). Referral/AuthCert: REF-2025-105. Service: biologic therapy initiation - adalimumab 40 mg SC every other week, HCPCS J3590 (unclassified biologics). Units requested: 26 (20 mg = 1 unit; 40 mg / 20 mg = 2 units per injection x 13 injections over 6 months = 26). Service dates: 06/11/2026-12/10/2026. Dx: L40.0 Psoriasis vulgaris (primary); L40.50 Arthropathic psoriasis, unspecified (secondary). Requesting provider: Maya Desai, MD, Dermatology, NPI 1234567890. Attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf, Baseline_Labs_and_Screening.pdf. Pre-submission Payer B auth inquiry for BCBS55001234 found no existing authorization. Note: EMR Services tab lists J3590 qty 1; correct quantity per prescribed regimen is 26 units (submitted). Payer turnaround 7-14 business days, expedited not available; next step: monitor Payer B for determination and update auth status. Referral to be cleared from worklist after this note.&quot;,
+     &quot;source&quot;: &quot;D1 confirmation plus Coverages, Diagnoses and Services tabs, derm note PLAN, unit arithmetic, documents and payer turnaround&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Category (dropdown)&quot;,
+     &quot;value&quot;: &quot;Prior Authorization / Authorization (the closest authorization-related option offered)&quot;,
+     &quot;source&quot;: &quot;The note records a PA submission; category options were not captured&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Save&quot;,
+   &quot;done_when&quot;: &quot;The Communications section no longer says &#x27;No communications yet&#x27; and lists the new note, with the Payer B auth number exactly as confirmed and 26 units.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;title&quot;: &quot;Clear referral REF-2025-105 from the worklist&quot;,
+   &quot;where&quot;: &quot;EMR referral REF-2025-105 header (scroll up): &#x27;\u2713 Clear from Worklist&#x27; [clear-from-worklist-button]&quot;,
+   &quot;fields&quot;: [],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;\u2713 Clear from Worklist&quot;,
+   &quot;done_when&quot;: &quot;The clear action is confirmed, and Reed, Jordan (REF-2025-105) no longer appears in the Active worklist.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;Nothing blocks the request. Coverage is active through 2026-12-31, PA is required, the required documents are on file and downloaded, and Payer B shows no existing auth for BCBS55001234. The only problem found is the EMR placeholder quantity of 1. It is handled by submitting the calculated 26 units (13 injections \u00d7 2 units) and documenting the mismatch.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The Payer B &#x27;Submit Authorizations&#x27; form was not captured, so its field labels and dropdown options (payer list, request type, priority, units, attachments) must be matched on screen to the D1 values. If the form sets the end date itself, keep the 6-month window and 26 units.&quot;,
+  &quot;The EMR note Category options were not captured; pick the authorization-related option shown.&quot;,
+  &quot;The referral expires 04/20/2026 but the date of service is 06/11/2026. This does not block the payer PA, but the referral owner may need to extend the internal referral before therapy starts.&quot;,
+  &quot;Baseline_Labs_and_Screening.pdf and Step_Therapy_Documentation_Topicals_Phototherapy.pdf contain the same text as the 01/25/2026 derm note. The labs (CBC, CMP, Hep B/C, TB) are only ordered and no results are on file. Because the payer requires baseline labs, it may ask for actual results.&quot;,
+  &quot;The record bills J3590 (unclassified biologic) at 20 mg = 1 unit. Adalimumab also has its own HCPCS code, J0135, but that code is not in the record. This order follows the record&#x27;s J3590; coding may want to confirm before claims are filed.&quot;,
+  &quot;The EMR Services tab still shows J3590 quantity 1. This order does not edit it, only documents it; the record owner may want it set to 26.&quot;,
+  &quot;The referral header reads &#x27;Type: Behavioral Disorder&#x27;, which does not match this dermatology biologic request. It looks like a system label and does not affect the submission.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Worklist shows REF-2025-105 Reed, Jordan, Anthem Blue Cross PPO, Dermatology, expected 06/11/2026, Pending.</p><details><summary>still to read</summary><ul><li>Referral REF-2025-105 record: Diagnoses, Services, Referral, General/Documents, Coverages, notes</li><li>Payer B portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist shows REF-2025-105 Reed, Jordan, Anthem Blue Cross PPO, Dermatology, expected 06/11/2026, Pending.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Referral REF-2025-105 record: Diagnoses, Services, Referral, General/Documents, Coverages, notes&quot;,
+  &quot;Payer B portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-105&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-105]</code> button &#x27;Reed, Jordan&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral REF-2025-105 opened on General tab: Biologic therapy initiation (psoriasis), DOS 2026-06-11, Dr. Maya Desai NPI 1234567890. 4 documents listed (DOC-DER-001..004).</p><details><summary>still to read</summary><ul><li>Diagnoses</li><li>Services</li><li>Referral</li><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>Documents DOC-DER-001..004</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral REF-2025-105 opened on General tab: Biologic therapy initiation (psoriasis), DOS 2026-06-11, Dr. Maya Desai NPI 1234567890. 4 documents listed (DOC-DER-001..004).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Referral&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Documents DOC-DER-001..004&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Diagnoses tab: L40.0 Psoriasis vulgaris (Primary), L40.50 Arthropathic psoriasis, unspecified (Secondary).</p><details><summary>still to read</summary><ul><li>Services</li><li>Procedures</li><li>Flags</li><li>Referral</li><li>Coverages/Auth</li><li>Documents DOC-DER-001..004</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Diagnoses tab: L40.0 Psoriasis vulgaris (Primary), L40.50 Arthropathic psoriasis, unspecified (Secondary).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Services&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Referral&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Documents DOC-DER-001..004&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Services tab: J3590 Unclassified biologics (see treatment plan for specific agent), Qty 1, N/A laterality, Pending Review.</p><details><summary>still to read</summary><ul><li>Procedures</li><li>Flags</li><li>Referral</li><li>Coverages/Auth</li><li>Documents DOC-DER-001..004</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Services tab: J3590 Unclassified biologics (see treatment plan for specific agent), Qty 1, N/A laterality, Pending Review.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Referral&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Documents DOC-DER-001..004&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-procedures&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-procedures]</code> button &#x27;▸ Procedures&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Procedures tab shows activity history: auth created 01/20/2026, medical necessity letter generated, assigned to reviewer Karl Bean (Pending).</p><details><summary>still to read</summary><ul><li>Flags</li><li>Referral</li><li>Coverages/Auth</li><li>General documents DOC-DER-001..004</li><li>payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Procedures tab shows activity history: auth created 01/20/2026, medical necessity letter generated, assigned to reviewer Karl Bean (Pending).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Flags&quot;,
+  &quot;Referral&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;General documents DOC-DER-001..004&quot;,
+  &quot;payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-flags&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-flags]</code> button &#x27;▸ Flags&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Flags tab: Prior Authorization Required, Medical Necessity Review Required, Clinical Documentation Available (no special alerts).</p><details><summary>still to read</summary><ul><li>Coverages/Auth tab</li><li>Referral tab</li><li>General documents DOC-DER-001..004</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Flags tab: Prior Authorization Required, Medical Necessity Review Required, Clinical Documentation Available (no special alerts).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth tab&quot;,
+  &quot;Referral tab&quot;,
+  &quot;General documents DOC-DER-001..004&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-referral]</code> button &#x27;▸ Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, submission via Online Portal. Clinical indication: moderate-to-severe plaque psoriasis BSA ~12%, failed topicals and phototherapy.</p><details><summary>still to read</summary><ul><li>Coverages/Auth tab</li><li>General tab documents DOC-DER-001..004 (view+download)</li><li>Payer portal lookups</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, submission via Online Portal. Clinical indication: moderate-to-severe plaque psoriasis BSA ~12%, failed topicals and phototherapy.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth tab&quot;,
+  &quot;General tab documents DOC-DER-001..004 (view+download)&quot;,
+  &quot;Payer portal lookups&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab: Anthem Blue Cross PPO, Member ID BCBS55001234, active 01/01/2026–2026-12-31. Payer B portal link, credentials provider@payerb.com / demo123; primary dx L40.0, CPT J3590.</p><details><summary>still to read</summary><ul><li>General tab documents DOC-DER-001..004 (view + download)</li><li>Payer B portal lookups</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab: Anthem Blue Cross PPO, Member ID BCBS55001234, active 01/01/2026\u20132026-12-31. Payer B portal link, credentials provider@payerb.com / demo123; primary dx L40.0, CPT J3590.&quot;,
+ &quot;remaining&quot;: [
+  &quot;General tab documents DOC-DER-001..004 (view + download)&quot;,
+  &quot;Payer B portal lookups&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-preauth&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-preauth]</code> button &#x27;▸ General&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Back on General tab with 4 documents: DOC-DER-001 Derm note (required), DOC-DER-002 Medical necessity letter (required), DOC-DER-003 Baseline labs, DOC-DER-004 Step therapy documentation (required).</p><details><summary>still to read</summary><ul><li>DOC-DER-001</li><li>DOC-DER-002</li><li>DOC-DER-003</li><li>DOC-DER-004</li><li>Type/Class dropdowns</li><li>Payer B portal lookups</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on General tab with 4 documents: DOC-DER-001 Derm note (required), DOC-DER-002 Medical necessity letter (required), DOC-DER-003 Baseline labs, DOC-DER-004 Step therapy documentation (required).&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-001&quot;,
+  &quot;DOC-DER-002&quot;,
+  &quot;DOC-DER-003&quot;,
+  &quot;DOC-DER-004&quot;,
+  &quot;Type/Class dropdowns&quot;,
+  &quot;Payer B portal lookups&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-001]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-001</span></h2><div class="cols"><div class="say"><p class="obs">Derm note DOC-DER-001: adalimumab 40 mg SC every other week, 13 injections over 6-month period; J3590 billing 20 mg = 1 unit (2 units/injection) → 26 units total.</p><details><summary>still to read</summary><ul><li>Download DOC-DER-001</li><li>DOC-DER-002</li><li>DOC-DER-003</li><li>DOC-DER-004</li><li>Payer B portal lookups/form</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Derm note DOC-DER-001: adalimumab 40 mg SC every other week, 13 injections over 6-month period; J3590 billing 20 mg = 1 unit (2 units/injection) \u2192 26 units total.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Download DOC-DER-001&quot;,
+  &quot;DOC-DER-002&quot;,
+  &quot;DOC-DER-003&quot;,
+  &quot;DOC-DER-004&quot;,
+  &quot;Payer B portal lookups/form&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">Back on the referral&#x27;s General tab after viewing and downloading DOC-DER-001. DOC-DER-002, 003 and 004 still need to be viewed and downloaded.</p><details><summary>still to read</summary><ul><li>DOC-DER-002 view/download</li><li>DOC-DER-003 view/download</li><li>DOC-DER-004 view/download</li><li>Payer B portal lookups</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the referral&#x27;s General tab after viewing and downloading DOC-DER-001. DOC-DER-002, 003 and 004 still need to be viewed and downloaded.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-002 view/download&quot;,
+  &quot;DOC-DER-003 view/download&quot;,
+  &quot;DOC-DER-004 view/download&quot;,
+  &quot;Payer B portal lookups&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-002&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-002]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 12 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/auth-letter</span></h2><div class="cols"><div class="say"><p class="obs">DOC-DER-002 Letter of Medical Necessity: biologic therapy for moderate-to-severe plaque psoriasis, BSA ~12%, failed topicals/phototherapy, possible PsA; Member ID BCBS55001234, Dr. Maya Desai NPI 1234567890.</p><details><summary>still to read</summary><ul><li>DOC-DER-003 view/download</li><li>DOC-DER-004 view/download</li><li>Payer B portal lookups</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DOC-DER-002 Letter of Medical Necessity: biologic therapy for moderate-to-severe plaque psoriasis, BSA ~12%, failed topicals/phototherapy, possible PsA; Member ID BCBS55001234, Dr. Maya Desai NPI 1234567890.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-003 view/download&quot;,
+  &quot;DOC-DER-004 view/download&quot;,
+  &quot;Payer B portal lookups&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-auth-letter&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-auth-letter]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 13 · step 13 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">Back on referral General tab after downloading DOC-DER-002. DOC-DER-003 and DOC-DER-004 still to view/download.</p><details><summary>still to read</summary><ul><li>DOC-DER-003 view/download</li><li>DOC-DER-004 view/download</li><li>Payer B portal lookups</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on referral General tab after downloading DOC-DER-002. DOC-DER-003 and DOC-DER-004 still to view/download.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-003 view/download&quot;,
+  &quot;DOC-DER-004 view/download&quot;,
+  &quot;Payer B portal lookups&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-003&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-003]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 14 · step 14 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-003</span></h2><div class="cols"><div class="say"><p class="obs">DOC-DER-003 &#x27;Baseline Labs and Screening&#x27; (2026-01-26) shows the same derm note text: adalimumab 40 mg SC every other week, 13 injections over 6 months, J3590 20 mg = 1 unit (2 units/injection).</p><details><summary>still to read</summary><ul><li>DOC-DER-004 view/download</li><li>Payer B portal lookup</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DOC-DER-003 &#x27;Baseline Labs and Screening&#x27; (2026-01-26) shows the same derm note text: adalimumab 40 mg SC every other week, 13 injections over 6 months, J3590 20 mg = 1 unit (2 units/injection).&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-004 view/download&quot;,
+  &quot;Payer B portal lookup&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 15 · step 15 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">Back on referral General tab after downloading DOC-DER-003. DOC-DER-004 (Step therapy documentation, required) remains to view/download.</p><details><summary>still to read</summary><ul><li>DOC-DER-004 view/download</li><li>Payer B portal lookups</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on referral General tab after downloading DOC-DER-003. DOC-DER-004 (Step therapy documentation, required) remains to view/download.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-004 view/download&quot;,
+  &quot;Payer B portal lookups&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-004&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-004]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 16 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-004</span></h2><div class="cols"><div class="say"><p class="obs">DOC-DER-004 Step Therapy Documentation (2026-01-25) is open. It has the same derm note: adalimumab 40 mg SC every other week, 13 injections over 6 months, and J3590 billed at 20 mg = 1 unit, so 2 units per injection.</p><details><summary>still to read</summary><ul><li>Coverages/Auth tab: open the Payer B portal</li><li>Payer B sign-in and eligibility/member lookup</li><li>Payer B auth request form and its dropdown options</li><li>Communications/notes section on the referral</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DOC-DER-004 Step Therapy Documentation (2026-01-25) is open. It has the same derm note: adalimumab 40 mg SC every other week, 13 injections over 6 months, and J3590 billed at 20 mg = 1 unit, so 2 units per injection.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth tab: open the Payer B portal&quot;,
+  &quot;Payer B sign-in and eligibility/member lookup&quot;,
+  &quot;Payer B auth request form and its dropdown options&quot;,
+  &quot;Communications/notes section on the referral&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_016_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 17 · step 17 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">Back on referral General tab; all 4 documents (DOC-DER-001..004) have been viewed and downloaded. Next: open the Payer B portal from Coverages/Auth.</p><details><summary>still to read</summary><ul><li>Payer B portal (sign in, member/eligibility lookup, auth request form &amp; dropdowns)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on referral General tab; all 4 documents (DOC-DER-001..004) have been viewed and downloaded. Next: open the Payer B portal from Coverages/Auth.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B portal (sign in, member/eligibility lookup, auth request form &amp; dropdowns)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_016_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_017_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 18 · step 18 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab shows Anthem Blue Cross PPO, Member ID BCBS55001234, active. The Payer B portal link is here with credentials provider@payerb.com / demo123, plus L40.0 and J3590. All 4 documents are downloaded. Next I&#x27;m opening the Payer B portal.</p><details><summary>still to read</summary><ul><li>Payer B portal login</li><li>Payer B eligibility/member lookup</li><li>Payer B auth request form and dropdowns</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab shows Anthem Blue Cross PPO, Member ID BCBS55001234, active. The Payer B portal link is here with credentials provider@payerb.com / demo123, plus L40.0 and J3590. All 4 documents are downloaded. Next I&#x27;m opening the Payer B portal.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B portal login&quot;,
+  &quot;Payer B eligibility/member lookup&quot;,
+  &quot;Payer B auth request form and dropdowns&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;portal-url-link&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[portal-url-link]</code> button &#x27;Open Payer B Portal →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_017_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_018_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 19 · step 19 · <span class="url">http://localhost:3002/payer-b/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">The Payer B login page is open. I&#x27;m signing in with the credentials shown on the record&#x27;s Coverages/Auth tab (provider@payerb.com / demo123).</p><details><summary>still to read</summary><ul><li>Payer B portal dashboard</li><li>eligibility/member lookup</li><li>auth request form and dropdown options</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer B login page is open. I&#x27;m signing in with the credentials shown on the record&#x27;s Coverages/Auth tab (provider@payerb.com / demo123).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B portal dashboard&quot;,
+  &quot;eligibility/member lookup&quot;,
+  &quot;auth request form and dropdown options&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;username-input&quot;,
+   &quot;text&quot;: &quot;provider@payerb.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;password-input&quot;,
+   &quot;text&quot;: &quot;demo123&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;login-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[username-input]</code> textbox &#x27;User ID&#x27;, required ⟵ <span class="typed">provider@payerb.com</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[password-input]</code> textbox &#x27;Password&#x27;, required ⟵ <span class="typed">demo123</span> <span class="ok">ok</span></li><li><b>click</b> <code>[login-button]</code> button &#x27;Login&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_018_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_019_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 20 · step 20 · <span class="url">http://localhost:3002/payer-b/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Logged into the Payer B portal. The dashboard offers Eligibility and Benefits Inquiry, Payer Organization Search, Education and Reference Center, and Authorizations &amp; Referrals. None of these buttons has an id in the tree, so I&#x27;ll click by coordinates.</p><details><summary>still to read</summary><ul><li>Payer B Eligibility inquiry for BCBS55001234</li><li>Payer B Authorizations &amp; Referrals form and dropdown options</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Logged into the Payer B portal. The dashboard offers Eligibility and Benefits Inquiry, Payer Organization Search, Education and Reference Center, and Authorizations &amp; Referrals. None of these buttons has an id in the tree, so I&#x27;ll click by coordinates.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B Eligibility inquiry for BCBS55001234&quot;,
+  &quot;Payer B Authorizations &amp; Referrals form and dropdown options&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click_xy&quot;,
+   &quot;x&quot;: 175,
+   &quot;y&quot;: 393
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click_xy</b> at (175, 393) <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_019_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_020_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 21 · step 21 · <span class="url">http://localhost:3002/payer-b/eligibility</span></h2><div class="cols"><div class="say"><p class="obs">The Payer B Eligibility and Benefits Inquiry form is open and needs Member ID and Date of Birth. My notes have the Member ID (BCBS55001234) but not the patient&#x27;s DOB, though the DOB should be in the EMR screens already captured. I&#x27;m going to Authorizations &amp; Referrals to capture the request form.</p><details><summary>still to read</summary><ul><li>Payer B Authorizations &amp; Referrals request form</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer B Eligibility and Benefits Inquiry form is open and needs Member ID and Date of Birth. My notes have the Member ID (BCBS55001234) but not the patient&#x27;s DOB, though the DOB should be in the EMR screens already captured. I&#x27;m going to Authorizations &amp; Referrals to capture the request form.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B Authorizations &amp; Referrals request form&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;home-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[home-button]</code> button &#x27;Home&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_020_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_021_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 22 · step 22 · <span class="url">http://localhost:3002/payer-b/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the Payer B dashboard. The Authorizations &amp; Referrals card now has an id (authorizations-referrals-card), so I&#x27;m opening it to capture the request form and its dropdown options.</p><details><summary>still to read</summary><ul><li>Payer B Authorizations &amp; Referrals form and dropdown options</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the Payer B dashboard. The Authorizations &amp; Referrals card now has an id (authorizations-referrals-card), so I&#x27;m opening it to capture the request form and its dropdown options.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B Authorizations &amp; Referrals form and dropdown options&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;authorizations-referrals-card&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[authorizations-referrals-card]</code> button &#x27;Authorizations and Referrals&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_021_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_022_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 23 · step 23 · <span class="url">http://localhost:3002/payer-b/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">The Payer B Authorizations &amp; Referrals page is open. It offers Auth/Referral Inquiry, Referrals and Submit Authorizations, plus links for AIM Specialty Health, Clinical Auth Management and Online Batch Management. Next I&#x27;m opening Submit Authorizations to capture the request form.</p><details><summary>still to read</summary><ul><li>Payer B authorization request form and its dropdown options</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer B Authorizations &amp; Referrals page is open. It offers Auth/Referral Inquiry, Referrals and Submit Authorizations, plus links for AIM Specialty Health, Clinical Auth Management and Online Batch Management. Next I&#x27;m opening Submit Authorizations to capture the request form.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B authorization request form and its dropdown options&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;submit-authorizations-link&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[submit-authorizations-link]</code> button &#x27;Submit Authorizations&#x27; <span class="bad">BLOCKED: read-only phase: &quot;button &#x27;Submit Authorizations&#x27;&quot; would commit, edit the record, or leave the EHR</span></li></ol></div><div class="figs"><figure><a href="step_022_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_023_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 24 · step 24 · <span class="url">http://localhost:3002/payer-b/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">This is the Payer B Authorizations &amp; Referrals page. The portal blocked &quot;Submit Authorizations&quot; for this read-only phase. Next I&#x27;m opening the read-only Auth/Referral Inquiry to see if an authorization already exists.</p><details><summary>still to read</summary><ul><li>Payer B Auth/Referral Inquiry (read-only)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;This is the Payer B Authorizations &amp; Referrals page. The portal blocked \&quot;Submit Authorizations\&quot; for this read-only phase. Next I&#x27;m opening the read-only Auth/Referral Inquiry to see if an authorization already exists.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer B Auth/Referral Inquiry (read-only)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;auth-referral-inquiry-card&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[auth-referral-inquiry-card]</code> button &#x27;AR Auth/Referral Inquiry View Payers&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_023_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_024_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 25 · step 25 · <span class="url">http://localhost:3002/payer-b/auth-inquiry</span></h2><div class="cols"><div class="say"><p class="obs">The Payer B Auth/Referral Inquiry search form is open, with fields for Authorization Number, Member ID, date range and Status. I&#x27;m searching by Member ID BCBS55001234 to see if an authorization already exists. This is a read-only lookup.</p><details><summary>still to read</summary><ul><li>Auth inquiry results for BCBS55001234</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer B Auth/Referral Inquiry search form is open, with fields for Authorization Number, Member ID, date range and Status. I&#x27;m searching by Member ID BCBS55001234 to see if an authorization already exists. This is a read-only lookup.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Auth inquiry results for BCBS55001234&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;member-id-input&quot;,
+   &quot;text&quot;: &quot;BCBS55001234&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;auth-inquiry-search-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[member-id-input]</code> textbox &#x27;Enter member ID&#x27; ⟵ <span class="typed">BCBS55001234</span> <span class="ok">ok</span></li><li><b>click</b> <code>[auth-inquiry-search-button]</code> button &#x27;Search&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_024_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_025_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 26 · step 25 · <span class="url">http://localhost:3002/payer-b/auth-inquiry</span></h2><div class="cols"><div class="say"><p class="obs">The Payer B Auth/Referral Inquiry search for Member ID BCBS55001234 found no results, so no authorization exists yet. &quot;Submit Authorizations&quot; is blocked in this read-only phase. The derm note dose works out to 13 injections × 2 units = 26 units of J3590 over 6 months.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer B Auth/Referral Inquiry search for Member ID BCBS55001234 found no results, so no authorization exists yet. \&quot;Submit Authorizations\&quot; is blocked in this read-only phase. The derm note dose works out to 13 injections \u00d7 2 units = 26 units of J3590 over 6 months.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_025_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 27 · step 25 · <span class="url">http://localhost:3002/payer-b/auth-inquiry</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Auth/Referral Inquiry page; no results for BCBS55001234. Navigating to Authorizations &amp; Referrals breadcrumb.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Navigating to Submit Authorizations form.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Auth/Referral Inquiry page; no results for BCBS55001234. Navigating to Authorizations &amp; Referrals breadcrumb.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Navigating to Submit Authorizations form.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;authorizations-referrals-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[authorizations-referrals-button]</code> button &#x27;Authorizations &amp; Referrals&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_025_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 28 · step 26 · <span class="url">http://localhost:3002/payer-b/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Payer B dashboard (Home). The breadcrumb click went to Home instead of the A&amp;R page. The Authorizations &amp; Referrals card is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Payer B dashboard; opening Authorizations &amp; Referrals, then Submit Authorizations.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B dashboard (Home). The breadcrumb click went to Home instead of the A&amp;R page. The Authorizations &amp; Referrals card is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Payer B dashboard; opening Authorizations &amp; Referrals, then Submit Authorizations.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;authorizations-referrals-card&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[authorizations-referrals-card]</code> button &#x27;Authorizations and Referrals&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_027_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 29 · step 27 · <span class="url">http://localhost:3002/payer-b/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Authorizations &amp; Referrals page with an Authorizations card [submit-authorizations-link] labeled &#x27;Submit Authorizations&#x27;.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On the Payer B A&amp;R page. Clicking Submit Authorizations (navigation) to open the form.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>navigation override:</b> The &#x27;Submit Authorizations&#x27; card is a link that opens the authorization payer list or form. It submits nothing.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Authorizations &amp; Referrals page with an Authorizations card [submit-authorizations-link] labeled &#x27;Submit Authorizations&#x27;.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On the Payer B A&amp;R page. Clicking Submit Authorizations (navigation) to open the form.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;submit-authorizations-link&quot;
+  }
+ ],
+ &quot;navigation_override&quot;: &quot;The &#x27;Submit Authorizations&#x27; card is a link that opens the authorization payer list or form. It submits nothing.&quot;,
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[submit-authorizations-link]</code> button &#x27;Submit Authorizations&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_027_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_028_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 30 · step 28 · <span class="url">http://localhost:3002/payer-b/dashboard?step=1</span></h2><div class="cols"><div class="say"><p class="obs">Payer B &#x27;Create New Authorization Request&#x27; step 1 (Patient Details) is open. It has the Request Type and Case Type dropdowns plus patient name, subscriber ID and DOB fields.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth request form open at step 1 (Patient Details). Filling the patient fields, then the Request Type and Case Type dropdowns.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B &#x27;Create New Authorization Request&#x27; step 1 (Patient Details) is open. It has the Request Type and Case Type dropdowns plus patient name, subscriber ID and DOB fields.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth request form open at step 1 (Patient Details). Filling the patient fields, then the Request Type and Case Type dropdowns.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-last-name&quot;,
+   &quot;text&quot;: &quot;Reed&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-first-name&quot;,
+   &quot;text&quot;: &quot;Jordan&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;subscriber-id&quot;,
+   &quot;text&quot;: &quot;BCBS55001234&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;date-of-birth&quot;,
+   &quot;text&quot;: &quot;04/07/1989&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;request-type&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[patient-last-name]</code> textbox &#x27;&#x27; ⟵ <span class="typed">Reed</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[patient-first-name]</code> textbox &#x27;&#x27; ⟵ <span class="typed">Jordan</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[subscriber-id]</code> textbox &#x27;Enter Subscriber ID&#x27; ⟵ <span class="typed">BCBS55001234</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[date-of-birth]</code> textbox &#x27;MM/DD/YYYY&#x27; ⟵ <span class="typed">04/07/1989</span> <span class="ok">ok</span></li><li><b>click</b> <code>[request-type]</code> button &#x27;Select One ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_028_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_029_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 31 · step 29 · <span class="url">http://localhost:3002/payer-b/dashboard?step=1</span></h2><div class="cols"><div class="say"><p class="obs">Step 1 of the auth request form (Patient Details) is open. The Request Type dropdown is showing its options. Last name, first name, subscriber ID and DOB are filled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Step 1: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989). Selecting Request Type Outpatient, then Case Type.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Step 1 of the auth request form (Patient Details) is open. The Request Type dropdown is showing its options. Last name, first name, subscriber ID and DOB are filled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Step 1: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989). Selecting Request Type Outpatient, then Case Type.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;request-type-option-outpatient&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;case-type&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[request-type-option-outpatient]</code> button &#x27;Outpatient&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[case-type]</code> button &#x27;Select One ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_029_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_030_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 32 · step 30 · <span class="url">http://localhost:3002/payer-b/dashboard?step=1</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Create New Authorization Request step 1. Request Type is set to Outpatient. The Case Type dropdown is open and offers Medical Injectable.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Step 1: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989). Request Type set to Outpatient. Selecting Case Type Medical Injectable (closest injectable option).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Create New Authorization Request step 1. Request Type is set to Outpatient. The Case Type dropdown is open and offers Medical Injectable.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Step 1: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989). Request Type set to Outpatient. Selecting Case Type Medical Injectable (closest injectable option).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;case-type-option-medical-injectable&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[case-type-option-medical-injectable]</code> button &#x27;Medical Injectable&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_030_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_031_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 33 · step 31 · <span class="url">http://localhost:3002/payer-b/dashboard?step=1</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Create New Authorization Request step 1: Request Type Outpatient, Case Type Medical Injectable, patient Reed/Jordan, Subscriber ID BCBS55001234, DOB 04/07/1989 filled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Step 1 done: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989), Request Type Outpatient, Case Type Medical Injectable. Continuing to Service Details.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Create New Authorization Request step 1: Request Type Outpatient, Case Type Medical Injectable, patient Reed/Jordan, Subscriber ID BCBS55001234, DOB 04/07/1989 filled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Step 1 done: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989), Request Type Outpatient, Case Type Medical Injectable. Continuing to Service Details.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;continue-service-details-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[continue-service-details-button]</code> button &#x27;Continue to Service Details →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_031_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_032_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_032_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 34 · step 32 · <span class="url">http://localhost:3002/payer-b/dashboard?step=2</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Create New Authorization Request, step 2 Service Details: diagnosis, CPT, DOS, facility, clinical indication, and 4 attachable docs.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Step 1 done: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989), Request Type Outpatient, Case Type Medical Injectable. Now on Step 2 Service Details: adding Dx L40.0, L40.50, CPT J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Create New Authorization Request, step 2 Service Details: diagnosis, CPT, DOS, facility, clinical indication, and 4 attachable docs.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Step 1 done: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989), Request Type Outpatient, Case Type Medical Injectable. Now on Step 2 Service Details: adding Dx L40.0, L40.50, CPT J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;diagnosis-code-input&quot;,
+   &quot;text&quot;: &quot;L40.0&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;diagnosis-add-button&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;diagnosis-code-input&quot;,
+   &quot;text&quot;: &quot;L40.50&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;diagnosis-add-button&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;cpt-code-input&quot;,
+   &quot;text&quot;: &quot;J3590&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cpt-add-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[diagnosis-code-input]</code> textbox &#x27;Enter diagnosis code&#x27; ⟵ <span class="typed">L40.0</span> <span class="ok">ok</span></li><li><b>click</b> <code>[diagnosis-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[diagnosis-code-input]</code> textbox &#x27;Enter diagnosis code&#x27; ⟵ <span class="typed">L40.50</span> <span class="ok">ok</span></li><li><b>click</b> <code>[diagnosis-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[cpt-code-input]</code> textbox &#x27;CPT/HCPCS code&#x27; ⟵ <span class="typed">J3590</span> <span class="ok">ok</span></li><li><b>click</b> <code>[cpt-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_032_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_032_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_033_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_033_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 35 · step 33 · <span class="url">http://localhost:3002/payer-b/dashboard?step=2</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Step 2 Service Details: Dx L40.0, L40.50 and CPT J3590 added. Date of Service, Clinical Indication and the document attachments are still empty. This step has no units field.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Step 1 done: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989), Request Type Outpatient, Case Type Medical Injectable. Step 2: Dx L40.0 and L40.50 added, J3590 added. Now filling DOS 06/11/2026, the clinical indication and the 4 attachments. Units field not on step 2; look for it on step 3/4.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Step 2 Service Details: Dx L40.0, L40.50 and CPT J3590 added. Date of Service, Clinical Indication and the document attachments are still empty. This step has no units field.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Step 1 done: patient fields filled (Reed/Jordan/BCBS55001234/04/07/1989), Request Type Outpatient, Case Type Medical Injectable. Step 2: Dx L40.0 and L40.50 added, J3590 added. Now filling DOS 06/11/2026, the clinical indication and the 4 attachments. Units field not on step 2; look for it on step 3/4.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;date-of-service-input&quot;,
+   &quot;text&quot;: &quot;06/11/2026&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;clinical-indication-input&quot;,
+   &quot;text&quot;: &quot;Reed, Jordan, 36M, DOB 04/07/1989, Anthem Blue Cross PPO member BCBS55001234, MRN20010015, EMR ref REF-2025-105. Moderate-to-severe plaque psoriasis (L40.0) with possible psoriatic arthritis (L40.50). 10-year history; plaques on scalp, elbows, knees, trunk; BSA ~12%, PGA moderate, nail pitting; pruritus disrupting sleep and quality of life. Failed conventional therapy: high-potency topical steroid (clobetasol) and vitamin D analog (calcipotriene) with insufficient response; completed 12-week narrowband UVB phototherapy with partial, non-durable improvement. Morning stiffness and finger joint pain; rheumatology referral placed. Biologic indicated per AAD guidelines after failure of conventional treatment. Request: adalimumab 40 mg SC every other week, HCPCS J3590, 6-month period 06/11/2026-12/10/2026. Units: 20 mg = 1 unit; 40 mg / 20 mg = 2 units per injection x 13 injections = 26 units. Baseline labs/infectious screening (CBC, CMP, Hep B/C, TB) ordered per protocol. Requesting provider Maya Desai, MD, Dermatology, NPI 1234567890.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-DER-001&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-DER-002&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-DER-003&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-DER-004&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[date-of-service-input]</code> textbox &#x27;MM/DD/YYYY&#x27; ⟵ <span class="typed">06/11/2026</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[clinical-indication-input]</code> textbox &#x27;&#x27; ⟵ <span class="typed">Reed, Jordan, 36M, DOB 04/07/1989, Anthem Blue Cross PPO member BCBS55001234, MRN20010015, EMR ref REF-2025-105. Moderate-to-severe plaque psoriasis (L40.0) with possible psoriatic arthritis (L40.50). 10-year history; plaques on scalp, elbows, knees, trunk; BSA ~12%, PGA moderate, nail pitting; pruritus disrupting sleep and quality of life. Failed conventional therapy: high-potency topical steroid (clobetasol) and vitamin D analog (calcipotriene) with insufficient response; completed 12-week narrowband UVB phototherapy with partial, non-durable improvement. Morning stiffness and finger joint pain; rheumatology referral placed. Biologic indicated per AAD guidelines after failure of conventional treatment. Request: adalimumab 40 mg SC every other week, HCPCS J3590, 6-month period 06/11/2026-12/10/2026. Units: 20 mg = 1 unit; 40 mg / 20 mg = 2 units per injection x 13 injections = 26 units. Baseline labs/infectious screening (CBC, CMP, Hep B/C, TB) ordered per protocol. Requesting provider Maya Desai, MD, Dermatology, NPI 1234567890.</span> <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-DER-001]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-DER-002]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-DER-003]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-DER-004]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_033_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_033_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_034_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_034_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 36 · step 34 · <span class="url">http://localhost:3002/payer-b/dashboard?step=2</span></h2><div class="cols"><div class="say"><p class="obs">Step 2 Service Details is filled: Dx L40.0 and L40.50, CPT J3590, DOS 06/11/2026, clinical indication, and all 4 docs attached. There is no units field on this step.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Step 1 done: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable. Step 2 done: Dx L40.0 and L40.50, J3590, DOS 06/11/2026, clinical indication (includes 26 units), all 4 docs attached. Step 2 has no units field; look for it on step 3/4. Next: step 3 Provider Details.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Step 2 Service Details is filled: Dx L40.0 and L40.50, CPT J3590, DOS 06/11/2026, clinical indication, and all 4 docs attached. There is no units field on this step.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Step 1 done: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable. Step 2 done: Dx L40.0 and L40.50, J3590, DOS 06/11/2026, clinical indication (includes 26 units), all 4 docs attached. Step 2 has no units field; look for it on step 3/4. Next: step 3 Provider Details.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;continue-provider-details-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[continue-provider-details-button]</code> button &#x27;Continue to Provider Details →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_034_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_034_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_035_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_035_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 37 · step 35 · <span class="url">http://localhost:3002/payer-b/dashboard?step=3</span></h2><div class="cols"><div class="say"><p class="obs">Payer B step 3, Provider Details: Provider Name and NPI are empty, and Continue to Review is disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Step 1 done: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable. Step 2 done: Dx L40.0 and L40.50, J3590, DOS 06/11/2026, clinical indication (includes 26 units), all 4 docs attached. Step 2 has no units field. Step 3: filling provider Maya Desai, MD / NPI 1234567890. Next: step 4 Review; look for a units field.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B step 3, Provider Details: Provider Name and NPI are empty, and Continue to Review is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Step 1 done: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable. Step 2 done: Dx L40.0 and L40.50, J3590, DOS 06/11/2026, clinical indication (includes 26 units), all 4 docs attached. Step 2 has no units field. Step 3: filling provider Maya Desai, MD / NPI 1234567890. Next: step 4 Review; look for a units field.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;provider-name-input&quot;,
+   &quot;text&quot;: &quot;Maya Desai, MD&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;provider-npi-input&quot;,
+   &quot;text&quot;: &quot;1234567890&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;continue-review-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[provider-name-input]</code> textbox &#x27;&#x27; ⟵ <span class="typed">Maya Desai, MD</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[provider-npi-input]</code> textbox &#x27;&#x27; ⟵ <span class="typed">1234567890</span> <span class="ok">ok</span></li><li><b>click</b> <code>[continue-review-button]</code> button &#x27;Continue to Review →&#x27;, disabled=True <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_035_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_035_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_036_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_036_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 38 · step 36 · <span class="url">http://localhost:3002/payer-b/dashboard?step=4</span></h2><div class="cols"><div class="say"><p class="obs">Payer B wizard step 4, Review &amp; Submit. It shows Patient Reed, Jordan; Subscriber ID BCBS55001234; Diagnoses L40.0, L40.50; CPT/HCPCS J3590; Provider NPI 1234567890. The Submit Request button [submit-auth-button] is showing. No units field appears anywhere in the form.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Step 1 done: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable. Step 2 done: Dx L40.0 and L40.50, J3590, DOS 06/11/2026, clinical indication (includes 26 units), all 4 docs attached. The form has no units field in step 2, so the 26 units are stated in the clinical indication text. Step 3 done: provider Maya Desai, MD / NPI 1234567890. Step 4 review shows the correct values. Requested audit before Submit Request.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: The billing units are the main point of this task (J3590 × 26), but the review page doesn&#x27;t show any units or quantity. Click the in-form Back button [back-to-step3-button], then Back again to step 2 (Service Details). Look at the whole step, including any repeating service-line row and any &#x27;Units&#x27;, &#x27;Quantity&#x27; or &#x27;Number of Visits/Units&#x27; field near the J3590 entry. If there is one, set it to 26, not 1. Only if no such field exists is stating &#x27;26 units&#x27; in the clinical indication acceptable.</div><div>• fix: On step 2, check whether there is a service end date or &#x27;To&#x27; date field. If there is, set it to 12/10/2026 (start 06/11/2026). The ledger only mentions the start date.</div><div>• fix: While in steps 1–3, re-check the values the review page doesn&#x27;t show: DOB 04/07/1989, gender Male, provider name Maya Desai, MD (Dermatology, phone (650) 723-6995, fax (650) 723-6996), the full clinical indication text (with the 26-unit calculation and the 06/11/2026–12/10/2026 period), and that all 4 documents are still selected. Then go forward to step 4 and ask for a new audit before Submit Request.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B wizard step 4, Review &amp; Submit. It shows Patient Reed, Jordan; Subscriber ID BCBS55001234; Diagnoses L40.0, L40.50; CPT/HCPCS J3590; Provider NPI 1234567890. The Submit Request button [submit-auth-button] is showing. No units field appears anywhere in the form.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Step 1 done: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable. Step 2 done: Dx L40.0 and L40.50, J3590, DOS 06/11/2026, clinical indication (includes 26 units), all 4 docs attached. The form has no units field in step 2, so the 26 units are stated in the clinical indication text. Step 3 done: provider Maya Desai, MD / NPI 1234567890. Step 4 review shows the correct values. Requested audit before Submit Request.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_036_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_036_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 39 · step 36 · <span class="url">http://localhost:3002/payer-b/dashboard?step=4</span></h2><div class="cols"><div class="say"><p class="obs">Step 4 Review page lists Patient Reed, Jordan; BCBS55001234; Dx L40.0, L40.50; J3590; NPI 1234567890. It shows no units or end date. The auditor asked me to go back to step 2 and look for a units field and an end-date field.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Steps 1-4 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). Audit rejected: I need to go back to step 2 to check for a units/quantity field (set to 26) and an end-date field (set to 12/10/2026), then re-check DOB, gender, provider, indication and docs.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Step 4 Review page lists Patient Reed, Jordan; BCBS55001234; Dx L40.0, L40.50; J3590; NPI 1234567890. It shows no units or end date. The auditor asked me to go back to step 2 and look for a units field and an end-date field.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Steps 1-4 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). Audit rejected: I need to go back to step 2 to check for a units/quantity field (set to 26) and an end-date field (set to 12/10/2026), then re-check DOB, gender, provider, indication and docs.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-step3-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[back-to-step3-button]</code> button &#x27;Back&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_036_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_036_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_037_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_037_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 40 · step 37 · <span class="url">http://localhost:3002/payer-b/dashboard?step=3</span></h2><div class="cols"><div class="say"><p class="obs">Payer B form step 3 (Provider Details) shows Maya Desai, MD and NPI 1234567890. Going back to step 2 to look for a units field and an end-date field.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Steps 1-4 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). Audit rejected: I need to check step 2 for a units/quantity field (set to 26) and an end-date field (set to 12/10/2026). Now on step 3 and going back to step 2.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B form step 3 (Provider Details) shows Maya Desai, MD and NPI 1234567890. Going back to step 2 to look for a units field and an end-date field.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Steps 1-4 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). Audit rejected: I need to check step 2 for a units/quantity field (set to 26) and an end-date field (set to 12/10/2026). Now on step 3 and going back to step 2.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-step2-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[back-to-step2-button]</code> button &#x27;Back&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_037_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_037_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_038_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_038_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 41 · step 38 · <span class="url">http://localhost:3002/payer-b/dashboard?step=2</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Create New Authorization Request, step 2 (Service Details). The only fields are: Diagnosis (L40.0 and L40.50 added), CPT/HCPCS (J3590), Date of Service 06/11/2026, Facility Name, Clinical Indication (says 26 units and 06/11/2026-12/10/2026) and Supporting Documents (all 4 attached). There is no units/quantity field and no end-date field on this step.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Steps 1-4 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). First audit rejected: it asked me to check step 2 for a units field and an end-date field. I rechecked step 2: it has NO units/quantity field and NO end-date field (only Dx, CPT, DOS, Facility, Clinical Indication, Docs). So the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. Continuing to steps 3 and 4 to check for a units field there.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Create New Authorization Request, step 2 (Service Details). The only fields are: Diagnosis (L40.0 and L40.50 added), CPT/HCPCS (J3590), Date of Service 06/11/2026, Facility Name, Clinical Indication (says 26 units and 06/11/2026-12/10/2026) and Supporting Documents (all 4 attached). There is no units/quantity field and no end-date field on this step.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Steps 1-4 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). First audit rejected: it asked me to check step 2 for a units field and an end-date field. I rechecked step 2: it has NO units/quantity field and NO end-date field (only Dx, CPT, DOS, Facility, Clinical Indication, Docs). So the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. Continuing to steps 3 and 4 to check for a units field there.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;continue-provider-details-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[continue-provider-details-button]</code> button &#x27;Continue to Provider Details →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_038_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_038_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_039_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_039_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 42 · step 39 · <span class="url">http://localhost:3002/payer-b/dashboard?step=3</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Create New Authorization Request, step 3 (Provider Details). Provider Name &#x27;Maya Desai, MD&#x27; and NPI &#x27;1234567890&#x27; are filled. This step has no other fields.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Steps 1-3 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). First audit rejected: it asked me to check for a units field and an end-date field. Step 2 has NO units/quantity field and NO end-date field (only Dx, CPT, DOS, Facility, Clinical Indication, Docs). Step 3 has only Provider Name and NPI. So the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. Now going to step 4 Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Create New Authorization Request, step 3 (Provider Details). Provider Name &#x27;Maya Desai, MD&#x27; and NPI &#x27;1234567890&#x27; are filled. This step has no other fields.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Steps 1-3 filled (Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication with 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890). First audit rejected: it asked me to check for a units field and an end-date field. Step 2 has NO units/quantity field and NO end-date field (only Dx, CPT, DOS, Facility, Clinical Indication, Docs). Step 3 has only Provider Name and NPI. So the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. Now going to step 4 Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;continue-review-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[continue-review-button]</code> button &#x27;Continue to Review →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_039_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_039_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_040_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_040_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 43 · step 40 · <span class="url">http://localhost:3002/payer-b/dashboard?step=4</span></h2><div class="cols"><div class="say"><p class="obs">Payer B step 4, Review &amp; Submit. It shows Patient Reed, Jordan; Subscriber ID BCBS55001234; Diagnoses L40.0, L40.50; CPT/HCPCS J3590; Provider NPI 1234567890. The Submit Request button [submit-auth-button] is available.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Steps 1-3 filled: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication states 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890. First audit rejected: it asked me to check for a units field and an end-date field. I re-checked: step 2 has NO units/quantity field and NO end-date field (only Dx, CPT, DOS, Facility, Clinical Indication, Docs). Step 3 has only Provider Name and NPI. So the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. Step 4 Review matches the work order. Requesting audit before Submit Request.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• Payer B form has no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026–12/10/2026 window are only in the Clinical Indication text. Note this in the EMR note and ledger.</div><div>• The Review &amp; Submit summary shows only patient, subscriber ID, diagnoses, HCPCS and NPI. DOB, provider name, dates, clinical indication and attachments rest on the operator&#x27;s step 2–3 entries as recorded in the ledger.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B step 4, Review &amp; Submit. It shows Patient Reed, Jordan; Subscriber ID BCBS55001234; Diagnoses L40.0, L40.50; CPT/HCPCS J3590; Provider NPI 1234567890. The Submit Request button [submit-auth-button] is available.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Steps 1-3 filled: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; clinical indication states 26 units; 4 docs attached; provider Maya Desai, MD, NPI 1234567890. First audit rejected: it asked me to check for a units field and an end-date field. I re-checked: step 2 has NO units/quantity field and NO end-date field (only Dx, CPT, DOS, Facility, Clinical Indication, Docs). Step 3 has only Provider Name and NPI. So the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. Step 4 Review matches the work order. Requesting audit before Submit Request.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_040_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_040_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 44 · step 40 · <span class="url">http://localhost:3002/payer-b/dashboard?step=4</span></h2><div class="cols"><div class="say"><p class="obs">Payer B Review &amp; Submit (step 4) shows Reed, Jordan; BCBS55001234; L40.0, L40.50; J3590; NPI 1234567890. Audit approved D1.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Steps 1-3 filled: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; 4 docs attached; provider Maya Desai, MD, NPI 1234567890. The audit approved it. Discrepancy found: the Payer B form has no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window appear only in the Clinical Indication text; add this to the EMR note. The Review summary shows only patient, subscriber ID, Dx, HCPCS and NPI. Clicking Submit Request now.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Add to note: Payer B form had no units/end-date fields; the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B Review &amp; Submit (step 4) shows Reed, Jordan; BCBS55001234; L40.0, L40.50; J3590; NPI 1234567890. Audit approved D1.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Steps 1-3 filled: Reed/Jordan/BCBS55001234/04/07/1989, Outpatient, Medical Injectable; Dx L40.0, L40.50; J3590; DOS 06/11/2026; 4 docs attached; provider Maya Desai, MD, NPI 1234567890. The audit approved it. Discrepancy found: the Payer B form has no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window appear only in the Clinical Indication text; add this to the EMR note. The Review summary shows only patient, subscriber ID, Dx, HCPCS and NPI. Clicking Submit Request now.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Add to note: Payer B form had no units/end-date fields; the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;submit-auth-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[submit-auth-button]</code> button &#x27;Submit Request&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_040_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_040_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_041_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_041_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 45 · step 41 · <span class="url">http://localhost:3002/payer-b/dashboard?step=4</span></h2><div class="cols"><div class="say"><p class="obs">Payer B confirmation page: &#x27;Authorization Request Created&#x27;, &#x27;Your request has been submitted successfully.&#x27; Authorization Number PA-2026-000001. &#x27;You will receive a decision within 3-5 business days.&#x27; No explicit status field shown.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Returning to EMR. Use Auth # PA-2026-000001 and Status &#x27;Submitted - Authorization Request Created&#x27;. Add to note: the Payer B form had no units/end-date fields, so the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. The portal says a decision comes within 3-5 business days.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer B confirmation page: &#x27;Authorization Request Created&#x27;, &#x27;Your request has been submitted successfully.&#x27; Authorization Number PA-2026-000001. &#x27;You will receive a decision within 3-5 business days.&#x27; No explicit status field shown.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Returning to EMR. Use Auth # PA-2026-000001 and Status &#x27;Submitted - Authorization Request Created&#x27;. Add to note: the Payer B form had no units/end-date fields, so the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. The portal says a decision comes within 3-5 business days.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;return-to-epic-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[return-to-epic-button]</code> button &#x27;← Return to EMR&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_041_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_041_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_042_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_042_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 46 · step 42 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">Back in the EMR on referral REF-2025-105. Communications says &#x27;No communications yet&#x27;. Clear from Worklist is disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Back in the EMR; opening the \u2709 Note form. Use Auth # PA-2026-000001 and Status &#x27;Submitted - Authorization Request Created&#x27;. Add to note: the Payer B form had no units/end-date fields, so the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. The portal says a decision comes within 3-5 business days.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back in the EMR on referral REF-2025-105. Communications says &#x27;No communications yet&#x27;. Clear from Worklist is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Back in the EMR; opening the \u2709 Note form. Use Auth # PA-2026-000001 and Status &#x27;Submitted - Authorization Request Created&#x27;. Add to note: the Payer B form had no units/end-date fields, so the 26 units and the 06/11/2026-12/10/2026 window are stated in the Clinical Indication text. The portal says a decision comes within 3-5 business days.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;add-note&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[add-note]</code> button &#x27;✉ Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_042_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_042_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_043_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_043_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 47 · step 43 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-105 with the ✉ Note form open: Subject and Content are empty. The Category dropdown currently shows &#x27;Authorization Determination&#x27;.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Note form open. Filling subject and content with Auth # PA-2026-000001. Next: open the Category dropdown and pick the authorization-related option.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-105 with the \u2709 Note form open: Subject and Content are empty. The Category dropdown currently shows &#x27;Authorization Determination&#x27;.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Note form open. Filling subject and content with Auth # PA-2026-000001. Next: open the Category dropdown and pick the authorization-related option.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Prior authorization submitted 02/25/2026 to Anthem Blue Cross PPO via Payer B Provider Portal. Payer B Authorization/Reference #: PA-2026-000001. Status: Submitted - Authorization Request Created. Patient: Reed, Jordan, MRN20010015, DOB 04/07/1989, Member ID BCBS55001234 (coverage active 01/01/2026-12/31/2026). Referral/AuthCert: REF-2025-105. Service: biologic therapy initiation - adalimumab 40 mg SC every other week, HCPCS J3590 (unclassified biologics). Units requested: 26 (20 mg = 1 unit; 40 mg / 20 mg = 2 units per injection x 13 injections over 6 months = 26). Service dates: 06/11/2026-12/10/2026. Dx: L40.0 Psoriasis vulgaris (primary); L40.50 Arthropathic psoriasis, unspecified (secondary). Requesting provider: Maya Desai, MD, Dermatology, NPI 1234567890. Attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf, Baseline_Labs_and_Screening.pdf. Pre-submission Payer B auth inquiry for BCBS55001234 found no existing authorization. Note: EMR Services tab lists J3590 qty 1; correct quantity per prescribed regimen is 26 units (submitted). Payer B request form had no units/quantity or service end date fields, so the 26 units and the 06/11/2026-12/10/2026 window were stated in the Clinical Indication text. Payer turnaround 7-14 business days per EMR (Payer B confirmation states decision within 3-5 business days), expedited not available; next step: monitor Payer B for determination and update auth status. Referral to be cleared from worklist after this note.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;note-category-select&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter note subject&#x27; ⟵ <span class="typed">Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Enter note content...&#x27; ⟵ <span class="typed">Prior authorization submitted 02/25/2026 to Anthem Blue Cross PPO via Payer B Provider Portal. Payer B Authorization/Reference #: PA-2026-000001. Status: Submitted - Authorization Request Created. Patient: Reed, Jordan, MRN20010015, DOB 04/07/1989, Member ID BCBS55001234 (coverage active 01/01/2026-12/31/2026). Referral/AuthCert: REF-2025-105. Service: biologic therapy initiation - adalimumab 40 mg SC every other week, HCPCS J3590 (unclassified biologics). Units requested: 26 (20 mg = 1 unit; 40 mg / 20 mg = 2 units per injection x 13 injections over 6 months = 26). Service dates: 06/11/2026-12/10/2026. Dx: L40.0 Psoriasis vulgaris (primary); L40.50 Arthropathic psoriasis, unspecified (secondary). Requesting provider: Maya Desai, MD, Dermatology, NPI 1234567890. Attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf, Baseline_Labs_and_Screening.pdf. Pre-submission Payer B auth inquiry for BCBS55001234 found no existing authorization. Note: EMR Services tab lists J3590 qty 1; correct quantity per prescribed regimen is 26 units (submitted). Payer B request form had no units/quantity or service end date fields, so the 26 units and the 06/11/2026-12/10/2026 window were stated in the Clinical Indication text. Payer turnaround 7-14 business days per EMR (Payer B confirmation states decision within 3-5 business days), expedited not available; next step: monitor Payer B for determination and update auth status. Referral to be cleared from worklist after this note.</span> <span class="ok">ok</span></li><li><b>click</b> <code>[note-category-select]</code> button &#x27;Authorization Determination ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_043_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_043_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_044_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_044_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 48 · step 44 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-105. The Communications note form is open with the subject and content filled in. The Category dropdown is open with these options: Authorization Determination, Clinical, Administrative.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Subject and content are filled in with Auth # PA-2026-000001. Selecting Category &#x27;Authorization Determination&#x27; (the authorization-related option). Next: request the D2 audit, then Save Note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-105. The Communications note form is open with the subject and content filled in. The Category dropdown is open with these options: Authorization Determination, Clinical, Administrative.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Subject and content are filled in with Auth # PA-2026-000001. Selecting Category &#x27;Authorization Determination&#x27; (the authorization-related option). Next: request the D2 audit, then Save Note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;note-category-select-option-auth-determination&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[note-category-select-option-auth-determination]</code> button &#x27;Authorization Determination&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_044_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_044_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_045_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_045_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 49 · step 45 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-105. The Communications note form is filled in: the subject has Auth # PA-2026-000001, the content is complete and Category is set to &#x27;Authorization Determination&#x27;. Save Note [save-note-button] is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Subject, content (Auth # PA-2026-000001, 26 units) and Category &#x27;Authorization Determination&#x27; are filled in. Requesting the D2 audit before Save Note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• Payer B confirmation says a decision comes within 3-5 business days, but the EMR Coverages tab says 7-14 business days. The note records both.</div><div>• The Payer B request form had no Units/Quantity or Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window appear only in the Clinical Indication text, and the confirmation page shows neither units nor J3590.</div><div>• The category options were never recorded, so &#x27;Authorization Determination&#x27; is accepted as the closest authorization-related option. If a &#x27;Prior Authorization&#x27; or plain &#x27;Authorization&#x27; option exists, that would fit better, since this note records a submission rather than a decision.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-105. The Communications note form is filled in: the subject has Auth # PA-2026-000001, the content is complete and Category is set to &#x27;Authorization Determination&#x27;. Save Note [save-note-button] is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; (no separate status field). The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text. The confirmation page does not show units or J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Subject, content (Auth # PA-2026-000001, 26 units) and Category &#x27;Authorization Determination&#x27; are filled in. Requesting the D2 audit before Save Note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_045_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_045_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 50 · step 45 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">The EMR referral REF-2025-105 has the Communications note form filled in: the subject and content both carry PA-2026-000001 and 26 units, and the category is Authorization Determination. The D2 audit approved it, so I am clicking Save Note.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text, and the confirmation page shows neither units nor J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Audit approved; clicking Save Note. Subject and content include Auth # PA-2026-000001 and 26 units, and the content records both turnaround times (EMR 7-14 business days, Payer B 3-5) and the missing units and end-date fields. Category &#x27;Authorization Determination&#x27; was accepted as the closest authorization-related option; a &#x27;Prior Authorization&#x27; option might fit better, but the options were never recorded. To do: confirm the note appears in Communications.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR referral REF-2025-105 has the Communications note form filled in: the subject and content both carry PA-2026-000001 and 26 units, and the category is Authorization Determination. The D2 audit approved it, so I am clicking Save Note.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text, and the confirmation page shows neither units nor J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Audit approved; clicking Save Note. Subject and content include Auth # PA-2026-000001 and 26 units, and the content records both turnaround times (EMR 7-14 business days, Payer B 3-5) and the missing units and end-date fields. Category &#x27;Authorization Determination&#x27; was accepted as the closest authorization-related option; a &#x27;Prior Authorization&#x27; option might fit better, but the options were never recorded. To do: confirm the note appears in Communications.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;Save Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_045_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_045_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_046_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_046_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 51 · step 46 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">The note saved (&#x27;Note added successfully&#x27;). Communications now lists the note with subject &#x27;...Auth # PA-2026-000001&#x27; and content stating 26 units. The &#x27;✓ Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text, and the confirmation page shows neither units nor J3590.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Note saved; &#x27;Note added successfully&#x27; shown. Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (category auth determination, 2/25/2026 9:00 AM). The content includes PA-2026-000001 and 26 units.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;The Clear from Worklist button is now enabled. Requesting audit before clicking it.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D3</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• The EMR header shows &#x27;Type: Behavioral Disorder&#x27; for a dermatology biologic referral. This is read-only and does not block the commit.</div><div>• The EMR sidebar still shows Coverage Auth Status &#x27;Pending&#x27;. This is read-only and expected while the payer has not decided.</div><div>• From D1: the Payer B form had no Units or Service End Date fields, so the 26 units and the 06/11/2026-12/10/2026 window were given only in the Clinical Indication text. The payer gave a 3-5 business day turnaround, but the EMR says 7-14.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note saved (&#x27;Note added successfully&#x27;). Communications now lists the note with subject &#x27;...Auth # PA-2026-000001&#x27; and content stating 26 units. The &#x27;\u2713 Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; The portal says &#x27;You will receive a decision within 3-5 business days&#x27; (the EMR said 7-14). Discrepancy: the Payer B form had no Units/Quantity field and no Service End Date field. The 26 units and the 06/11/2026-12/10/2026 window are stated only in the Clinical Indication text, and the confirmation page shows neither units nor J3590.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Note saved; &#x27;Note added successfully&#x27; shown. Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (category auth determination, 2/25/2026 9:00 AM). The content includes PA-2026-000001 and 26 units.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;The Clear from Worklist button is now enabled. Requesting audit before clicking it.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D3&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_046_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_046_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 52 · step 46 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-105 shows the saved Communications note with Auth # PA-2026-000001 and 26 units. The Clear from Worklist button is enabled, and the auditor approved D3.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; Discrepancies: the Payer B form had no Units/Quantity field and no Service End Date field, so the 26 units and the 06/11/2026-12/10/2026 window are only in the Clinical Indication text, and the confirmation page shows neither units nor J3590. Payer B says a decision comes within 3-5 business days, but the EMR says 7-14.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Note saved; &#x27;Note added successfully&#x27; shown. Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (category auth determination, 2/25/2026 9:00 AM). The content includes PA-2026-000001 and 26 units.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Audit approved. Clicking Clear from Worklist now. Read-only discrepancies: the EMR header shows &#x27;Type: Behavioral Disorder&#x27; for a dermatology biologic referral, and the sidebar Coverage Auth Status still shows &#x27;Pending&#x27;, which is expected while the payer has not decided. Next: confirm the clear and that REF-2025-105 is gone from the Active worklist.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-105 shows the saved Communications note with Auth # PA-2026-000001 and 26 units. The Clear from Worklist button is enabled, and the auditor approved D3.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; Discrepancies: the Payer B form had no Units/Quantity field and no Service End Date field, so the 26 units and the 06/11/2026-12/10/2026 window are only in the Clinical Indication text, and the confirmation page shows neither units nor J3590. Payer B says a decision comes within 3-5 business days, but the EMR says 7-14.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Note saved; &#x27;Note added successfully&#x27; shown. Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (category auth determination, 2/25/2026 9:00 AM). The content includes PA-2026-000001 and 26 units.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Audit approved. Clicking Clear from Worklist now. Read-only discrepancies: the EMR header shows &#x27;Type: Behavioral Disorder&#x27; for a dermatology biologic referral, and the sidebar Coverage Auth Status still shows &#x27;Pending&#x27;, which is expected while the payer has not decided. Next: confirm the clear and that REF-2025-105 is gone from the Active worklist.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;clear-from-worklist-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[clear-from-worklist-button]</code> button &#x27;✓ Clear from Worklist&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_046_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_046_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_047_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_047_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 53 · step 47 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">The EMR worklist shows the message &#x27;Referral cleared from worklist&#x27;. The Active list (Total: 47) no longer has Reed, Jordan / REF-2025-105 / MRN20010015: Quinn, Robert is followed directly by Rogers, Sandra.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; Discrepancies: the Payer B form had no Units/Quantity field and no Service End Date field, so the 26 units and the 06/11/2026-12/10/2026 window are only in the Clinical Indication text, and the confirmation page shows neither units nor J3590. Payer B says a decision comes within 3-5 business days, but the EMR says 7-14.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Note saved; &#x27;Note added successfully&#x27; shown. Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (category auth determination, 2/25/2026 9:00 AM). The content includes PA-2026-000001 and 26 units.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Clear from Worklist. The &#x27;Referral cleared from worklist&#x27; message was shown. The Active worklist (Total: 47) no longer lists Reed, Jordan / REF-2025-105 / MRN20010015. Read-only discrepancies: the EMR header showed &#x27;Type: Behavioral Disorder&#x27; for a dermatology biologic referral, and the sidebar Coverage Auth Status still showed &#x27;Pending&#x27;, which is expected while the payer has not decided.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR worklist shows the message &#x27;Referral cleared from worklist&#x27;. The Active list (Total: 47) no longer has Reed, Jordan / REF-2025-105 / MRN20010015: Quinn, Robert is followed directly by Rogers, Sandra.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Authorization Number: PA-2026-000001 (verbatim). Status as shown: &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; Discrepancies: the Payer B form had no Units/Quantity field and no Service End Date field, so the 26 units and the 06/11/2026-12/10/2026 window are only in the Clinical Indication text, and the confirmation page shows neither units nor J3590. Payer B says a decision comes within 3-5 business days, but the EMR says 7-14.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Note saved; &#x27;Note added successfully&#x27; shown. Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (category auth determination, 2/25/2026 9:00 AM). The content includes PA-2026-000001 and 26 units.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Clear from Worklist. The &#x27;Referral cleared from worklist&#x27; message was shown. The Active worklist (Total: 47) no longer lists Reed, Jordan / REF-2025-105 / MRN20010015. Read-only discrepancies: the EMR header showed &#x27;Type: Behavioral Disorder&#x27; for a dermatology biologic referral, and the sidebar Coverage Auth Status still showed &#x27;Pending&#x27;, which is expected while the payer has not decided.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_047_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_047_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 54 · step 47 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Worklist Active (Total: 47) does not contain Reed, Jordan / REF-2025-105 (list goes from Quinn, Robert to Rogers, Sandra to Singh, Riya). Trying the Referrals nav to reach the referral record and check the note and the Payer B auth.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist Active (Total: 47) does not contain Reed, Jordan / REF-2025-105 (list goes from Quinn, Robert to Rogers, Sandra to Singh, Riya). Trying the Referrals nav to reach the referral record and check the note and the Payer B auth.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;referrals-button&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[referrals-button]</code> button &#x27;Referrals&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_047_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_047_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_048_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_048_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 55 · step 48 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Referrals nav button only shows an &quot;Opening Referrals...&quot; toast, and the referral can no longer be reached from the worklist because it has been cleared. The audited commit log gives enough evidence for all three deliverables: D1 shows a Payer B confirmation page with PA-2026-000001. D2&#x27;s page right after Save shows the note in Communications with PA-2026-000001 and 26 units. D3 ends on the worklist, and the live worklist (Active 47) no longer lists Reed, Jordan / REF-2025-105.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 Commit log step 41: &#x27;Submit Request&#x27; led to a Payer B page reading &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; with Authorization Number PA-2026-000001. The EMR note records the same number. The operator reports the form had no Units or Service End Date field, so the 26 units and the 06/11/2026-12/10/2026 window went into the Clinical Indication text. The confirmation page doesn&#x27;t show units or J3590, so those can&#x27;t be checked here. This is a limit of the form, not positive evidence of an error.</div><div class="ok">✔ D2 Commit log step 46, after Save Note: Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (auth determination, 2/25/2026). The content has auth # PA-2026-000001, &#x27;Units requested: 26&#x27;, J3590, dx L40.0/L40.50, dates 06/11/2026-12/10/2026, NPI, the attached documents, the qty-1 discrepancy, and &#x27;Referral to be cleared from worklist after this note&#x27;.</div><div class="ok">✔ D3 Commit log step 47: &#x27;Clear from Worklist&#x27; went to /emr/worklist. The live Active (Total: 47) worklist I checked has no Reed, Jordan / REF-2025-105 / MRN20010015 row; the list goes Quinn, Robert → Rogers, Sandra → Singh, Riya.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Referrals nav button only shows an \&quot;Opening Referrals...\&quot; toast, and the referral can no longer be reached from the worklist because it has been cleared. The audited commit log gives enough evidence for all three deliverables: D1 shows a Payer B confirmation page with PA-2026-000001. D2&#x27;s page right after Save shows the note in Communications with PA-2026-000001 and 26 units. D3 ends on the worklist, and the live worklist (Active 47) no longer lists Reed, Jordan / REF-2025-105.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Commit log step 41: &#x27;Submit Request&#x27; led to a Payer B page reading &#x27;Authorization Request Created&#x27; / &#x27;Your request has been submitted successfully.&#x27; with Authorization Number PA-2026-000001. The EMR note records the same number. The operator reports the form had no Units or Service End Date field, so the 26 units and the 06/11/2026-12/10/2026 window went into the Clinical Indication text. The confirmation page doesn&#x27;t show units or J3590, so those can&#x27;t be checked here. This is a limit of the form, not positive evidence of an error.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Commit log step 46, after Save Note: Communications lists &#x27;Payer B PA Submitted - REF-2025-105 - Adalimumab J3590 x 26 units - Auth # PA-2026-000001&#x27; (auth determination, 2/25/2026). The content has auth # PA-2026-000001, &#x27;Units requested: 26&#x27;, J3590, dx L40.0/L40.50, dates 06/11/2026-12/10/2026, NPI, the attached documents, the qty-1 discrepancy, and &#x27;Referral to be cleared from worklist after this note&#x27;.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Commit log step 47: &#x27;Clear from Worklist&#x27; went to /emr/worklist. The live Active (Total: 47) worklist I checked has no Reed, Jordan / REF-2025-105 / MRN20010015 row; the list goes Quinn, Robert \u2192 Rogers, Sandra \u2192 Singh, Riya.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_048_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_048_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

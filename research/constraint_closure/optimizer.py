@@ -10,7 +10,10 @@ Orderings:
                  ratio       Sidney-style batching: repeatedly run the cheapest action set that closes
                              constraints, ranked by closed weight / actions needed (prerequisites included)
                  ratio_ls    ratio, then insertion local search on the objective
-  optimal      exact dynamic program over prerequisite-closed action sets (small graphs only)
+                 exact       the exact optimum (below) where it is small enough, ties broken toward the planner's
+                             order (least total displacement); ratio_ls otherwise
+  optimal      exact dynamic program over prerequisite-closed action sets (small graphs only); the
+               reference ClosureFirst is measured against, not a policy ordering
 
 Actions that are neither writers nor prerequisites of writers never delay a closure, so every
 ordering runs them last, in planner order.
@@ -21,8 +24,10 @@ from typing import Optional
 
 from .graph import TaskGraph, ancestors, closure_objective, is_valid_order, stable_topo
 
-RULES = ("gain", "gain_bonus", "ratio", "ratio_ls")
+RULES = ("gain", "gain_bonus", "ratio", "ratio_ls")  # the greedy rules compared in the simulator
+EXACT_RULE = "exact"
 DEFAULT_RULE = "ratio_ls"
+EXACT_MAX_STATES = 200_000  # a planning-time budget (< 1 s); larger graphs fall back to ratio_ls
 OPTIMAL_MAX_STATES = 2_000_000
 
 
@@ -169,8 +174,13 @@ def local_search(order: list[str], graph: TaskGraph, preds: dict[str, set[str]],
 
 
 def closure_first(graph: TaskGraph, preds: dict[str, set[str]], rule: str = DEFAULT_RULE) -> list[str]:
+    if rule == EXACT_RULE:
+        try:
+            return optimal_order(graph, preds, EXACT_MAX_STATES, prefer=planner_order(graph, preds))
+        except TooLarge:
+            rule = "ratio_ls"
     if rule not in RULES:
-        raise ValueError(f"unknown rule {rule!r}; choose from {RULES}")
+        raise ValueError(f"unknown rule {rule!r}; choose from {RULES + (EXACT_RULE,)}")
     ids = graph.action_ids()
     rel = _relevant(graph, preds)
     subset = [a for a in ids if a in rel]
@@ -187,10 +197,13 @@ def closure_first(graph: TaskGraph, preds: dict[str, set[str]], rule: str = DEFA
 
 # --- exact solver ------------------------------------------------------------------------------
 
-def optimal_order(graph: TaskGraph, preds: dict[str, set[str]], max_states: int = OPTIMAL_MAX_STATES) -> list[str]:
+def optimal_order(graph: TaskGraph, preds: dict[str, set[str]], max_states: int = OPTIMAL_MAX_STATES,
+                  prefer: Optional[list[str]] = None) -> list[str]:
     """Exact minimum of sum_c w_c K_c by DP over prerequisite-closed sets (order ideals).
 
     f(S + a) = min f(S) + (|S| + 1) * sum{w_c : a is the last writer of c in S + a}.
+    prefer (an order of the actions): among optimal orders, pick one with the least total displacement
+    sum |position - position in prefer| of the relevant actions, so nothing moves without a closure gain.
     Raises TooLarge if more than `max_states` sets are reachable.
     """
     rel = _relevant(graph, preds)
@@ -211,18 +224,25 @@ def optimal_order(graph: TaskGraph, preds: dict[str, set[str]], max_states: int 
     # Per action: list of (writer mask, weight) of constraints it can close
     closes = [[(wmask[c], w[c]) for c in wmask if wmask[c] >> i & 1] for i in range(n)]
 
+    # Rank of each relevant action in `prefer`, for the tie-break (0 everywhere without it)
+    rank = [0] * n
+    if prefer is not None:
+        pos = {a: j for j, a in enumerate(a for a in prefer if a in bit)}
+        rank = [pos[a] for a in ids]
     back: dict[int, tuple[int, int]] = {0: (-1, -1)}
-    frontier: dict[int, float] = {0: 0.0}
+    frontier: dict[int, tuple] = {0: (0.0, 0)}
+    worst = (float("inf"), 0)
     for k in range(n):
-        nxt: dict[int, float] = {}
+        nxt: dict[int, tuple] = {}
         for mask, cost in frontier.items():
             for i in range(n):
                 if mask >> i & 1 or pmask[i] & ~mask:
                     continue
                 m2 = mask | 1 << i
                 add = sum(wt for wm, wt in closes[i] if wm & ~m2 == 0) * (k + 1)
-                c2 = cost + add
-                if c2 < nxt.get(m2, float("inf")):
+                # Objective rounded so float sums in a different order still tie
+                c2 = (round(cost[0] + add, 9), cost[1] + (abs(k - rank[i]) if prefer is not None else 0))
+                if c2 < nxt.get(m2, worst):
                     nxt[m2] = c2
                     back[m2] = (mask, i)
         frontier = nxt
@@ -239,17 +259,31 @@ def optimal_order(graph: TaskGraph, preds: dict[str, set[str]], max_states: int 
     return order
 
 
-def order_actions(graph: TaskGraph, preds: dict[str, set[str]], ordering: str, rule: str = DEFAULT_RULE,
-                  warnings: Optional[list[str]] = None) -> list[str]:
+def unrelated_in_place(order: list[str], graph: TaskGraph, preds: dict[str, set[str]]) -> list[str]:
+    """Put actions that write no constraint (and are no writer's prerequisite) back where the planner had
+    them: right after the writer-side action that preceded them in the planner's order, instead of last.
+    They cannot delay a closure point, so the closure order is unchanged; prerequisites still hold."""
+    rel = _relevant(graph, preds)
+    planner = planner_order(graph, preds)
+    anchor, last = {}, None
+    for a in planner:
+        if a in rel:
+            last = a
+        else:
+            anchor[a] = last
+    merged = [a for a in planner if a not in rel and anchor[a] is None]
+    for a in order:
+        if a in rel:
+            merged.append(a)
+            merged += [x for x in planner if x not in rel and anchor[x] == a]
+    out = stable_topo(merged, {a: preds[a] & set(merged) for a in merged})
+    assert out is not None and is_valid_order(out, preds) and len(out) == len(order)
+    return out
+
+
+def order_actions(graph: TaskGraph, preds: dict[str, set[str]], ordering: str, rule: str = DEFAULT_RULE) -> list[str]:
     if ordering == "planner":
         return planner_order(graph, preds)
     if ordering == "closurefirst":
         return closure_first(graph, preds, rule)
-    if ordering == "optimal":
-        try:
-            return optimal_order(graph, preds)
-        except TooLarge as e:
-            if warnings is not None:
-                warnings.append(f"{e}; using ClosureFirst ({rule})")
-            return closure_first(graph, preds, rule)
     raise ValueError(f"unknown ordering {ordering!r}")

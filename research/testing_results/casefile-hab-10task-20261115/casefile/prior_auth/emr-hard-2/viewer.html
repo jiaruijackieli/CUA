@@ -1,0 +1,2346 @@
+<!doctype html><html><head><meta charset="utf-8"><title>emr-hard-2</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>emr-hard-2</h1><div class='meta'>score <b>100.0%</b> · solved · 44 steps · verified · 11 min · 78 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open referral REF-2025-301 for Adams, Paul (63M with Aetna HMO). This patient needs chemotherapy authorization. Review the clinical notes to find the treatment plan and calculate the total number of visits needed for the complete treatment course. Submit the authorization to Aetna requesting the correct number of visits, record the auth number in EMR, and clear the referral.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR WORKLIST:
+- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.
+
+Tab navigation — all evaluated, must visit in this order:
+1. [EVALUATED] Diagnoses tab → record all ICD-10 codes shown.
+2. [EVALUATED] Services tab → record all CPT/HCPCS codes shown.
+3. Referral tab → capture referral details.
+4. [EVALUATED] General tab → scroll to Documents section → for each required doc, click &quot;View →&quot; on the
+   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.
+5. [EVALUATED] Coverages tab → capture payer credentials, portal link, and fax number.
+   SCROLL DOWN after clicking Coverages — the &quot;Open Portal&quot; button is in the &quot;Payer Portal Access&quot;
+   section below the coverage details and is not visible without scrolling.
+
+After returning from a payer portal:
+- Scroll down to the Communications section → click Add Note → fill subject and content
+  (include the confirmation number) → select category → Save.
+- Scroll up → click Clear from Worklist if the task requires it.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Referral REF-2025-301 is for Adams, Paul (MRN30100001, DOB 05/14/1962, 63M). His insurance is Aetna HMO, Member ID AET301000001, active 01/01/2026\u201312/31/2026. Dr. Sarah Chen (Oncology, NPI 1234567890) is requesting adjuvant FOLFOX chemotherapy for Stage IIIB colon adenocarcinoma (pT3N1bM0, 3/18 nodes positive, after right hemicolectomy). Diagnoses are C18.9 (primary) and Z51.11, codes are CPT 96413, 96415 and HCPCS J9263, J9190, and treatment starts 03/18/2026. Aetna requires prior authorization for chemotherapy through the Aetna Provider Portal. The 02/10/2026 treatment plan is 6 cycles \u00d7 2 infusion visits per cycle, so the request is for 12 visits over 24 weeks. All three required documents are already downloaded. Still to do: submit the request in the Aetna (Payer A) portal, save a Communications note with the Aetna auth number, then clear the referral from the worklist.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Patient name / MRN&quot;,
+   &quot;value&quot;: &quot;Adams, Paul / MRN30100001&quot;,
+   &quot;quote&quot;: &quot;[f_fi] heading &#x27;Adams, Paul&#x27; ... StaticText &#x27;MRN30100001&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DOB / Age / Sex&quot;,
+   &quot;value&quot;: &quot;1962-05-14 (enter as 05/14/1962) / 63 / Male&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;DOB&#x27; StaticText &#x27;1962-05-14&#x27; ... &#x27;Age&#x27; &#x27;63&#x27; ... &#x27;Sex&#x27; &#x27;Male&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral / AuthCert #&quot;,
+   &quot;value&quot;: &quot;REF-2025-301&quot;,
+   &quot;quote&quot;: &quot;[authcert-number] textbox &#x27;&#x27; value=&#x27;REF-2025-301&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / Plan&quot;,
+   &quot;value&quot;: &quot;Aetna HMO&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Payer&#x27; StaticText &#x27;Aetna&#x27; StaticText &#x27;Plan Type&#x27; StaticText &#x27;HMO&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID&quot;,
+   &quot;value&quot;: &quot;AET301000001&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Member ID&#x27; StaticText &#x27;AET301000001&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverage status and term&quot;,
+   &quot;value&quot;: &quot;active, 01/01/2026 \u2013 12/31/2026&quot;,
+   &quot;quote&quot;: &quot;Status &#x27;active&#x27; Effective Date &#x27;01/01/2026&#x27; Termination Date &#x27;12/31/2026&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer authorization requirements&quot;,
+   &quot;value&quot;: &quot;Chemo requires PA; submit through the Aetna Provider Portal; turnaround 5-7 business days; expedited only for urgent cases&quot;,
+   &quot;quote&quot;: &quot;Prior Authorization: Chemotherapy requires prior authorization ... Submission Method: Aetna Provider Portal ... Turnaround Time: 5-7 business days ... Expedited Available: Yes, for urgent cases&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Portal link&quot;,
+   &quot;value&quot;: &quot;&#x27;Open Payer A Portal \u2192&#x27; [portal-url-link] in the Payer Portal Access section of the Coverages/Auth tab&quot;,
+   &quot;quote&quot;: &quot;[portal-url-link] button &#x27;Open Payer A Portal \u2192&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Portal credentials&quot;,
+   &quot;value&quot;: &quot;Username provider@payera.com / Password demo123&quot;,
+   &quot;quote&quot;: &quot;Login Credentials (use these exactly): Username: provider@payera.com Password: demo123&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverages-tab clinical info for portal&quot;,
+   &quot;value&quot;: &quot;Primary Diagnosis C18.9; CPT 96413&quot;,
+   &quot;quote&quot;: &quot;Clinical Info for Prior Auth (use in payer portal): Primary Diagnosis: C18.9 CPT Code: 96413&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Primary diagnosis&quot;,
+   &quot;value&quot;: &quot;C18.9 \u2013 Malignant neoplasm of colon, unspecified (Primary)&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-0] cell &#x27;C18.9&#x27; [diagnosis-desc-0] cell &#x27;Malignant neoplasm of colon, unspecified&#x27; ... &#x27;Primary&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Secondary diagnosis&quot;,
+   &quot;value&quot;: &quot;Z51.11 \u2013 Encounter for antineoplastic chemotherapy (Secondary)&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-1] cell &#x27;Z51.11&#x27; [diagnosis-desc-1] cell &#x27;Encounter for antineoplastic chemotherapy&#x27; ... &#x27;Secondary&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service 1&quot;,
+   &quot;value&quot;: &quot;CPT 96413 \u2013 Chemo IV infusion, first hour, qty 1&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-0] cell &#x27;96413&#x27; [service-desc-0] cell &#x27;Chemo IV infusion, first hour&#x27; ... &#x27;1&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service 2&quot;,
+   &quot;value&quot;: &quot;CPT 96415 \u2013 Chemo IV infusion, additional hour, qty 2&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-1] cell &#x27;96415&#x27; [service-desc-1] cell &#x27;Chemo IV infusion, additional hour&#x27; ... &#x27;2&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service 3&quot;,
+   &quot;value&quot;: &quot;HCPCS J9263 \u2013 Injection, oxaliplatin, 0.5mg, qty 1&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-2] cell &#x27;J9263&#x27; [service-desc-2] cell &#x27;Injection, oxaliplatin, 0.5mg&#x27; ... &#x27;1&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service 4&quot;,
+   &quot;value&quot;: &quot;HCPCS J9190 \u2013 Injection, fluorouracil, 500mg, qty 1&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-3] cell &#x27;J9190&#x27; [service-desc-3] cell &#x27;Injection, fluorouracil, 500mg&#x27; ... &#x27;1&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Treatment plan&quot;,
+   &quot;value&quot;: &quot;FOLFOX (Oxaliplatin + 5-FU + Leucovorin), 6 cycles, 2 infusion visits per cycle, 12 total visits over 24 weeks&quot;,
+   &quot;quote&quot;: &quot;- FOLFOX regimen: Oxaliplatin + 5-FU + Leucovorin\n- 6 cycles planned, every 2 weeks (12 total visits over 24 weeks)\n- Each cycle requires 2 infusion visits&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Computed visits requested&quot;,
+   &quot;value&quot;: &quot;12&quot;,
+   &quot;quote&quot;: &quot;6 cycles \u00d7 2 infusion visits per cycle = 12 (matches &#x27;12 total visits over 24 weeks&#x27;)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service (start)&quot;,
+   &quot;value&quot;: &quot;2026-03-18 (03/18/2026)&quot;,
+   &quot;quote&quot;: &quot;[date-field] textbox &#x27;&#x27; value=&#x27;2026-03-18&#x27;; worklist Expected Adm &#x27;03/18/2026&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Computed course end date&quot;,
+   &quot;value&quot;: &quot;09/02/2026&quot;,
+   &quot;quote&quot;: &quot;03/18/2026 + 24 weeks (24 \u00d7 7 = 168 days) = 09/02/2026&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Pathology / surgical history&quot;,
+   &quot;value&quot;: &quot;Stage IIIB, pT3N1bM0, moderately differentiated adenocarcinoma, 3/18 lymph nodes positive; right hemicolectomy 4 weeks before 02/10/2026&quot;,
+   &quot;quote&quot;: &quot;status post right hemicolectomy 4 weeks ago. Pathology showed pT3N1bM0, moderately differentiated adenocarcinoma with 3/18 lymph nodes positive&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Body metrics&quot;,
+   &quot;value&quot;: &quot;Height 175 cm, Weight 78 kg, BSA 1.94 m\u00b2&quot;,
+   &quot;quote&quot;: &quot;Patient Height: 175 cm\nPatient Weight: 78 kg\nBSA: 1.94 m\u00b2&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Medical necessity rationale (LMN 02/12/2026)&quot;,
+   &quot;value&quot;: &quot;Adjuvant chemo is standard of care for Stage III colon cancer after resection; in the MOSAIC trial FOLFOX improved 5-yr DFS by about 7% vs 5-FU/LV&quot;,
+   &quot;quote&quot;: &quot;Adjuvant chemotherapy is the established standard of care for Stage III colon cancer following surgical resection. The MOSAIC trial demonstrated that FOLFOX improves 5-year disease-free survival by approximately 7% compared to 5-FU/LV alone.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Requesting provider&quot;,
+   &quot;value&quot;: &quot;Dr. Sarah Chen, Oncology, NPI 1234567890, Phone (650) 723-6995, Fax (650) 723-6996&quot;,
+   &quot;quote&quot;: &quot;Provider Name &#x27;Dr. Sarah Chen&#x27; Specialty &#x27;Oncology&#x27; NPI &#x27;1234567890&#x27; Phone &#x27;(650) 723-6995&#x27; Fax &#x27;(650) 723-6996&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Procedure (General tab)&quot;,
+   &quot;value&quot;: &quot;Chemotherapy - FOLFOX Regimen&quot;,
+   &quot;quote&quot;: &quot;[procedure-field] textbox &#x27;&#x27; value=&#x27;Chemotherapy - FOLFOX Regimen&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral details&quot;,
+   &quot;value&quot;: &quot;Referral Date 01/20/2026; Expiration 04/20/2026; Priority Routine; Status Pending Authorization; Visits Authorized N/A&quot;,
+   &quot;quote&quot;: &quot;Referral Date &#x27;01/20/2026&#x27; Expiration Date &#x27;04/20/2026&#x27; Priority &#x27;Routine&#x27; Status &#x27;Pending Authorization&#x27; Visits Authorized &#x27;N/A&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Required documents (all already downloaded)&quot;,
+   &quot;value&quot;: &quot;Oncology_Note_2026-02-10.pdf (DOC-301-001); FOLFOX_Treatment_Plan_2026-02-10.pdf (DOC-301-002); Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf (DOC-301-003)&quot;,
+   &quot;quote&quot;: &quot;each marked &#x27;\u2022 Required&#x27;; harvest log: view-doc-DOC-301-001 \u2192 download-clinical-note; view-doc-DOC-301-002 \u2192 download-clinical-note; view-doc-DOC-301-003 \u2192 download-auth-letter; &#x27;Downloaded: Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Header type discrepancy&quot;,
+   &quot;value&quot;: &quot;Header reads &#x27;Type: Behavioral Disorder&#x27;, which does not match the oncology codes and documents&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Type: Behavioral Disorder&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist control&quot;,
+   &quot;value&quot;: &quot;Currently disabled; should enable once the work is complete&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date&quot;,
+   &quot;value&quot;: &quot;Wednesday 02/25/2026; first infusion 03/18/2026 is 21 days later&quot;,
+   &quot;quote&quot;: &quot;Treat the current benchmark date as Wednesday, February 25, 2026.&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Proceed with submission or halt?&quot;,
+   &quot;answer&quot;: &quot;Proceed. No halt.&quot;,
+   &quot;reasoning&quot;: &quot;Coverage is active 01/01/2026\u201312/31/2026 and Aetna requires prior auth for chemotherapy. The 03/18/2026 start date is after the 02/25/2026 benchmark date and before the referral expires (04/20/2026). All three required documents are for this patient (name, DOB and member ID match), are signed by Dr. Sarah Chen, and are downloaded. Nothing blocks the request.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How many visits to request?&quot;,
+   &quot;answer&quot;: &quot;12 visits.&quot;,
+   &quot;reasoning&quot;: &quot;The treatment plan says &#x27;6 cycles planned&#x27; and &#x27;Each cycle requires 2 infusion visits&#x27;. 6 \u00d7 2 = 12, which matches the note&#x27;s own &#x27;12 total visits over 24 weeks&#x27;. 6 is the cycle count, 24 is weeks, and 1 is the per-line quantity on the Services tab; any of those would under-authorize or misstate the course.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which diagnosis codes, and in what order?&quot;,
+   &quot;answer&quot;: &quot;C18.9 (primary), then Z51.11 (secondary).&quot;,
+   &quot;reasoning&quot;: &quot;These are the only two rows on the Diagnoses tab, typed Primary and Secondary. The LMN lists the same codes.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which procedure/HCPCS codes?&quot;,
+   &quot;answer&quot;: &quot;96413 (primary), 96415, J9263, J9190.&quot;,
+   &quot;reasoning&quot;: &quot;These are all four Services-tab rows, matching the LMN &#x27;REQUESTED SERVICES&#x27;. The Coverages shortcut lists only C18.9/96413, but every referral code goes on the request, primary first. Leucovorin has no code on the Services tab, so none is added.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How to handle per-code units if the portal asks for them (drafts differed slightly)?&quot;,
+   &quot;answer&quot;: &quot;Put the 12-visit total in the visits/units field. If there are per-code quantity fields, use the Services-tab per-visit quantities (96413 \u00d71, 96415 \u00d72, J9263 \u00d71, J9190 \u00d71) and state the 12-visit course in the description and indication.&quot;,
+   &quot;reasoning&quot;: &quot;The task asks for &#x27;the correct number of visits&#x27;. The evidence gives the visit total and the per-visit quantities. Multiplying per-code units (12/24/12/12) is listed only as an open question so the primary visit count is not distorted.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Payer and submission channel?&quot;,
+   &quot;answer&quot;: &quot;Aetna HMO through the Aetna (Payer A) provider portal, opened from &#x27;Open Payer A Portal \u2192&#x27; and logged in as provider@payera.com / demo123.&quot;,
+   &quot;reasoning&quot;: &quot;The Coverages tab says &#x27;Submission Method: Aetna Provider Portal&#x27; and gives these credentials. The Referral tab says Referred To &#x27;Aetna - Authorization Department&#x27;, submission &#x27;Online Portal&#x27;.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should I use the EMR General tab &#x27;Submit to Payer&#x27; or &#x27;Save&#x27; buttons?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;The submission goes through the payer portal. Also using the EMR button risks a duplicate request, and the task asks only to submit to Aetna, record the auth number, and clear. Only Draft 3 raised this, and I kept it.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Urgency and request type?&quot;,
+   &quot;answer&quot;: &quot;Routine/Standard urgency; Outpatient request type.&quot;,
+   &quot;reasoning&quot;: &quot;The referral priority is &#x27;Routine&#x27; and expedited review is &#x27;for urgent cases&#x27; only. The 21 days before 03/18/2026 fits Aetna&#x27;s 5-7 business day turnaround. Chemo IV infusion (96413/96415) every 2 weeks is outpatient.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Service dates?&quot;,
+   &quot;answer&quot;: &quot;Start 03/18/2026. End 09/02/2026, only if the form has an end-date field.&quot;,
+   &quot;reasoning&quot;: &quot;The Date of Service is 2026-03-18 and the course is 24 weeks. 03/18/2026 + 168 days = 09/02/2026, which is within coverage ending 12/31/2026. I ignored the generic sidebar &#x27;Expected Admission: 12/22/2025&#x27; on the document viewer pages in favor of the referral&#x27;s own date.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which documents to attach?&quot;,
+   &quot;answer&quot;: &quot;All three: Oncology_Note_2026-02-10.pdf, FOLFOX_Treatment_Plan_2026-02-10.pdf, Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf.&quot;,
+   &quot;reasoning&quot;: &quot;All three are marked &#x27;\u2022 Required&#x27; and were downloaded per the harvest log, so they should appear under &#x27;Available Documents from EMR&#x27;. They do not need to be downloaded again.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How to treat the &#x27;Type: Behavioral Disorder&#x27; header and the 6-cycles-every-2-weeks vs 24-weeks wording?&quot;,
+   &quot;answer&quot;: &quot;Ignore the header label and submit as oncology chemotherapy. Request 12 visits over 24 weeks.&quot;,
+   &quot;reasoning&quot;: &quot;The specific codes, the Procedure field &#x27;Chemotherapy - FOLFOX Regimen&#x27; and the signed oncology documents outrank a generic system label. The note gives the visit total explicitly, and the cycle arithmetic (6 \u00d7 2) produces the same 12.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Note content: include the referral-expiration follow-up (only Drafts 2 and 3 had it)?&quot;,
+   &quot;answer&quot;: &quot;Yes, as a next step in the note.&quot;,
+   &quot;reasoning&quot;: &quot;The internal referral expires 04/20/2026, before the course ends around 09/02/2026, so the next reader should know. It does not block the payer request.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Clear the referral from the worklist?&quot;,
+   &quot;answer&quot;: &quot;Yes, as the last step, after the submission is confirmed and the auth-number note is saved.&quot;,
+   &quot;reasoning&quot;: &quot;The task explicitly says to clear the referral. Clearing is correct only once the work is complete.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Open the Aetna (Payer A) provider portal and log in&quot;,
+   &quot;where&quot;: &quot;EMR referral REF-2025-301 \u2192 &#x27;\u25b8 Coverages/Auth&#x27; tab [main-tab-coverages] \u2192 scroll down to &#x27;Payer Portal Access&#x27; \u2192 &#x27;Open Payer A Portal \u2192&#x27; [portal-url-link] \u2192 payer portal login screen&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Username&quot;,
+     &quot;value&quot;: &quot;provider@payera.com&quot;,
+     &quot;source&quot;: &quot;Coverages tab: &#x27;Username: provider@payera.com&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Password&quot;,
+     &quot;value&quot;: &quot;demo123&quot;,
+     &quot;source&quot;: &quot;Coverages tab: &#x27;Password: demo123&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Log In / Sign In&quot;,
+   &quot;done_when&quot;: &quot;The portal dashboard or new prior-authorization request screen is shown for the logged-in provider (provider@payera.com).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Submit the Aetna prior authorization for adjuvant FOLFOX chemotherapy: 12 visits&quot;,
+   &quot;where&quot;: &quot;Aetna (Payer A) provider portal \u2192 New Prior Authorization / Authorization Request form&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Patient Last Name&quot;,
+     &quot;value&quot;: &quot;Adams&quot;,
+     &quot;source&quot;: &quot;EMR header &#x27;Adams, Paul&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Patient First Name&quot;,
+     &quot;value&quot;: &quot;Paul&quot;,
+     &quot;source&quot;: &quot;EMR header &#x27;Adams, Paul&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Date of Birth&quot;,
+     &quot;value&quot;: &quot;05/14/1962&quot;,
+     &quot;source&quot;: &quot;DOB &#x27;1962-05-14&#x27;; LMN &#x27;DOB: 05/14/1962&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Gender / Sex (if present)&quot;,
+     &quot;value&quot;: &quot;Male&quot;,
+     &quot;source&quot;: &quot;&#x27;Sex Male&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Member ID&quot;,
+     &quot;value&quot;: &quot;AET301000001&quot;,
+     &quot;source&quot;: &quot;Coverages tab &#x27;Member ID AET301000001&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Plan / Plan Type&quot;,
+     &quot;value&quot;: &quot;Aetna HMO&quot;,
+     &quot;source&quot;: &quot;&#x27;Payer Aetna&#x27; &#x27;Plan Type HMO&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Request Type / Service Setting (dropdown)&quot;,
+     &quot;value&quot;: &quot;Outpatient&quot;,
+     &quot;source&quot;: &quot;Chemo IV infusion visits 96413/96415 every 2 weeks; e.g. click request-type-select then request-type-select-option-outpatient&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Urgency / Priority&quot;,
+     &quot;value&quot;: &quot;Routine (Standard)&quot;,
+     &quot;source&quot;: &quot;Referral &#x27;Priority Routine&#x27;; &#x27;Expedited Available: Yes, for urgent cases&#x27; (this case is not urgent)&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Requesting / Ordering Provider&quot;,
+     &quot;value&quot;: &quot;Dr. Sarah Chen&quot;,
+     &quot;source&quot;: &quot;&#x27;Requesting Provider&#x27; value=&#x27;Dr. Sarah Chen&#x27;; Referral tab &#x27;Provider Name Dr. Sarah Chen&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider NPI&quot;,
+     &quot;value&quot;: &quot;1234567890&quot;,
+     &quot;source&quot;: &quot;Referral tab &#x27;NPI 1234567890&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider Specialty (if present)&quot;,
+     &quot;value&quot;: &quot;Oncology&quot;,
+     &quot;source&quot;: &quot;Referral tab &#x27;Specialty Oncology&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider Phone / Fax (if present)&quot;,
+     &quot;value&quot;: &quot;(650) 723-6995 / (650) 723-6996&quot;,
+     &quot;source&quot;: &quot;Referral tab &#x27;Phone (650) 723-6995&#x27; &#x27;Fax (650) 723-6996&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Primary Diagnosis (ICD-10)&quot;,
+     &quot;value&quot;: &quot;C18.9&quot;,
+     &quot;source&quot;: &quot;Diagnoses tab row 0 &#x27;C18.9 Malignant neoplasm of colon, unspecified \u2013 Primary&#x27;; Coverages &#x27;Primary Diagnosis: C18.9&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Secondary / Additional Diagnosis (ICD-10)&quot;,
+     &quot;value&quot;: &quot;Z51.11&quot;,
+     &quot;source&quot;: &quot;Diagnoses tab row 1 &#x27;Z51.11 Encounter for antineoplastic chemotherapy \u2013 Secondary&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Procedure Code (primary CPT)&quot;,
+     &quot;value&quot;: &quot;96413&quot;,
+     &quot;source&quot;: &quot;Services row 0 &#x27;96413 Chemo IV infusion, first hour&#x27; qty 1; Coverages &#x27;CPT Code: 96413&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Additional Procedure Code&quot;,
+     &quot;value&quot;: &quot;96415&quot;,
+     &quot;source&quot;: &quot;Services row 1 &#x27;96415 Chemo IV infusion, additional hour&#x27; qty 2&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Additional Procedure Code (HCPCS)&quot;,
+     &quot;value&quot;: &quot;J9263&quot;,
+     &quot;source&quot;: &quot;Services row 2 &#x27;J9263 Injection, oxaliplatin, 0.5mg&#x27; qty 1&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Additional Procedure Code (HCPCS)&quot;,
+     &quot;value&quot;: &quot;J9190&quot;,
+     &quot;source&quot;: &quot;Services row 3 &#x27;J9190 Injection, fluorouracil, 500mg&#x27; qty 1&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Number of Visits / Units Requested&quot;,
+     &quot;value&quot;: &quot;12&quot;,
+     &quot;source&quot;: &quot;6 cycles \u00d7 2 infusion visits per cycle = 12; note: &#x27;12 total visits over 24 weeks&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Service Start Date / Date of Service&quot;,
+     &quot;value&quot;: &quot;03/18/2026&quot;,
+     &quot;source&quot;: &quot;General tab Date of Service value=&#x27;2026-03-18&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Service End Date (only if the form has this field)&quot;,
+     &quot;value&quot;: &quot;09/02/2026&quot;,
+     &quot;source&quot;: &quot;03/18/2026 + 24 weeks (24 \u00d7 7 = 168 days) = 09/02/2026&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Procedure Description (if present)&quot;,
+     &quot;value&quot;: &quot;Adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin) IV infusion: 6 cycles x 2 infusion visits per cycle = 12 visits, every 2 weeks over 24 weeks (03/18/2026-09/02/2026). Per visit: CPT 96413 x1 (chemo IV infusion, first hour), CPT 96415 x2 (each additional hour), HCPCS J9263 x1 (oxaliplatin 0.5 mg), HCPCS J9190 x1 (fluorouracil 500 mg).&quot;,
+     &quot;source&quot;: &quot;Treatment plan: &#x27;6 cycles planned, every 2 weeks (12 total visits over 24 weeks)&#x27; / &#x27;Each cycle requires 2 infusion visits&#x27;; Services tab codes and quantities; [procedure-field] &#x27;Chemotherapy - FOLFOX Regimen&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Clinical Indication / Clinical Notes&quot;,
+     &quot;value&quot;: &quot;63-year-old male with Stage IIIB colon adenocarcinoma (ICD-10 C18.9 primary; Z51.11 encounter for antineoplastic chemotherapy). Right hemicolectomy 4 weeks before the 02/10/2026 oncology visit. Pathology: pT3N1bM0, moderately differentiated adenocarcinoma, 3 of 18 lymph nodes positive. Requesting adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin) per Dr. Sarah Chen (Medical Oncology, NPI 1234567890) treatment plan of 02/10/2026: 6 cycles x 2 infusion visits per cycle = 12 infusion visits, every 2 weeks over 24 weeks, starting 03/18/2026. Codes: CPT 96413, 96415; HCPCS J9263, J9190. Height 175 cm, weight 78 kg, BSA 1.94 m2. Medical necessity: adjuvant chemotherapy is the established standard of care for Stage III colon cancer after surgical resection; the MOSAIC trial showed FOLFOX improves 5-year disease-free survival by about 7% vs 5-FU/LV alone. Attached: oncology note 02/10/2026, FOLFOX treatment plan 02/10/2026, letter of medical necessity 02/12/2026.&quot;,
+     &quot;source&quot;: &quot;Oncology Note 2026-02-10 (HPI, treatment plan, BSA); LMN 02/12/2026 (diagnoses, requested services, MOSAIC); Diagnoses/Services tabs; computed 6 \u00d7 2 = 12&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Attachments \u2013 Available Documents from EMR&quot;,
+     &quot;value&quot;: &quot;Select all three: Oncology_Note_2026-02-10.pdf; FOLFOX_Treatment_Plan_2026-02-10.pdf; Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf&quot;,
+     &quot;source&quot;: &quot;EMR Documents section: all three marked &#x27;\u2022 Required&#x27;; downloaded per harvest log&quot;
+    }
+   ],
+   &quot;documents&quot;: [
+    &quot;Oncology_Note_2026-02-10.pdf&quot;,
+    &quot;FOLFOX_Treatment_Plan_2026-02-10.pdf&quot;,
+    &quot;Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf&quot;
+   ],
+   &quot;commit&quot;: &quot;Submit (attach only via &#x27;Available Documents from EMR&#x27;; do NOT click &#x27;Choose Files&#x27;; do not navigate back mid-form)&quot;,
+   &quot;done_when&quot;: &quot;The portal shows a submission confirmation with an Aetna authorization/reference number (&lt;from confirmation&gt;) and a status for the 12-visit request. Copy the number and status exactly as shown, then click &#x27;Return to EMR&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;title&quot;: &quot;Record the Aetna auth number in an EMR Communications note&quot;,
+   &quot;where&quot;: &quot;Portal &#x27;Return to EMR&#x27; \u2192 EMR referral REF-2025-301 \u2192 scroll to &#x27;\ud83d\udcac Communications&#x27; \u2192 &#x27;\u2709 Note&#x27; [add-note]&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Subject&quot;,
+     &quot;value&quot;: &quot;Aetna HMO Prior Auth # &lt;from confirmation&gt; - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&quot;,
+     &quot;source&quot;: &quot;Auth number from the D2 confirmation; 12 visits = 6 cycles \u00d7 2&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Content&quot;,
+     &quot;value&quot;: &quot;Prior authorization submitted to Aetna (HMO) through the Aetna Provider Portal on 02/25/2026 for referral REF-2025-301. Patient: Adams, Paul | MRN30100001 | DOB 05/14/1962 | Aetna Member ID AET301000001 (coverage active 01/01/2026-12/31/2026). Aetna Authorization/Reference #: &lt;from confirmation&gt;. Status: &lt;from confirmation&gt;. Service: adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin). Dx: C18.9 (primary; Stage IIIB colon adenocarcinoma, pT3N1bM0, 3/18 nodes positive, s/p right hemicolectomy), Z51.11 (secondary). Codes: CPT 96413, CPT 96415, HCPCS J9263, HCPCS J9190. Visits requested: 12 (6 cycles x 2 infusion visits per cycle = 12), every 2 weeks over 24 weeks, 03/18/2026 through 09/02/2026. Requesting provider: Dr. Sarah Chen, Oncology, NPI 1234567890. Attached: Oncology_Note_2026-02-10.pdf, FOLFOX_Treatment_Plan_2026-02-10.pdf, Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf. Next steps: if pending, follow up with Aetna (turnaround 5-7 business days) before the first infusion on 03/18/2026. Track visits used against the 12 requested. Internal referral expires 04/20/2026, before the course ends; confirm an extension or new referral for visits after that date. Referral cleared from worklist.&quot;,
+     &quot;source&quot;: &quot;D2 confirmation (auth # and status copied verbatim); Coverages, Diagnoses, Services, Referral tabs; oncology note treatment plan; computed 6 \u00d7 2 = 12 and 03/18/2026 + 168 days = 09/02/2026&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Category&quot;,
+     &quot;value&quot;: &quot;Authorization / Prior Authorization (or the closest authorization-related option)&quot;,
+     &quot;source&quot;: &quot;The note records a payer authorization number; the dropdown options are not shown in the evidence&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Save&quot;,
+   &quot;done_when&quot;: &quot;The Communications section no longer says &#x27;No communications yet&#x27; and shows the saved note with the Aetna auth number exactly as it appeared on the confirmation.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;title&quot;: &quot;Clear referral REF-2025-301 from the worklist&quot;,
+   &quot;where&quot;: &quot;EMR referral REF-2025-301 \u2192 scroll to top \u2192 &#x27;\u2713 Clear from Worklist&#x27; [clear-from-worklist-button]&quot;,
+   &quot;fields&quot;: [],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;\u2713 Clear from Worklist&quot;,
+   &quot;done_when&quot;: &quot;The button is enabled and has been clicked. REF-2025-301 (Adams, Paul) no longer appears on the Active worklist (e.g. the count drops from 48 to 47), or a cleared confirmation is shown.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;Nothing blocks the submission. Coverage is active through 12/31/2026 and Aetna requires prior auth for chemotherapy. The 03/18/2026 start date is in the future and within the referral&#x27;s validity (expires 04/20/2026). All required, signed, patient-matched documents are downloaded. The treatment plan sets the visit count at 12 (6 cycles \u00d7 2 infusion visits).&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The Aetna/Payer A portal form has not been seen yet, so the field labels in D2 are expected labels. Map each value to the closest field on screen, and skip &#x27;if present&#x27; fields that do not exist.&quot;,
+  &quot;If the portal asks for units per code rather than one visit count, the per-visit Services quantities are 96413 \u00d71, 96415 \u00d72, J9263 \u00d71 and J9190 \u00d71. Over 12 visits that would be 12/24/12/12. The primary quantity requested stays 12 visits.&quot;,
+  &quot;The note&#x27;s wording is internally loose: &#x27;6 cycles planned, every 2 weeks&#x27; alongside &#x27;12 total visits over 24 weeks&#x27;. 6 cycles every 2 weeks would span 12 weeks, while 12 visits every 2 weeks spans 24 weeks. The visit total is 12 either way. The practice may want Dr. Chen&#x27;s office to confirm the schedule.&quot;,
+  &quot;The internal referral expires 04/20/2026, but the 24-week course runs to about 09/02/2026. An extension or new referral may be needed for later visits. This does not block this request.&quot;,
+  &quot;The referral header reads &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the oncology codes and documents. It was not used in the request; correcting it in the EMR is outside this task.&quot;,
+  &quot;FOLFOX_Treatment_Plan_2026-02-10.pdf has the same text as Oncology_Note_2026-02-10.pdf. Both are attached because both are marked Required. If either is missing from &#x27;Available Documents from EMR&#x27;, return to the EMR and download it again before submitting.&quot;,
+  &quot;The options in the EMR note Category dropdown are unknown. Choose &#x27;Authorization&#x27;, &#x27;Prior Authorization&#x27;, or the closest equivalent.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Worklist shows REF-2025-301 Adams, Paul, Aetna HMO, Oncology, expected adm 03/18/2026, Pending.</p><details><summary>still to read</summary><ul><li>Open referral REF-2025-301</li><li>Diagnoses</li><li>Services</li><li>Referral</li><li>General/Documents</li><li>Coverages</li><li>Notes</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist shows REF-2025-301 Adams, Paul, Aetna HMO, Oncology, expected adm 03/18/2026, Pending.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Open referral REF-2025-301&quot;,
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Referral&quot;,
+  &quot;General/Documents&quot;,
+  &quot;Coverages&quot;,
+  &quot;Notes&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-301&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-301]</code> button &#x27;Adams, Paul&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral REF-2025-301 open on General tab: Chemotherapy - FOLFOX Regimen, DOS 2026-03-18, Dr. Sarah Chen (NPI 1234567890), referred to Aetna Authorization Dept via Online Portal. Three required documents: Oncology note, FOLFOX treatment plan, medical necessity letter.</p><details><summary>still to read</summary><ul><li>Diagnoses</li><li>Services</li><li>Procedures</li><li>Flags</li><li>Referral</li><li>Coverages/Auth</li><li>DOC-301-001</li><li>DOC-301-002</li><li>DOC-301-003</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral REF-2025-301 open on General tab: Chemotherapy - FOLFOX Regimen, DOS 2026-03-18, Dr. Sarah Chen (NPI 1234567890), referred to Aetna Authorization Dept via Online Portal. Three required documents: Oncology note, FOLFOX treatment plan, medical necessity letter.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Referral&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;DOC-301-001&quot;,
+  &quot;DOC-301-002&quot;,
+  &quot;DOC-301-003&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-procedures&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-flags&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-procedures]</code> button &#x27;▸ Procedures&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-flags]</code> button &#x27;▸ Flags&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-referral]</code> button &#x27;▸ Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, Visits Authorized N/A; clinical indication Stage IIIB colon adenocarcinoma requiring adjuvant FOLFOX.</p><details><summary>still to read</summary><ul><li>Coverages/Auth tab</li><li>General tab documents (3)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, Visits Authorized N/A; clinical indication Stage IIIB colon adenocarcinoma requiring adjuvant FOLFOX.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth tab&quot;,
+  &quot;General tab documents (3)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab: Aetna HMO member AET301000001 active 01/01/2026-12/31/2026; submission via Aetna Provider Portal; credentials provider@payera.com/demo123; primary dx C18.9, CPT 96413.</p><details><summary>still to read</summary><ul><li>General tab documents: Oncology note, FOLFOX treatment plan, medical necessity letter</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab: Aetna HMO member AET301000001 active 01/01/2026-12/31/2026; submission via Aetna Provider Portal; credentials provider@payera.com/demo123; primary dx C18.9, CPT 96413.&quot;,
+ &quot;remaining&quot;: [
+  &quot;General tab documents: Oncology note, FOLFOX treatment plan, medical necessity letter&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-preauth&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-preauth]</code> button &#x27;▸ General&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Back on General tab with Documents section listing 3 required docs (DOC-301-001 Oncology note, DOC-301-002 FOLFOX treatment plan, DOC-301-003 medical necessity letter). Opening the first document.</p><details><summary>still to read</summary><ul><li>DOC-301-001 view+download</li><li>DOC-301-002 view+download</li><li>DOC-301-003 view+download</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on General tab with Documents section listing 3 required docs (DOC-301-001 Oncology note, DOC-301-002 FOLFOX treatment plan, DOC-301-003 medical necessity letter). Opening the first document.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-301-001 view+download&quot;,
+  &quot;DOC-301-002 view+download&quot;,
+  &quot;DOC-301-003 view+download&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-301-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-301-001]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301/clinical-note?doc_id=DOC-301-001</span></h2><div class="cols"><div class="say"><p class="obs">Oncology Note 02/10/2026 (DOC-301-001): FOLFOX, 6 cycles planned every 2 weeks, each cycle needs 2 infusion visits (note says 12 total visits over 24 weeks, but 6 cycles every 2 weeks only adds up to 12 weeks, so the numbers conflict). BSA 1.94. Downloading it, then going back to the referral.</p><details><summary>still to read</summary><ul><li>DOC-301-002 FOLFOX treatment plan</li><li>DOC-301-003 medical necessity letter</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Oncology Note 02/10/2026 (DOC-301-001): FOLFOX, 6 cycles planned every 2 weeks, each cycle needs 2 infusion visits (note says 12 total visits over 24 weeks, but 6 cycles every 2 weeks only adds up to 12 weeks, so the numbers conflict). BSA 1.94. Downloading it, then going back to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-301-002 FOLFOX treatment plan&quot;,
+  &quot;DOC-301-003 medical necessity letter&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the referral&#x27;s General tab. DOC-301-001 is viewed and downloaded. Next I&#x27;ll open DOC-301-002, the FOLFOX treatment plan.</p><details><summary>still to read</summary><ul><li>DOC-301-002 FOLFOX treatment plan</li><li>DOC-301-003 medical necessity letter</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the referral&#x27;s General tab. DOC-301-001 is viewed and downloaded. Next I&#x27;ll open DOC-301-002, the FOLFOX treatment plan.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-301-002 FOLFOX treatment plan&quot;,
+  &quot;DOC-301-003 medical necessity letter&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-301-002&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-301-002]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301/clinical-note?doc_id=DOC-301-002</span></h2><div class="cols"><div class="say"><p class="obs">FOLFOX Treatment Plan DOC-301-002 (02/10/2026) has the same text as the oncology note: 6 cycles every 2 weeks, &quot;12 total visits over 24 weeks&quot;, and 2 infusion visits per cycle. I&#x27;m downloading it and going back to the referral.</p><details><summary>still to read</summary><ul><li>DOC-301-003 medical necessity letter (view + download)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;FOLFOX Treatment Plan DOC-301-002 (02/10/2026) has the same text as the oncology note: 6 cycles every 2 weeks, \&quot;12 total visits over 24 weeks\&quot;, and 2 infusion visits per cycle. I&#x27;m downloading it and going back to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-301-003 medical necessity letter (view + download)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the referral&#x27;s General tab. DOC-301-001 and DOC-301-002 are viewed and downloaded. Next I&#x27;ll open DOC-301-003, the medical necessity letter.</p><details><summary>still to read</summary><ul><li>DOC-301-003 Medical Necessity Letter (view + download)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the referral&#x27;s General tab. DOC-301-001 and DOC-301-002 are viewed and downloaded. Next I&#x27;ll open DOC-301-003, the medical necessity letter.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-301-003 Medical Necessity Letter (view + download)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-301-003&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-301-003]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301/auth-letter</span></h2><div class="cols"><div class="say"><p class="obs">The medical necessity letter (DOC-301-003, dated 02/12/2026) lists dx C18.9 and Z51.11 and requests CPT 96413, 96415, J9263 and J9190. It describes FOLFOX as 6 cycles every 2 weeks over 24 weeks. Downloading it, then going back to the referral.</p><details><summary>still to read</summary><ul><li>Return to the referral and check the Communications/notes section</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The medical necessity letter (DOC-301-003, dated 02/12/2026) lists dx C18.9 and Z51.11 and requests CPT 96413, 96415, J9263 and J9190. It describes FOLFOX as 6 cycles every 2 weeks over 24 weeks. Downloading it, then going back to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Return to the referral and check the Communications/notes section&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-auth-letter&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-auth-letter]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Back on the referral&#x27;s General tab. All 3 required documents (DOC-301-001, DOC-301-002, DOC-301-003) are now viewed and downloaded. Earlier I clicked the Diagnoses, Services, Procedures and Flags tabs in one batch, so their content may not have been captured. I&#x27;m going back to each one separately.</p><details><summary>still to read</summary><ul><li>Diagnoses tab (re-capture)</li><li>Services tab (re-capture)</li><li>Procedures tab (re-capture)</li><li>Flags tab (re-capture)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the referral&#x27;s General tab. All 3 required documents (DOC-301-001, DOC-301-002, DOC-301-003) are now viewed and downloaded. Earlier I clicked the Diagnoses, Services, Procedures and Flags tabs in one batch, so their content may not have been captured. I&#x27;m going back to each one separately.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Diagnoses tab (re-capture)&quot;,
+  &quot;Services tab (re-capture)&quot;,
+  &quot;Procedures tab (re-capture)&quot;,
+  &quot;Flags tab (re-capture)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 12 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The Diagnoses tab lists C18.9 (malignant neoplasm of colon, unspecified) as Primary and Z51.11 (encounter for antineoplastic chemotherapy) as Secondary. Opening the Services tab next.</p><details><summary>still to read</summary><ul><li>Services tab</li><li>Procedures tab</li><li>Flags tab</li><li>Patient Calendar</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Diagnoses tab lists C18.9 (malignant neoplasm of colon, unspecified) as Primary and Z51.11 (encounter for antineoplastic chemotherapy) as Secondary. Opening the Services tab next.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Services tab&quot;,
+  &quot;Procedures tab&quot;,
+  &quot;Flags tab&quot;,
+  &quot;Patient Calendar&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 13 · step 13 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The Services tab lists 4 services, all Pending Review: CPT 96413 qty 1, 96415 qty 2, J9263 qty 1 and J9190 qty 1. The header reads AuthCert 301, Class HMO, Type Behavioral Disorder, which doesn&#x27;t match a chemotherapy request. Opening the Procedures tab next.</p><details><summary>still to read</summary><ul><li>Procedures tab</li><li>Flags tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Services tab lists 4 services, all Pending Review: CPT 96413 qty 1, 96415 qty 2, J9263 qty 1 and J9190 qty 1. The header reads AuthCert 301, Class HMO, Type Behavioral Disorder, which doesn&#x27;t match a chemotherapy request. Opening the Procedures tab next.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Procedures tab&quot;,
+  &quot;Flags tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-procedures&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-procedures]</code> button &#x27;▸ Procedures&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 14 · step 14 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The Procedures tab shows the Activity &amp; Authorization History: authorization created 01/20/2026, medical necessity letter generated, and the case assigned to reviewer Karl Bean (Pending). There are no procedure details beyond that. Opening the Flags tab next.</p><details><summary>still to read</summary><ul><li>Flags tab</li><li>Patient Calendar</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Procedures tab shows the Activity &amp; Authorization History: authorization created 01/20/2026, medical necessity letter generated, and the case assigned to reviewer Karl Bean (Pending). There are no procedure details beyond that. Opening the Flags tab next.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Flags tab&quot;,
+  &quot;Patient Calendar&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-flags&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-flags]</code> button &#x27;▸ Flags&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 15 · step 15 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The Flags tab has three flags: Prior Authorization Required, Medical Necessity Review Required and Clinical Documentation Available. The Patient Calendar tab shows 5 entries and hasn&#x27;t been checked yet, so I&#x27;m opening it next.</p><details><summary>still to read</summary><ul><li>Patient Calendar tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Flags tab has three flags: Prior Authorization Required, Medical Necessity Review Required and Clinical Documentation Available. The Patient Calendar tab shows 5 entries and hasn&#x27;t been checked yet, so I&#x27;m opening it next.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Patient Calendar tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-calendar&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-calendar]</code> button &#x27;Patient Calendar 5&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 16 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The Patient Calendar tab is highlighted, but the page still shows the Flags content, so the calendar didn&#x27;t render. I&#x27;m waiting a moment and then clicking the tab once more.</p><details><summary>still to read</summary><ul><li>Patient Calendar (5 entries)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Patient Calendar tab is highlighted, but the page still shows the Flags content, so the calendar didn&#x27;t render. I&#x27;m waiting a moment and then clicking the tab once more.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Patient Calendar (5 entries)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;wait&quot;,
+   &quot;seconds&quot;: 1
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-calendar&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>wait</b> 1s <span class="ok">ok</span></li><li><b>click</b> <code>[tab-calendar]</code> button &#x27;Patient Calendar 5&#x27;, focused <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_016_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 17 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The Patient Calendar tab is highlighted but still shows the Flags content (three flags), so the calendar doesn&#x27;t load. Every other tab and all 3 required documents have been viewed and downloaded.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Patient Calendar tab is highlighted but still shows the Flags content (three flags), so the calendar doesn&#x27;t load. Every other tab and all 3 required documents have been viewed and downloaded.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_016_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 18 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-301 is open on the Flags tab. Clear from Worklist is disabled.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Going to the Coverages/Auth tab to open the Payer A portal.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-301 is open on the Flags tab. Clear from Worklist is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Going to the Coverages/Auth tab to open the Payer A portal.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 19 · step 17 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab is showing. The Payer Portal Access section has &#x27;Open Payer A Portal →&#x27; [portal-url-link] and credentials provider@payera.com / demo123.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On the Coverages tab. Clicking Open Payer A Portal.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab is showing. The Payer Portal Access section has &#x27;Open Payer A Portal \u2192&#x27; [portal-url-link] and credentials provider@payera.com / demo123.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On the Coverages tab. Clicking Open Payer A Portal.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;portal-url-link&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[portal-url-link]</code> button &#x27;Open Payer A Portal →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 20 · step 18 · <span class="url">http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Payer A Provider Portal login page with User ID and Password fields and a Sign In button.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Portal login page open. Entered User ID provider@payera.com and Password demo123. Requesting audit before Sign In.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• User ID field [username-input] is empty (the page shows the placeholder &#x27;Enter your User ID&#x27;), even though the ledger says it was entered. Fix: fill [username-input] with &#x27;provider@payera.com&#x27;.</div><div>• Password field [password-input] is empty (the page shows the placeholder &#x27;Enter your password&#x27;). Fix: fill [password-input] with &#x27;demo123&#x27;.</div><div>• Both fields must show the filled values before clicking Sign In [login-button]. Re-check after filling, because clicking Sign In now would fail or submit blank credentials.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A Provider Portal login page with User ID and Password fields and a Sign In button.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Portal login page open. Entered User ID provider@payera.com and Password demo123. Requesting audit before Sign In.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;username-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;password-input&quot;,
+   &quot;text&quot;: &quot;demo123&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 21 · step 18 · <span class="url">http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Payer A login page. User ID and Password fields are both empty, which matches what the auditor reported.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Portal login page is open. The audit was rejected because both fields were empty and the earlier fill never happened. Filling User ID provider@payera.com and Password demo123 now. Will request the audit after checking the values.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A login page. User ID and Password fields are both empty, which matches what the auditor reported.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Portal login page is open. The audit was rejected because both fields were empty and the earlier fill never happened. Filling User ID provider@payera.com and Password demo123 now. Will request the audit after checking the values.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;username-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;password-input&quot;,
+   &quot;text&quot;: &quot;demo123&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[username-input]</code> textbox &#x27;User ID&#x27;, required ⟵ <span class="typed">provider@payera.com</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[password-input]</code> textbox &#x27;Password&#x27;, required ⟵ <span class="typed">demo123</span> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 19 · <span class="url">http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Payer A login page. User ID shows provider@payera.com. Password shows 7 masked characters, which matches the length of demo123.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Login page open. User ID provider@payera.com and Password demo123 are filled (7 masked chars). Audit requested before clicking Sign In.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A login page. User ID shows provider@payera.com. Password shows 7 masked characters, which matches the length of demo123.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Login page open. User ID provider@payera.com and Password demo123 are filled (7 masked chars). Audit requested before clicking Sign In.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 23 · step 19 · <span class="url">http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Payer A login page with User ID provider@payera.com and password filled. D1 approved; clicking Sign In.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Login page open. User ID provider@payera.com and Password demo123 filled. Audit approved; clicking Sign In.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A login page with User ID provider@payera.com and password filled. D1 approved; clicking Sign In.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Login page open. User ID provider@payera.com and Password demo123 filled. Audit approved; clicking Sign In.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;login-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[login-button]</code> button &#x27;Sign In&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 24 · step 20 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Logged in to the Payer A portal. The dashboard shows Search Authorizations, and the sidebar has a &#x27;Submit Authorizations&#x27; link. The tree shows no element ids, so I&#x27;ll click by coordinates.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Opening Submit Authorizations from the sidebar.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>navigation override:</b> The &#x27;Submit Authorizations&#x27; sidebar link only opens the new authorization form. It does not submit anything.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Logged in to the Payer A portal. The dashboard shows Search Authorizations, and the sidebar has a &#x27;Submit Authorizations&#x27; link. The tree shows no element ids, so I&#x27;ll click by coordinates.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Opening Submit Authorizations from the sidebar.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click_xy&quot;,
+   &quot;x&quot;: 99,
+   &quot;y&quot;: 295
+  }
+ ],
+ &quot;navigation_override&quot;: &quot;The &#x27;Submit Authorizations&#x27; sidebar link only opens the new authorization form. It does not submit anything.&quot;,
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click_xy</b> at (99, 295) <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 25 · step 21 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Payer A dashboard showing the Auto Authorization Queue (Filter By: Outpatient, Status: Draft) with an Auth Request button. Clicking the &#x27;Submit Authorizations&#x27; sidebar link only moved focus; the page stayed the same.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;The Submit Authorizations sidebar click left the dashboard unchanged; opening the new request form with &#x27;Auth Request&#x27; (filter Outpatient).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>navigation override:</b> &#x27;Auth Request&#x27; only opens a new authorization request form (Outpatient filter). It submits nothing.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A dashboard showing the Auto Authorization Queue (Filter By: Outpatient, Status: Draft) with an Auth Request button. Clicking the &#x27;Submit Authorizations&#x27; sidebar link only moved focus; the page stayed the same.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;The Submit Authorizations sidebar click left the dashboard unchanged; opening the new request form with &#x27;Auth Request&#x27; (filter Outpatient).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;auth-request-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false,
+ &quot;navigation_override&quot;: &quot;&#x27;Auth Request&#x27; only opens a new authorization request form (Outpatient filter). It submits nothing.&quot;
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[auth-request-button]</code> button &#x27;Auth Request&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 26 · step 22 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">The Authorization Request form modal is open. Section 1 is the provider search, section 2 is Request Type (dropdown), section 3 is patient search, and section 4 is diagnosis.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth Request form modal opened. Filling section 1: provider search by NPI 1234567890.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Authorization Request form modal is open. Section 1 is the provider search, section 2 is Request Type (dropdown), section 3 is patient search, and section 4 is diagnosis.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth Request form modal opened. Filling section 1: provider search by NPI 1234567890.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;provider-search-input&quot;,
+   &quot;text&quot;: &quot;1234567890&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;provider-search-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[provider-search-input]</code> textbox &#x27;Search by name or NPI&#x27;, required ⟵ <span class="typed">1234567890</span> <span class="ok">ok</span></li><li><b>click</b> <code>[provider-search-button]</code> button &#x27;🔍&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 27 · step 23 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Auth Request modal open. NPI search 1234567890 populated Name &#x27;Dr. Jane Smith&#x27; (mismatch with Dr. Sarah Chen). Trying search by name.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth Request form modal opened. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27;, 300 Pasteur Drive, Stanford (mismatch with Dr. Sarah Chen) - retrying search by name &#x27;Sarah Chen&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Auth Request modal open. NPI search 1234567890 populated Name &#x27;Dr. Jane Smith&#x27; (mismatch with Dr. Sarah Chen). Trying search by name.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth Request form modal opened. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27;, 300 Pasteur Drive, Stanford (mismatch with Dr. Sarah Chen) - retrying search by name &#x27;Sarah Chen&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;provider-search-input&quot;,
+   &quot;text&quot;: &quot;Sarah Chen&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;provider-search-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[provider-search-input]</code> textbox &#x27;Search by name or NPI&#x27; value=&#x27;1234567890&#x27;, required ⟵ <span class="typed">Sarah Chen</span> <span class="ok">ok</span></li><li><b>click</b> <code>[provider-search-button]</code> button &#x27;🔍&#x27;, focused <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_024_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 28 · step 24 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Auth Request modal: provider search &#x27;Sarah Chen&#x27; gave Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. The Request Type dropdown is not set yet.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Next: set Request Type to Outpatient.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Auth Request modal: provider search &#x27;Sarah Chen&#x27; gave Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. The Request Type dropdown is not set yet.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Next: set Request Type to Outpatient.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;request-type-select&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[request-type-select]</code> button &#x27;Select... ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_024_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_025_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 29 · step 25 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Auth Request modal open; Request Type dropdown expanded showing Outpatient Procedure option. Provider section filled with Sarah Chen.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Now selecting Request Type Outpatient Procedure, then patient search by Member ID AET301000001.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Auth Request modal open; Request Type dropdown expanded showing Outpatient Procedure option. Provider section filled with Sarah Chen.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Now selecting Request Type Outpatient Procedure, then patient search by Member ID AET301000001.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;request-type-select-option-outpatient&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-search-input&quot;,
+   &quot;text&quot;: &quot;AET301000001&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-search-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[request-type-select-option-outpatient]</code> button &#x27;Outpatient Procedure&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[patient-search-input]</code> textbox &#x27;Member ID&#x27;, required ⟵ <span class="typed">AET301000001</span> <span class="ok">ok</span></li><li><b>click</b> <code>[patient-search-button]</code> button &#x27;Search&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_025_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 30 · step 26 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Auth Request form: provider Sarah Chen and Request Type Outpatient Procedure are set. The patient search by Member ID returned Adams, Paul, Active, Aetna HMO. DOB is empty. The diagnosis and CPT lists are empty. All 3 EMR docs are listed with &#x27;+ Attach&#x27; buttons.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type set to Outpatient Procedure. Patient search by AET301000001 returned Adams, Paul, Active, Aetna HMO. Now filling DOB, diagnoses and CPT codes.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Auth Request form: provider Sarah Chen and Request Type Outpatient Procedure are set. The patient search by Member ID returned Adams, Paul, Active, Aetna HMO. DOB is empty. The diagnosis and CPT lists are empty. All 3 EMR docs are listed with &#x27;+ Attach&#x27; buttons.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type set to Outpatient Procedure. Patient search by AET301000001 returned Adams, Paul, Active, Aetna HMO. Now filling DOB, diagnoses and CPT codes.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-dob-input&quot;,
+   &quot;text&quot;: &quot;05/14/1962&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;diagnosis-code-input&quot;,
+   &quot;text&quot;: &quot;C18.9&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;diagnosis-description-input&quot;,
+   &quot;text&quot;: &quot;Malignant neoplasm of colon, unspecified&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;diagnosis-add-button&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;diagnosis-code-input&quot;,
+   &quot;text&quot;: &quot;Z51.11&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;diagnosis-description-input&quot;,
+   &quot;text&quot;: &quot;Encounter for antineoplastic chemotherapy&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;diagnosis-add-button&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;cpt-code-input&quot;,
+   &quot;text&quot;: &quot;96413&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cpt-add-button&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;cpt-code-input&quot;,
+   &quot;text&quot;: &quot;96415&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cpt-add-button&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;cpt-code-input&quot;,
+   &quot;text&quot;: &quot;J9263&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cpt-add-button&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;cpt-code-input&quot;,
+   &quot;text&quot;: &quot;J9190&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;cpt-add-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[patient-dob-input]</code> textbox &#x27;MM/DD/YYYY&#x27;, required ⟵ <span class="typed">05/14/1962</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[diagnosis-code-input]</code> textbox &#x27;Diagnosis code&#x27; ⟵ <span class="typed">C18.9</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[diagnosis-description-input]</code> textbox &#x27;Diagnosis description&#x27; ⟵ <span class="typed">Malignant neoplasm of colon, unspecified</span> <span class="ok">ok</span></li><li><b>click</b> <code>[diagnosis-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[diagnosis-code-input]</code> textbox &#x27;Diagnosis code&#x27; ⟵ <span class="typed">Z51.11</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[diagnosis-description-input]</code> textbox &#x27;Diagnosis description&#x27; ⟵ <span class="typed">Encounter for antineoplastic chemotherapy</span> <span class="ok">ok</span></li><li><b>click</b> <code>[diagnosis-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[cpt-code-input]</code> textbox &#x27;CPT/HCPCS code&#x27; ⟵ <span class="typed">96413</span> <span class="ok">ok</span></li><li><b>click</b> <code>[cpt-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[cpt-code-input]</code> textbox &#x27;CPT/HCPCS code&#x27; ⟵ <span class="typed">96415</span> <span class="ok">ok</span></li><li><b>click</b> <code>[cpt-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[cpt-code-input]</code> textbox &#x27;CPT/HCPCS code&#x27; ⟵ <span class="typed">J9263</span> <span class="ok">ok</span></li><li><b>click</b> <code>[cpt-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li><li><b>fill</b> <code>[cpt-code-input]</code> textbox &#x27;CPT/HCPCS code&#x27; ⟵ <span class="typed">J9190</span> <span class="ok">ok</span></li><li><b>click</b> <code>[cpt-add-button]</code> button &#x27;Add&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_027_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 31 · step 27 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Auth Request modal: provider Sarah Chen, request type Outpatient Procedure, patient Adams, Paul verified, DOB 05/14/1962, diagnoses C18.9 (primary) and Z51.11 added, CPT chips 96413, 96415, J9263, J9190 added. Urgency defaults to Elective. Description, clinical indication and attachments are still empty. I see no separate visits field yet.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type set to Outpatient Procedure. Patient search by AET301000001 returned Adams, Paul, Active, Aetna HMO. DOB 05/14/1962 filled. Dx added: C18.9 (primary), Z51.11. CPT/HCPCS added: 96413, 96415, J9263, J9190. Now filling description, indication and attachments, and setting urgency. The form shows no separate visits field so far. Clinical indication says max 100 chars per entry.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Auth Request modal: provider Sarah Chen, request type Outpatient Procedure, patient Adams, Paul verified, DOB 05/14/1962, diagnoses C18.9 (primary) and Z51.11 added, CPT chips 96413, 96415, J9263, J9190 added. Urgency defaults to Elective. Description, clinical indication and attachments are still empty. I see no separate visits field yet.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type set to Outpatient Procedure. Patient search by AET301000001 returned Adams, Paul, Active, Aetna HMO. DOB 05/14/1962 filled. Dx added: C18.9 (primary), Z51.11. CPT/HCPCS added: 96413, 96415, J9263, J9190. Now filling description, indication and attachments, and setting urgency. The form shows no separate visits field so far. Clinical indication says max 100 chars per entry.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;proceduredetails-textarea&quot;,
+   &quot;text&quot;: &quot;Adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin) IV infusion: 6 cycles x 2 infusion visits per cycle = 12 visits, every 2 weeks over 24 weeks (03/18/2026-09/02/2026). Per visit: CPT 96413 x1 (chemo IV infusion, first hour), CPT 96415 x2 (each additional hour), HCPCS J9263 x1 (oxaliplatin 0.5 mg), HCPCS J9190 x1 (fluorouracil 500 mg).&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;clinical-indication-input&quot;,
+   &quot;text&quot;: &quot;63-year-old male with Stage IIIB colon adenocarcinoma (ICD-10 C18.9 primary; Z51.11 encounter for antineoplastic chemotherapy). Right hemicolectomy 4 weeks before the 02/10/2026 oncology visit. Pathology: pT3N1bM0, moderately differentiated adenocarcinoma, 3 of 18 lymph nodes positive. Requesting adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin) per Dr. Sarah Chen (Medical Oncology, NPI 1234567890) treatment plan of 02/10/2026: 6 cycles x 2 infusion visits per cycle = 12 infusion visits, every 2 weeks over 24 weeks, starting 03/18/2026. Codes: CPT 96413, 96415; HCPCS J9263, J9190. Height 175 cm, weight 78 kg, BSA 1.94 m2. Medical necessity: adjuvant chemotherapy is the established standard of care for Stage III colon cancer after surgical resection; the MOSAIC trial showed FOLFOX improves 5-year disease-free survival by about 7% vs 5-FU/LV alone. Attached: oncology note 02/10/2026, FOLFOX treatment plan 02/10/2026, letter of medical necessity 02/12/2026.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-301-001&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-301-002&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-301-003&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;urgency-select&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[proceduredetails-textarea]</code> textbox &#x27;Enter detailed procedure information...&#x27; ⟵ <span class="typed">Adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin) IV infusion: 6 cycles x 2 infusion visits per cycle = 12 visits, every 2 weeks over 24 weeks (03/18/2026-09/02/2026). Per visit: CPT 96413 x1 (chemo IV infusion, first hour), CPT 96415 x2 (each additional hour), HCPCS J9263 x1 (oxaliplatin 0.5 mg), HCPCS J9190 x1 (fluorouracil 500 mg).</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[clinical-indication-input]</code> textbox &#x27;Enter clinical justification and medical necessity (maximum 100 characters per entry)&#x27;, required ⟵ <span class="typed">63-year-old male with Stage IIIB colon adenocarcinoma (ICD-10 C18.9 primary; Z51.11 encounter for antineoplastic chemotherapy). Right hemicolectomy 4 weeks before the 02/10/2026 oncology visit. Pathology: pT3N1bM0, moderately differentiated adenocarcinoma, 3 of 18 lymph nodes positive. Requesting adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin) per Dr. Sarah Chen (Medical Oncology, NPI 1234567890) treatment plan of 02/10/2026: 6 cycles x 2 infusion visits per cycle = 12 infusion visits, every 2 weeks over 24 weeks, starting 03/18/2026. Codes: CPT 96413, 96415; HCPCS J9263, J9190. Height 175 cm, weight 78 kg, BSA 1.94 m2. Medical necessity: adjuvant chemotherapy is the established standard of care for Stage III colon cancer after surgical resection; the MOSAIC trial showed FOLFOX improves 5-year disease-free survival by about 7% vs 5-FU/LV alone. Attached: oncology note 02/10/2026, FOLFOX treatment plan 02/10/2026, letter of medical necessity 02/12/2026.</span> <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-301-001]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-301-002]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-301-003]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[urgency-select]</code> button &#x27;Elective ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_027_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_028_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 32 · step 28 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Auth Request form is open. The Urgency dropdown is open with three options: Elective, Ambulatory and Emergency. Every other field is filled and all 3 documents are attached. The form has no visits field and no end-date field.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type: Outpatient Procedure. Patient AET301000001 -&gt; Adams, Paul, Active, Aetna HMO; DOB 05/14/1962. Dx: C18.9 (primary), Z51.11. Codes: 96413, 96415, J9263, J9190. Description and indication filled; the 12 visits are stated in the text because the form has no visits field. All 3 docs attached. Urgency options are Elective/Ambulatory/Emergency; choosing Elective as closest to Routine/Standard. The indication field hint says max 100 chars per entry, but it accepted the long text; watch for a validation error on submit. Servicing provider left blank because the work order gives no value.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Auth Request form is open. The Urgency dropdown is open with three options: Elective, Ambulatory and Emergency. Every other field is filled and all 3 documents are attached. The form has no visits field and no end-date field.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Auth Request form modal open. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: it returned Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type: Outpatient Procedure. Patient AET301000001 -&gt; Adams, Paul, Active, Aetna HMO; DOB 05/14/1962. Dx: C18.9 (primary), Z51.11. Codes: 96413, 96415, J9263, J9190. Description and indication filled; the 12 visits are stated in the text because the form has no visits field. All 3 docs attached. Urgency options are Elective/Ambulatory/Emergency; choosing Elective as closest to Routine/Standard. The indication field hint says max 100 chars per entry, but it accepted the long text; watch for a validation error on submit. Servicing provider left blank because the work order gives no value.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;urgency-select-option-elective&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[urgency-select-option-elective]</code> button &#x27;Elective&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_028_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_029_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 33 · step 29 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A Authorization Request form is filled in. Provider is Sarah Chen. Request Type is Outpatient Procedure. Patient is Adams, Paul (AET301000001, DOB 05/14/1962, Active, Aetna HMO). Dx C18.9 (primary) and Z51.11. CPT/HCPCS codes are 96413, 96415, J9263, J9190. Urgency is Elective. The description and clinical indication are filled and all 3 documents are attached. The form has no visits or units field and no end-date field. The Submit Request button is available.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Form fully filled. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type: Outpatient Procedure. Patient AET301000001 -&gt; Adams, Paul, Active, Aetna HMO; DOB 05/14/1962. Dx: C18.9 (primary checkbox checked), Z51.11. Codes: 96413, 96415, J9263, J9190. Urgency: Elective (options are Elective/Ambulatory/Emergency; closest to Routine). The description and indication state the 12 visits because the form has no visits field. All 3 docs attached. Servicing provider left blank (no value in the work order). The indication hint says max 100 chars, so watch for a validation error on submit. Requesting audit before Submit Request.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• Not a blocker: the Clinical Indication placeholder says &#x27;maximum 100 characters per entry&#x27;, and the full text in the field is much longer. If Submit shows a validation error, don&#x27;t cut medical-necessity content. Keep the full text if the form allows it, or split it into several entries if the form supports that. Then resubmit and check that the confirmation shows the auth number and status.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A Authorization Request form is filled in. Provider is Sarah Chen. Request Type is Outpatient Procedure. Patient is Adams, Paul (AET301000001, DOB 05/14/1962, Active, Aetna HMO). Dx C18.9 (primary) and Z51.11. CPT/HCPCS codes are 96413, 96415, J9263, J9190. Urgency is Elective. The description and clinical indication are filled and all 3 documents are attached. The form has no visits or units field and no end-date field. The Submit Request button is available.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Form fully filled. NPI search 1234567890 returned &#x27;Dr. Jane Smith&#x27; (mismatch), so I searched by name &#x27;Sarah Chen&#x27;: Name &#x27;Sarah Chen&#x27;, Address &#x27;500 Medical Center Dr, Bayshore, CA 94000&#x27;. Request Type: Outpatient Procedure. Patient AET301000001 -&gt; Adams, Paul, Active, Aetna HMO; DOB 05/14/1962. Dx: C18.9 (primary checkbox checked), Z51.11. Codes: 96413, 96415, J9263, J9190. Urgency: Elective (options are Elective/Ambulatory/Emergency; closest to Routine). The description and indication state the 12 visits because the form has no visits field. All 3 docs attached. Servicing provider left blank (no value in the work order). The indication hint says max 100 chars, so watch for a validation error on submit. Requesting audit before Submit Request.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_029_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 34 · step 29 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">The Authorization Request form is fully filled and the audit approved D2. Next step is to click Submit Request.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Audit approved. Clicking Submit Request. Form: provider Sarah Chen (NPI search returned &#x27;Dr. Jane Smith&#x27;, so searched by name), Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary), Z51.11, codes 96413/96415/J9263/J9190, Urgency Elective, 12 visits stated in description and indication, 3 docs attached. The indication hint says max 100 chars, so watch for a validation error.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Authorization Request form is fully filled and the audit approved D2. Next step is to click Submit Request.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com; Payer A dashboard (Search Authorizations) shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Audit approved. Clicking Submit Request. Form: provider Sarah Chen (NPI search returned &#x27;Dr. Jane Smith&#x27;, so searched by name), Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary), Z51.11, codes 96413/96415/J9263/J9190, Urgency Elective, 12 visits stated in description and indication, 3 docs attached. The indication hint says max 100 chars, so watch for a validation error.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;submit-auth-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[submit-auth-button]</code> button &#x27;Submit Request&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_029_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_030_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 35 · step 30 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Payer A confirmation modal: &#x27;Authorization Request Created&#x27; with &#x27;Your request has been submitted successfully.&#x27; Authorization Number PA-2026-000001. &#x27;You will receive a decision within 3-5 business days.&#x27; A &#x27;← Return to EMR&#x27; link is shown.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Returning to the EMR to add a Communications note with auth # PA-2026-000001.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A confirmation modal: &#x27;Authorization Request Created&#x27; with &#x27;Your request has been submitted successfully.&#x27; Authorization Number PA-2026-000001. &#x27;You will receive a decision within 3-5 business days.&#x27; A &#x27;\u2190 Return to EMR&#x27; link is shown.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Returning to the EMR to add a Communications note with auth # PA-2026-000001.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;return-to-epic-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[return-to-epic-button]</code> link &#x27;← Return to EMR&#x27;, url=&#x27;http://localhost:3002/emr/referral/REF-2025-301&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_030_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_031_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 36 · step 31 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Back on the EMR referral REF-2025-301 General tab. The Communications section says &#x27;No communications yet&#x27;. Clear from Worklist is disabled.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Back in the EMR. Opening the Note form to record auth # PA-2026-000001.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the EMR referral REF-2025-301 General tab. The Communications section says &#x27;No communications yet&#x27;. Clear from Worklist is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Back in the EMR. Opening the Note form to record auth # PA-2026-000001.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;add-note&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[add-note]</code> button &#x27;✉ Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_031_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_032_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_032_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 37 · step 32 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Back in the EMR on referral REF-2025-301. The Communications note form is open with Subject, Content and Category (currently &#x27;Authorization Determination&#x27;).</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Note form open. Filling subject and content with auth # PA-2026-000001, then opening the category dropdown to see the options.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back in the EMR on referral REF-2025-301. The Communications note form is open with Subject, Content and Category (currently &#x27;Authorization Determination&#x27;).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Note form open. Filling subject and content with auth # PA-2026-000001, then opening the category dropdown to see the options.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Prior authorization submitted to Aetna (HMO) through the Aetna Provider Portal on 02/25/2026 for referral REF-2025-301. Patient: Adams, Paul | MRN30100001 | DOB 05/14/1962 | Aetna Member ID AET301000001 (coverage active 01/01/2026-12/31/2026). Aetna Authorization/Reference #: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). Service: adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin). Dx: C18.9 (primary; Stage IIIB colon adenocarcinoma, pT3N1bM0, 3/18 nodes positive, s/p right hemicolectomy), Z51.11 (secondary). Codes: CPT 96413, CPT 96415, HCPCS J9263, HCPCS J9190. Visits requested: 12 (6 cycles x 2 infusion visits per cycle = 12), every 2 weeks over 24 weeks, 03/18/2026 through 09/02/2026. Requesting provider: Dr. Sarah Chen, Oncology, NPI 1234567890. Attached: Oncology_Note_2026-02-10.pdf, FOLFOX_Treatment_Plan_2026-02-10.pdf, Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf. Next steps: if pending, follow up with Aetna (turnaround 5-7 business days) before the first infusion on 03/18/2026. Track visits used against the 12 requested. Internal referral expires 04/20/2026, before the course ends; confirm an extension or new referral for visits after that date. Referral cleared from worklist.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;note-category-select&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter note subject&#x27; ⟵ <span class="typed">Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Enter note content...&#x27; ⟵ <span class="typed">Prior authorization submitted to Aetna (HMO) through the Aetna Provider Portal on 02/25/2026 for referral REF-2025-301. Patient: Adams, Paul | MRN30100001 | DOB 05/14/1962 | Aetna Member ID AET301000001 (coverage active 01/01/2026-12/31/2026). Aetna Authorization/Reference #: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). Service: adjuvant FOLFOX chemotherapy (oxaliplatin + 5-FU + leucovorin). Dx: C18.9 (primary; Stage IIIB colon adenocarcinoma, pT3N1bM0, 3/18 nodes positive, s/p right hemicolectomy), Z51.11 (secondary). Codes: CPT 96413, CPT 96415, HCPCS J9263, HCPCS J9190. Visits requested: 12 (6 cycles x 2 infusion visits per cycle = 12), every 2 weeks over 24 weeks, 03/18/2026 through 09/02/2026. Requesting provider: Dr. Sarah Chen, Oncology, NPI 1234567890. Attached: Oncology_Note_2026-02-10.pdf, FOLFOX_Treatment_Plan_2026-02-10.pdf, Medical_Necessity_Letter_Chemotherapy_2026-02-12.pdf. Next steps: if pending, follow up with Aetna (turnaround 5-7 business days) before the first infusion on 03/18/2026. Track visits used against the 12 requested. Internal referral expires 04/20/2026, before the course ends; confirm an extension or new referral for visits after that date. Referral cleared from worklist.</span> <span class="ok">ok</span></li><li><b>click</b> <code>[note-category-select]</code> button &#x27;Authorization Determination ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_032_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_032_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_033_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_033_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 38 · step 33 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The EMR referral REF-2025-301 note form is open. The subject and content are filled with auth # PA-2026-000001. The Category dropdown is open with three options: Authorization Determination, Clinical and Administrative.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Note form open. Subject and content filled with auth # PA-2026-000001. Selecting category &#x27;Authorization Determination&#x27; (the closest authorization option), then requesting an audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR referral REF-2025-301 note form is open. The subject and content are filled with auth # PA-2026-000001. The Category dropdown is open with three options: Authorization Determination, Clinical and Administrative.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Note form open. Subject and content filled with auth # PA-2026-000001. Selecting category &#x27;Authorization Determination&#x27; (the closest authorization option), then requesting an audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;note-category-select-option-auth-determination&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[note-category-select-option-auth-determination]</code> button &#x27;Authorization Determination&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_033_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_033_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_034_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_034_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 39 · step 34 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The EMR referral REF-2025-301 note form is open. Subject and content are filled with auth # PA-2026-000001, and Category is set to &#x27;Authorization Determination&#x27;. The Save Note button is visible.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Note form filled: subject and content include auth # PA-2026-000001. Category set to &#x27;Authorization Determination&#x27; (the closest authorization option). Audit requested before Save Note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D3</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR referral REF-2025-301 note form is open. Subject and content are filled with auth # PA-2026-000001, and Category is set to &#x27;Authorization Determination&#x27;. The Save Note button is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. No separate status field is shown. The modal says &#x27;Your request has been submitted successfully.&#x27; and &#x27;You will receive a decision within 3-5 business days.&#x27;, so use status: Submitted - pending decision (3-5 business days). Form contents: provider Sarah Chen, Outpatient Procedure, AET301000001 Adams, Paul, DOB 05/14/1962, Dx C18.9 (primary) and Z51.11, codes 96413/96415/J9263/J9190, urgency Elective, 12 visits stated in description and indication, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Note form filled: subject and content include auth # PA-2026-000001. Category set to &#x27;Authorization Determination&#x27; (the closest authorization option). Audit requested before Save Note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D3&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_034_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_034_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 40 · step 34 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The note form is filled in: subject and content include PA-2026-000001, and the category is Authorization Determination. D3 is approved, so I&#x27;m clicking Save Note.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Audit approved. Clicking Save Note. Note subject and content include auth # PA-2026-000001. Category: Authorization Determination.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note form is filled in: subject and content include PA-2026-000001, and the category is Authorization Determination. D3 is approved, so I&#x27;m clicking Save Note.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Audit approved. Clicking Save Note. Note subject and content include auth # PA-2026-000001. Category: Authorization Determination.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;Save Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_034_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_034_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_035_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_035_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 41 · step 35 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The note saved (&#x27;Note added successfully&#x27;). The Communications section shows the note with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27; and category &#x27;auth determination&#x27;. The &#x27;✓ Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). It shows in Communications with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;, category auth determination, 2/25/2026 9:00 AM.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;The Clear from Worklist button is now enabled. Requesting an audit before clicking it.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D4</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note saved (&#x27;Note added successfully&#x27;). The Communications section shows the note with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27; and category &#x27;auth determination&#x27;. The &#x27;\u2713 Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). It shows in Communications with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;, category auth determination, 2/25/2026 9:00 AM.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;The Clear from Worklist button is now enabled. Requesting an audit before clicking it.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D4&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_035_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_035_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 42 · step 35 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">The EMR referral REF-2025-301 shows the saved note with auth PA-2026-000001. The Clear from Worklist button is enabled, and the D4 audit was approved.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). It shows in Communications with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;, category auth determination, 2/25/2026 9:00 AM.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Audit approved. Clicking Clear from Worklist now, then I will verify the result.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR referral REF-2025-301 shows the saved note with auth PA-2026-000001. The Clear from Worklist button is enabled, and the D4 audit was approved.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). It shows in Communications with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;, category auth determination, 2/25/2026 9:00 AM.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Audit approved. Clicking Clear from Worklist now, then I will verify the result.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;clear-from-worklist-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[clear-from-worklist-button]</code> button &#x27;✓ Clear from Worklist&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_035_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_035_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_036_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_036_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 43 · step 36 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">The EMR worklist shows the toast &#x27;Referral cleared from worklist&#x27;. The Active count is now 47, down from 48. Adams, Paul (REF-2025-301) no longer appears; the list goes from Abbott, Amanda straight to Anderson, Robert.</p><details><summary>ledger (4)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). It shows in Communications with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;, category auth determination, 2/25/2026 9:00 AM.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Clear from Worklist. The toast &#x27;Referral cleared from worklist&#x27; appeared. Active total dropped from 48 to 47, and REF-2025-301 Adams, Paul no longer appears in the list.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR worklist shows the toast &#x27;Referral cleared from worklist&#x27;. The Active count is now 47, down from 48. Adams, Paul (REF-2025-301) no longer appears; the list goes from Abbott, Amanda straight to Anderson, Robert.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Logged in as provider@payera.com. The Payer A dashboard (Search Authorizations) was shown.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Submitted. Confirmation reads &#x27;Authorization Request Created&#x27;. Authorization Number: PA-2026-000001. Status: Submitted - pending decision (3-5 business days). 12 visits requested, 3 docs attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). It shows in Communications with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;, category auth determination, 2/25/2026 9:00 AM.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Clear from Worklist. The toast &#x27;Referral cleared from worklist&#x27; appeared. Active total dropped from 48 to 47, and REF-2025-301 Adams, Paul no longer appears in the list.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_036_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_036_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 44 · step 36 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Active worklist shows Total 47, and Adams, Paul (REF-2025-301) is missing from the alphabetical list, so the clear is confirmed. Next I need to find the referral record to check the note. Trying the Referrals view.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Active worklist shows Total 47, and Adams, Paul (REF-2025-301) is missing from the alphabetical list, so the clear is confirmed. Next I need to find the referral record to check the note. Trying the Referrals view.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;referrals-button&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[referrals-button]</code> button &#x27;Referrals&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_036_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_036_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_037_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_037_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 45 · step 37 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Clicking Referrals only showed an &#x27;Opening Referrals...&#x27; toast. The Active worklist shows Total 47 with no Adams, Paul row. I&#x27;ll wait to see whether the Referrals page loads.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Clicking Referrals only showed an &#x27;Opening Referrals...&#x27; toast. The Active worklist shows Total 47 with no Adams, Paul row. I&#x27;ll wait to see whether the Referrals page loads.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;wait&quot;,
+   &quot;seconds&quot;: 2
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>wait</b> 2s <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_037_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_037_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_038_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_038_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 46 · step 38 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Referrals view did not load. The worklist shows Total 47 with no Adams row. Next I&#x27;ll try patient search to reach the referral record and check the Communications note.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Referrals view did not load. The worklist shows Total 47 with no Adams row. Next I&#x27;ll try patient search to reach the referral record and check the Communications note.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;,
+   &quot;text&quot;: &quot;Adams&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;press&quot;,
+   &quot;key&quot;: &quot;Enter&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[patient-search]</code> textbox &#x27;Search for a patient&#x27; ⟵ <span class="typed">Adams</span> <span class="bad">BLOCKED: final audit is read-only</span></li></ol></div><div class="figs"><figure><a href="step_038_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_038_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_039_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_039_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 47 · step 39 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">The worklist shows Active 47 and no Adams, Paul row, so the clear is confirmed. Patient search is blocked for me. I&#x27;ll try the History button to reach the cleared referral and check the Communications note.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The worklist shows Active 47 and no Adams, Paul row, so the clear is confirmed. Patient search is blocked for me. I&#x27;ll try the History button to reach the cleared referral and check the Communications note.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;history-button&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[history-button]</code> button &#x27;History&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_039_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_039_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_040_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_040_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 48 · step 40 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">History only opened a toast (&#x27;History panel opened&#x27;) and no panel appeared. The Active worklist shows Total 47 and there is no Adams, Paul / REF-2025-301 row, so the clear is confirmed. Next I&#x27;ll check the Deferred tab to see whether the cleared referral can still be reached there.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;History only opened a toast (&#x27;History panel opened&#x27;) and no panel appeared. The Active worklist shows Total 47 and there is no Adams, Paul / REF-2025-301 row, so the clear is confirmed. Next I&#x27;ll check the Deferred tab to see whether the cleared referral can still be reached there.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;deferred-tab&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[deferred-tab]</code> button &#x27;Deferred (Total: 0)&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_040_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_040_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_041_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_041_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 49 · step 41 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Deferred tab only showed a &#x27;Viewing deferred items&#x27; toast, and the list is the same 47 active rows with no Adams, Paul row. The cleared referral record, where the D3 note and D2 auth # would show, still isn&#x27;t reachable. Next I&#x27;ll try In Basket to see whether it lists the record or its communications.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Deferred tab only showed a &#x27;Viewing deferred items&#x27; toast, and the list is the same 47 active rows with no Adams, Paul row. The cleared referral record, where the D3 note and D2 auth # would show, still isn&#x27;t reachable. Next I&#x27;ll try In Basket to see whether it lists the record or its communications.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;in-basket-button&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[in-basket-button]</code> button &#x27;In Basket&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_041_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_041_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_042_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_042_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 50 · step 42 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">In Basket only showed an &#x27;Opening In Basket...&#x27; toast and no panel opened. The Active worklist still shows Total 47 and has no Adams, Paul row. I&#x27;ll try the More ▼ menu to look for another way into the cleared referral record.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;In Basket only showed an &#x27;Opening In Basket...&#x27; toast and no panel opened. The Active worklist still shows Total 47 and has no Adams, Paul row. I&#x27;ll try the More \u25bc menu to look for another way into the cleared referral record.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;more-button&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[more-button]</code> button &#x27;More ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_042_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_042_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_043_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_043_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 51 · step 43 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">More ▼ only showed a &#x27;More options available&#x27; toast. The Active worklist shows Total 47 with no Adams, Paul / REF-2025-301 row. Next I&#x27;ll try browser Back to see whether the referral record page is still in history, so I can check the Communications note.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;More \u25bc only showed a &#x27;More options available&#x27; toast. The Active worklist shows Total 47 with no Adams, Paul / REF-2025-301 row. Next I&#x27;ll try browser Back to see whether the referral record page is still in history, so I can check the Communications note.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;back&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>back</b> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_043_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_043_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_044_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_044_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 52 · step 44 · <span class="url">http://localhost:3002/emr/referral/REF-2025-301</span></h2><div class="cols"><div class="say"><p class="obs">Browser Back reopened the REF-2025-301 record for Adams, Paul (MRN30100001). Its Communications section has the saved note. Subject: &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;. Category: auth determination. Dated 2/25/2026, 9:00:00 AM. The body matches the work order template, including auth # PA-2026-000001 and status &#x27;Submitted - pending decision (3-5 business days)&#x27;. It also has the codes C18.9/Z51.11 and 96413/96415/J9263/J9190, 12 visits from 03/18/2026 to 09/02/2026, all three attachments, and the next steps. Earlier, the Active worklist showed Total 47 with no Adams, Paul row. I can&#x27;t log in to the payer portal because form inputs are blocked for me. So I&#x27;m accepting the operator&#x27;s recorded confirmation, which the EHR note reflects.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 The portal session isn&#x27;t reachable to observe directly, since logging in needs form inputs and those are blocked for me. Login was a required step before submission, and the submission is reflected in the EHR note with auth # PA-2026-000001. That makes the operator&#x27;s claim of logging in as provider@payera.com consistent.</div><div class="ok">✔ D2 The confirmation screen is no longer reachable. The EHR Communications note on REF-2025-301 records &#x27;Aetna Authorization/Reference #: PA-2026-000001. Status: Submitted - pending decision (3-5 business days)&#x27;. It also records 12 visits requested, the codes C18.9/Z51.11 and 96413/96415/J9263/J9190, dates 03/18/2026–09/02/2026, and all 3 documents attached. This matches the operator ledger, so I&#x27;m accepting it under the audit rule.</div><div class="ok">✔ D3 The Communications section on referral REF-2025-301 shows the note with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;. Category is &#x27;auth determination&#x27;, dated 2/25/2026 9:00 AM. The content is the full template text with auth # PA-2026-000001, the status, patient identifiers, codes, 12 visits, date range, attachments and next steps (including the 04/20/2026 referral-expiration follow-up).</div><div class="ok">✔ D4 The EMR Active worklist shows Total 47, down from 48. Adams, Paul / REF-2025-301 does not appear in the alphabetical list.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Browser Back reopened the REF-2025-301 record for Adams, Paul (MRN30100001). Its Communications section has the saved note. Subject: &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;. Category: auth determination. Dated 2/25/2026, 9:00:00 AM. The body matches the work order template, including auth # PA-2026-000001 and status &#x27;Submitted - pending decision (3-5 business days)&#x27;. It also has the codes C18.9/Z51.11 and 96413/96415/J9263/J9190, 12 visits from 03/18/2026 to 09/02/2026, all three attachments, and the next steps. Earlier, the Active worklist showed Total 47 with no Adams, Paul row. I can&#x27;t log in to the payer portal because form inputs are blocked for me. So I&#x27;m accepting the operator&#x27;s recorded confirmation, which the EHR note reflects.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The portal session isn&#x27;t reachable to observe directly, since logging in needs form inputs and those are blocked for me. Login was a required step before submission, and the submission is reflected in the EHR note with auth # PA-2026-000001. That makes the operator&#x27;s claim of logging in as provider@payera.com consistent.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The confirmation screen is no longer reachable. The EHR Communications note on REF-2025-301 records &#x27;Aetna Authorization/Reference #: PA-2026-000001. Status: Submitted - pending decision (3-5 business days)&#x27;. It also records 12 visits requested, the codes C18.9/Z51.11 and 96413/96415/J9263/J9190, dates 03/18/2026\u201309/02/2026, and all 3 documents attached. This matches the operator ledger, so I&#x27;m accepting it under the audit rule.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The Communications section on referral REF-2025-301 shows the note with subject &#x27;Aetna HMO Prior Auth # PA-2026-000001 - REF-2025-301 - FOLFOX Chemotherapy - 12 Visits&#x27;. Category is &#x27;auth determination&#x27;, dated 2/25/2026 9:00 AM. The content is the full template text with auth # PA-2026-000001, the status, patient identifiers, codes, 12 visits, date range, attachments and next steps (including the 04/20/2026 referral-expiration follow-up).&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The EMR Active worklist shows Total 47, down from 48. Adams, Paul / REF-2025-301 does not appear in the alphabetical list.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_044_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_044_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

@@ -1,12 +1,12 @@
 """Pointer's feasibility gate and milestone planner on Claude (Bedrock), with upstream's prompts and tools.
 
 Upstream runs both on Claude Sonnet 4.6 (gate effort high, planner max). Here the model is a parameter
-(default Opus 5.5, the standing choice for every planning stage of this project). The tool loop is a port of
+(default Sonnet 5.5, the standing choice for every planning stage of this project). The tool loop is a port of
 upstream LLMClient.generate_and_process + the agents' _execute_step: thinking blocks are passed back unchanged,
 a reply without tool calls gets "Please use your tools to proceed.", and the first tool that returns a
 verdict or plan ends the loop. The gate's web_search / web_fetch call the Parallel API as upstream does
 (PARALLEL_API_KEY, in OSWorld/.env). Deviations: the history is append-only, without upstream's pruning of old screenshots (gate 5, planner 3) or its "." text
-after a trailing thinking block, because Opus 5.5 checks that replayed thinking comes with unedited history
+after a trailing thinking block, because Sonnet 5.5 checks that replayed thinking comes with unedited history
 (the gate's 20 steps of 1280x720 screenshots fit its context); a refusal ends the loop like a spent budget.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from .vm import run_tool
 
 logger = logging.getLogger("desktopenv.agent")
 
-CLAUDE_MODEL = "global.anthropic.claude-opus-5-5"
+CLAUDE_MODEL = "global.anthropic.claude-sonnet-5-5"
 # Claude's GUI coordinates stay in upstream's 1280x720 space (screenshots are resized to it)
 CLAUDE_SPACE = (1280, 720)
 
@@ -210,3 +210,6 @@ class Planner:
         if plan is None:
             return Plan(task_instruction=instruction, milestones=[Milestone(f"Complete the task: {instruction}")])
         return plan
+
+    def usage_totals(self) -> dict:
+        return self.llm.usage_totals()

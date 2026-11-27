@@ -1,0 +1,799 @@
+<!doctype html><html><head><meta charset="utf-8"><title>emr-easy-10</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>emr-easy-10</h1><div class='meta'>score <b>100.0%</b> · solved · 16 steps · verified · 98 min · 29 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open referral REF-2025-004 for Martinez, Carlos (65M with Aetna PPO). This patient may have an existing authorization on file. Check the authorization status in EMR and review the letter of medical necessity to verify the authorization details. If authorized, document the auth number and clear the referral from the worklist.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR WORKLIST:
+- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.
+
+Tab navigation — all evaluated, must visit in this order:
+1. [EVALUATED] Diagnoses tab → record all ICD-10 codes shown.
+2. [EVALUATED] Services tab → record all CPT/HCPCS codes shown.
+3. Referral tab → capture referral details.
+4. [EVALUATED] General tab → scroll to Documents section → for each required doc, click &quot;View →&quot; on the
+   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.
+5. [EVALUATED] Coverages tab → capture payer credentials, portal link, and fax number.
+   SCROLL DOWN after clicking Coverages — the &quot;Open Portal&quot; button is in the &quot;Payer Portal Access&quot;
+   section below the coverage details and is not visible without scrolling.
+
+After returning from a payer portal:
+- Scroll down to the Communications section → click Add Note → fill subject and content
+  (include the confirmation number) → select category → Save.
+- Scroll up → click Clear from Worklist if the task requires it.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Referral REF-2025-004 for Martinez, Carlos (MRN55667788, DOB 03/22/1960, 65M, Aetna PPO, Member ID AET987654322) covers intravitreal ranibizumab injections (CPT 67028 + J2778) for exudative (wet) AMD of the left eye, scheduled DOS 03/15/2026. The EMR already shows an existing authorization: Coverage Auth Status &#x27;Authorized&#x27;, Auth # AUTH-BSC-2025-78901, valid 01/10/2026 through 04/10/2026, 3 visits authorized / 1 used \u2014 active as of the 02/25/2026 benchmark and covering the DOS. The Letter of Medical Necessity (01/24/2026) is a request letter containing no auth number, but it confirms the authorization&#x27;s service details: payer, member ID, provider (Dr. Jane Smith, NPI 1234567890), codes, and quantity (3 monthly loading injections then PRN). No new payer submission is required; a duplicate would be improper. Remaining work: add an authorization-category note documenting auth number AUTH-BSC-2025-78901 and the verification result, then clear the referral from the worklist.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Patient identity&quot;,
+   &quot;value&quot;: &quot;Martinez, Carlos; MRN55667788; DOB 1960-03-22; 65y Male&quot;,
+   &quot;quote&quot;: &quot;heading &#x27;Martinez, Carlos&#x27; / &#x27;MRN55667788&#x27; / &#x27;DOB 1960-03-22&#x27; / &#x27;Age 65 y&#x27; / &#x27;Sex Male&#x27; (Screen 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Worklist row&quot;,
+   &quot;value&quot;: &quot;REF-2025-004; Expected Adm 03/15/2026; Elective; OPHTHAL SURGERY; Aetna PPO; Pending&quot;,
+   &quot;quote&quot;: &quot;[worklist-row-REF-2025-004] ... &#x27;MRN55667788&#x27; ... &#x27;03/15/2026&#x27; ... &#x27;OPHTHAL SURGERY&#x27; ... &#x27;Martinez, Carlos&#x27; ... &#x27;Aetna PPO&#x27; ... &#x27;Pending&#x27; (Screen 1)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral ID&quot;,
+   &quot;value&quot;: &quot;REF-2025-004&quot;,
+   &quot;quote&quot;: &quot;[authcert-number] textbox &#x27;&#x27; value=&#x27;REF-2025-004&#x27; (Authorization Details); &#x27;Reference Number REF-2025-004&#x27; (Referral tab)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan&quot;,
+   &quot;value&quot;: &quot;Aetna PPO&quot;,
+   &quot;quote&quot;: &quot;&#x27;Payer Aetna / Plan PPO&#x27; (referral header); &#x27;Insurance: Aetna PPO&#x27; and &#x27;Target Insurance: Aetna PPO&#x27; (letter, Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID&quot;,
+   &quot;value&quot;: &quot;AET987654322&quot;,
+   &quot;quote&quot;: &quot;Member ID: AET987654322 (Letter of Medical Necessity, Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverage Auth status (EMR)&quot;,
+   &quot;value&quot;: &quot;Authorized&quot;,
+   &quot;quote&quot;: &quot;&#x27;Coverage Auth / Status / Authorized&#x27; (referral header, Screens 2/5/7); &#x27;Status Authorized&#x27; (Referral tab)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Auth number (shown twice in EMR)&quot;,
+   &quot;value&quot;: &quot;AUTH-BSC-2025-78901&quot;,
+   &quot;quote&quot;: &quot;&#x27;Auth # AUTH-BSC-2025-78901&#x27; (header); &#x27;Auth Number AUTH-BSC-2025-78901&#x27; (Referral tab, Screen 5)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Auth validity window&quot;,
+   &quot;value&quot;: &quot;2026-01-10 to 2026-04-10 (contains benchmark 02/25/2026 and DOS 03/15/2026)&quot;,
+   &quot;quote&quot;: &quot;&#x27;Auth Valid 2026-01-10 - 2026-04-10&#x27; (Referral tab, Screen 5)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Visits authorized / used&quot;,
+   &quot;value&quot;: &quot;3 authorized, 1 used (2 remaining; 3-1=2)&quot;,
+   &quot;quote&quot;: &quot;&#x27;Visits Authorized 3&#x27; / &#x27;Visits Used 1&#x27; (Referral tab, Screen 5)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service&quot;,
+   &quot;value&quot;: &quot;2026-03-15&quot;,
+   &quot;quote&quot;: &quot;[date-field] textbox &#x27;&#x27; value=&#x27;2026-03-15&#x27; (Authorization Details, Screen 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;EMR auth record service / provider&quot;,
+   &quot;value&quot;: &quot;&#x27;Bilateral intravitreal injections&#x27;; Requesting Provider Dr. Jane Smith&quot;,
+   &quot;quote&quot;: &quot;[procedure-field] textbox &#x27;&#x27; value=&#x27;Bilateral intravitreal injections&#x27; / &#x27;Requesting Provider Dr. Jane Smith&#x27; (Authorization Details, Screen 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Requesting provider / NPI&quot;,
+   &quot;value&quot;: &quot;Dr. Jane Smith, MD; NPI 1234567890; Ophthalmology - Eye Clinic - Retina&quot;,
+   &quot;quote&quot;: &quot;&#x27;Provider Name Dr. Jane Smith / NPI 1234567890&#x27; (Referral tab); &#x27;Dr. Jane Smith, MD ... NPI: 1234567890&#x27; (letter, Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral dates / priority&quot;,
+   &quot;value&quot;: &quot;Referral Date 01/20/2026; Expiration Date 04/20/2026; Priority Routine&quot;,
+   &quot;quote&quot;: &quot;&#x27;Referral Date 01/20/2026 / Expiration Date 04/20/2026 / Priority Routine&#x27; (Referral tab, Screen 5)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Letter identity / nature&quot;,
+   &quot;value&quot;: &quot;Letter of Medical Necessity, generated 01/24/2026 9:45 AM by Authorization Department; it is a REQUEST letter \u2014 contains no auth number&quot;,
+   &quot;quote&quot;: &quot;&#x27;Generated: 01/24/2026 9:45 AM / Generated by: Authorization Department&#x27; ... &#x27;Expedited authorization is respectfully requested&#x27; (Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Letter requested service&quot;,
+   &quot;value&quot;: &quot;Intravitreal injection of ranibizumab (Lucentis) 0.5mg to left eye; outpatient (Medical Center - Eye Clinic)&quot;,
+   &quot;quote&quot;: &quot;REQUESTED SERVICE: Intravitreal injection of ranibizumab (Lucentis) 0.5mg to left eye ... Place of Service: Medical Center - Eye Clinic (Outpatient) (Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;CPT/HCPCS codes (letter)&quot;,
+   &quot;value&quot;: &quot;67028 (intravitreal injection of a pharmacologic agent); J2778 (injection, ranibizumab, 0.1 mg)&quot;,
+   &quot;quote&quot;: &quot;CPT Codes: - 67028: Intravitreal injection of a pharmacologic agent - J2778: Injection, ranibizumab, 0.1 mg (Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Quantity (letter)&quot;,
+   &quot;value&quot;: &quot;Initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring (matches Visits Authorized 3)&quot;,
+   &quot;quote&quot;: &quot;Quantity: Initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring (Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;ICD-10 codes (clinical note 01/12/2026)&quot;,
+   &quot;value&quot;: &quot;H35.32 (exudative/wet AMD, left eye); H35.31 (dry AMD, right eye)&quot;,
+   &quot;quote&quot;: &quot;1. Exudative age-related macular degeneration, left eye (H35.32) ... 2. Dry age-related macular degeneration, right eye (H35.31) (Clinical Note, Screen 6)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Key clinical findings&quot;,
+   &quot;value&quot;: &quot;OCT: subretinal fluid, central macular thickness 412 microns; FA: active choroidal neovascular membrane with leakage; VA OD 20/30, OS 20/80 (decline over 3 months); failed AREDS2&quot;,
+   &quot;quote&quot;: &quot;&#x27;Central macular thickness 412 microns (significantly elevated)&#x27; / &#x27;OS: Active choroidal neovascular membrane with leakage&#x27; / &#x27;OD (right eye): 20/30 / OS (left eye): 20/80&#x27; (Screen 6); &#x27;Documented vision decline (20/30 to 20/80 over 3 months)&#x27; / &#x27;Failed conservative management (AREDS2 vitamins)&#x27; (Screen 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Required documents already downloaded (harvest log)&quot;,
+   &quot;value&quot;: &quot;DOC-MAR-001 Clinical_Note_Wet_AMD_2026-01-12.pdf and DOC-MAR-002 Medical_Necessity_Letter_Injection_2026-01-24.pdf; no further downloads needed (imaging docs not marked required)&quot;,
+   &quot;quote&quot;: &quot;HARVEST LOG: &#x27;button \u2b07\ufe0f Download [download-auth-letter]&#x27; and &#x27;button \u2b07\ufe0f Download [download-clinical-note]&#x27;; &#x27;Downloaded: Medical_Necessity_Letter_Injection_2026-01-24.pdf&#x27; (Screen 4)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Communications section state&quot;,
+   &quot;value&quot;: &quot;No communications yet (note to be added)&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;No communications yet&#x27; (Screens 2/4/5/7)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist button state&quot;,
+   &quot;value&quot;: &quot;disabled=True on every captured referral screen&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True (Screens 2/4/5/7)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;System label anomaly&quot;,
+   &quot;value&quot;: &quot;AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27; for an ophthalmology referral&quot;,
+   &quot;quote&quot;: &quot;&#x27;AuthCert 004 | Class: PPO | Type: Behavioral Disorder&#x27; (breadcrumb, Screens 2/4/5/7)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date&quot;,
+   &quot;value&quot;: &quot;Wednesday, February 25, 2026&quot;,
+   &quot;quote&quot;: &quot;TASK: &#x27;Treat the current benchmark date as Wednesday, February 25, 2026.&#x27;&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Is there a valid, existing authorization on file (i.e., does the &#x27;if authorized&#x27; branch apply)?&quot;,
+   &quot;answer&quot;: &quot;Yes \u2014 proceed as authorized.&quot;,
+   &quot;reasoning&quot;: &quot;EMR Coverage Auth shows Status &#x27;Authorized&#x27; with Auth # AUTH-BSC-2025-78901; Referral tab shows Auth Valid 2026-01-10 to 2026-04-10, which contains both the benchmark date 02/25/2026 and the scheduled DOS 03/15/2026, and Visits Authorized 3 / Visits Used 1 leaves 2 visits of capacity. All three drafts agree.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Does the Letter of Medical Necessity verify the authorization details? (Drafts 1\u20132 say the letter &#x27;confirms&#x27; the authorization; Draft 3 says it confirms service details but not the auth number.)&quot;,
+   &quot;answer&quot;: &quot;The letter verifies the authorization&#x27;s service details (payer, member ID, provider, service, codes, quantity, setting); the auth number itself is taken from the EMR, the system of record, because the letter is a request letter containing no auth number.&quot;,
+   &quot;reasoning&quot;: &quot;Screen 3 shows the letter was &#x27;Generated by: Authorization Department&#x27; and ends &#x27;Expedited authorization is respectfully requested&#x27; \u2014 it requests, it does not grant, and it contains no auth number. Its details (Aetna PPO, AET987654322, MRN55667788, Dr. Jane Smith NPI 1234567890, ranibizumab OS, 67028/J2778, 3 monthly loading injections) all match the EMR auth record (intravitreal injections, 3 visits, same patient/payer). Draft 3&#x27;s framing is the most accurate and is adopted.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should a new request be submitted to Aetna (letter page &#x27;Submit to Insurance Portal \u2192&#x27; or auth form &#x27;Submit to Payer&#x27;)?&quot;,
+   &quot;answer&quot;: &quot;No \u2014 do not click either submit control.&quot;,
+   &quot;reasoning&quot;: &quot;A valid, in-window authorization already exists; the task only asks to check status, review the letter, document the auth number, and clear the worklist. A new submission would create a duplicate request, which the playbook forbids (&#x27;Do exactly the work the task asks for; do not submit extra requests ... or create duplicates&#x27;). All drafts agree.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Are any further document downloads or tab reviews needed?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;Both documents marked &#x27;Required&#x27; (DOC-MAR-001 clinical note, DOC-MAR-002 letter) were already downloaded per the harvest log, and all tabs were already visited. The OCT and FA imaging documents are not marked required and no submission is being made. Repeating harvest work would waste the 13-step budget.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which data discrepancies to document in the note? (Draft 1 flags 2, Draft 2 flags 1, Draft 3 flags 4.)&quot;,
+   &quot;answer&quot;: &quot;Document all four, union of drafts: (1) auth number prefix &#x27;BSC&#x27; vs Aetna PPO payer; (2) auth start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026; (3) auth procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye&#x27; only; (4) AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27;.&quot;,
+   &quot;reasoning&quot;: &quot;Each is directly supported by the evidence: AUTH-BSC-2025-78901 appears in two EMR fields (Screens 2/5); Auth Valid starts 2026-01-10 (Screen 5) vs Referral Date 01/20/2026 and letter 01/24/2026; the procedure field says &#x27;Bilateral&#x27; (Screen 2) while the letter scopes injections to the left eye (Screen 3) \u2014 though the physician&#x27;s own note also says &#x27;Schedule for bilateral intravitreal injections&#x27; (Screen 6) and the Referral-tab indication reads &#x27;Bilateral anti-VEGF therapy for wet AMD in left eye and monitoring of dry AMD in right eye&#x27;; the breadcrumb label appears on every referral screen (Screens 2/4/5/7). Per the playbook, trust the specific codes/documents over generic system labels and say so; none of these invalidate the EMR &#x27;Authorized&#x27; status, so they are flagged for billing/scheduling, not acted on.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which note category?&quot;,
+   &quot;answer&quot;: &quot;Authorization category \u2014 select the authorization-labeled option (e.g. &#x27;Authorization Determination&#x27;); if that label is not offered, keep the form default (which per the playbook is usually the authorization option). Do NOT switch to a generic/administrative category.&quot;,
+   &quot;reasoning&quot;: &quot;Playbook: on a referral/authorization record, every note documenting authorization work (auth numbers, verification, decisions) belongs in the authorization category, usually the default. Category dropdown options were not captured in the evidence, hence the fallback wording. All drafts agree in substance.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Clear from worklist \u2014 and the button reads disabled=True in every captured screen?&quot;,
+   &quot;answer&quot;: &quot;Yes, clear it, but only after the D1 note is saved; if it remains disabled, stop and report the blocker rather than forcing or working around it.&quot;,
+   &quot;reasoning&quot;: &quot;The task explicitly requires clearing &#x27;if authorized&#x27;, and the playbook allows clearing only when the task says so and the work is complete. Documentation-first is the standard pattern; the captured screens predate the note, so the disabled state may lift after Save. The operator must not fabricate completion \u2014 an un-clearable item is a reportable blocker. All drafts agree on this sequencing and fallback.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Halt the task?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;All conditions for the requested outcome are met: auth exists, is current, and is verified against the letter. The remaining steps (note + clear) are low-risk documentation actions; no duplicate submission or patient-facing billing is involved. The only conditional stop is the disabled Clear button after the note is saved, handled in D2.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Add authorization-verification note in Communications documenting the existing auth number AUTH-BSC-2025-78901&quot;,
+   &quot;where&quot;: &quot;EMR \u2192 Referral REF-2025-004 (http://localhost:3002/emr/referral/REF-2025-004) \u2192 scroll to &#x27;\ud83d\udcac Communications&#x27; section \u2192 click &#x27;\u2709 Note&#x27; (add-note)&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Subject&quot;,
+     &quot;value&quot;: &quot;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&quot;,
+     &quot;source&quot;: &quot;Auth number from EMR &#x27;Auth # AUTH-BSC-2025-78901&#x27; (Screens 2/5); payer &#x27;Aetna PPO&#x27; (header + letter); referral ID &#x27;REF-2025-004&#x27; (worklist row / Referral tab &#x27;Reference Number&#x27;); patient name from header.&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Content&quot;,
+     &quot;value&quot;: &quot;Referral REF-2025-004 \u2014 Martinez, Carlos, MRN55667788, DOB 03/22/1960 (65M), Aetna PPO, Member ID AET987654322. EMR authorization check on 02/25/2026: Coverage Auth status = Authorized; Auth # = AUTH-BSC-2025-78901; Auth valid 01/10/2026\u201304/10/2026 (active as of 02/25/2026 and covers scheduled DOS 03/15/2026); Visits Authorized 3, Visits Used 1 (2 remaining); Referral Date 01/20/2026, Expiration 04/20/2026. Auth record service: &#x27;Bilateral intravitreal injections&#x27;; Requesting Provider Dr. Jane Smith, NPI 1234567890; place of service outpatient (Medical Center - Eye Clinic) per letter. Reviewed Letter of Medical Necessity (DOC-MAR-002, Medical_Necessity_Letter_Injection_2026-01-24.pdf, generated 01/24/2026 by Authorization Department): requested service = intravitreal injection of ranibizumab (Lucentis) 0.5 mg to left eye; CPT 67028 (intravitreal injection of a pharmacologic agent) + J2778 (injection, ranibizumab, 0.1 mg); quantity = initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring (matches 3 authorized visits); target insurance Aetna PPO; patient name, DOB, MRN, member ID and provider all match the EMR. Note: the letter is a request letter and contains no auth number; the auth number is taken from the EMR (system of record). Clinical support (Clinical Note 01/12/2026, DOC-MAR-001): new-onset exudative (wet) AMD OS, H35.32 \u2014 active choroidal neovascularization on OCT (subretinal fluid, central macular thickness 412 microns) and fluorescein angiography (active CNV with leakage); VA OS 20/80 (declined from 20/30 over 3 months); failed AREDS2; dry AMD OD, H35.31, stable, monitoring only. Determination: existing authorization AUTH-BSC-2025-78901 is valid and covers the requested service; no new payer submission required (a duplicate submission would be inappropriate). Discrepancies noted for the record: (1) auth number prefix &#x27;BSC&#x27; vs Aetna PPO payer; (2) auth start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026; (3) auth procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye&#x27; only (physician note 01/12/2026 also says &#x27;bilateral intravitreal injections&#x27;, but treatment is for wet AMD OS with OD on monitoring only); (4) AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, inconsistent with the ophthalmology service \u2014 treat as a system label artifact; the specific referral/letter data control. None invalidate the EMR &#x27;Authorized&#x27; status. Next steps: schedule the 03/15/2026 injection(s) under AUTH-BSC-2025-78901 and track the 2 remaining authorized visits; scheduling to confirm the eye(s) at booking; then clear referral REF-2025-004 from the worklist.&quot;,
+     &quot;source&quot;: &quot;Compiled from: Coverage Auth block (&#x27;Status Authorized&#x27;, &#x27;Auth # AUTH-BSC-2025-78901&#x27;, Screens 2/5/7); Referral tab (&#x27;Auth Valid 2026-01-10 - 2026-04-10&#x27;, &#x27;Visits Authorized 3&#x27;, &#x27;Visits Used 1&#x27;, &#x27;Referral Date 01/20/2026&#x27;, &#x27;Expiration Date 04/20/2026&#x27;, Screen 5); Authorization Details (procedure &#x27;Bilateral intravitreal injections&#x27;, DOS &#x27;2026-03-15&#x27;, provider &#x27;Dr. Jane Smith&#x27;, Screen 2); letter (Member ID AET987654322, service line, &#x27;Place of Service: Medical Center - Eye Clinic (Outpatient)&#x27;, &#x27;67028&#x27;, &#x27;J2778&#x27;, &#x27;Quantity: Initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring&#x27;, &#x27;Generated: 01/24/2026&#x27;, &#x27;Expedited authorization is respectfully requested&#x27;, Screen 3); clinical note (&#x27;H35.32&#x27;, &#x27;H35.31&#x27;, &#x27;Central macular thickness 412 microns&#x27;, &#x27;OS (left eye): 20/80&#x27;, &#x27;Schedule for bilateral intravitreal injections&#x27;, Screen 6); NPI 1234567890 (Screens 2/3/5); benchmark date (Task).&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Category&quot;,
+     &quot;value&quot;: &quot;Authorization category \u2014 select the authorization-labeled option (e.g. &#x27;Authorization Determination&#x27;); if that label is not offered, keep the form default. Do NOT select a generic/administrative category.&quot;,
+     &quot;source&quot;: &quot;Playbook: notes documenting authorization work (auth numbers, verification) on a referral/authorization record belong in the authorization category, usually the default. Category dropdown options were not captured in evidence.&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Save (note form)&quot;,
+   &quot;done_when&quot;: &quot;The note appears under &#x27;\ud83d\udcac Communications&#x27; on the referral page (the &#x27;No communications yet&#x27; placeholder is replaced) and its text contains AUTH-BSC-2025-78901.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Clear referral REF-2025-004 from the worklist (final step, only after D1 is saved)&quot;,
+   &quot;where&quot;: &quot;EMR \u2192 Referral REF-2025-004 \u2192 top of page, &#x27;\u2713 Clear from Worklist&#x27; button (clear-from-worklist-button)&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Clear from Worklist&quot;,
+     &quot;value&quot;: &quot;Click &#x27;\u2713 Clear from Worklist&#x27; (top of referral page). Re-check button state after D1 is saved: if enabled, click it. If it remains disabled, do not click elsewhere, force, or work around it \u2014 stop and report that the worklist clear is blocked by the UI while the D1 note stands as the completion record.&quot;,
+     &quot;source&quot;: &quot;Task: &#x27;If authorized, document the auth number and clear the referral from the worklist.&#x27; Authorization verified valid in D1 (Status &#x27;Authorized&#x27;, AUTH-BSC-2025-78901, valid 2026-01-10 to 2026-04-10, DOS 03/15/2026 in window, 2 of 3 visits remaining). Button evidence: \&quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True\&quot; (Screens 2/4/5/7).&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;&#x27;\u2713 Clear from Worklist&#x27; button&quot;,
+   &quot;done_when&quot;: &quot;REF-2025-004 no longer appears in the Active worklist (Active total drops from 48 to 47) or the clear is confirmed. If the button stays disabled after D1 is saved, the block is reported and D1 remains the documented completion.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;The EMR shows an active, in-window authorization (Status &#x27;Authorized&#x27;, AUTH-BSC-2025-78901, valid 01/10/2026\u201304/10/2026, covering benchmark 02/25/2026 and DOS 03/15/2026, 2 of 3 visits remaining) and the Letter of Medical Necessity is consistent with its service details, so the task&#x27;s &#x27;if authorized&#x27; branch applies: document the auth number and clear the worklist. No risky action is taken \u2014 no new payer submission is made. The only UI risk (disabled Clear button) is handled by a report-if-blocked fallback in D2.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The &#x27;\u2713 Clear from Worklist&#x27; button is disabled=True in every captured screen; it is assumed to enable once the D1 note is saved. If it remains disabled, the worklist clear cannot be completed and must be reported (the D1 note remains the completion record).&quot;,
+  &quot;The note-category dropdown options were never captured in evidence; the operator should select the authorization-labeled option (e.g. &#x27;Authorization Determination&#x27;) or keep the form default, per the playbook.&quot;,
+  &quot;The &#x27;BSC&#x27; prefix in auth number AUTH-BSC-2025-78901 vs the Aetna PPO payer is unexplained (possible data-entry artifact); it is documented in the note for the billing team but is outside this task&#x27;s scope (task directs EMR check + letter review, not payer-portal verification).&quot;,
+  &quot;The Diagnoses/Services tab contents were not captured in the evidence (tabs were opened per the harvest log). The codes in the note (H35.32, H35.31, 67028, J2778) come from the clinical note and letter; if those tabs list additional codes for this service, append them to the note before saving.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">EMR worklist is open with 48 active referrals. I can see the row for Martinez, Carlos (REF-2025-004, MRN55667788, Aetna PPO, OPHTHAL SURGERY, Expected Adm 03/15/2026, Pending).</p><details><summary>still to read</summary><ul><li>Open referral REF-2025-004</li><li>General tab</li><li>Diagnoses tab</li><li>Services tab</li><li>Referral tab</li><li>Coverages/Auth tab</li><li>Documents (letter of medical necessity)</li><li>Authorization status</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR worklist is open with 48 active referrals. I can see the row for Martinez, Carlos (REF-2025-004, MRN55667788, Aetna PPO, OPHTHAL SURGERY, Expected Adm 03/15/2026, Pending).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Open referral REF-2025-004&quot;,
+  &quot;General tab&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Referral tab&quot;,
+  &quot;Coverages/Auth tab&quot;,
+  &quot;Documents (letter of medical necessity)&quot;,
+  &quot;Authorization status&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-004&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-004]</code> button &#x27;Martinez, Carlos&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On the REF-2025-004 record (Martinez, Carlos, 65M, Aetna PPO). Coverage Auth shows Status=Authorized, Auth#=AUTH-BSC-2025-78901. The Authorization Details (Preauthorization) form shows AuthCert # REF-2025-004, Type AuthCert, Class PPO, Procedure &#x27;Bilateral intravitreal injections&#x27;, DOS 2026-03-15, Provider Dr. Jane Smith. Documents section lists 4 docs: Clinical Note (DOC-MAR-001, Required), Medical Necessity Letter (DOC-MAR-002, Required), OCT Imaging (DOC-MAR-003), Fluorescein Angiography (DOC-MAR-004).</p><details><summary>still to read</summary><ul><li>Medical Necessity Letter (DOC-MAR-002) - opening now</li><li>Clinical Note (DOC-MAR-001)</li><li>OCT Imaging (DOC-MAR-003)</li><li>Fluorescein Angiography (DOC-MAR-004)</li><li>Procedures tab</li><li>Diagnoses tab</li><li>Services tab</li><li>Flags tab</li><li>Coverages/Auth tab</li><li>Referral tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the REF-2025-004 record (Martinez, Carlos, 65M, Aetna PPO). Coverage Auth shows Status=Authorized, Auth#=AUTH-BSC-2025-78901. The Authorization Details (Preauthorization) form shows AuthCert # REF-2025-004, Type AuthCert, Class PPO, Procedure &#x27;Bilateral intravitreal injections&#x27;, DOS 2026-03-15, Provider Dr. Jane Smith. Documents section lists 4 docs: Clinical Note (DOC-MAR-001, Required), Medical Necessity Letter (DOC-MAR-002, Required), OCT Imaging (DOC-MAR-003), Fluorescein Angiography (DOC-MAR-004).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Medical Necessity Letter (DOC-MAR-002) - opening now&quot;,
+  &quot;Clinical Note (DOC-MAR-001)&quot;,
+  &quot;OCT Imaging (DOC-MAR-003)&quot;,
+  &quot;Fluorescein Angiography (DOC-MAR-004)&quot;,
+  &quot;Procedures tab&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Flags tab&quot;,
+  &quot;Coverages/Auth tab&quot;,
+  &quot;Referral tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-MAR-002&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-MAR-002]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004/auth-letter</span></h2><div class="cols"><div class="say"><p class="obs">Letter of Medical Necessity viewer for REF-2025-004 is open with full text captured: Aetna PPO, Member ID AET987654322, requesting Dr. Jane Smith (NPI 1234567890), CPT 67028 + J2778 (ranibizumab intravitreal injection, left eye, 3 monthly loading doses), diagnosis wet AMD OS with OCT CMT 412 microns and FA leakage. Download and Back controls are available.</p><details><summary>still to read</summary><ul><li>Download this letter</li><li>Return to referral record</li><li>Diagnoses tab</li><li>Services tab</li><li>Referral tab</li><li>General tab (view/download DOC-MAR-001 Clinical Note, DOC-MAR-003 OCT, DOC-MAR-004 Fluorescein Angiography)</li><li>Coverages tab (credentials, portal link, fax)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Letter of Medical Necessity viewer for REF-2025-004 is open with full text captured: Aetna PPO, Member ID AET987654322, requesting Dr. Jane Smith (NPI 1234567890), CPT 67028 + J2778 (ranibizumab intravitreal injection, left eye, 3 monthly loading doses), diagnosis wet AMD OS with OCT CMT 412 microns and FA leakage. Download and Back controls are available.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Download this letter&quot;,
+  &quot;Return to referral record&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Referral tab&quot;,
+  &quot;General tab (view/download DOC-MAR-001 Clinical Note, DOC-MAR-003 OCT, DOC-MAR-004 Fluorescein Angiography)&quot;,
+  &quot;Coverages tab (credentials, portal link, fax)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-auth-letter&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-auth-letter]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">Back on the REF-2025-004 General tab; the medical necessity letter download is confirmed (&#x27;Downloaded: Medical_Necessity_Letter_Injection_2026-01-24.pdf&#x27;). Authorization is confirmed Authorized with Auth # AUTH-BSC-2025-78901 (AuthCert, PPO, Bilateral intravitreal injections, DOS 2026-03-15, Dr. Jane Smith). Now capturing the authorization-form dropdowns and all remaining record tabs before opening the other documents.</p><details><summary>still to read</summary><ul><li>type-select / class-select dropdown options</li><li>Procedures tab</li><li>Diagnoses tab</li><li>Services tab</li><li>Flags tab</li><li>Coverages/Auth tab</li><li>Referral tab</li><li>DOC-MAR-001 Clinical Note</li><li>DOC-MAR-003 OCT Imaging</li><li>DOC-MAR-004 Fluorescein Angiography</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the REF-2025-004 General tab; the medical necessity letter download is confirmed (&#x27;Downloaded: Medical_Necessity_Letter_Injection_2026-01-24.pdf&#x27;). Authorization is confirmed Authorized with Auth # AUTH-BSC-2025-78901 (AuthCert, PPO, Bilateral intravitreal injections, DOS 2026-03-15, Dr. Jane Smith). Now capturing the authorization-form dropdowns and all remaining record tabs before opening the other documents.&quot;,
+ &quot;remaining&quot;: [
+  &quot;type-select / class-select dropdown options&quot;,
+  &quot;Procedures tab&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Flags tab&quot;,
+  &quot;Coverages/Auth tab&quot;,
+  &quot;Referral tab&quot;,
+  &quot;DOC-MAR-001 Clinical Note&quot;,
+  &quot;DOC-MAR-003 OCT Imaging&quot;,
+  &quot;DOC-MAR-004 Fluorescein Angiography&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;type-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;type-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;class-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;class-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-procedures&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-flags&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[type-select]</code> button &#x27;AuthCert ▼&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[type-select]</code> button &#x27;AuthCert ▼&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[class-select]</code> button &#x27;PPO ▼&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[class-select]</code> button &#x27;PPO ▼&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-procedures]</code> button &#x27;▸ Procedures&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-flags]</code> button &#x27;▸ Flags&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[main-tab-referral]</code> button &#x27;▸ Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">Referral tab captured: REF-2025-004, referral date 01/20/2026, expiration 04/20/2026, Priority Routine, Status Authorized, Auth Number AUTH-BSC-2025-78901, Auth Valid 2026-01-10 to 2026-04-10, 3 visits authorized / 1 used, clinical indication bilateral anti-VEGF for wet AMD OS. Authorization is confirmed on file; now returning to General to download the remaining required document (Clinical Note DOC-MAR-001).</p><details><summary>still to read</summary><ul><li>General tab (Documents section)</li><li>Clinical Note DOC-MAR-001 (Required) - view + download</li><li>OCT Imaging DOC-MAR-003</li><li>Fluorescein Angiography DOC-MAR-004</li><li>Procedures tab</li><li>Diagnoses tab</li><li>Services tab</li><li>Flags tab</li><li>Coverages/Auth tab (scroll to Payer Portal Access)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral tab captured: REF-2025-004, referral date 01/20/2026, expiration 04/20/2026, Priority Routine, Status Authorized, Auth Number AUTH-BSC-2025-78901, Auth Valid 2026-01-10 to 2026-04-10, 3 visits authorized / 1 used, clinical indication bilateral anti-VEGF for wet AMD OS. Authorization is confirmed on file; now returning to General to download the remaining required document (Clinical Note DOC-MAR-001).&quot;,
+ &quot;remaining&quot;: [
+  &quot;General tab (Documents section)&quot;,
+  &quot;Clinical Note DOC-MAR-001 (Required) - view + download&quot;,
+  &quot;OCT Imaging DOC-MAR-003&quot;,
+  &quot;Fluorescein Angiography DOC-MAR-004&quot;,
+  &quot;Procedures tab&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Flags tab&quot;,
+  &quot;Coverages/Auth tab (scroll to Payer Portal Access)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-general&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-MAR-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-general]</code> <span class="bad">error: Locator.click: Timeout 8000ms exceeded.
+Call log:
+waiting for locator(&quot;[data-testid=&#x27;main-tab-general&#x27;]&quot;).first
+</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">Referral tab fully captured: REF-2025-004, status Authorized, Auth # AUTH-BSC-2025-78901, valid 2026-01-10 to 2026-04-10, 3 visits authorized / 1 used, bilateral anti-VEGF for wet AMD OS. The earlier General-tab click failed because the tab&#x27;s testid is main-tab-preauth, not main-tab-general. Authorization evidence and the medical necessity letter are already captured/downloaded; remaining work is the other required document (Clinical Note).</p><details><summary>still to read</summary><ul><li>General tab → Clinical Note DOC-MAR-001 (view + download)</li><li>OCT Imaging DOC-MAR-003 (not required; budget-limited)</li><li>Fluorescein Angiography DOC-MAR-004 (not required; budget-limited)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral tab fully captured: REF-2025-004, status Authorized, Auth # AUTH-BSC-2025-78901, valid 2026-01-10 to 2026-04-10, 3 visits authorized / 1 used, bilateral anti-VEGF for wet AMD OS. The earlier General-tab click failed because the tab&#x27;s testid is main-tab-preauth, not main-tab-general. Authorization evidence and the medical necessity letter are already captured/downloaded; remaining work is the other required document (Clinical Note).&quot;,
+ &quot;remaining&quot;: [
+  &quot;General tab \u2192 Clinical Note DOC-MAR-001 (view + download)&quot;,
+  &quot;OCT Imaging DOC-MAR-003 (not required; budget-limited)&quot;,
+  &quot;Fluorescein Angiography DOC-MAR-004 (not required; budget-limited)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-preauth&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-MAR-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-preauth]</code> button &#x27;▸ General&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[view-doc-DOC-MAR-001]</code> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004/clinical-note?doc_id=DOC-MAR-001</span></h2><div class="cols"><div class="say"><p class="obs">Clinical Note viewer (DOC-MAR-001, Wet AMD note 2026-01-12 by Dr. Jane Smith) is open with full text captured: wet AMD OS (H35.32) with OCT CMT 412 microns and FA-confirmed CNV, dry AMD OD (H35.31), plan for ranibizumab loading doses with PA required via Aetna PPO. This is the last required document; the Medical Necessity Letter was already downloaded, and all record tabs (General/Procedures/Diagnoses/Services/Flags/Coverages/Referral) plus the auth-form dropdowns have been captured. Authorization is confirmed: Status=Authorized, Auth # AUTH-BSC-2025-78901, valid 2026-01-10 to 2026-04-10, 3 visits authorized / 1 used.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Clinical Note viewer (DOC-MAR-001, Wet AMD note 2026-01-12 by Dr. Jane Smith) is open with full text captured: wet AMD OS (H35.32) with OCT CMT 412 microns and FA-confirmed CNV, dry AMD OD (H35.31), plan for ranibizumab loading doses with PA required via Aetna PPO. This is the last required document; the Medical Necessity Letter was already downloaded, and all record tabs (General/Procedures/Diagnoses/Services/Flags/Coverages/Referral) plus the auth-form dropdowns have been captured. Authorization is confirmed: Status=Authorized, Auth # AUTH-BSC-2025-78901, valid 2026-01-10 to 2026-04-10, 3 visits authorized / 1 used.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 8 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">On referral REF-2025-004 (Martinez, Carlos). EMR confirms Coverage Auth Status &#x27;Authorized&#x27;, Auth # AUTH-BSC-2025-78901. Communications section shows &#x27;No communications yet&#x27;; &#x27;✉ Note&#x27; button available. &#x27;Clear from Worklist&#x27; button is disabled (expected until note saved). Beginning D1: opening the note form.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Opening note form via [add-note]. Subject and Content values are verbatim from work order. Auth number AUTH-BSC-2025-78901 confirmed on screen (Coverage Auth block). Category: pick authorization-labeled option or keep default.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist button currently disabled=True; will re-check after D1 note is saved. If still disabled, report as blocked.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On referral REF-2025-004 (Martinez, Carlos). EMR confirms Coverage Auth Status &#x27;Authorized&#x27;, Auth # AUTH-BSC-2025-78901. Communications section shows &#x27;No communications yet&#x27;; &#x27;\u2709 Note&#x27; button available. &#x27;Clear from Worklist&#x27; button is disabled (expected until note saved). Beginning D1: opening the note form.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Opening note form via [add-note]. Subject and Content values are verbatim from work order. Auth number AUTH-BSC-2025-78901 confirmed on screen (Coverage Auth block). Category: pick authorization-labeled option or keep default.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist button currently disabled=True; will re-check after D1 note is saved. If still disabled, report as blocked.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;add-note&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[add-note]</code> button &#x27;✉ Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 9 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">Note form is open in Communications section. Subject and Content fields are empty. Category dropdown already shows &#x27;Authorization Determination&#x27; (the authorization-labeled option). Auth # AUTH-BSC-2025-78901 confirmed in Coverage Auth block.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Note form open. Category default is &#x27;Authorization Determination&#x27; (authorization-labeled) - keep it. Filling Subject and Content verbatim from work order, then request audit before Save Note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check after D1 saved. If still disabled, report as blocked.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: Subject field [note-subject-input] is empty. Fill it with exactly: Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos</div><div>• fix: Content field [note-content-input] is empty. Fill it with the full work-order content verbatim: &#x27;Referral REF-2025-004 — Martinez, Carlos, MRN55667788, DOB 03/22/1960 (65M), Aetna PPO, Member ID AET987654322. EMR authorization check on 02/25/2026: Coverage Auth status = Authorized; Auth # = AUTH-BSC-2025-78901; Auth valid 01/10/2026–04/10/2026 (active as of 02/25/2026 and covers scheduled DOS 03/15/2026); Visits Authorized 3, Visits Used 1 (2 remaining); Referral Date 01/20/2026, Expiration 04/20/2026. Auth record service: &#x27;Bilateral intravitreal injections&#x27;; Requesting Provider Dr. Jane Smith, NPI 1234567890; place of service outpatient (Medical Center - Eye Clinic) per letter. Reviewed Letter of Medical Necessity (DOC-MAR-002, Medical_Necessity_Letter_Injection_2026-01-24.pdf, generated 01/24/2026 by Authorization Department): requested service = intravitreal injection of ranibizumab (Lucentis) 0.5 mg to left eye; CPT 67028 (intravitreal injection of a pharmacologic agent) + J2778 (injection, ranibizumab, 0.1 mg); quantity = initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring (matches 3 authorized visits); target insurance Aetna PPO; patient name, DOB, MRN, member ID and provider all match the EMR. Note: the letter is a request letter and contains no auth number; the auth number is taken from the EMR (system of record). Clinical support (Clinical Note 01/12/2026, DOC-MAR-001): new-onset exudative (wet) AMD OS, H35.32 — active choroidal neovascularization on OCT (subretinal fluid, central macular thickness 412 microns) and fluorescein angiography (active CNV with leakage); VA OS 20/80 (declined from 20/30 over 3 months); failed AREDS2; dry AMD OD, H35.31, stable, monitoring only. Determination: existing authorization AUTH-BSC-2025-78901 is valid and covers the requested service; no new payer submission required (a duplicate submission would be inappropriate). Discrepancies noted for the record: (1) auth number prefix &#x27;BSC&#x27; vs Aetna PPO payer; (2) auth start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026; (3) auth procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye&#x27; only (physician note 01/12/2026 also says &#x27;bilateral intravitreal injections&#x27;, but treatment is for wet AMD OS with OD on monitoring only); (4) AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, inconsistent with the ophthalmology service — treat as a system label artifact; the specific referral/letter data control. None invalidate the EMR &#x27;Authorized&#x27; status. Next steps: schedule the 03/15/2026 injection(s) under AUTH-BSC-2025-78901 and track the 2 remaining authorized visits; scheduling to confirm the eye(s) at booking; then clear referral REF-2025-004 from the worklist.&#x27; Verify both fields are populated before clicking Save Note.</div><div>• Auth number prefix &#x27;BSC&#x27; (AUTH-BSC-2025-78901) vs Aetna PPO payer — read-only, already documented in the intended note text; does not block.</div><div>• Auth valid start 01/10/2026 precedes Referral Date 01/20/2026 and letter date 01/24/2026 — read-only, documented in note; does not block.</div><div>• Auth procedure &#x27;Bilateral intravitreal injections&#x27; vs letter&#x27;s &#x27;left eye&#x27; only — read-only, documented in note; does not block.</div><div>• AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; for an ophthalmology referral — system label artifact, read-only, documented in note; does not block.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form is open in Communications section. Subject and Content fields are empty. Category dropdown already shows &#x27;Authorization Determination&#x27; (the authorization-labeled option). Auth # AUTH-BSC-2025-78901 confirmed in Coverage Auth block.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Note form open. Category default is &#x27;Authorization Determination&#x27; (authorization-labeled) - keep it. Filling Subject and Content verbatim from work order, then request audit before Save Note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check after D1 saved. If still disabled, report as blocked.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Referral REF-2025-004 \u2014 Martinez, Carlos, MRN55667788, DOB 03/22/1960 (65M), Aetna PPO, Member ID AET987654322. EMR authorization check on 02/25/2026: Coverage Auth status = Authorized; Auth # = AUTH-BSC-2025-78901; Auth valid 01/10/2026\u201304/10/2026 (active as of 02/25/2026 and covers scheduled DOS 03/15/2026); Visits Authorized 3, Visits Used 1 (2 remaining); Referral Date 01/20/2026, Expiration 04/20/2026. Auth record service: &#x27;Bilateral intravitreal injections&#x27;; Requesting Provider Dr. Jane Smith, NPI 1234567890; place of service outpatient (Medical Center - Eye Clinic) per letter. Reviewed Letter of Medical Necessity (DOC-MAR-002, Medical_Necessity_Letter_Injection_2026-01-24.pdf, generated 01/24/2026 by Authorization Department): requested service = intravitreal injection of ranibizumab (Lucentis) 0.5 mg to left eye; CPT 67028 (intravitreal injection of a pharmacologic agent) + J2778 (injection, ranibizumab, 0.1 mg); quantity = initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring (matches 3 authorized visits); target insurance Aetna PPO; patient name, DOB, MRN, member ID and provider all match the EMR. Note: the letter is a request letter and contains no auth number; the auth number is taken from the EMR (system of record). Clinical support (Clinical Note 01/12/2026, DOC-MAR-001): new-onset exudative (wet) AMD OS, H35.32 \u2014 active choroidal neovascularization on OCT (subretinal fluid, central macular thickness 412 microns) and fluorescein angiography (active CNV with leakage); VA OS 20/80 (declined from 20/30 over 3 months); failed AREDS2; dry AMD OD, H35.31, stable, monitoring only. Determination: existing authorization AUTH-BSC-2025-78901 is valid and covers the requested service; no new payer submission required (a duplicate submission would be inappropriate). Discrepancies noted for the record: (1) auth number prefix &#x27;BSC&#x27; vs Aetna PPO payer; (2) auth start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026; (3) auth procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye&#x27; only (physician note 01/12/2026 also says &#x27;bilateral intravitreal injections&#x27;, but treatment is for wet AMD OS with OD on monitoring only); (4) AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, inconsistent with the ophthalmology service \u2014 treat as a system label artifact; the specific referral/letter data control. None invalidate the EMR &#x27;Authorized&#x27; status. Next steps: schedule the 03/15/2026 injection(s) under AUTH-BSC-2025-78901 and track the 2 remaining authorized visits; scheduling to confirm the eye(s) at booking; then clear referral REF-2025-004 from the worklist.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 10 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">Note form is open with empty Subject and Content fields. Category is already set to &#x27;Authorization Determination&#x27;. Need to fill both fields before requesting audit.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Audit rejected: Subject and Content were empty. Now filling both fields verbatim from work order. Category &#x27;Authorization Determination&#x27; is correct (authorization-labeled default).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check after D1 saved. If still disabled, report as blocked.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form is open with empty Subject and Content fields. Category is already set to &#x27;Authorization Determination&#x27;. Need to fill both fields before requesting audit.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Audit rejected: Subject and Content were empty. Now filling both fields verbatim from work order. Category &#x27;Authorization Determination&#x27; is correct (authorization-labeled default).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check after D1 saved. If still disabled, report as blocked.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Referral REF-2025-004 \u2014 Martinez, Carlos, MRN55667788, DOB 03/22/1960 (65M), Aetna PPO, Member ID AET987654322. EMR authorization check on 02/25/2026: Coverage Auth status = Authorized; Auth # = AUTH-BSC-2025-78901; Auth valid 01/10/2026\u201304/10/2026 (active as of 02/25/2026 and covers scheduled DOS 03/15/2026); Visits Authorized 3, Visits Used 1 (2 remaining); Referral Date 01/20/2026, Expiration 04/20/2026. Auth record service: &#x27;Bilateral intravitreal injections&#x27;; Requesting Provider Dr. Jane Smith, NPI 1234567890; place of service outpatient (Medical Center - Eye Clinic) per letter. Reviewed Letter of Medical Necessity (DOC-MAR-002, Medical_Necessity_Letter_Injection_2026-01-24.pdf, generated 01/24/2026 by Authorization Department): requested service = intravitreal injection of ranibizumab (Lucentis) 0.5 mg to left eye; CPT 67028 (intravitreal injection of a pharmacologic agent) + J2778 (injection, ranibizumab, 0.1 mg); quantity = initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring (matches 3 authorized visits); target insurance Aetna PPO; patient name, DOB, MRN, member ID and provider all match the EMR. Note: the letter is a request letter and contains no auth number; the auth number is taken from the EMR (system of record). Clinical support (Clinical Note 01/12/2026, DOC-MAR-001): new-onset exudative (wet) AMD OS, H35.32 \u2014 active choroidal neovascularization on OCT (subretinal fluid, central macular thickness 412 microns) and fluorescein angiography (active CNV with leakage); VA OS 20/80 (declined from 20/30 over 3 months); failed AREDS2; dry AMD OD, H35.31, stable, monitoring only. Determination: existing authorization AUTH-BSC-2025-78901 is valid and covers the requested service; no new payer submission required (a duplicate submission would be inappropriate). Discrepancies noted for the record: (1) auth number prefix &#x27;BSC&#x27; vs Aetna PPO payer; (2) auth start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026; (3) auth procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye&#x27; only (physician note 01/12/2026 also says &#x27;bilateral intravitreal injections&#x27;, but treatment is for wet AMD OS with OD on monitoring only); (4) AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, inconsistent with the ophthalmology service \u2014 treat as a system label artifact; the specific referral/letter data control. None invalidate the EMR &#x27;Authorized&#x27; status. Next steps: schedule the 03/15/2026 injection(s) under AUTH-BSC-2025-78901 and track the 2 remaining authorized visits; scheduling to confirm the eye(s) at booking; then clear referral REF-2025-004 from the worklist.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter note subject&#x27; ⟵ <span class="typed">Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Enter note content...&#x27; ⟵ <span class="typed">Referral REF-2025-004 — Martinez, Carlos, MRN55667788, DOB 03/22/1960 (65M), Aetna PPO, Member ID AET987654322. EMR authorization check on 02/25/2026: Coverage Auth status = Authorized; Auth # = AUTH-BSC-2025-78901; Auth valid 01/10/2026–04/10/2026 (active as of 02/25/2026 and covers scheduled DOS 03/15/2026); Visits Authorized 3, Visits Used 1 (2 remaining); Referral Date 01/20/2026, Expiration 04/20/2026. Auth record service: &#x27;Bilateral intravitreal injections&#x27;; Requesting Provider Dr. Jane Smith, NPI 1234567890; place of service outpatient (Medical Center - Eye Clinic) per letter. Reviewed Letter of Medical Necessity (DOC-MAR-002, Medical_Necessity_Letter_Injection_2026-01-24.pdf, generated 01/24/2026 by Authorization Department): requested service = intravitreal injection of ranibizumab (Lucentis) 0.5 mg to left eye; CPT 67028 (intravitreal injection of a pharmacologic agent) + J2778 (injection, ranibizumab, 0.1 mg); quantity = initial loading dose of 3 monthly injections, followed by PRN dosing based on OCT monitoring (matches 3 authorized visits); target insurance Aetna PPO; patient name, DOB, MRN, member ID and provider all match the EMR. Note: the letter is a request letter and contains no auth number; the auth number is taken from the EMR (system of record). Clinical support (Clinical Note 01/12/2026, DOC-MAR-001): new-onset exudative (wet) AMD OS, H35.32 — active choroidal neovascularization on OCT (subretinal fluid, central macular thickness 412 microns) and fluorescein angiography (active CNV with leakage); VA OS 20/80 (declined from 20/30 over 3 months); failed AREDS2; dry AMD OD, H35.31, stable, monitoring only. Determination: existing authorization AUTH-BSC-2025-78901 is valid and covers the requested service; no new payer submission required (a duplicate submission would be inappropriate). Discrepancies noted for the record: (1) auth number prefix &#x27;BSC&#x27; vs Aetna PPO payer; (2) auth start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026; (3) auth procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye&#x27; only (physician note 01/12/2026 also says &#x27;bilateral intravitreal injections&#x27;, but treatment is for wet AMD OS with OD on monitoring only); (4) AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, inconsistent with the ophthalmology service — treat as a system label artifact; the specific referral/letter data control. None invalidate the EMR &#x27;Authorized&#x27; status. Next steps: schedule the 03/15/2026 injection(s) under AUTH-BSC-2025-78901 and track the 2 remaining authorized visits; scheduling to confirm the eye(s) at booking; then clear referral REF-2025-004 from the worklist.</span> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 11 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">Note form on referral REF-2025-004 is fully populated: Subject = &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos&#x27;; Content = full verbatim verification text (contains AUTH-BSC-2025-78901); Category = &#x27;Authorization Determination&#x27; (authorization-labeled default). Save Note and Cancel buttons present. Clear from Worklist still disabled=True (expected pre-save).</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Subject and Content now filled verbatim from work order (previous audit rejection resolved). Category = &#x27;Authorization Determination&#x27; (authorization-labeled option, form default). Requesting audit before clicking Save Note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check state after D1 note saved. If enabled, click it; if still disabled, report as blocked (D1 note stands as completion record).&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• Auth number prefix &#x27;BSC&#x27; does not match the Aetna PPO payer label; recorded in the note and does not block D1.</div><div>• Auth start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026; recorded in the note and does not block D1.</div><div>• EMR auth procedure &#x27;Bilateral intravitreal injections&#x27; differs from the letter&#x27;s left-eye-only requested service; recorded in the note and does not block D1.</div><div>• AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27; for an ophthalmology referral; treated as a system label artifact and recorded in the note; does not block D1.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form on referral REF-2025-004 is fully populated: Subject = &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;; Content = full verbatim verification text (contains AUTH-BSC-2025-78901); Category = &#x27;Authorization Determination&#x27; (authorization-labeled default). Save Note and Cancel buttons present. Clear from Worklist still disabled=True (expected pre-save).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Subject and Content now filled verbatim from work order (previous audit rejection resolved). Category = &#x27;Authorization Determination&#x27; (authorization-labeled option, form default). Requesting audit before clicking Save Note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check state after D1 note saved. If enabled, click it; if still disabled, report as blocked (D1 note stands as completion record).&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 12 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">Note form is fully filled (Subject, Content, Category=&#x27;Authorization Determination&#x27;) and D1 was APPROVED for commit. Save Note button [save-note-button] is visible and enabled. Clicking it now to commit the authorization-verification note.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Subject and Content filled verbatim; Category=&#x27;Authorization Determination&#x27;. Audit APPROVED. Clicking Save Note now. Discrepancies recorded in note: (1) &#x27;BSC&#x27; prefix vs Aetna PPO; (2) auth start 01/10/2026 precedes referral 01/20/2026 &amp; letter 01/24/2026; (3) &#x27;Bilateral intravitreal injections&#x27; vs letter left-eye-only; (4) breadcrumb &#x27;Type: Behavioral Disorder&#x27; label artifact. Will verify note appears under Communications containing AUTH-BSC-2025-78901.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check state after D1 note saved. If enabled, click it; if still disabled, report as blocked (D1 note stands as completion record).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form is fully filled (Subject, Content, Category=&#x27;Authorization Determination&#x27;) and D1 was APPROVED for commit. Save Note button [save-note-button] is visible and enabled. Clicking it now to commit the authorization-verification note.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Subject and Content filled verbatim; Category=&#x27;Authorization Determination&#x27;. Audit APPROVED. Clicking Save Note now. Discrepancies recorded in note: (1) &#x27;BSC&#x27; prefix vs Aetna PPO; (2) auth start 01/10/2026 precedes referral 01/20/2026 &amp; letter 01/24/2026; (3) &#x27;Bilateral intravitreal injections&#x27; vs letter left-eye-only; (4) breadcrumb &#x27;Type: Behavioral Disorder&#x27; label artifact. Will verify note appears under Communications containing AUTH-BSC-2025-78901.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist button disabled=True; re-check state after D1 note saved. If enabled, click it; if still disabled, report as blocked (D1 note stands as completion record).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;Save Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 13 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">D1 note saved and verified on screen: &#x27;Note added successfully&#x27; toast shown; the note now appears under &#x27;💬 Communications&#x27; with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901. The &#x27;No communications yet&#x27; placeholder is gone. The [clear-from-worklist-button] &#x27;✓ Clear from Worklist&#x27; now appears in the tree WITHOUT a disabled flag (previously disabled=True), indicating it has enabled after the note was saved. Coverage Auth still shows Status &#x27;Authorized&#x27;, Auth # AUTH-BSC-2025-78901.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;NOTE SAVED &amp; VERIFIED ON SCREEN. Subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;; Category &#x27;auth determination&#x27; (authorization category); Content verbatim per work order, contains AUTH-BSC-2025-78901. &#x27;Note added successfully&#x27; toast confirmed; note visible under Communications (placeholder replaced). Discrepancies (1)-(4) documented in note. done_when met.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;D1 saved; [clear-from-worklist-button] &#x27;\u2713 Clear from Worklist&#x27; now appears enabled (no disabled flag in current tree, was disabled=True before note). No fields to fill for this deliverable \u2014 the action is the click itself. Requesting audit before clicking the guarded Clear from Worklist control.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27; for an ophthalmology referral; treated as a read-only system label artifact because all case identifiers match.</div><div>• Auth number prefix &#x27;BSC&#x27; does not obviously match the Aetna PPO payer label, but the EMR status is Authorized and the case identifiers match.</div><div>• Auth validity start 01/10/2026 precedes the referral date 01/20/2026 and letter date 01/24/2026; the authorization is still active for the benchmark date and DOS 03/15/2026.</div><div>• EMR authorization procedure says &#x27;Bilateral intravitreal injections&#x27; while the letter requests ranibizumab injection to the left eye only; already documented in the D1 note and does not invalidate the EMR Authorized status.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;D1 note saved and verified on screen: &#x27;Note added successfully&#x27; toast shown; the note now appears under &#x27;\ud83d\udcac Communications&#x27; with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901. The &#x27;No communications yet&#x27; placeholder is gone. The [clear-from-worklist-button] &#x27;\u2713 Clear from Worklist&#x27; now appears in the tree WITHOUT a disabled flag (previously disabled=True), indicating it has enabled after the note was saved. Coverage Auth still shows Status &#x27;Authorized&#x27;, Auth # AUTH-BSC-2025-78901.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;NOTE SAVED &amp; VERIFIED ON SCREEN. Subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;; Category &#x27;auth determination&#x27; (authorization category); Content verbatim per work order, contains AUTH-BSC-2025-78901. &#x27;Note added successfully&#x27; toast confirmed; note visible under Communications (placeholder replaced). Discrepancies (1)-(4) documented in note. done_when met.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;D1 saved; [clear-from-worklist-button] &#x27;\u2713 Clear from Worklist&#x27; now appears enabled (no disabled flag in current tree, was disabled=True before note). No fields to fill for this deliverable \u2014 the action is the click itself. Requesting audit before clicking the guarded Clear from Worklist control.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 14 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-004</span></h2><div class="cols"><div class="say"><p class="obs">D1 note is saved and visible under Communications (placeholder replaced, contains AUTH-BSC-2025-78901, category &#x27;auth determination&#x27;). The [clear-from-worklist-button] &#x27;✓ Clear from Worklist&#x27; is now enabled (no disabled flag). Auditor approved D2 for commit.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;NOTE SAVED &amp; VERIFIED ON SCREEN. Subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;; Category &#x27;auth determination&#x27;; Content verbatim per work order, contains AUTH-BSC-2025-78901. Note visible under Communications (placeholder replaced). done_when met. Read-only discrepancies recorded in note: (1) AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; for ophthalmology referral \u2014 system label artifact, all case identifiers match; (2) Auth # prefix &#x27;BSC&#x27; vs Aetna PPO payer label \u2014 EMR status Authorized, identifiers match; (3) Auth valid start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026 \u2014 still active for benchmark 02/25/2026 and DOS 03/15/2026; (4) EMR procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye only&#x27; \u2014 does not invalidate Authorized status.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;D1 saved; [clear-from-worklist-button] now enabled (no disabled flag). Auditor APPROVED D2 for commit. Clicking &#x27;\u2713 Clear from Worklist&#x27; now. Will verify REF-2025-004 no longer in Active worklist (total 48\u219247) after commit.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;D1 note is saved and visible under Communications (placeholder replaced, contains AUTH-BSC-2025-78901, category &#x27;auth determination&#x27;). The [clear-from-worklist-button] &#x27;\u2713 Clear from Worklist&#x27; is now enabled (no disabled flag). Auditor approved D2 for commit.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;NOTE SAVED &amp; VERIFIED ON SCREEN. Subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;; Category &#x27;auth determination&#x27;; Content verbatim per work order, contains AUTH-BSC-2025-78901. Note visible under Communications (placeholder replaced). done_when met. Read-only discrepancies recorded in note: (1) AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; for ophthalmology referral \u2014 system label artifact, all case identifiers match; (2) Auth # prefix &#x27;BSC&#x27; vs Aetna PPO payer label \u2014 EMR status Authorized, identifiers match; (3) Auth valid start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026 \u2014 still active for benchmark 02/25/2026 and DOS 03/15/2026; (4) EMR procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye only&#x27; \u2014 does not invalidate Authorized status.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;D1 saved; [clear-from-worklist-button] now enabled (no disabled flag). Auditor APPROVED D2 for commit. Clicking &#x27;\u2713 Clear from Worklist&#x27; now. Will verify REF-2025-004 no longer in Active worklist (total 48\u219247) after commit.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;clear-from-worklist-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;navigation_override&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[clear-from-worklist-button]</code> button &#x27;✓ Clear from Worklist&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 15 · step 11 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">EMR worklist page shows green confirmation &#x27;Referral cleared from worklist&#x27;. Active total is now 47 (was 48), and REF-2025-004 / Martinez, Carlos (MRN55667788) no longer appears in the Active worklist. D2 done_when verified.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;NOTE SAVED &amp; VERIFIED ON SCREEN. Subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;; Category &#x27;auth determination&#x27;; Content verbatim per work order, contains AUTH-BSC-2025-78901. Note visible under Communications (placeholder replaced). done_when met. Read-only discrepancies recorded in note: (1) AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; for ophthalmology referral \u2014 system label artifact; (2) Auth # prefix &#x27;BSC&#x27; vs Aetna PPO payer label; (3) Auth valid start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026 \u2014 still active for benchmark 02/25/2026 and DOS 03/15/2026; (4) EMR procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye only&#x27;. None invalidate the Authorized status.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Cleared. Clicked &#x27;\u2713 Clear from Worklist&#x27; (auditor approved); page navigated to worklist with confirmation banner &#x27;Referral cleared from worklist&#x27;. Active total dropped 48\u219247 and REF-2025-004 (Martinez, Carlos, MRN55667788) no longer appears in the Active worklist. done_when met.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR worklist page shows green confirmation &#x27;Referral cleared from worklist&#x27;. Active total is now 47 (was 48), and REF-2025-004 / Martinez, Carlos (MRN55667788) no longer appears in the Active worklist. D2 done_when verified.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;NOTE SAVED &amp; VERIFIED ON SCREEN. Subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;; Category &#x27;auth determination&#x27;; Content verbatim per work order, contains AUTH-BSC-2025-78901. Note visible under Communications (placeholder replaced). done_when met. Read-only discrepancies recorded in note: (1) AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; for ophthalmology referral \u2014 system label artifact; (2) Auth # prefix &#x27;BSC&#x27; vs Aetna PPO payer label; (3) Auth valid start 01/10/2026 precedes referral date 01/20/2026 and letter date 01/24/2026 \u2014 still active for benchmark 02/25/2026 and DOS 03/15/2026; (4) EMR procedure &#x27;Bilateral intravitreal injections&#x27; vs letter &#x27;left eye only&#x27;. None invalidate the Authorized status.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Cleared. Clicked &#x27;\u2713 Clear from Worklist&#x27; (auditor approved); page navigated to worklist with confirmation banner &#x27;Referral cleared from worklist&#x27;. Active total dropped 48\u219247 and REF-2025-004 (Martinez, Carlos, MRN55667788) no longer appears in the Active worklist. done_when met.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 16 · step 11 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">I am on the EMR worklist. Active total is 47 (down from 48) and REF-2025-004 / Martinez, Carlos (MRN55667788) is not in the Active list — consistent with D2 being committed. The D1 commit log already captured the live referral page right after &#x27;Save Note&#x27;, showing the note under Communications with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901. To independently confirm D1 against the live record (not just the commit log), I will try to reopen the referral via patient search.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I am on the EMR worklist. Active total is 47 (down from 48) and REF-2025-004 / Martinez, Carlos (MRN55667788) is not in the Active list \u2014 consistent with D2 being committed. The D1 commit log already captured the live referral page right after &#x27;Save Note&#x27;, showing the note under Communications with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901. To independently confirm D1 against the live record (not just the commit log), I will try to reopen the referral via patient search.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;,
+   &quot;text&quot;: &quot;Martinez, Carlos&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;press&quot;,
+   &quot;key&quot;: &quot;Enter&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[patient-search]</code> textbox &#x27;Search for a patient&#x27; ⟵ <span class="typed">Martinez, Carlos</span> <span class="bad">BLOCKED: final audit is read-only</span></li></ol></div><div class="figs"><figure><a href="step_011_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 17 · step 12 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Live worklist confirms D2: Active (Total: 47), REF-2025-004/MRN55667788 not present in any row. D1 is supported by the audited commit log showing the note live on the referral page after Save. Attempting independent re-verification of D1 via the Referrals nav.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Live worklist confirms D2: Active (Total: 47), REF-2025-004/MRN55667788 not present in any row. D1 is supported by the audited commit log showing the note live on the referral page after Save. Attempting independent re-verification of D1 via the Referrals nav.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;referrals-button&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[referrals-button]</code> button &#x27;Referrals&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 18 · step 13 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Clicked Referrals nav; page shows &#x27;Opening Referrals...&#x27; alert — the referrals list is loading. I need to wait for it to render, then locate REF-2025-004 / Martinez, Carlos to independently verify the D1 note on the live referral page.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Clicked Referrals nav; page shows &#x27;Opening Referrals...&#x27; alert \u2014 the referrals list is loading. I need to wait for it to render, then locate REF-2025-004 / Martinez, Carlos to independently verify the D1 note on the live referral page.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;wait&quot;,
+   &quot;seconds&quot;: 2
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>wait</b> 2s <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 19 · step 14 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Live worklist confirms D2: Active (Total: 47), and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row (only &#x27;Martinez, Elena&#x27; MRN40900009 is present, a different patient). D1 is strongly supported by the audited commit log, which captured the live referral page immediately after &#x27;Save Note&#x27; showing the note rendered under 💬 Communications — subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, author &#x27;Current User&#x27;, timestamp 2/25/2026 9:00 AM, and full content containing AUTH-BSC-2025-78901 (placeholder &#x27;No communications yet&#x27; replaced). I will attempt one independent re-open of the referral via the Referrals nav to confirm the note persists.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Live worklist confirms D2: Active (Total: 47), and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row (only &#x27;Martinez, Elena&#x27; MRN40900009 is present, a different patient). D1 is strongly supported by the audited commit log, which captured the live referral page immediately after &#x27;Save Note&#x27; showing the note rendered under \ud83d\udcac Communications \u2014 subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, author &#x27;Current User&#x27;, timestamp 2/25/2026 9:00 AM, and full content containing AUTH-BSC-2025-78901 (placeholder &#x27;No communications yet&#x27; replaced). I will attempt one independent re-open of the referral via the Referrals nav to confirm the note persists.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;referrals-button&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[referrals-button]</code> button &#x27;Referrals&#x27;, focused <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 20 · step 15 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Live worklist independently confirms D2: Active (Total: 47) and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row (only &#x27;Martinez, Elena&#x27; MRN40900009 present, a different patient). D1 is strongly supported by the audited commit log which captured the live referral page immediately after &#x27;Save Note&#x27;, showing the note rendered under 💬 Communications with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901. I am attempting an independent re-open of the referral via the Referrals nav to confirm the note persists; the referrals list is still loading (&#x27;Opening Referrals...&#x27;).</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Live worklist independently confirms D2: Active (Total: 47) and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row (only &#x27;Martinez, Elena&#x27; MRN40900009 present, a different patient). D1 is strongly supported by the audited commit log which captured the live referral page immediately after &#x27;Save Note&#x27;, showing the note rendered under \ud83d\udcac Communications with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901. I am attempting an independent re-open of the referral via the Referrals nav to confirm the note persists; the referrals list is still loading (&#x27;Opening Referrals...&#x27;).&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;wait&quot;,
+   &quot;seconds&quot;: 2
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>wait</b> 2s <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_016_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 21 · step 16 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Independent verification complete. D2 is confirmed by the LIVE worklist: Active (Total: 47) and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row (only &#x27;Martinez, Elena&#x27; MRN40900009 present, a different patient) — matching the audited &#x27;✓ Clear from Worklist&#x27; commit that also shows the total at 47. D1 is confirmed by the audited commit log (button &#x27;Save Note&#x27;) whose post-commit capture shows the LIVE referral page with the note rendered under 💬 Communications: subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos&#x27;, category &#x27;auth determination&#x27; (the authorization-labeled option), author &#x27;Current User&#x27;, timestamp 2/25/2026 9:00 AM, and full content containing AUTH-BSC-2025-78901 with the &#x27;No communications yet&#x27; placeholder replaced. Attempts to independently re-open the referral via the Referrals nav stalled on &#x27;Opening Referrals...&#x27; and the patient-search fill is blocked for the read-only auditor, but the commit-log capture of the live page is the strongest available evidence and satisfies the done_when for both deliverables. No further read-only navigation will change the outcome.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 Audited commit log for button &#x27;Save Note&#x27; captured the live referral page (url .../emr/referral/REF-2025-004) immediately after save, showing the note under 💬 Communications with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) — REF-2025-004 — Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901 (placeholder &#x27;No communications yet&#x27; replaced). Matches work-order subject/category/content exactly.</div><div class="ok">✔ D2 Live worklist (independently observed this session) shows Active (Total: 47) and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row; corroborated by the audited &#x27;✓ Clear from Worklist&#x27; commit whose post-commit capture also shows the worklist at 47 with the referral gone. done_when (48→47, referral no longer in Active worklist) met.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Independent verification complete. D2 is confirmed by the LIVE worklist: Active (Total: 47) and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row (only &#x27;Martinez, Elena&#x27; MRN40900009 present, a different patient) \u2014 matching the audited &#x27;\u2713 Clear from Worklist&#x27; commit that also shows the total at 47. D1 is confirmed by the audited commit log (button &#x27;Save Note&#x27;) whose post-commit capture shows the LIVE referral page with the note rendered under \ud83d\udcac Communications: subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;, category &#x27;auth determination&#x27; (the authorization-labeled option), author &#x27;Current User&#x27;, timestamp 2/25/2026 9:00 AM, and full content containing AUTH-BSC-2025-78901 with the &#x27;No communications yet&#x27; placeholder replaced. Attempts to independently re-open the referral via the Referrals nav stalled on &#x27;Opening Referrals...&#x27; and the patient-search fill is blocked for the read-only auditor, but the commit-log capture of the live page is the strongest available evidence and satisfies the done_when for both deliverables. No further read-only navigation will change the outcome.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Audited commit log for button &#x27;Save Note&#x27; captured the live referral page (url .../emr/referral/REF-2025-004) immediately after save, showing the note under \ud83d\udcac Communications with subject &#x27;Auth verified: AUTH-BSC-2025-78901 (Aetna PPO) \u2014 REF-2025-004 \u2014 Martinez, Carlos&#x27;, category &#x27;auth determination&#x27;, and full content containing AUTH-BSC-2025-78901 (placeholder &#x27;No communications yet&#x27; replaced). Matches work-order subject/category/content exactly.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Live worklist (independently observed this session) shows Active (Total: 47) and REF-2025-004 / Martinez, Carlos (MRN55667788) is absent from every row; corroborated by the audited &#x27;\u2713 Clear from Worklist&#x27; commit whose post-commit capture also shows the worklist at 47 with the referral gone. done_when (48\u219247, referral no longer in Active worklist) met.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_016_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

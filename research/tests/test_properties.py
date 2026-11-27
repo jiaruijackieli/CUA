@@ -102,7 +102,7 @@ class LedgerProperties(unittest.TestCase):
 
 def golden_run() -> dict:
     tasks = list(SCENARIOS.values()) + [random_task(16, 4, random.Random(s)) for s in range(10)]
-    pols = ["end", "periodic", "after_change", "closure_detect", "closurefirst", "closurefirst+prog4+checks2"]
+    pols = ["none", "closurefirst", "closurefirst+prog4+checks2"]
     out = {}
     for label, cfg in (("default", SimConfig()), ("corr", SimConfig(p_miss=0.2, miss_corr=0.5))):
         res = run_policies(tasks, pols, cfg, seed=0, reps=5)

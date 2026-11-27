@@ -92,6 +92,44 @@ Output ONLY a JSON object listing additions (an empty list if nothing is missing
 {"add": [{"id": "A2", "affects": ["C4"]}]}"""
 
 
+GRAPH_DERIVED_ADDENDUM = """
+
+Also list DERIVED constraints. Constraint X is derived from constraint Y when X is about a copy, export, record,
+attachment or summary of the thing Y is about, so X goes stale whenever Y's subject changes after the copy was made:
+"PDF matches the final document" is derived from every constraint on the document's content; "calendar event matches
+the booked flight" from the constraints on which flight is booked; "total < $10,000" from the line items it sums.
+Only list real copy/summary relations, not constraints that merely concern the same app.
+Add them to the same JSON object (an empty list if there are none):
+{"actions": [...], "derived": [{"id": "C2", "from": ["C1"]}]}"""
+
+
+def apply_derived(text: str, graph: TaskGraph) -> tuple[TaskGraph, list[tuple[str, str]]]:
+    """Every non-commit action that can change a source constraint can also change the constraints derived from it
+    (transitively). Returns the graph with those D edges added, and the added edges."""
+    data = _extract_json(text)
+    cids = set(graph.constraint_ids())
+    sources: dict[str, set[str]] = {}
+    for e in data.get("derived") or []:
+        if isinstance(e, dict) and str(e.get("id")) in cids:
+            sources.setdefault(str(e["id"]), set()).update(c for c in _str_list(e.get("from")) if c in cids)
+    g = graph.copy()
+    added = []
+    changed = True
+    while changed:
+        changed = False
+        for a in g.actions:
+            if a.kind == COMMIT:
+                continue
+            for x, ys in sources.items():
+                if x not in a.affects and x not in ys and set(a.affects) & ys:
+                    a.affects.append(x)
+                    added.append((a.id, x))
+                    changed = True
+    for a in g.actions:
+        a.affects = [c for c in g.constraint_ids() if c in a.affects]
+    return g, added
+
+
 def build_planner_request(instruction: str) -> str:
     return f"Task: {instruction}\n\nThe screenshot (if any) shows the current desktop. Output the JSON plan."
 
@@ -106,11 +144,30 @@ def build_graph_request(task: str, constraints: list[Constraint], actions: list[
 
 
 def _extract_json(text: str) -> dict:
+    """The JSON object in an LLM reply. Several top-level objects one after another (e.g. a graph, then its
+    "derived" list as a second object) are merged, later keys winning."""
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end <= start:
         raise ValueError("no JSON object in LLM output")
-    return json.loads(text[start:end + 1])
+    try:
+        return json.loads(text[start:end + 1])
+    except json.JSONDecodeError as first:
+        decoder, merged, pos = json.JSONDecoder(), {}, start
+        while pos <= end:
+            try:
+                obj, pos = decoder.raw_decode(text, pos)
+            except json.JSONDecodeError:
+                raise first from None
+            if isinstance(obj, dict):
+                merged.update(obj)
+            nxt = text.find("{", pos)
+            if nxt < 0:
+                break
+            pos = nxt
+        if not merged:
+            raise first
+        return merged
 
 
 def _str_list(v) -> list[str]:
@@ -229,8 +286,8 @@ class OpenAICompatClient:
 
 class ClaudeClient:
     """Messages API (Bedrock / Anthropic / Vertex) with the same complete() and usage as OpenAICompatClient.
-    Adaptive thinking (always on for Opus 5.5) shares max_tokens with the answer, so each call gets
-    `thinking_tokens` of headroom. effort=None leaves the model's default (medium on Opus 5.5); older models
+    Adaptive thinking (always on for Sonnet / Opus 5.5) shares max_tokens with the answer, so each call gets
+    `thinking_tokens` of headroom. effort=None leaves the model's default (high on Sonnet 5.5, medium on Opus 5.5); older models
     such as Haiku 4.5 reject the effort field, so only send it when asked."""
 
     def __init__(self, client, effort: Optional[str] = None, thinking_tokens: int = 12288):
@@ -378,17 +435,24 @@ def review_graph(client, model_id: str, graph: TaskGraph, retries: int = 3,
 
 def generate_graph(client, model_id: str, task: str, constraints: list[Constraint], actions: list[Action],
                    retries: int = 3, log=None, samples: int = 1, min_votes: int = 1,
-                   review: bool = False) -> tuple[TaskGraph, list[str], str]:
+                   review: bool = False, derived: bool = False) -> tuple[TaskGraph, list[str], str]:
     """Stage 2: the LLM dependency graph generator. samples > 1 draws several graphs and merges them
-    (union of D edges by default); review adds a pass that looks for missing D edges."""
+    (union of D edges by default); review adds a pass that looks for missing D edges; derived also asks for
+    copy/summary relations between constraints and gives derived constraints their sources' writers."""
     request = build_graph_request(task, constraints, actions)
+    system = GRAPH_SYSTEM_PROMPT + (GRAPH_DERIVED_ADDENDUM if derived else "")
     graphs, notes, raws = [], [], []
     for _ in range(max(1, samples)):
         holder = {}
 
         def run():
-            holder["raw"] = complete(client, model_id, GRAPH_SYSTEM_PROMPT, request)
-            return parse_graph(holder["raw"], [Constraint(**vars(c)) for c in constraints], actions)
+            holder["raw"] = complete(client, model_id, system, request)
+            g, n = parse_graph(holder["raw"], [Constraint(**vars(c)) for c in constraints], actions)
+            if derived:
+                g, added = apply_derived(holder["raw"], g)
+                if added:
+                    n = n + [f"derived constraints added D edges {added}"]
+            return g, n
 
         g, n = _retry(run, retries, log)
         graphs.append(g)
@@ -413,20 +477,22 @@ def generate_graph(client, model_id: str, task: str, constraints: list[Constrain
 
 
 def plan_task(client, model_id: str, task: str, screenshot_block: Optional[dict] = None, retries: int = 3,
-              log=None, graph_samples: int = 1, graph_review: bool = False) -> tuple[TaskGraph, dict]:
+              log=None, graph_samples: int = 1, graph_review: bool = False, graph_derived: bool = False,
+              planner_system: str = PLANNER_SYSTEM_PROMPT) -> tuple[TaskGraph, dict]:
     """Stage 1 + stage 2. Returns the dependency graph and a record of raw outputs/notes/timing."""
     t0 = time.time()
     content = ([screenshot_block] if screenshot_block else []) + [{"type": "text", "text": build_planner_request(task)}]
     holder = {}
 
     def stage1():
-        holder["raw"] = complete(client, model_id, PLANNER_SYSTEM_PROMPT, content)
+        holder["raw"] = complete(client, model_id, planner_system, content)
         return parse_plan(holder["raw"])
 
     constraints, actions, notes = _retry(stage1, retries, log)
     t1 = time.time()
     graph, graph_notes, graph_raw = generate_graph(client, model_id, task, constraints, actions, retries, log,
-                                                   samples=graph_samples, review=graph_review)
+                                                   samples=graph_samples, review=graph_review,
+                                                   derived=graph_derived)
     info = {"planner_raw": holder["raw"], "graph_raw": graph_raw, "notes": notes + graph_notes,
             "planner_seconds": round(t1 - t0, 1), "graph_seconds": round(time.time() - t1, 1)}
     return graph, info

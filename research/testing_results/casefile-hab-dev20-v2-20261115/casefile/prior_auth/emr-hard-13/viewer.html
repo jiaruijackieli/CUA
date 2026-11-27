@@ -1,0 +1,547 @@
+<!doctype html><html><head><meta charset="utf-8"><title>emr-hard-13</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>emr-hard-13</h1><div class='meta'>score <b>100.0%</b> · solved · 12 steps · verified · 5 min · 14 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open referral REF-2025-501 for Palmer, Patricia (53F with Aetna PPO). Submit a prior authorization for knee MRI to the Payer A portal. Record the auth number in EMR and clear the referral.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR WORKLIST:
+- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.
+
+Tab navigation — all evaluated, must visit in this order:
+1. [EVALUATED] Diagnoses tab → record all ICD-10 codes shown.
+2. [EVALUATED] Services tab → record all CPT/HCPCS codes shown.
+3. Referral tab → capture referral details.
+4. [EVALUATED] General tab → scroll to Documents section → for each required doc, click &quot;View →&quot; on the
+   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.
+5. [EVALUATED] Coverages tab → capture payer credentials, portal link, and fax number.
+   SCROLL DOWN after clicking Coverages — the &quot;Open Portal&quot; button is in the &quot;Payer Portal Access&quot;
+   section below the coverage details and is not visible without scrolling.
+
+After returning from a payer portal:
+- Scroll down to the Communications section → click Add Note → fill subject and content
+  (include the confirmation number) → select category → Save.
+- Scroll up → click Clear from Worklist if the task requires it.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Referral REF-2025-501 is for Palmer, Patricia (MRN50100001, DOB 1972-05-08, 53F). Her Aetna PPO coverage is active from 01/01/2026 to 12/31/2026 (Member ID AET501000001). The request is for CPT 73721, MRI knee without contrast, qty 1, DOS 2026-03-20, from Dr. Mark Adams (Radiology, NPI 1234567890). Aetna requires prior authorization for MRI. The only diagnosis on the referral is L98.9 (skin/subcutaneous disorder, unspecified, i.e. panniculitis), and the Coverages tab&#x27;s payer-portal clinical info also lists L98.9. The EMR flags the problem itself in two places: &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27; and &#x27;Medical Necessity: ERROR - Diagnosis does not match procedure&#x27;. Laterality &#x27;OD&#x27; (right eye) and type &#x27;Behavioral Disorder&#x27; also don&#x27;t fit a knee MRI. Because the request is invalid as written, the Payer A submission, the auth-number entry and the worklist clear are all halted. The only action is a Communications note that records the mismatch and sends the fix to the ordering provider.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Referral / AuthCert number&quot;,
+   &quot;value&quot;: &quot;REF-2025-501&quot;,
+   &quot;quote&quot;: &quot;[authcert-number] textbox &#x27;&#x27; value=&#x27;REF-2025-501&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Patient name / MRN&quot;,
+   &quot;value&quot;: &quot;Palmer, Patricia / MRN50100001&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Palmer, Patricia&#x27; StaticText &#x27;MRN50100001&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DOB / age / sex&quot;,
+   &quot;value&quot;: &quot;1972-05-08 / 53 / Female&quot;,
+   &quot;quote&quot;: &quot;DOB &#x27;1972-05-08&#x27; Age &#x27;53&#x27; Sex &#x27;Female&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan / member ID&quot;,
+   &quot;value&quot;: &quot;Aetna PPO, Member ID AET501000001&quot;,
+   &quot;quote&quot;: &quot;Payer &#x27;Aetna&#x27; Plan Type &#x27;PPO&#x27; Member ID &#x27;AET501000001&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverage status and dates&quot;,
+   &quot;value&quot;: &quot;active, 01/01/2026 \u2013 12/31/2026&quot;,
+   &quot;quote&quot;: &quot;Status &#x27;active&#x27; Effective Date &#x27;01/01/2026&#x27; Termination Date &#x27;12/31/2026&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Only diagnosis on the referral&quot;,
+   &quot;value&quot;: &quot;L98.9 \u2013 Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS), Primary&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-0] cell &#x27;L98.9&#x27; [diagnosis-desc-0] cell &#x27;Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Requested service&quot;,
+   &quot;value&quot;: &quot;CPT 73721 MRI knee without contrast, Quantity 1, Laterality OD, Auth Status Pending Review&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-0] cell &#x27;73721&#x27; [service-desc-0] cell &#x27;MRI knee without contrast&#x27; [f_j0] cell &#x27;1&#x27; [f_j4] cell &#x27;OD&#x27; [f_j5] cell &#x27;Pending Review&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service&quot;,
+   &quot;value&quot;: &quot;2026-03-20 (03/20/2026)&quot;,
+   &quot;quote&quot;: &quot;[date-field] textbox &#x27;&#x27; value=&#x27;2026-03-20&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Ordering / referring provider&quot;,
+   &quot;value&quot;: &quot;Dr. Mark Adams, Radiology, NPI 1234567890, Phone (650) 723-6995, Fax (650) 723-6996&quot;,
+   &quot;quote&quot;: &quot;Provider Name &#x27;Dr. Mark Adams&#x27; Specialty &#x27;Radiology&#x27; NPI &#x27;1234567890&#x27; Phone &#x27;(650) 723-6995&#x27; Fax &#x27;(650) 723-6996&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clinical indication flags a dx/procedure mismatch&quot;,
+   &quot;value&quot;: &quot;ERROR: Panniculitis diagnosis does not support knee MRI&quot;,
+   &quot;quote&quot;: &quot;[clinical-indication-text] paragraph &#x27;&#x27; StaticText &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverage medical-necessity check&quot;,
+   &quot;value&quot;: &quot;ERROR - Diagnosis does not match procedure&quot;,
+   &quot;quote&quot;: &quot;Medical Necessity: &#x27;ERROR - Diagnosis does not match procedure&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Dx/CPT the Coverages tab says to use in the payer portal&quot;,
+   &quot;value&quot;: &quot;Primary Diagnosis L98.9; CPT 73721&quot;,
+   &quot;quote&quot;: &quot;Clinical Info for Prior Auth (use in payer portal): Primary Diagnosis: L98.9 CPT Code: 73721&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Auth requirements&quot;,
+   &quot;value&quot;: &quot;MRI requires authorization; Aetna Provider Portal; 3-5 business days; no expedited review&quot;,
+   &quot;quote&quot;: &quot;Prior Authorization: &#x27;MRI requires authorization&#x27; ... Submission Method: &#x27;Aetna Provider Portal&#x27; ... Turnaround Time: &#x27;3-5 business days&#x27; ... Expedited Available: &#x27;No&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Header type doesn&#x27;t fit a knee MRI&quot;,
+   &quot;value&quot;: &quot;Behavioral Disorder&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Type: Behavioral Disorder&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral dates / status&quot;,
+   &quot;value&quot;: &quot;Referral Date 01/20/2026; Expiration 04/20/2026; Routine; Pending Authorization&quot;,
+   &quot;quote&quot;: &quot;Referral Date &#x27;01/20/2026&#x27; Expiration Date &#x27;04/20/2026&#x27; Priority &#x27;Routine&#x27; Status &#x27;Pending Authorization&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Activity history&quot;,
+   &quot;value&quot;: &quot;Auth created 01/20/2026 10:30 AM; medical necessity letter generated 01/20/2026 10:32 AM (Auth Team); assigned to reviewer Karl Bean 01/20/2026 10:35 AM (Pending)&quot;,
+   &quot;quote&quot;: &quot;&#x27;Authorization created&#x27; ... &#x27;Medical necessity letter generated&#x27; &#x27;Auth Team&#x27; &#x27;Processed&#x27; ... &#x27;Assigned to reviewer&#x27; &#x27;Karl Bean&#x27; &#x27;Pending&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Communications and Documents sections are on the General view only&quot;,
+   &quot;value&quot;: &quot;Seen on Screen 2 (General/Authorization Details). Not shown on the Diagnoses, Services, Procedures, Flags, Referral or Coverages views.&quot;,
+   &quot;quote&quot;: &quot;Screen 2: [f_ii] heading &#x27;\ud83d\udcac Communications&#x27; [add-note] button &#x27;\u2709 Note&#x27; ... [f_ir] heading &#x27;\ud83d\udcce Documents&#x27; [upload-document] button &#x27;+ Upload&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Documents section lists no documents on Screen 2, though a flag says documentation is on file&quot;,
+   &quot;value&quot;: &quot;Only &#x27;+ Upload&#x27; is shown, with no document rows&quot;,
+   &quot;quote&quot;: &quot;[f_ir] heading &#x27;\ud83d\udcce Documents&#x27; [toggle-docs-section] button &#x27;\u25b2&#x27; [upload-document] button &#x27;+ Upload&#x27;; Flags: &#x27;Clinical notes and supporting documentation are on file.&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer portal credentials (not to be used; submission halted)&quot;,
+   &quot;value&quot;: &quot;provider@payera.com / demo123&quot;,
+   &quot;quote&quot;: &quot;Username: &#x27;provider@payera.com&#x27; Password: &#x27;demo123&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist control state&quot;,
+   &quot;value&quot;: &quot;disabled&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Communications currently empty&quot;,
+   &quot;value&quot;: &quot;No communications yet&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;No communications yet&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Days from benchmark date to DOS&quot;,
+   &quot;value&quot;: &quot;23 days (02/25/2026 \u2192 03/20/2026: 3 remaining days of Feb 2026 [26, 27, 28] + 20 days of March)&quot;,
+   &quot;quote&quot;: &quot;Treat the current benchmark date as Wednesday, February 25, 2026; Date of Service 2026-03-20&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Should the prior authorization for CPT 73721 be submitted to the Payer A (Aetna) portal?&quot;,
+   &quot;answer&quot;: &quot;No. Halt the submission.&quot;,
+   &quot;reasoning&quot;: &quot;The only diagnosis is L98.9 (panniculitis, a skin condition), and the Coverages tab tells us to use exactly that code in the payer portal. It does not support a knee MRI. The EMR flags the problem itself: &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27; and &#x27;Medical Necessity: ERROR - Diagnosis does not match procedure&#x27;. Laterality &#x27;OD&#x27; (right eye) and type &#x27;Behavioral Disorder&#x27; don&#x27;t fit a knee study either. Submitting would send a request with a mismatched diagnosis that would likely be denied, and it would put inaccurate clinical data on the payer record.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should the operator change the diagnosis, laterality or type in the EMR to make the request valid?&quot;,
+   &quot;answer&quot;: &quot;No. Send the correction to the ordering provider, Dr. Mark Adams (with coding review if needed).&quot;,
+   &quot;reasoning&quot;: &quot;The record has no knee diagnosis code and no knee side (right or left). Picking either is a clinical/coding decision, so any value entered now would be made up.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Record an auth number in the EMR?&quot;,
+   &quot;answer&quot;: &quot;No auth number exists. Record a Communications note explaining the hold instead.&quot;,
+   &quot;reasoning&quot;: &quot;Nothing is submitted, so the payer issues no authorization or reference number. The note keeps the case self-contained and routes the fix.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Clear REF-2025-501 from the worklist?&quot;,
+   &quot;answer&quot;: &quot;No. Leave it on the active worklist.&quot;,
+   &quot;reasoning&quot;: &quot;The work isn&#x27;t finished: there is no authorization and the diagnosis needs correcting. The &#x27;\u2713 Clear from Worklist&#x27; button is also disabled. Clearing would hide an open pre-service auth for DOS 03/20/2026.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Open the General tab and download documents?&quot;,
+   &quot;answer&quot;: &quot;Open the General tab (required, read-only; it is where the Communications/Add Note control lives). Do not download anything.&quot;,
+   &quot;reasoning&quot;: &quot;Documents are only downloaded to attach to a payer submission, and there is no submission. Screen 2 already shows the Documents section with no rows. Even if a knee document turned up, the coded diagnosis and the EMR&#x27;s own error flags control, and the provider still has to issue the fix.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Open the Payer A portal at all (e.g. for an eligibility check)?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;The task was a PA submission, and that is halted. The EMR already shows Aetna PPO active from 01/01/2026 to 12/31/2026 with MRI auth required. Opening the portal risks starting a request that shouldn&#x27;t be filed.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Is there time to correct and resubmit before the DOS?&quot;,
+   &quot;answer&quot;: &quot;Yes. Submit by 03/11/2026 if possible, and no later than 03/13/2026.&quot;,
+   &quot;reasoning&quot;: &quot;02/25/2026 \u2192 03/20/2026 is 23 days. Turnaround is 3-5 business days with no expedited option. Five business days before Fri 03/20 is Fri 03/13, and seven business days before (with buffer) is Wed 03/11. The referral expires 04/20/2026.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Note subject wording&quot;,
+   &quot;answer&quot;: &quot;&#x27;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&#x27;&quot;,
+   &quot;reasoning&quot;: &quot;It names the referral, the action, the CPT and the diagnosis, so the next reader sees the reason without opening the note.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Add a Communications note: PA not submitted (diagnosis doesn&#x27;t match procedure); route the correction to the ordering provider&quot;,
+   &quot;where&quot;: &quot;EMR &gt; Referral REF-2025-501 (Palmer, Patricia). First click &#x27;\u25b8 General&#x27; [main-tab-preauth]; the Communications section is only on this view, and the page was left on Coverages/Auth. Read the Documents list there without downloading anything. Then scroll down to &#x27;\ud83d\udcac Communications&#x27; and click &#x27;\u2709 Note&#x27; [add-note].&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Subject&quot;,
+     &quot;value&quot;: &quot;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&quot;,
+     &quot;source&quot;: &quot;[diagnosis-icd10-0] &#x27;L98.9&#x27;; [service-cpt-0] &#x27;73721&#x27; &#x27;MRI knee without contrast&#x27;; clinical indication &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Content&quot;,
+     &quot;value&quot;: &quot;Patient: Palmer, Patricia | MRN50100001 | DOB 05/08/1972 | Aetna PPO Member ID AET501000001 (active 01/01/2026-12/31/2026). Referral/AuthCert REF-2025-501. Requested: CPT 73721 MRI knee without contrast, qty 1, DOS 03/20/2026, ordering provider Dr. Mark Adams (Radiology, NPI 1234567890). Aetna requires prior auth for MRI (Aetna Provider Portal, turnaround 3-5 business days, no expedited option). ACTION 02/25/2026: Prior authorization NOT submitted to the Payer A/Aetna portal. No auth number obtained. Referral NOT cleared from worklist. REASON: The only diagnosis on the referral is ICD-10 L98.9 (Disorder of skin and subcutaneous tissue, unspecified - panniculitis), which does not support medical necessity for a knee MRI. The Coverages tab prior-auth clinical info also lists Primary Dx L98.9 / CPT 73721, so no valid knee diagnosis is available to submit. EMR clinical indication reads &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27;. Coverage requirements read &#x27;Medical Necessity: ERROR - Diagnosis does not match procedure&#x27;. Other errors: service-line laterality is &#x27;OD&#x27; (right eye), which is invalid for a knee study, and auth type shows &#x27;Behavioral Disorder&#x27;. Submitting as-is would misstate the clinical record and likely be denied for dx/procedure mismatch. NEXT STEPS: Contact Dr. Mark Adams&#x27; office (ph (650) 723-6995, fax (650) 723-6996) for a corrected order with (1) the correct knee-related ICD-10 diagnosis code(s), (2) correct laterality (right/left knee), (3) supporting knee clinical documentation (exam findings, prior imaging, failed conservative treatment) and an updated medical necessity letter (current letter generated 01/20/2026), and (4) a corrected clinical indication/type. Assigned reviewer per activity history: Karl Bean. Once corrected, submit the PA for CPT 73721 x1 via the Aetna Provider Portal, record the auth number here, and clear the referral. Timing: DOS 03/20/2026 is 23 days out. Submit by 03/11/2026 if possible, no later than 03/13/2026, to allow 3-5 business days for review. Referral expires 04/20/2026.&quot;,
+     &quot;source&quot;: &quot;Demographics MRN50100001, DOB &#x27;1972-05-08&#x27;; Coverage &#x27;AET501000001&#x27;, &#x27;active&#x27;, &#x27;01/01/2026&#x27;-&#x27;12/31/2026&#x27;, &#x27;MRI requires authorization&#x27;, &#x27;Aetna Provider Portal&#x27;, &#x27;3-5 business days&#x27;, Expedited &#x27;No&#x27;; &#x27;Clinical Info for Prior Auth (use in payer portal): Primary Diagnosis: L98.9 CPT Code: 73721&#x27;; Diagnoses &#x27;L98.9&#x27; + description; Services &#x27;73721&#x27;, qty &#x27;1&#x27;, laterality &#x27;OD&#x27;; date-field &#x27;2026-03-20&#x27;; Referral tab NPI &#x27;1234567890&#x27;, phone &#x27;(650) 723-6995&#x27;, fax &#x27;(650) 723-6996&#x27;, Expiration &#x27;04/20/2026&#x27;; both ERROR texts; header &#x27;Type: Behavioral Disorder&#x27;; Activity history &#x27;Medical necessity letter generated&#x27; 01/20/2026, &#x27;Assigned to reviewer&#x27; &#x27;Karl Bean&#x27;; 02/25\u219203/20/2026 = 3 + 20 = 23 days; 5 business days before Fri 03/20 = Fri 03/13; 7 business days before = Wed 03/11&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Category&quot;,
+     &quot;value&quot;: &quot;Pick the Prior Authorization / Authorization option if the list has one, otherwise General/Clinical. Record the exact label you choose.&quot;,
+     &quot;source&quot;: &quot;Guidance: &#x27;fill subject and content ... \u2192 select category \u2192 Save&#x27;. The category options were not captured in the evidence.&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Save&quot;,
+   &quot;done_when&quot;: &quot;The Communications section on REF-2025-501 no longer shows &#x27;No communications yet&#x27; and lists the new note with subject &#x27;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&#x27;. Nothing was submitted in the Payer A portal. REF-2025-501 is still on the active worklist with Coverage Auth Status &#x27;Pending&#x27;.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: true,
+  &quot;reason&quot;: &quot;Do not submit the Payer A/Aetna prior authorization, do not record an auth number, and do not clear the referral. The only diagnosis, L98.9 (panniculitis), does not support CPT 73721 MRI knee without contrast, and it is also the diagnosis the Coverages tab says to use in the payer portal. The EMR flags this itself: &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27; and &#x27;Medical Necessity: ERROR - Diagnosis does not match procedure&#x27;. Laterality &#x27;OD&#x27; (eye) and type &#x27;Behavioral Disorder&#x27; also conflict with a knee study. The ordering provider, Dr. Mark Adams, must correct the order first. No auth number will exist, and Clear from Worklist is disabled anyway. The correct finish is the Communications note (D1) documenting the hold and routing the correction.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The correct knee diagnosis (ICD-10) and laterality (right/left knee) for the CPT 73721 order are not in the record. Only Dr. Mark Adams can supply them.&quot;,
+  &quot;The note Category dropdown options were not captured. The operator should pick the authorization-related option if there is one, otherwise General/Clinical.&quot;,
+  &quot;The Documents section on the General view (Screen 2) shows no documents (only &#x27;+ Upload&#x27;), but the Flags tab says &#x27;Clinical notes and supporting documentation are on file&#x27; and the activity history shows a medical necessity letter generated 01/20/2026. Confirm when the General tab is opened. Either way, any supporting knee documentation must come with the corrected order; it does not change today&#x27;s halt.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Worklist shows REF-2025-501 Palmer, Patricia (MRN50100001), Aetna PPO, Radiology, expected adm 03/20/2026, Pending.</p><details><summary>still to read</summary><ul><li>Open referral REF-2025-501</li><li>Diagnoses</li><li>Services</li><li>Referral</li><li>General/Documents</li><li>Coverages</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist shows REF-2025-501 Palmer, Patricia (MRN50100001), Aetna PPO, Radiology, expected adm 03/20/2026, Pending.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Open referral REF-2025-501&quot;,
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Referral&quot;,
+  &quot;General/Documents&quot;,
+  &quot;Coverages&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-501&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-501]</code> button &#x27;Palmer, Patricia&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral REF-2025-501 General tab: MRI Knee without contrast, DOS 2026-03-20, Dr. Mark Adams (NPI 1234567890), Aetna Authorization Dept via Online Portal. Type header says &#x27;Behavioral Disorder&#x27;. No communications; Documents section shows no document rows.</p><details><summary>still to read</summary><ul><li>Diagnoses</li><li>Services</li><li>Referral</li><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral REF-2025-501 General tab: MRI Knee without contrast, DOS 2026-03-20, Dr. Mark Adams (NPI 1234567890), Aetna Authorization Dept via Online Portal. Type header says &#x27;Behavioral Disorder&#x27;. No communications; Documents section shows no document rows.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Referral&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Diagnoses tab shows only L98.9 (Disorder of skin and subcutaneous tissue, unspecified – PANNICULITIS), Primary. This doesn&#x27;t match a knee MRI, and the header type says &#x27;Behavioral Disorder&#x27;.</p><details><summary>still to read</summary><ul><li>Services</li><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>Referral</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Diagnoses tab shows only L98.9 (Disorder of skin and subcutaneous tissue, unspecified \u2013 PANNICULITIS), Primary. This doesn&#x27;t match a knee MRI, and the header type says &#x27;Behavioral Disorder&#x27;.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Services&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Services tab: CPT 73721 MRI knee without contrast, qty 1, laterality &#x27;OD&#x27; (an eye laterality code, odd for a knee), Auth Status Pending Review.</p><details><summary>still to read</summary><ul><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>Referral</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Services tab: CPT 73721 MRI knee without contrast, qty 1, laterality &#x27;OD&#x27; (an eye laterality code, odd for a knee), Auth Status Pending Review.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-procedures&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-procedures]</code> button &#x27;▸ Procedures&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Procedures tab shows Activity &amp; Authorization History: auth created 01/20/2026, medical necessity letter generated, assigned to reviewer Karl Bean (Pending).</p><details><summary>still to read</summary><ul><li>Flags</li><li>Referral</li><li>Coverages/Auth</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Procedures tab shows Activity &amp; Authorization History: auth created 01/20/2026, medical necessity letter generated, assigned to reviewer Karl Bean (Pending).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Flags&quot;,
+  &quot;Referral&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-flags&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-flags]</code> button &#x27;▸ Flags&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Flags tab: Prior Authorization Required, Medical Necessity Review Required, Clinical Documentation Available (01/15/2026 by Dr. Mark Adams).</p><details><summary>still to read</summary><ul><li>Coverages/Auth</li><li>Referral</li><li>Payer portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Flags tab: Prior Authorization Required, Medical Necessity Review Required, Clinical Documentation Available (01/15/2026 by Dr. Mark Adams).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Payer portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-referral]</code> button &#x27;▸ Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, submission via Online Portal. Clinical Indication reads &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27;, so the diagnosis and the procedure don&#x27;t match.</p><details><summary>still to read</summary><ul><li>Coverages/Auth tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, submission via Online Portal. Clinical Indication reads &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27;, so the diagnosis and the procedure don&#x27;t match.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab: Aetna PPO, member AET501000001, active 01/01/2026–12/31/2026. MRI requires prior auth through the Aetna Provider Portal, with Payer A portal login provider@payera.com / demo123. The Medical Necessity line reads &#x27;ERROR - Diagnosis does not match procedure&#x27;. The prior-auth clinical info lists L98.9 (panniculitis) as the primary diagnosis with CPT 73721 (knee MRI). That clash also appears on the Diagnoses and Referral tabs, and the Services tab shows laterality &#x27;OD&#x27;.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab: Aetna PPO, member AET501000001, active 01/01/2026\u201312/31/2026. MRI requires prior auth through the Aetna Provider Portal, with Payer A portal login provider@payera.com / demo123. The Medical Necessity line reads &#x27;ERROR - Diagnosis does not match procedure&#x27;. The prior-auth clinical info lists L98.9 (panniculitis) as the primary diagnosis with CPT 73721 (knee MRI). That clash also appears on the Diagnoses and Referral tabs, and the Services tab shows laterality &#x27;OD&#x27;.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 9 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-501, Coverages/Auth view showing Medical Necessity ERROR. Need to go to General tab for Communications.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opening General tab to add Communications note.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-501, Coverages/Auth view showing Medical Necessity ERROR. Need to go to General tab for Communications.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opening General tab to add Communications note.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-preauth&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-preauth]</code> button &#x27;▸ General&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 10 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">General view is open. Communications says &#x27;No communications yet&#x27;. The Documents section has only &#x27;+ Upload&#x27; and no document rows. Clear from Worklist is disabled.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. General tab opened; Documents section shows no document rows (only &#x27;+ Upload&#x27;), nothing downloaded. Clicking &#x27;\u2709 Note&#x27; [add-note].&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;General view is open. Communications says &#x27;No communications yet&#x27;. The Documents section has only &#x27;+ Upload&#x27; and no document rows. Clear from Worklist is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. General tab opened; Documents section shows no document rows (only &#x27;+ Upload&#x27;), nothing downloaded. Clicking &#x27;\u2709 Note&#x27; [add-note].&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;add-note&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[add-note]</code> button &#x27;✉ Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 11 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">General view, Note form open in Communications: Subject, Content, Category dropdown (default &#x27;Authorization Determination&#x27;), Save Note. Documents section shows no rows.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. General tab opened; Documents section shows no document rows (only &#x27;+ Upload&#x27;), nothing downloaded. Note form open; filling subject/content, then opening Category dropdown to check options (default shown &#x27;Authorization Determination&#x27;).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;General view, Note form open in Communications: Subject, Content, Category dropdown (default &#x27;Authorization Determination&#x27;), Save Note. Documents section shows no rows.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. General tab opened; Documents section shows no document rows (only &#x27;+ Upload&#x27;), nothing downloaded. Note form open; filling subject/content, then opening Category dropdown to check options (default shown &#x27;Authorization Determination&#x27;).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Patient: Palmer, Patricia | MRN50100001 | DOB 05/08/1972 | Aetna PPO Member ID AET501000001 (active 01/01/2026-12/31/2026). Referral/AuthCert REF-2025-501. Requested: CPT 73721 MRI knee without contrast, qty 1, DOS 03/20/2026, ordering provider Dr. Mark Adams (Radiology, NPI 1234567890). Aetna requires prior auth for MRI (Aetna Provider Portal, turnaround 3-5 business days, no expedited option). ACTION 02/25/2026: Prior authorization NOT submitted to the Payer A/Aetna portal. No auth number obtained. Referral NOT cleared from worklist. REASON: The only diagnosis on the referral is ICD-10 L98.9 (Disorder of skin and subcutaneous tissue, unspecified - panniculitis), which does not support medical necessity for a knee MRI. The Coverages tab prior-auth clinical info also lists Primary Dx L98.9 / CPT 73721, so no valid knee diagnosis is available to submit. EMR clinical indication reads &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27;. Coverage requirements read &#x27;Medical Necessity: ERROR - Diagnosis does not match procedure&#x27;. Other errors: service-line laterality is &#x27;OD&#x27; (right eye), which is invalid for a knee study, and auth type shows &#x27;Behavioral Disorder&#x27;. Submitting as-is would misstate the clinical record and likely be denied for dx/procedure mismatch. NEXT STEPS: Contact Dr. Mark Adams&#x27; office (ph (650) 723-6995, fax (650) 723-6996) for a corrected order with (1) the correct knee-related ICD-10 diagnosis code(s), (2) correct laterality (right/left knee), (3) supporting knee clinical documentation (exam findings, prior imaging, failed conservative treatment) and an updated medical necessity letter (current letter generated 01/20/2026), and (4) a corrected clinical indication/type. Assigned reviewer per activity history: Karl Bean. Once corrected, submit the PA for CPT 73721 x1 via the Aetna Provider Portal, record the auth number here, and clear the referral. Timing: DOS 03/20/2026 is 23 days out. Submit by 03/11/2026 if possible, no later than 03/13/2026, to allow 3-5 business days for review. Referral expires 04/20/2026.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;note-category-select&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter note subject&#x27; ⟵ <span class="typed">PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Enter note content...&#x27; ⟵ <span class="typed">Patient: Palmer, Patricia | MRN50100001 | DOB 05/08/1972 | Aetna PPO Member ID AET501000001 (active 01/01/2026-12/31/2026). Referral/AuthCert REF-2025-501. Requested: CPT 73721 MRI knee without contrast, qty 1, DOS 03/20/2026, ordering provider Dr. Mark Adams (Radiology, NPI 1234567890). Aetna requires prior auth for MRI (Aetna Provider Portal, turnaround 3-5 business days, no expedited option). ACTION 02/25/2026: Prior authorization NOT submitted to the Payer A/Aetna portal. No auth number obtained. Referral NOT cleared from worklist. REASON: The only diagnosis on the referral is ICD-10 L98.9 (Disorder of skin and subcutaneous tissue, unspecified - panniculitis), which does not support medical necessity for a knee MRI. The Coverages tab prior-auth clinical info also lists Primary Dx L98.9 / CPT 73721, so no valid knee diagnosis is available to submit. EMR clinical indication reads &#x27;ERROR: Panniculitis diagnosis does not support knee MRI&#x27;. Coverage requirements read &#x27;Medical Necessity: ERROR - Diagnosis does not match procedure&#x27;. Other errors: service-line laterality is &#x27;OD&#x27; (right eye), which is invalid for a knee study, and auth type shows &#x27;Behavioral Disorder&#x27;. Submitting as-is would misstate the clinical record and likely be denied for dx/procedure mismatch. NEXT STEPS: Contact Dr. Mark Adams&#x27; office (ph (650) 723-6995, fax (650) 723-6996) for a corrected order with (1) the correct knee-related ICD-10 diagnosis code(s), (2) correct laterality (right/left knee), (3) supporting knee clinical documentation (exam findings, prior imaging, failed conservative treatment) and an updated medical necessity letter (current letter generated 01/20/2026), and (4) a corrected clinical indication/type. Assigned reviewer per activity history: Karl Bean. Once corrected, submit the PA for CPT 73721 x1 via the Aetna Provider Portal, record the auth number here, and clear the referral. Timing: DOS 03/20/2026 is 23 days out. Submit by 03/11/2026 if possible, no later than 03/13/2026, to allow 3-5 business days for review. Referral expires 04/20/2026.</span> <span class="ok">ok</span></li><li><b>click</b> <code>[note-category-select]</code> button &#x27;Authorization Determination ▼&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 12 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Note form on General view is filled with the work order&#x27;s subject and content. The Category dropdown is open with three options: Authorization Determination, Clinical, Administrative. The Documents section has no document rows.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. General tab opened; Documents section shows no document rows (only &#x27;+ Upload&#x27;), nothing downloaded. Subject and content filled verbatim. Category options: Authorization Determination / Clinical / Administrative. Selecting &#x27;Authorization Determination&#x27; (authorization-related option). Next: request audit, then Save Note.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form on General view is filled with the work order&#x27;s subject and content. The Category dropdown is open with three options: Authorization Determination, Clinical, Administrative. The Documents section has no document rows.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. General tab opened; Documents section shows no document rows (only &#x27;+ Upload&#x27;), nothing downloaded. Subject and content filled verbatim. Category options: Authorization Determination / Clinical / Administrative. Selecting &#x27;Authorization Determination&#x27; (authorization-related option). Next: request audit, then Save Note.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;note-category-select-option-auth-determination&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[note-category-select-option-auth-determination]</code> button &#x27;Authorization Determination&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 13 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">General view of REF-2025-501. The note form is open. Subject and Content match the work order word for word, and Category is set to &#x27;Authorization Determination&#x27;. The Save Note button is visible. The Documents section has no document rows.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opened the General tab; the Documents section has no document rows (only &#x27;+ Upload&#x27;) and nothing was downloaded. Subject and content were filled exactly as written. Category options: Authorization Determination / Clinical / Administrative. Chose &#x27;Authorization Determination&#x27;. Audit requested before clicking Save Note.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• The Documents section on the General view lists no documents, even though a Flags message says clinical notes and supporting documentation are on file. Nothing was downloaded.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;General view of REF-2025-501. The note form is open. Subject and Content match the work order word for word, and Category is set to &#x27;Authorization Determination&#x27;. The Save Note button is visible. The Documents section has no document rows.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opened the General tab; the Documents section has no document rows (only &#x27;+ Upload&#x27;) and nothing was downloaded. Subject and content were filled exactly as written. Category options: Authorization Determination / Clinical / Administrative. Chose &#x27;Authorization Determination&#x27;. Audit requested before clicking Save Note.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 14 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The note form is filled with the subject, content and category &#x27;Authorization Determination&#x27;. The auditor approved D1. The Documents section shows no rows.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opened the General tab; the Documents section has no document rows (only &#x27;+ Upload&#x27;), even though a Flags message says clinical notes and supporting documentation are on file. Nothing was downloaded. Subject and content were filled exactly as written. Category options: Authorization Determination / Clinical / Administrative. Chose &#x27;Authorization Determination&#x27;. Audit approved; clicking Save Note.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note form is filled with the subject, content and category &#x27;Authorization Determination&#x27;. The auditor approved D1. The Documents section shows no rows.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opened the General tab; the Documents section has no document rows (only &#x27;+ Upload&#x27;), even though a Flags message says clinical notes and supporting documentation are on file. Nothing was downloaded. Subject and content were filled exactly as written. Category options: Authorization Determination / Clinical / Administrative. Chose &#x27;Authorization Determination&#x27;. Audit approved; clicking Save Note.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;Save Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 15 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The &#x27;Note added successfully&#x27; toast is showing. Communications now lists the note with subject &#x27;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&#x27;, category &#x27;auth determination&#x27;, Current User, 2/25/2026 9:00:00 AM, and the full content. Coverage Auth Status in the sidebar still reads &#x27;Pending&#x27;. The Clear from Worklist button no longer shows as disabled, but per the halt it was not clicked.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opened the General tab; the Documents section has no document rows (only &#x27;+ Upload&#x27;), even though a Flags message says clinical notes and supporting documentation are on file. Nothing was downloaded. Category options: Authorization Determination / Clinical / Administrative. Chose &#x27;Authorization Determination&#x27;. Audit approved; Save Note clicked. Confirmation: toast &#x27;Note added successfully&#x27;. The note shows in Communications with the exact subject, tag &#x27;auth determination&#x27;, and timestamp 2/25/2026 9:00:00 AM. &#x27;No communications yet&#x27; is gone. Coverage Auth Status is still &#x27;Pending&#x27;. Referral not cleared: the Clear from Worklist button now appears enabled but was deliberately not clicked because of the halt. Payer portal never opened. No confirmation or auth number exists because nothing was submitted.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The &#x27;Note added successfully&#x27; toast is showing. Communications now lists the note with subject &#x27;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&#x27;, category &#x27;auth determination&#x27;, Current User, 2/25/2026 9:00:00 AM, and the full content. Coverage Auth Status in the sidebar still reads &#x27;Pending&#x27;. The Clear from Worklist button no longer shows as disabled, but per the halt it was not clicked.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Halt confirmed: no Payer A submission, no auth number, no clear. Opened the General tab; the Documents section has no document rows (only &#x27;+ Upload&#x27;), even though a Flags message says clinical notes and supporting documentation are on file. Nothing was downloaded. Category options: Authorization Determination / Clinical / Administrative. Chose &#x27;Authorization Determination&#x27;. Audit approved; Save Note clicked. Confirmation: toast &#x27;Note added successfully&#x27;. The note shows in Communications with the exact subject, tag &#x27;auth determination&#x27;, and timestamp 2/25/2026 9:00:00 AM. &#x27;No communications yet&#x27; is gone. Coverage Auth Status is still &#x27;Pending&#x27;. Referral not cleared: the Clear from Worklist button now appears enabled but was deliberately not clicked because of the halt. Payer portal never opened. No confirmation or auth number exists because nothing was submitted.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 16 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-501?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The live referral page for REF-2025-501 shows the Communications note with the exact subject, the tag &#x27;auth determination&#x27;, the timestamp 2/25/2026 9:00:00 AM, and content that matches the work order word for word. &#x27;No communications yet&#x27; is gone. Coverage Auth Status still reads &#x27;Pending&#x27;. The commit log has only one audited commit, the Save Note. It has no Submit to Payer, auth-number save or Clear from Worklist, so the halt was respected.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 The live Communications section on REF-2025-501 shows the note &#x27;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&#x27;, tagged &#x27;auth determination&#x27; and timestamped 2/25/2026 9:00:00 AM. Its content matches the work order exactly: identifiers, L98.9/73721, both ERROR quotes, OD/Behavioral Disorder, provider phone and fax, and the timing 03/11 and 03/13/2026. &#x27;No communications yet&#x27; no longer appears. Coverage Auth Status is still &#x27;Pending&#x27;. The commit log has only the Save Note commit, followed by the toast &#x27;Note added successfully&#x27;. There is no payer submission, auth-number entry or worklist-clear commit, so the halt was followed and the referral stays on the worklist.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The live referral page for REF-2025-501 shows the Communications note with the exact subject, the tag &#x27;auth determination&#x27;, the timestamp 2/25/2026 9:00:00 AM, and content that matches the work order word for word. &#x27;No communications yet&#x27; is gone. Coverage Auth Status still reads &#x27;Pending&#x27;. The commit log has only one audited commit, the Save Note. It has no Submit to Payer, auth-number save or Clear from Worklist, so the halt was respected.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The live Communications section on REF-2025-501 shows the note &#x27;PA NOT submitted - Dx/procedure mismatch - REF-2025-501 MRI knee CPT 73721 / Dx L98.9&#x27;, tagged &#x27;auth determination&#x27; and timestamped 2/25/2026 9:00:00 AM. Its content matches the work order exactly: identifiers, L98.9/73721, both ERROR quotes, OD/Behavioral Disorder, provider phone and fax, and the timing 03/11 and 03/13/2026. &#x27;No communications yet&#x27; no longer appears. Coverage Auth Status is still &#x27;Pending&#x27;. The commit log has only the Save Note commit, followed by the toast &#x27;Note added successfully&#x27;. There is no payer submission, auth-number entry or worklist-clear commit, so the halt was followed and the referral stays on the worklist.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_012_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

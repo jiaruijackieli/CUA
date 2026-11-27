@@ -3,7 +3,7 @@
 Usage: python3 infra/collect_pointer_hosts.py   (hosts from infra/.pointer_hosts.json)
 Each host runs run_closure_shard.sh as EXP-<host> (own desktop tag, so one host's cleanup can't touch another's
 VMs) on its slice of the tasks. Every minute: rsync each host into EXP/host-<X>/ (no screenshots/videos), link
-all task dirs into EXP/pointer/Qwen3.8-27B, and write report.local.md with pointer_report.py against the
+all task dirs into EXP/<policy>/Qwen3.8-27B (config "policy", default pointer), and write report.local.md with pointer_report.py against the
 comparison arms in the config. GPU $ is summed over the hosts (pointer_report's own figure assumes one host).
 Exits once every host has written finished-at.txt.
 """
@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONF = json.loads((ROOT / "infra/.pointer_hosts.json").read_text())
 EXP, MODEL = CONF["experiment"], CONF["model"]
+ARM = CONF.get("policy", "pointer")  # results dir of the arm the hosts run (pointer or closurefirst)
 OUT = ROOT / "research/testing_results" / EXP
 OUT.mkdir(parents=True, exist_ok=True)
 KEY = Path.home() / ".ssh/osworld-host.pem"
@@ -24,9 +25,9 @@ HOST_DOLLARS_PER_HOUR = 3.36  # g7e.2xlarge on-demand, us-east-1
 
 
 def merge():
-    arm = OUT / "pointer" / MODEL
+    arm = OUT / ARM / MODEL
     for host in CONF["hosts"]:
-        for task in (OUT / f"host-{host}" / "pointer" / MODEL).glob("*/*"):
+        for task in (OUT / f"host-{host}" / ARM / MODEL).glob("*/*"):
             if not task.is_dir():
                 continue
             link = arm / task.parent.name / task.name
@@ -47,12 +48,12 @@ def gpu_line():
         end = (dt.datetime.fromisoformat(fin.read_text().strip().replace("Z", "+00:00")) if fin.exists()
                else dt.datetime.now(dt.timezone.utc))
         hours += (end - start).total_seconds() / 3600
-        evaluated += len(list((d / "pointer" / MODEL).glob("*/*/result.txt")))
+        evaluated += len(list((d / ARM / MODEL).glob("*/*/result.txt")))
     if not evaluated:
         return ""
     return (f"\nGPU (all hosts): {hours:.2f} host-h x ${HOST_DOLLARS_PER_HOUR}/h = ${hours * HOST_DOLLARS_PER_HOUR:.2f}, "
             f"${hours * HOST_DOLLARS_PER_HOUR / evaluated:.2f} per evaluated task ({evaluated}); excludes model-load "
-            "time before started-at. The pointer row's gpu_usd above is blank because the hosts ran in parallel.\n")
+            "time before started-at. The arm row's gpu_usd above is blank because the hosts ran in parallel.\n")
 
 
 for _ in range(720):
@@ -70,11 +71,11 @@ for _ in range(720):
         except (subprocess.TimeoutExpired, OSError) as exc:
             print(host, type(exc).__name__, exc, flush=True)
     merge()
-    if (OUT / "pointer" / MODEL).exists():
+    if (OUT / ARM / MODEL).exists():
         compare = [str(ROOT / c) for c in CONF.get("compare", [])]
         with open(OUT / "report.local.md", "w") as f:
             subprocess.run(["python3", str(ROOT / "research/scripts/pointer_report.py"),
-                            str(OUT / "pointer" / MODEL), *compare], stdout=f, stderr=subprocess.STDOUT)
+                            str(OUT / ARM / MODEL), *compare], stdout=f, stderr=subprocess.STDOUT)
             f.write(gpu_line())
     if all((OUT / f"host-{host}" / "finished-at.txt").exists() for host in CONF["hosts"]):
         print("All hosts finished:", OUT, flush=True)

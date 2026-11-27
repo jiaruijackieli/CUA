@@ -1,0 +1,858 @@
+<!doctype html><html><head><meta charset="utf-8"><title>fax-hard-4</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>fax-hard-4</h1><div class='meta'>score <b>100.0%</b> · solved · 29 steps · verified · 6 min · 37 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open Lee, Michael (55M with Cigna PPO). Process the DME order for a BiPAP machine. Review all documents carefully before proceeding. Determine the appropriate action based on the documentation status and document your findings in a progress note.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR DME ORDERS:
+- You START on the DME Orders page (/emr/dme). Find the patient in the list and click the patient name to open the referral.
+
+Tab navigation inside a DME referral:
+1. [EVALUATED] Orders tab → Active sub-tab (shown by default):
+   - Record the prescription details and DME supplier name + fax number.
+   - Click &quot;View →&quot; on the Prescription row → Download on the viewer page → click &quot;&lt; Back&quot; once.
+2. [EVALUATED] Chart Review tab → download required clinical documents:
+   - Click &quot;View →&quot; on Face-to-Face Evaluation → Download → &quot;&lt; Back&quot;.
+   - Click &quot;View →&quot; on History and Physical → Download → &quot;&lt; Back&quot;.
+   These are the only 3 required documents (all others are distractors):
+   1. Prescription (from Active sub-tab)  2. Face-to-Face Evaluation  3. History and Physical
+3. Notes tab → used after faxing to record confirmation (see below).
+
+DME Fax Portal workflow:
+1. From the Active sub-tab, click &quot;Open DME Fax Portal&quot;.
+2. Click &quot;New Fax&quot;.
+3. Enter Recipient Name (the DME supplier name from the Active sub-tab).
+4. Fax Number: copy EXACTLY as shown, including the &quot;1-&quot; prefix (e.g. 1-800-555-0198).
+   One wrong digit fails the task.
+5. Scroll to &quot;Available Documents from EMR&quot; → click &quot;+ Attach&quot; next to each of the 3 required docs.
+   Do NOT click &quot;Choose Files&quot; — that opens an OS dialog the agent cannot use.
+6. Verify all 3 docs show &quot;✕ Remove&quot; (= attached), then click Send.
+7. Click &quot;Return to EMR&quot; to go back to the referral.
+
+After returning from fax portal:
+- Click the Notes tab → fill Subject and Content (include the fax confirmation number) → click Sign.
+- Click &quot;Clear from Worklist&quot; (top right) if the task requires it.
+
+If a required doc is missing from &quot;Available Documents from EMR&quot;:
+- It was not downloaded. Return to EMR, download the missing doc, then re-open the fax portal.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Lee, Michael (male, 55, DOB 1970-11-05, MRN20250214) has DME referral REF-2025-214 for a BiPAP machine. The order is E0470 x1 and A7030 full face mask x1, with diagnoses G47.31 (primary), E66.01 and I10. The ordering physician is Dr. Angela Park (Sleep Medicine, NPI 1234567894). The payer is Cigna PPO (Open Access Plus), member ID CGN339284716, and the supplier is Apria Healthcare, fax 1-800-555-0145. All 3 required documents are already downloaded. The Face-to-Face Evaluation (02/10/2026) and the History and Physical (02/01/2026) are signed and support medical necessity. The prescription (Prescription_BiPAP_2026-02-10.pdf, DOC-DME-BIPAP-002) is an unsigned DRAFT that says \&quot;Do NOT process until physician signature is obtained.\&quot; Its signature and date lines are blank, and the 02/19/2026 clinical note confirms it is still waiting for Dr. Park&#x27;s signature. As of 02/25/2026 the DME order is not valid, so the fax to Apria must not be sent. The only work left is a signed Progress Note recording the hold, the reasons, the order problems and the next steps. The referral stays on the worklist.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Patient name / sex / age / DOB&quot;,
+   &quot;value&quot;: &quot;Lee, Michael; Male; 55; 1970-11-05 (11/05/1970)&quot;,
+   &quot;quote&quot;: &quot;Lee, Michael ... Male , 55 Y, 1970-11-05&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;MRN&quot;,
+   &quot;value&quot;: &quot;MRN20250214&quot;,
+   &quot;quote&quot;: &quot;MRN: MRN20250214&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral ID / status&quot;,
+   &quot;value&quot;: &quot;REF-2025-214; Pending Authorization&quot;,
+   &quot;quote&quot;: &quot;Referral ID: REF-2025-214 ... Status: Pending Authorization&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Insurance&quot;,
+   &quot;value&quot;: &quot;Cigna PPO, Open Access Plus, Member ID CGN339284716, active, effective 2026-03-19&quot;,
+   &quot;quote&quot;: &quot;Open Access Plus | CGN339284716 | Cigna PPO | 2026-03-19 | active&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Ordered item 1&quot;,
+   &quot;value&quot;: &quot;E0470 qty 1&quot;,
+   &quot;quote&quot;: &quot;E0470 - Respiratory assist device, bi-level pressure capability, without backup rate : 1&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Ordered item 2&quot;,
+   &quot;value&quot;: &quot;A7030 qty 1&quot;,
+   &quot;quote&quot;: &quot;A7030 - Full face mask used with positive airway pressure device : 1&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Primary diagnosis&quot;,
+   &quot;value&quot;: &quot;G47.31&quot;,
+   &quot;quote&quot;: &quot;G47.31 : Obstructive sleep apnea (adult) (Primary)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Secondary diagnosis&quot;,
+   &quot;value&quot;: &quot;E66.01&quot;,
+   &quot;quote&quot;: &quot;E66.01 : Morbid (severe) obesity due to excess calories&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Secondary diagnosis&quot;,
+   &quot;value&quot;: &quot;I10&quot;,
+   &quot;quote&quot;: &quot;I10 : Essential (primary) hypertension&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Ordering physician / NPI / license&quot;,
+   &quot;value&quot;: &quot;Dr. Angela Park, MD; NPI 1234567894; License CA-MED-99345&quot;,
+   &quot;quote&quot;: &quot;Prescribing Physician: Dr. Angela Park, MD\nNPI: 1234567894\nLicense: CA-MED-99345&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DME supplier and fax&quot;,
+   &quot;value&quot;: &quot;Apria Healthcare, 1-800-555-0145&quot;,
+   &quot;quote&quot;: &quot;Supplier: Apria Healthcare Fax Number: 1-800-555-0145&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Prescription status (BLOCKING finding)&quot;,
+   &quot;value&quot;: &quot;Prescription_BiPAP_2026-02-10.pdf (DOC-DME-BIPAP-002) is a DRAFT, unsigned, with blank signature and date&quot;,
+   &quot;quote&quot;: &quot;*** DRAFT \u2014 PENDING PHYSICIAN SIGNATURE ***\n*** This document has NOT been signed by the prescribing physician ***\n*** Do NOT process until physician signature is obtained *** ... SIGNATURE: _________________________ [PENDING]\nDate: _________________________&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Active Orders tab flags the Rx as a draft&quot;,
+   &quot;value&quot;: &quot;\u26a0 DRAFT \u2014 Pending Physician Signature&quot;,
+   &quot;quote&quot;: &quot;Prescription_BiPAP_2026-02-10.pdf ( 2026-02-10 ) \u26a0 DRAFT \u2014 Pending Physician Signature&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clinical note confirms the Rx is unsigned&quot;,
+   &quot;value&quot;: &quot;Clinical note 02/19/2026&quot;,
+   &quot;quote&quot;: &quot;NOTE: Prescription is in DRAFT status \u2014 awaiting Dr. Park&#x27;s signature after final review.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Prescription settings&quot;,
+   &quot;value&quot;: &quot;IPAP 18 / EPAP 12 cm H2O, Spontaneous mode, full face mask, heated humidifier&quot;,
+   &quot;quote&quot;: &quot;- IPAP: 18 cm H2O\n- EPAP: 12 cm H2O\n- Mode: Spontaneous\n- Mask: Full face mask\n- Humidifier: Heated humidifier included&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Face-to-Face Evaluation&quot;,
+   &quot;value&quot;: &quot;DOC-DME-BIPAP-001, 02/10/2026, signed by Dr. Angela Park&quot;,
+   &quot;quote&quot;: &quot;Signed: Dr. Angela Park, MD\nSleep Medicine\nDate: 02/10/2026&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;F2F medical-necessity findings&quot;,
+   &quot;value&quot;: &quot;AHI 42; failed 30-day CPAP trial; SpO2 nadir 78%; BiPAP titration effective at IPAP 18 / EPAP 12&quot;,
+   &quot;quote&quot;: &quot;1. Severe OSA with AHI &gt; 15 meets criteria\n2. CPAP trial failed \u2014 documented intolerance to continuous pressure\n3. Significant nocturnal hypoxemia (SpO2 nadir 78%)\n4. BiPAP titration demonstrated effective treatment&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;History and Physical&quot;,
+   &quot;value&quot;: &quot;DOC-DME-BIPAP-003, 02/01/2026, signed by Dr. Angela Park; CPAP not tolerated above 14 cm H2O&quot;,
+   &quot;quote&quot;: &quot;Patient tried CPAP for 30 days but was unable to tolerate pressures above 14 cm H2O. Reports aerophagia, mask leak, and inability to sleep with device. ... Signed: Dr. Angela Park, MD&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Sleep study&quot;,
+   &quot;value&quot;: &quot;01/15/2026: AHI 42/hr, lowest SpO2 78%, CPAP needed 16 cm H2O (not tolerated), BiPAP 18/12 effective&quot;,
+   &quot;quote&quot;: &quot;SLEEP STUDY RESULTS (01/15/2026):\n- AHI: 42 events/hr (severe)\n- Lowest SpO2: 78%\n- CPAP titration: Required 16 cm H2O \u2014 patient intolerant\n- BiPAP titration: IPAP 18 / EPAP 12 cm H2O \u2014 effective, well-tolerated&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Placeholder text in the order&#x27;s physician certification&quot;,
+   &quot;value&quot;: &quot;&#x27;NPI xxx&#x27; and &#x27;qualifying diagnosis example&#x27;&quot;,
+   &quot;quote&quot;: &quot;Physician&#x27;s certification, NPI xxx : ... These orders are medically necessary because qualifying diagnosis example&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Oxygen fields on the BiPAP order that the Rx and F2F do not mention&quot;,
+   &quot;value&quot;: &quot;Nasal Cannula 2 L/min, Prescribed O2 2 LPM, Length of Need Lifetime (order questions: SpO2 88% rest, 85% ambulation, 96% on O2)&quot;,
+   &quot;quote&quot;: &quot;Oxygen: Nasal Cannula Liters per minute: 2L/min Prescribed Oxygen (in LPM): 2 Length of Need: Lifetime&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Order History status conflicts with the documents&quot;,
+   &quot;value&quot;: &quot;Status: Completed&quot;,
+   &quot;quote&quot;: &quot;Durable Medical Equipment Order - BiPAP Machine ONCE, Standing Count: 1 Occurrences, Prio: Routine, Status: Completed&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Order Review / Signed &amp; Held status&quot;,
+   &quot;value&quot;: &quot;Pending Review; Held - Awaiting Auth&quot;,
+   &quot;quote&quot;: &quot;Durable Medical Equipment Order - BiPAP Machine ... Pending Review ... Held - Awaiting Auth&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Required documents (all already downloaded)&quot;,
+   &quot;value&quot;: &quot;Face_to_Face_Evaluation_2026-02-10.pdf; Prescription_BiPAP_2026-02-10.pdf; History_and_Physical_2026-02-01.pdf&quot;,
+   &quot;quote&quot;: &quot;Downloaded Prescription_BiPAP_2026-02-10.pdf ... Downloaded Face_to_Face_Evaluation_2026-02-10.pdf ... Downloaded History_and_Physical_2026-02-01.pdf&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Existing notes&quot;,
+   &quot;value&quot;: &quot;None&quot;,
+   &quot;quote&quot;: &quot;Number of notes shown: 0 out of 0&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist control&quot;,
+   &quot;value&quot;: &quot;Disabled&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date&quot;,
+   &quot;value&quot;: &quot;02/25/2026&quot;,
+   &quot;quote&quot;: &quot;Treat the current benchmark date as Wednesday, February 25, 2026.&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Should the DME packet (Prescription + F2F + H&amp;P) be faxed to Apria Healthcare at 1-800-555-0145?&quot;,
+   &quot;answer&quot;: &quot;No. Hold the fax and do not open or send anything in the DME Fax Portal.&quot;,
+   &quot;reasoning&quot;: &quot;A DME order is only valid with a signed, dated prescription from the ordering physician. This prescription is marked &#x27;DRAFT \u2014 PENDING PHYSICIAN SIGNATURE&#x27; and says &#x27;Do NOT process until physician signature is obtained&#x27;. Its signature and date lines are blank ([PENDING]). The Active Orders tab flags it &#x27;\u26a0 DRAFT \u2014 Pending Physician Signature&#x27;, and the 02/19/2026 clinical note confirms it is waiting for Dr. Park&#x27;s signature. Sending it would give the supplier an invalid order. All three drafts agreed.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Are the other required documents acceptable?&quot;,
+   &quot;answer&quot;: &quot;Yes. The F2F (02/10/2026) and H&amp;P (02/01/2026) are signed by Dr. Angela Park, belong to this patient, and support medical necessity.&quot;,
+   &quot;reasoning&quot;: &quot;Chart Review shows both as &#x27;Signed&#x27;, and both show Lee, Michael, DOB 11/05/1970, MRN20250214. They document AHI 42, a failed 30-day CPAP trial, SpO2 nadir 78% and effective BiPAP titration at 18/12. The F2F was done 15 days before the 02/25/2026 benchmark date. The only blocker is the unsigned prescription.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which other order defects should the note flag? (The drafts each flagged a different subset.)&quot;,
+   &quot;answer&quot;: &quot;All of the following, which together cover every draft&#x27;s list: the &#x27;NPI xxx&#x27; placeholder; the &#x27;qualifying diagnosis example&#x27; placeholder (only Draft 3 caught it); the oxygen fields (Nasal Cannula 2 L/min, Length of Need Lifetime) that the BiPAP Rx and F2F do not mention; and Order History showing &#x27;Status: Completed&#x27; (only Draft 1 put this in the note body).&quot;,
+   &quot;reasoning&quot;: &quot;All four appear verbatim on the Active order or Order History screens, so the evidence supports each one. Listing them all gives the prescriber everything to fix at signing and keeps the note self-contained.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How should the &#x27;Status: Completed&#x27; line in Order History be treated?&quot;,
+   &quot;answer&quot;: &quot;Trust the prescription document, the Active-order DRAFT flag and the 02/19 clinical note over the generic order-history status. Treat the prescription as unsigned.&quot;,
+   &quot;reasoning&quot;: &quot;The playbook says specific documents win over generic system notes. Order Review also shows the order as &#x27;Pending Review&#x27;, which agrees with the documents.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should anything be done with Modify / Discontinue, Order Review (Approve/Reject) or Signed &amp; Held (Release/Cancel)?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;Signing and correcting the order is the physician&#x27;s job. Approving or releasing it would bypass the missing signature and change records outside the task.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which note category should be used, and is there a risk of a duplicate note?&quot;,
+   &quot;answer&quot;: &quot;Use &#x27;Progress Note&#x27; (the default) and create one note.&quot;,
+   &quot;reasoning&quot;: &quot;The task says to &#x27;document your findings in a progress note&#x27;. No notes exist yet (&#x27;Number of notes shown: 0&#x27;), so this will not duplicate anything.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should the referral be cleared from the worklist?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;The work is not complete because the fax is pending a physician signature. The task does not ask for clearing, and the Clear from Worklist button is disabled.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Do the documents need to be downloaded again?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;The harvest log shows all three were downloaded, and nothing is being faxed in any case.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Sign a Progress Note recording that the BiPAP DME order is on hold because the prescription is unsigned, and that the fax to Apria was not sent&quot;,
+   &quot;where&quot;: &quot;EMR &gt; Referral REF-2025-214 (Lee, Michael) &gt; Notes tab [dme-tab-notes]. Click \ud83d\udcc4 New Note [add-note] if the note entry form is not already open.&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Note category [note-category-select]&quot;,
+     &quot;value&quot;: &quot;Progress Note&quot;,
+     &quot;source&quot;: &quot;Task: &#x27;document your findings in a progress note&#x27;; option &#x27;Progress Note&#x27; selected=True by default&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Subject [note-subject-input]&quot;,
+     &quot;value&quot;: &quot;BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214&quot;,
+     &quot;source&quot;: &quot;Rx: &#x27;*** DRAFT \u2014 PENDING PHYSICIAN SIGNATURE ***&#x27;; Supplier: Apria Healthcare; Referral ID: REF-2025-214&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Note Content [note-content-input]&quot;,
+     &quot;value&quot;: &quot;DME ORDER REVIEW - BiPAP MACHINE - ON HOLD, FAX NOT SENT (reviewed 02/25/2026)\n\nPatient: Lee, Michael | DOB 11/05/1970 | MRN MRN20250214 | Referral REF-2025-214\nInsurance: Cigna PPO (Open Access Plus), Member ID CGN339284716\nOrder: Durable Medical Equipment Order - BiPAP Machine\n- E0470 Respiratory assist device, bi-level pressure capability, without backup rate - qty 1\n- A7030 Full face mask used with positive airway pressure device - qty 1\nDiagnoses: G47.31 Obstructive sleep apnea (adult) (primary); E66.01 Morbid (severe) obesity due to excess calories; I10 Essential (primary) hypertension\nOrdering physician: Dr. Angela Park, MD, Sleep Medicine, NPI 1234567894\nDME supplier: Apria Healthcare, Fax 1-800-555-0145\n\nDOCUMENT REVIEW:\n1. Prescription_BiPAP_2026-02-10.pdf: NOT VALID. Marked &#x27;DRAFT - PENDING PHYSICIAN SIGNATURE&#x27; and &#x27;This document has NOT been signed by the prescribing physician - Do NOT process until physician signature is obtained&#x27;. Signature and date lines are blank [PENDING]. The 02/19/2026 clinical note also says the prescription is in DRAFT status, awaiting Dr. Park&#x27;s signature. Rx content: BiPAP IPAP 18 / EPAP 12 cm H2O, Spontaneous mode, full face mask, heated humidifier.\n2. Face_to_Face_Evaluation_2026-02-10.pdf: OK. Signed by Dr. Angela Park 02/10/2026. Severe OSA, AHI 42; failed 30-day CPAP trial (pressure intolerance); SpO2 nadir 78%; BiPAP titration effective at IPAP 18 / EPAP 12 cm H2O.\n3. History_and_Physical_2026-02-01.pdf: OK. Signed by Dr. Angela Park. Could not tolerate CPAP above 14 cm H2O (aerophagia, mask leak); BMI 35.9; hypertension; plan BiPAP trial.\nSleep study 01/15/2026: AHI 42/hr, lowest SpO2 78%, CPAP titration needed 16 cm H2O (not tolerated), BiPAP 18/12 effective.\n\nDECISION: HOLD. Fax to Apria Healthcare (1-800-555-0145) NOT sent. A DME order needs a signed and dated prescription from the ordering physician, and this one is an unsigned draft. The F2F and H&amp;P are complete and support medical necessity, but the order cannot be processed until the prescription is signed.\n\nOTHER ORDER ISSUES FOR THE PHYSICIAN TO CORRECT AT SIGNING:\n- The order&#x27;s physician certification contains placeholder text: &#x27;NPI xxx&#x27; (the prescription lists NPI 1234567894) and &#x27;qualifying diagnosis example&#x27;.\n- The BiPAP order includes oxygen fields (Nasal Cannula, 2 L/min, Prescribed O2 2 LPM, Length of Need: Lifetime) that the BiPAP prescription and F2F do not mention. Please confirm or remove.\n- Order History shows the DME order as &#x27;Status: Completed&#x27; although the prescription is still unsigned (Order Review shows Pending Review).\n\nNEXT STEPS:\n1. Route to Dr. Angela Park to sign and date the BiPAP prescription (E0470 x1, A7030 x1) and correct the items above.\n2. When the signed prescription is in the chart, download it and fax the signed Prescription + Face-to-Face Evaluation (02/10/2026) + History and Physical (02/01/2026) to Apria Healthcare at 1-800-555-0145, then record the fax confirmation number in a note.\n3. Referral REF-2025-214 stays on the worklist (not cleared) until the order is sent.&quot;,
+     &quot;source&quot;: &quot;Rx: &#x27;*** DRAFT \u2014 PENDING PHYSICIAN SIGNATURE *** ... SIGNATURE: ___ [PENDING]&#x27;, NPI 1234567894; Clinical note 02/19/2026: &#x27;Prescription is in DRAFT status \u2014 awaiting Dr. Park&#x27;s signature&#x27;; F2F: &#x27;Signed: Dr. Angela Park, MD ... Date: 02/10/2026&#x27;, AHI 42, SpO2 nadir 78%; H&amp;P: &#x27;unable to tolerate pressures above 14 cm H2O ... Signed: Dr. Angela Park, MD&#x27;; Active order: E0470 :1, A7030 :1, G47.31 (Primary), E66.01, I10, &#x27;NPI xxx&#x27;, &#x27;qualifying diagnosis example&#x27;, oxygen fields; Order History: &#x27;Status: Completed&#x27;; Demographics: &#x27;CGN339284716 | Cigna PPO&#x27;; Supplier block: &#x27;Apria Healthcare&#x27; / &#x27;1-800-555-0145&#x27;; review date = benchmark date 02/25/2026&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;\u2713 Sign [save-note-button]&quot;,
+   &quot;done_when&quot;: &quot;The Notes tab shows 1 signed Progress Note (&#x27;Number of notes shown: 1&#x27;) with subject &#x27;BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214&#x27;. No fax was sent from the DME Fax Portal. Referral REF-2025-214 is still on the worklist (Clear from Worklist not clicked).&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: true,
+  &quot;reason&quot;: &quot;Do not send the DME fax to Apria Healthcare (1-800-555-0145). The required prescription, Prescription_BiPAP_2026-02-10.pdf (DOC-DME-BIPAP-002), is an unsigned DRAFT. It reads &#x27;*** DRAFT \u2014 PENDING PHYSICIAN SIGNATURE *** ... *** Do NOT process until physician signature is obtained ***&#x27;, and its signature and date lines are blank. The Orders tab flags it &#x27;\u26a0 DRAFT \u2014 Pending Physician Signature&#x27;, and the 02/19/2026 clinical note confirms it is awaiting Dr. Park&#x27;s signature. An unsigned order is not a valid DME order. The only action is D1, a signed Progress Note recording the hold, the reasons and the next steps. Do not open the fax portal, approve or release the held or pending orders, modify or discontinue the order, or clear the referral from the worklist.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;Order History shows the BiPAP order as &#x27;Status: Completed&#x27;, but the Rx is an unsigned draft and Order Review shows &#x27;Pending Review&#x27;. The document-level DRAFT status was treated as controlling. Whoever maintains the EMR record may need to fix the order status.&quot;,
+  &quot;The Demographics tab shows a Cigna coverage effective date of 2026-03-19, which is after the 02/25/2026 benchmark date. Eligibility should be confirmed for the eventual delivery date.&quot;,
+  &quot;The note form&#x27;s Date field shows 2026-03-19 (scenario date) and does not appear to be editable. The note body states the review date as 02/25/2026.&quot;,
+  &quot;Oxygen fields (nasal cannula 2 L/min, Length of Need Lifetime; order questions show room-air SpO2 88% at rest and 85% with ambulation) are on the BiPAP order but not on the Rx or F2F. The prescriber needs to say whether oxygen bleed-in is intended.&quot;,
+  &quot;The referral status is &#x27;Pending Authorization&#x27; and the Signed &amp; Held order is &#x27;Held - Awaiting Auth&#x27;. It is not shown whether Cigna prior authorization for E0470/A7030 has been or will be requested; that is outside this task.&quot;,
+  &quot;Medication mismatch that does not affect the DME decision: the H&amp;P lists Losartan 100 mg daily, but Home Meds lists Lisinopril 10 mg daily (plus Atorvastatin, Aspirin and Albuterol, which are not in the H&amp;P). The physician should reconcile these.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">DME worklist shows Lee, Michael (REF-2025-214, Sleep Medicine, Cigna PPO).</p><details><summary>still to read</summary><ul><li>Lee, Michael referral: Orders/Active, Chart Review, Notes, all documents</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DME worklist shows Lee, Michael (REF-2025-214, Sleep Medicine, Cigna PPO).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Lee, Michael referral: Orders/Active, Chart Review, Notes, all documents&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-214&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-214]</code> button &#x27;Lee, Michael&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Orders &gt; Active shows the BiPAP DME order (E0470, A7030; dx G47.31, E66.01, I10). Prescription_BiPAP_2026-02-10.pdf is marked &quot;DRAFT — Pending Physician Signature&quot;. The supplier is Apria Healthcare, fax 1-800-555-0145. Required docs: F2F Eval 2026-02-10, Prescription, H&amp;P 2026-02-01.</p><details><summary>still to read</summary><ul><li>Prescription viewer</li><li>Chart Review tab and its documents</li><li>Summary</li><li>Demographics</li><li>Notes</li><li>Results</li><li>other Orders subtabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Orders &gt; Active shows the BiPAP DME order (E0470, A7030; dx G47.31, E66.01, I10). Prescription_BiPAP_2026-02-10.pdf is marked \&quot;DRAFT \u2014 Pending Physician Signature\&quot;. The supplier is Apria Healthcare, fax 1-800-555-0145. Required docs: F2F Eval 2026-02-10, Prescription, H&amp;P 2026-02-01.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Prescription viewer&quot;,
+  &quot;Chart Review tab and its documents&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Notes&quot;,
+  &quot;Results&quot;,
+  &quot;other Orders subtabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-rx-DOC-DME-BIPAP-002&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-rx-DOC-DME-BIPAP-002&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-rx-DOC-DME-BIPAP-002]</code> button &#x27;Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[view-rx-DOC-DME-BIPAP-002]</code> button &#x27;View in Report&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The prescription Report Viewer shows the full text. It says &quot;DRAFT — PENDING PHYSICIAN SIGNATURE / Do NOT process until physician signature is obtained&quot;, and the signature line is blank. The BiPAP settings are IPAP 18 and EPAP 12, the AHI is 42, and the CPAP trial failed. The file has been downloaded.</p><details><summary>still to read</summary><ul><li>Chart Review tab (F2F Evaluation, H&amp;P, other docs)</li><li>Notes tab</li><li>Summary</li><li>Demographics</li><li>Results</li><li>Other Orders subtabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The prescription Report Viewer shows the full text. It says \&quot;DRAFT \u2014 PENDING PHYSICIAN SIGNATURE / Do NOT process until physician signature is obtained\&quot;, and the signature line is blank. The BiPAP settings are IPAP 18 and EPAP 12, the AHI is 42, and the CPAP trial failed. The file has been downloaded.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Chart Review tab (F2F Evaluation, H&amp;P, other docs)&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Results&quot;,
+  &quot;Other Orders subtabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;report-viewer-close&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-chartReview&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[report-viewer-close]</code> button &#x27;Close&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[dme-tab-chartReview]</code> button &#x27;Chart Review&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Chart Review tab opened straight into the Prescription BiPAP 2026-02-10 document view. It is the same draft and has no signature. I need to go back to the Chart Review list to see the other documents.</p><details><summary>still to read</summary><ul><li>Chart Review document list (F2F Eval, H&amp;P, others)</li><li>Summary</li><li>Demographics</li><li>Notes</li><li>Results</li><li>Orders other sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Chart Review tab opened straight into the Prescription BiPAP 2026-02-10 document view. It is the same draft and has no signature. I need to go back to the Chart Review list to see the other documents.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Chart Review document list (F2F Eval, H&amp;P, others)&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Notes&quot;,
+  &quot;Results&quot;,
+  &quot;Orders other sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-chart-review&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[back-to-chart-review]</code> button &#x27;Back to Chart Review&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Chart Review Encounters list has two signed documents: F2F Evaluation dated 2026-02-10 and H&amp;P dated 2026-02-01, both by Dr. Angela Park. The Notes/Trans and Labs sub-tabs haven&#x27;t been visited yet.</p><details><summary>still to read</summary><ul><li>F2F Evaluation document</li><li>H&amp;P document</li><li>Notes/Trans sub-tab</li><li>Labs sub-tab</li><li>Summary</li><li>Demographics</li><li>Notes</li><li>Results</li><li>Orders other sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Chart Review Encounters list has two signed documents: F2F Evaluation dated 2026-02-10 and H&amp;P dated 2026-02-01, both by Dr. Angela Park. The Notes/Trans and Labs sub-tabs haven&#x27;t been visited yet.&quot;,
+ &quot;remaining&quot;: [
+  &quot;F2F Evaluation document&quot;,
+  &quot;H&amp;P document&quot;,
+  &quot;Notes/Trans sub-tab&quot;,
+  &quot;Labs sub-tab&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Notes&quot;,
+  &quot;Results&quot;,
+  &quot;Orders other sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;chart-review-doc-DOC-DME-BIPAP-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[chart-review-doc-DOC-DME-BIPAP-001]</code> row &#x27;&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The F2F Evaluation from 2026-02-10 is signed by Dr. Angela Park, MD. It documents severe OSA (AHI 42), a failed CPAP trial, an SpO2 nadir of 78%, and BiPAP titration at IPAP 18 / EPAP 12. I&#x27;m downloading it now, then returning to the Chart Review list.</p><details><summary>still to read</summary><ul><li>H&amp;P 2026-02-01</li><li>Chart Review Notes/Trans and Labs sub-tabs</li><li>Summary</li><li>Demographics</li><li>Notes</li><li>Results</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The F2F Evaluation from 2026-02-10 is signed by Dr. Angela Park, MD. It documents severe OSA (AHI 42), a failed CPAP trial, an SpO2 nadir of 78%, and BiPAP titration at IPAP 18 / EPAP 12. I&#x27;m downloading it now, then returning to the Chart Review list.&quot;,
+ &quot;remaining&quot;: [
+  &quot;H&amp;P 2026-02-01&quot;,
+  &quot;Chart Review Notes/Trans and Labs sub-tabs&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Notes&quot;,
+  &quot;Results&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-document&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-chart-review&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-document]</code> button &#x27;Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-chart-review]</code> button &#x27;Back to Chart Review&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the Chart Review Encounters list after downloading the F2F Evaluation. The H&amp;P from 2026-02-01 is next to open.</p><details><summary>still to read</summary><ul><li>H&amp;P document</li><li>Notes/Trans sub-tab</li><li>Labs sub-tab</li><li>Summary</li><li>Demographics</li><li>Notes</li><li>Results</li><li>Orders other sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the Chart Review Encounters list after downloading the F2F Evaluation. The H&amp;P from 2026-02-01 is next to open.&quot;,
+ &quot;remaining&quot;: [
+  &quot;H&amp;P document&quot;,
+  &quot;Notes/Trans sub-tab&quot;,
+  &quot;Labs sub-tab&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Notes&quot;,
+  &quot;Results&quot;,
+  &quot;Orders other sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;chart-review-doc-DOC-DME-BIPAP-003&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[chart-review-doc-DOC-DME-BIPAP-003]</code> row &#x27;&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The H&amp;P from 2026-02-01 is signed by Dr. Angela Park, MD. It documents severe OSA, a failed 30-day CPAP trial (couldn&#x27;t tolerate pressures above 14 cm H2O), BMI 35.9, HTN and pre-diabetes, and recommends a BiPAP trial. Downloading it now, then returning to the Chart Review list.</p><details><summary>still to read</summary><ul><li>Chart Review Notes/Trans and Labs sub-tabs</li><li>Summary</li><li>Demographics</li><li>Notes</li><li>Results</li><li>Orders other sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The H&amp;P from 2026-02-01 is signed by Dr. Angela Park, MD. It documents severe OSA, a failed 30-day CPAP trial (couldn&#x27;t tolerate pressures above 14 cm H2O), BMI 35.9, HTN and pre-diabetes, and recommends a BiPAP trial. Downloading it now, then returning to the Chart Review list.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Chart Review Notes/Trans and Labs sub-tabs&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Notes&quot;,
+  &quot;Results&quot;,
+  &quot;Orders other sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-document&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-chart-review&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-document]</code> button &#x27;Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-chart-review]</code> button &#x27;Back to Chart Review&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the Chart Review Encounters list after downloading the H&amp;P. The list has two signed documents, the F2F Evaluation (2026-02-10) and the H&amp;P (2026-02-01), and all three documents are now downloaded.</p><details><summary>still to read</summary><ul><li>Chart Review &gt; Notes/Trans</li><li>Chart Review &gt; Labs</li><li>Summary</li><li>Demographics</li><li>Notes</li><li>Results</li><li>Orders sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the Chart Review Encounters list after downloading the H&amp;P. The list has two signed documents, the F2F Evaluation (2026-02-10) and the H&amp;P (2026-02-01), and all three documents are now downloaded.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Chart Review &gt; Notes/Trans&quot;,
+  &quot;Chart Review &gt; Labs&quot;,
+  &quot;Summary&quot;,
+  &quot;Demographics&quot;,
+  &quot;Notes&quot;,
+  &quot;Results&quot;,
+  &quot;Orders sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_fx&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_fx]</code> button &#x27;Notes/Trans&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Notes/Trans sub-tab lists the same two signed documents (F2F 2026-02-10 and H&amp;P 2026-02-01). Next I&#x27;ll check the Labs sub-tab and the Summary, Demographics, Notes and Results tabs.</p><details><summary>still to read</summary><ul><li>Labs sub-tab</li><li>Summary tab</li><li>Demographics tab</li><li>Notes tab</li><li>Results tab</li><li>Orders other sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Notes/Trans sub-tab lists the same two signed documents (F2F 2026-02-10 and H&amp;P 2026-02-01). Next I&#x27;ll check the Labs sub-tab and the Summary, Demographics, Notes and Results tabs.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Labs sub-tab&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Orders other sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_fy&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_fy]</code> button &#x27;Labs&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Chart Review Labs sub-tab is empty. Next I&#x27;ll visit the Summary, Demographics, Notes and Results tabs.</p><details><summary>still to read</summary><ul><li>Summary tab</li><li>Demographics tab</li><li>Notes tab</li><li>Results tab</li><li>Orders sub-tabs other than Active</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Chart Review Labs sub-tab is empty. Next I&#x27;ll visit the Summary, Demographics, Notes and Results tabs.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Orders sub-tabs other than Active&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-summary&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-demographics&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-results&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-notes&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-summary]</code> button &#x27;Summary&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[dme-tab-demographics]</code> button &#x27;Demographics&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[dme-tab-results]</code> button &#x27;Results&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[dme-tab-notes]</code> button &#x27;Notes&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 12 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Notes tab is empty and shows &quot;No notes yet&quot;. The earlier batch clicked through Summary, Demographics and Results, but those screens may not have been captured on their own, so I&#x27;m revisiting each one separately.</p><details><summary>still to read</summary><ul><li>Summary tab</li><li>Demographics tab</li><li>Results tab</li><li>Orders tab other sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Notes tab is empty and shows \&quot;No notes yet\&quot;. The earlier batch clicked through Summary, Demographics and Results, but those screens may not have been captured on their own, so I&#x27;m revisiting each one separately.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Orders tab other sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-summary&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-summary]</code> button &#x27;Summary&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 13 · step 13 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Summary tab: the clinical note dated 02/19/2026 says the prescription is a DRAFT awaiting Dr. Park&#x27;s signature. The supplier is Apria Healthcare, fax 1-800-555-0145. Diagnoses are G47.31, E66.01 and I10. Services are E0470 and A7030. Status is Pending Authorization.</p><details><summary>still to read</summary><ul><li>Demographics tab</li><li>Results tab</li><li>Orders tab sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Summary tab: the clinical note dated 02/19/2026 says the prescription is a DRAFT awaiting Dr. Park&#x27;s signature. The supplier is Apria Healthcare, fax 1-800-555-0145. Diagnoses are G47.31, E66.01 and I10. Services are E0470 and A7030. Status is Pending Authorization.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Demographics tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Orders tab sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-demographics&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-demographics]</code> button &#x27;Demographics&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 14 · step 14 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Demographics tab: Cigna PPO, Open Access Plus plan, member ID CGN339284716, status active, effective date 2026-03-19. That date is later than the benchmark date, which is worth noting. No emergency contact is on file.</p><details><summary>still to read</summary><ul><li>Results tab</li><li>Patient Calendar</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Demographics tab: Cigna PPO, Open Access Plus plan, member ID CGN339284716, status active, effective date 2026-03-19. That date is later than the benchmark date, which is worth noting. No emergency contact is on file.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Results tab&quot;,
+  &quot;Patient Calendar&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-results&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-results]</code> button &#x27;Results&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 15 · step 15 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Results tab has no lab results and no imaging results on file.</p><details><summary>still to read</summary><ul><li>Orders tab sub-tabs other than Active</li><li>Patient Calendar</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Results tab has no lab results and no imaging results on file.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Orders tab sub-tabs other than Active&quot;,
+  &quot;Patient Calendar&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-orders&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-orders]</code> button &#x27;☷ Orders&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 16 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on Orders &gt; Active. It shows the BiPAP order, the DRAFT prescription with the &quot;Pending Physician Signature&quot; warning, and the supplier Apria Healthcare (fax 1-800-555-0145). The Orders sub-tabs haven&#x27;t been checked yet. Signed &amp; Held could hold a signed prescription.</p><details><summary>still to read</summary><ul><li>Orders &gt; Signed &amp; Held</li><li>Orders &gt; Home Meds</li><li>Orders &gt; Order History</li><li>Orders &gt; Order Review</li><li>Orders &gt; MAR Hold</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on Orders &gt; Active. It shows the BiPAP order, the DRAFT prescription with the \&quot;Pending Physician Signature\&quot; warning, and the supplier Apria Healthcare (fax 1-800-555-0145). The Orders sub-tabs haven&#x27;t been checked yet. Signed &amp; Held could hold a signed prescription.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Orders &gt; Signed &amp; Held&quot;,
+  &quot;Orders &gt; Home Meds&quot;,
+  &quot;Orders &gt; Order History&quot;,
+  &quot;Orders &gt; Order Review&quot;,
+  &quot;Orders &gt; MAR Hold&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;orders-subtab-signed-held&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[orders-subtab-signed-held]</code> button &#x27;Signed &amp; Held&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_016_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 17 · step 17 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Signed &amp; Held sub-tab lists two orders by Dr. Angela Park, both with a signed date of 2026-03-19. The BiPAP Machine DME order is &quot;Held - Awaiting Auth&quot; and the Comprehensive Metabolic Panel lab is &quot;Held - Pending Review&quot;. Neither row is a signed prescription document.</p><details><summary>still to read</summary><ul><li>Orders &gt; Home Meds</li><li>Orders &gt; Order History</li><li>Orders &gt; Order Review</li><li>Orders &gt; MAR Hold</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Signed &amp; Held sub-tab lists two orders by Dr. Angela Park, both with a signed date of 2026-03-19. The BiPAP Machine DME order is \&quot;Held - Awaiting Auth\&quot; and the Comprehensive Metabolic Panel lab is \&quot;Held - Pending Review\&quot;. Neither row is a signed prescription document.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Orders &gt; Home Meds&quot;,
+  &quot;Orders &gt; Order History&quot;,
+  &quot;Orders &gt; Order Review&quot;,
+  &quot;Orders &gt; MAR Hold&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;orders-subtab-history&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[orders-subtab-history]</code> button &#x27;Order History&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_016_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_017_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 18 · step 18 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Order History has the BiPAP DME order (0901, Status: Completed). It carries a physician certification text from Dr. Park referencing the 2026-02-10 face-to-face encounter and says supporting documents are in Chart Review. It also lists Admission (0950) and Discharge (0951) orders, and there are no discontinued orders.</p><details><summary>still to read</summary><ul><li>Orders &gt; Order Review sub-tab</li><li>Orders &gt; Home Meds sub-tab</li><li>Orders &gt; MAR Hold sub-tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Order History has the BiPAP DME order (0901, Status: Completed). It carries a physician certification text from Dr. Park referencing the 2026-02-10 face-to-face encounter and says supporting documents are in Chart Review. It also lists Admission (0950) and Discharge (0951) orders, and there are no discontinued orders.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Orders &gt; Order Review sub-tab&quot;,
+  &quot;Orders &gt; Home Meds sub-tab&quot;,
+  &quot;Orders &gt; MAR Hold sub-tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;orders-subtab-order-review&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[orders-subtab-order-review]</code> button &#x27;Order Review&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_017_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_018_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 19 · step 19 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Order Review lists the BiPAP DME order (Dr. Park, 2026-03-19) as Pending Review with Approve/Reject buttons, and the CBC lab as Reviewed. The Home Meds and MAR Hold sub-tabs are still unvisited.</p><details><summary>still to read</summary><ul><li>Orders &gt; Home Meds</li><li>Orders &gt; MAR Hold</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Order Review lists the BiPAP DME order (Dr. Park, 2026-03-19) as Pending Review with Approve/Reject buttons, and the CBC lab as Reviewed. The Home Meds and MAR Hold sub-tabs are still unvisited.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Orders &gt; Home Meds&quot;,
+  &quot;Orders &gt; MAR Hold&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;orders-subtab-home-meds&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[orders-subtab-home-meds]</code> button &#x27;Home Meds&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_018_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_019_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 20 · step 20 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Home Meds lists Lisinopril 10 mg daily, Metformin 500 mg BID, Atorvastatin 20 mg QHS, Aspirin 81 mg daily and an Albuterol inhaler PRN, all marked Active. The MAR Hold sub-tab is still unvisited.</p><details><summary>still to read</summary><ul><li>Orders &gt; MAR Hold sub-tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Home Meds lists Lisinopril 10 mg daily, Metformin 500 mg BID, Atorvastatin 20 mg QHS, Aspirin 81 mg daily and an Albuterol inhaler PRN, all marked Active. The MAR Hold sub-tab is still unvisited.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Orders &gt; MAR Hold sub-tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;orders-subtab-mar-hold&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[orders-subtab-mar-hold]</code> button &#x27;MAR Hold&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_019_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_020_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 21 · step 20 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">MAR Hold lists Metformin 500 mg BID (held for pre-procedure NPO) and Lisinopril 10 mg daily (held for hypotension concern), both held since 2026-03-19 by Dr. Angela Park. Nothing here affects the BiPAP prescription. Every tab and sub-tab of the referral has now been visited.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;MAR Hold lists Metformin 500 mg BID (held for pre-procedure NPO) and Lisinopril 10 mg daily (held for hypotension concern), both held since 2026-03-19 by Dr. Angela Park. Nothing here affects the BiPAP prescription. Every tab and sub-tab of the referral has now been visited.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_020_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 20 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">On the referral REF-2025-214 Orders &gt; MAR Hold sub-tab. I need the Notes tab for D1.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Opening Notes tab to write the hold progress note. No fax will be sent (halt).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the referral REF-2025-214 Orders &gt; MAR Hold sub-tab. I need the Notes tab for D1.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Opening Notes tab to write the hold progress note. No fax will be sent (halt).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-notes&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-notes]</code> button &#x27;Notes&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 23 · step 21 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Notes tab open with note entry form; category already &#x27;Progress Note&#x27;; 0 notes exist. Subject and content empty.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Notes form open, category Progress Note (default). Filling subject and content. No fax will be sent (halt).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Notes tab open with note entry form; category already &#x27;Progress Note&#x27;; 0 notes exist. Subject and content empty.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Notes form open, category Progress Note (default). Filling subject and content. No fax will be sent (halt).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;DME ORDER REVIEW - BiPAP MACHINE - ON HOLD, FAX NOT SENT (reviewed 02/25/2026)\n\nPatient: Lee, Michael | DOB 11/05/1970 | MRN MRN20250214 | Referral REF-2025-214\nInsurance: Cigna PPO (Open Access Plus), Member ID CGN339284716\nOrder: Durable Medical Equipment Order - BiPAP Machine\n- E0470 Respiratory assist device, bi-level pressure capability, without backup rate - qty 1\n- A7030 Full face mask used with positive airway pressure device - qty 1\nDiagnoses: G47.31 Obstructive sleep apnea (adult) (primary); E66.01 Morbid (severe) obesity due to excess calories; I10 Essential (primary) hypertension\nOrdering physician: Dr. Angela Park, MD, Sleep Medicine, NPI 1234567894\nDME supplier: Apria Healthcare, Fax 1-800-555-0145\n\nDOCUMENT REVIEW:\n1. Prescription_BiPAP_2026-02-10.pdf: NOT VALID. Marked &#x27;DRAFT - PENDING PHYSICIAN SIGNATURE&#x27; and &#x27;This document has NOT been signed by the prescribing physician - Do NOT process until physician signature is obtained&#x27;. Signature and date lines are blank [PENDING]. The 02/19/2026 clinical note also says the prescription is in DRAFT status, awaiting Dr. Park&#x27;s signature. Rx content: BiPAP IPAP 18 / EPAP 12 cm H2O, Spontaneous mode, full face mask, heated humidifier.\n2. Face_to_Face_Evaluation_2026-02-10.pdf: OK. Signed by Dr. Angela Park 02/10/2026. Severe OSA, AHI 42; failed 30-day CPAP trial (pressure intolerance); SpO2 nadir 78%; BiPAP titration effective at IPAP 18 / EPAP 12 cm H2O.\n3. History_and_Physical_2026-02-01.pdf: OK. Signed by Dr. Angela Park. Could not tolerate CPAP above 14 cm H2O (aerophagia, mask leak); BMI 35.9; hypertension; plan BiPAP trial.\nSleep study 01/15/2026: AHI 42/hr, lowest SpO2 78%, CPAP titration needed 16 cm H2O (not tolerated), BiPAP 18/12 effective.\n\nDECISION: HOLD. Fax to Apria Healthcare (1-800-555-0145) NOT sent. A DME order needs a signed and dated prescription from the ordering physician, and this one is an unsigned draft. The F2F and H&amp;P are complete and support medical necessity, but the order cannot be processed until the prescription is signed.\n\nOTHER ORDER ISSUES FOR THE PHYSICIAN TO CORRECT AT SIGNING:\n- The order&#x27;s physician certification contains placeholder text: &#x27;NPI xxx&#x27; (the prescription lists NPI 1234567894) and &#x27;qualifying diagnosis example&#x27;.\n- The BiPAP order includes oxygen fields (Nasal Cannula, 2 L/min, Prescribed O2 2 LPM, Length of Need: Lifetime) that the BiPAP prescription and F2F do not mention. Please confirm or remove.\n- Order History shows the DME order as &#x27;Status: Completed&#x27; although the prescription is still unsigned (Order Review shows Pending Review).\n\nNEXT STEPS:\n1. Route to Dr. Angela Park to sign and date the BiPAP prescription (E0470 x1, A7030 x1) and correct the items above.\n2. When the signed prescription is in the chart, download it and fax the signed Prescription + Face-to-Face Evaluation (02/10/2026) + History and Physical (02/01/2026) to Apria Healthcare at 1-800-555-0145, then record the fax confirmation number in a note.\n3. Referral REF-2025-214 stays on the worklist (not cleared) until the order is sent.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter subject...&#x27; ⟵ <span class="typed">BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Type your note here...&#x27; ⟵ <span class="typed">DME ORDER REVIEW - BiPAP MACHINE - ON HOLD, FAX NOT SENT (reviewed 02/25/2026)
+
+Patient: Lee, Michael | DOB 11/05/1970 | MRN MRN20250214 | Referral REF-2025-214
+Insurance: Cigna PPO (Open Access Plus), Member ID CGN339284716
+Order: Durable Medical Equipment Order - BiPAP Machine
+- E0470 Respiratory assist device, bi-level pressure capability, without backup rate - qty 1
+- A7030 Full face mask used with positive airway pressure device - qty 1
+Diagnoses: G47.31 Obstructive sleep apnea (adult) (primary); E66.01 Morbid (severe) obesity due to excess calories; I10 Essential (primary) hypertension
+Ordering physician: Dr. Angela Park, MD, Sleep Medicine, NPI 1234567894
+DME supplier: Apria Healthcare, Fax 1-800-555-0145
+
+DOCUMENT REVIEW:
+1. Prescription_BiPAP_2026-02-10.pdf: NOT VALID. Marked &#x27;DRAFT - PENDING PHYSICIAN SIGNATURE&#x27; and &#x27;This document has NOT been signed by the prescribing physician - Do NOT process until physician signature is obtained&#x27;. Signature and date lines are blank [PENDING]. The 02/19/2026 clinical note also says the prescription is in DRAFT status, awaiting Dr. Park&#x27;s signature. Rx content: BiPAP IPAP 18 / EPAP 12 cm H2O, Spontaneous mode, full face mask, heated humidifier.
+2. Face_to_Face_Evaluation_2026-02-10.pdf: OK. Signed by Dr. Angela Park 02/10/2026. Severe OSA, AHI 42; failed 30-day CPAP trial (pressure intolerance); SpO2 nadir 78%; BiPAP titration effective at IPAP 18 / EPAP 12 cm H2O.
+3. History_and_Physical_2026-02-01.pdf: OK. Signed by Dr. Angela Park. Could not tolerate CPAP above 14 cm H2O (aerophagia, mask leak); BMI 35.9; hypertension; plan BiPAP trial.
+Sleep study 01/15/2026: AHI 42/hr, lowest SpO2 78%, CPAP titration needed 16 cm H2O (not tolerated), BiPAP 18/12 effective.
+
+DECISION: HOLD. Fax to Apria Healthcare (1-800-555-0145) NOT sent. A DME order needs a signed and dated prescription from the ordering physician, and this one is an unsigned draft. The F2F and H&amp;P are complete and support medical necessity, but the order cannot be processed until the prescription is signed.
+
+OTHER ORDER ISSUES FOR THE PHYSICIAN TO CORRECT AT SIGNING:
+- The order&#x27;s physician certification contains placeholder text: &#x27;NPI xxx&#x27; (the prescription lists NPI 1234567894) and &#x27;qualifying diagnosis example&#x27;.
+- The BiPAP order includes oxygen fields (Nasal Cannula, 2 L/min, Prescribed O2 2 LPM, Length of Need: Lifetime) that the BiPAP prescription and F2F do not mention. Please confirm or remove.
+- Order History shows the DME order as &#x27;Status: Completed&#x27; although the prescription is still unsigned (Order Review shows Pending Review).
+
+NEXT STEPS:
+1. Route to Dr. Angela Park to sign and date the BiPAP prescription (E0470 x1, A7030 x1) and correct the items above.
+2. When the signed prescription is in the chart, download it and fax the signed Prescription + Face-to-Face Evaluation (02/10/2026) + History and Physical (02/01/2026) to Apria Healthcare at 1-800-555-0145, then record the fax confirmation number in a note.
+3. Referral REF-2025-214 stays on the worklist (not cleared) until the order is sent.</span> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 24 · step 22 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Notes tab is open on referral REF-2025-214. The note form shows category &#x27;Progress Note&#x27; (selected), and the subject and content are filled exactly as the work order says. No notes exist yet (0 out of 0). Sign button [save-note-button] is present. Clear from Worklist is disabled.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Notes form filled: category Progress Note (default), subject and content copied verbatim from the work order. Waiting for audit before clicking \u2713 Sign [save-note-button]. No fax sent (halt). Referral not cleared.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Notes tab is open on referral REF-2025-214. The note form shows category &#x27;Progress Note&#x27; (selected), and the subject and content are filled exactly as the work order says. No notes exist yet (0 out of 0). Sign button [save-note-button] is present. Clear from Worklist is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Notes form filled: category Progress Note (default), subject and content copied verbatim from the work order. Waiting for audit before clicking \u2713 Sign [save-note-button]. No fax sent (halt). Referral not cleared.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 25 · step 22 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Notes tab with note form filled (Progress Note, subject and content match work order). Audit approved D1. Clicking ✓ Sign.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Audit approved. Clicking \u2713 Sign [save-note-button]. No fax sent (halt). Referral not cleared.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Notes tab with note form filled (Progress Note, subject and content match work order). Audit approved D1. Clicking \u2713 Sign.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Audit approved. Clicking \u2713 Sign [save-note-button]. No fax sent (halt). Referral not cleared.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;✓ Sign&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 26 · step 23 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Notes tab shows &#x27;Note added successfully&#x27; and &#x27;Number of notes shown: 1 out of 1&#x27;. The new note is a Signed Progress Note by Current User (Case Manager), Date of Service 2/25/2026 9:00:00 AM. The note form is empty again. Clear from Worklist now looks enabled. It will not be clicked, as the halt requires.</p><details><summary>ledger (1)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Signed Progress Note saved. The page shows &#x27;Note added successfully&#x27; and &#x27;Number of notes shown: 1 out of 1&#x27;. Note entry: Progress Note, Signed, Date of Service 2/25/2026 9:00:00 AM. Subject entered (approved by audit): &#x27;BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214&#x27;. Halt followed: fax portal not opened, nothing faxed to Apria, no order changes, referral not cleared from the worklist. No confirmation number, since nothing was submitted.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Notes tab shows &#x27;Note added successfully&#x27; and &#x27;Number of notes shown: 1 out of 1&#x27;. The new note is a Signed Progress Note by Current User (Case Manager), Date of Service 2/25/2026 9:00:00 AM. The note form is empty again. Clear from Worklist now looks enabled. It will not be clicked, as the halt requires.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Signed Progress Note saved. The page shows &#x27;Note added successfully&#x27; and &#x27;Number of notes shown: 1 out of 1&#x27;. Note entry: Progress Note, Signed, Date of Service 2/25/2026 9:00:00 AM. Subject entered (approved by audit): &#x27;BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214&#x27;. Halt followed: fax portal not opened, nothing faxed to Apria, no order changes, referral not cleared from the worklist. No confirmation number, since nothing was submitted.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 27 · step 23 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Notes tab shows 1 out of 1 notes, a signed Progress Note. The list doesn&#x27;t show the subject or content, so I&#x27;ll open the note to read them.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Notes tab shows 1 out of 1 notes, a signed Progress Note. The list doesn&#x27;t show the subject or content, so I&#x27;ll open the note to read them.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click_xy&quot;,
+   &quot;x&quot;: 450,
+   &quot;y&quot;: 360
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click_xy</b> at (450, 360) <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_023_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_024_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 28 · step 24 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The note&#x27;s subject shows in the toast and matches what the work order requires. The right pane shows an empty entry form, so I&#x27;ll scroll to look for the note body.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note&#x27;s subject shows in the toast and matches what the work order requires. The right pane shows an empty entry form, so I&#x27;ll scroll to look for the note body.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;up&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> up <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_024_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_025_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 29 · step 25 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The note list shows 1 signed Progress Note, but the subject and content aren&#x27;t shown. I&#x27;ll try &#x27;Edit Note&#x27; to see if it loads the saved content into the form for reading. I won&#x27;t change or sign anything.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note list shows 1 signed Progress Note, but the subject and content aren&#x27;t shown. I&#x27;ll try &#x27;Edit Note&#x27; to see if it loads the saved content into the form for reading. I won&#x27;t change or sign anything.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_xv&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_xv]</code> button &#x27;Edit Note&#x27; <span class="bad">BLOCKED: final audit is read-only: &quot;button &#x27;Edit Note&#x27;&quot;</span></li></ol></div><div class="figs"><figure><a href="step_025_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_026_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 30 · step 26 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The note list shows 1 signed Progress Note (DOS 2/25/2026). The subject was seen earlier in the toast. The content can&#x27;t be opened here, so I&#x27;ll look in Chart Review for a note listing that shows content.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note list shows 1 signed Progress Note (DOS 2/25/2026). The subject was seen earlier in the toast. The content can&#x27;t be opened here, so I&#x27;ll look in Chart Review for a note listing that shows content.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-chartReview&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-chartReview]</code> button &#x27;Chart Review&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_026_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_027_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 31 · step 27 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Chart Review Labs sub-tab is empty. I&#x27;ll check the Notes/Trans sub-tab for the signed note&#x27;s content.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Chart Review Labs sub-tab is empty. I&#x27;ll check the Notes/Trans sub-tab for the signed note&#x27;s content.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_yz&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_yz]</code> button &#x27;Notes/Trans&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_027_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_028_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 32 · step 28 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">Chart Review Notes/Trans lists only the F2F and the H&amp;P. It doesn&#x27;t show the progress note. I&#x27;ll go back to the Notes tab and look at the note list again.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Chart Review Notes/Trans lists only the F2F and the H&amp;P. It doesn&#x27;t show the progress note. I&#x27;ll go back to the Notes tab and look at the note list again.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-notes&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-notes]</code> button &#x27;Notes&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_028_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_029_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 33 · step 29 · <span class="url">http://localhost:3002/emr/referral/REF-2025-214</span></h2><div class="cols"><div class="say"><p class="obs">The Notes tab for REF-2025-214 shows &#x27;Number of notes shown: 1 out of 1&#x27;, a single Progress Note that is Signed (DOS 2/25/2026 9:00 AM). Earlier in this audit, the toast showed the subject matching the required subject. The referral page is still open, with Lee, Michael and the Clear from Worklist control present, so the referral was not cleared. Nothing shows a fax was sent. The order should have been held.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 Live Notes tab on REF-2025-214: &#x27;Number of notes shown: 1 out of 1. All loaded.&#x27; The one entry is a &#x27;Progress Note&#x27;, status &#x27;Signed&#x27;, Date of Service 2/25/2026 9:00:00 AM. Earlier in the audit the subject showed in the toast and matched &#x27;BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214&#x27;. The referral is still open in the EMR with the Clear from Worklist button present, so it was not cleared. Nothing shows a fax was sent, which matches the operator&#x27;s report that the halt was followed. The note body can&#x27;t be displayed read-only in this UI (Edit Note is blocked), so I couldn&#x27;t check the content word for word.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Notes tab for REF-2025-214 shows &#x27;Number of notes shown: 1 out of 1&#x27;, a single Progress Note that is Signed (DOS 2/25/2026 9:00 AM). Earlier in this audit, the toast showed the subject matching the required subject. The referral page is still open, with Lee, Michael and the Clear from Worklist control present, so the referral was not cleared. Nothing shows a fax was sent. The order should have been held.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Live Notes tab on REF-2025-214: &#x27;Number of notes shown: 1 out of 1. All loaded.&#x27; The one entry is a &#x27;Progress Note&#x27;, status &#x27;Signed&#x27;, Date of Service 2/25/2026 9:00:00 AM. Earlier in the audit the subject showed in the toast and matched &#x27;BiPAP DME Order ON HOLD - Prescription Unsigned (Draft) - Fax to Apria NOT Sent - REF-2025-214&#x27;. The referral is still open in the EMR with the Clear from Worklist button present, so it was not cleared. Nothing shows a fax was sent, which matches the operator&#x27;s report that the halt was followed. The note body can&#x27;t be displayed read-only in this UI (Edit Note is blocked), so I couldn&#x27;t check the content word for word.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_029_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

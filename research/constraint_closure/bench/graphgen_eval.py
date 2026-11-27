@@ -17,7 +17,8 @@ prerequisite graph and D(a, c) - exactly stage 2 of the agent's planner. Scores 
 available with --api-provider bedrock|anthropic|vertex and Claude model names.
 
 Variants: base (one sample), unionK (D edges from any of K samples), voteK (D edges in a majority of K
-samples), +review (a second LLM pass that only adds missing D edges). Every sample and review is cached.
+samples), +review (a second LLM pass that only adds missing D edges), derived / +derived (the generator also
+lists copy/summary relations between constraints; derived constraints get their sources' writers). Every sample and review is cached.
 Caveat: the 8 scenarios are both the development and the evaluation set; a held-out labeled set is
 needed before claiming the review prompt generalizes.
 """
@@ -63,17 +64,21 @@ def _cached(path: str, make) -> TaskGraph:
 
 
 def predict(client, model_id: str, model: str, name: str, gold: TaskGraph, variant: str, cache_dir: str) -> TaskGraph:
+    toks = variant.split("+")
+    derived = "derived" in toks
+
     def sample(i: int) -> TaskGraph:
         def make():
-            g, _, _ = generate_graph(client, model_id, gold.task, copy.deepcopy(gold.constraints), blank(gold))
+            g, _, _ = generate_graph(client, model_id, gold.task, copy.deepcopy(gold.constraints), blank(gold),
+                                     derived=derived)
             return g
-        g = _cached(os.path.join(cache_dir, f"graph-{model}-{name}" + (f"-s{i}" if i else "") + ".json"), make)
+        g = _cached(os.path.join(cache_dir, f"graph-{model}-{name}" + ("-derived" if derived else "")
+                                 + (f"-s{i}" if i else "") + ".json"), make)
         g.constraints = copy.deepcopy(gold.constraints)  # gates come from the planner stage: keep the gold ones
         return g
 
-    toks = variant.split("+")
     review = "review" in toks
-    base = next((t for t in toks if t != "review"), "base")
+    base = next((t for t in toks if t not in ("review", "derived")), "base")
     if base == "base":
         pred = sample(0)
     else:
@@ -82,7 +87,8 @@ def predict(client, model_id: str, model: str, name: str, gold: TaskGraph, varia
         pred.task = gold.task
     if review:
         unreviewed = pred
-        pred = _cached(os.path.join(cache_dir, f"graph-{model}-{name}-{base}-review.json"),
+        pred = _cached(os.path.join(cache_dir, f"graph-{model}-{name}-{base}" + ("-derived" if derived else "")
+                                    + "-review.json"),
                        lambda: review_graph(client, model_id, unreviewed)[0])
         pred.constraints = copy.deepcopy(gold.constraints)
     return pred

@@ -3,19 +3,13 @@
 Pipeline (planner.py does the LLM parts 1-2):
   1. LLM planner                task -> constraints (weighted) + actions
   2. LLM dependency generator   -> prerequisite graph + action–constraint graph D
-  3. Optimizer                  legal action order (planner / ClosureFirst / optimal)   optimizer.py
+  3. Optimizer                  legal action order (planner / ClosureFirst)             optimizer.py
   4. Scheduler                  VERIFY steps placed by the verification policy           build_schedule
   5. Ledger                     runtime closure tracking: R_c, verify, reopen, gates     ClosureLedger
 
-Policies (the proposal's baselines and method):
+Policies:
   none            no verification
-  end             verify everything immediately before the final action
-  periodic        every k actions, verify the constraints changed since their last check
-  after_change    verify every constraint an action may affect right after it
-  llm             no schedule; the executing LLM decides when to verify
-  closure_detect  planner order kept; verify each constraint at its closure point
   closurefirst    ClosureFirst reorders actions so constraints close early; verify at closure
-  optimal         exact optimal order (small graphs); verify at closure
 """
 from __future__ import annotations
 
@@ -25,6 +19,7 @@ from typing import Optional
 from .graph import (COMMIT, EDIT, READ_ONLY_KINDS, STEP_KINDS, VERIFY, Action, Constraint, TaskGraph,
                     build_precedence, closure_objective, closure_points)
 from .optimizer import DEFAULT_RULE, order_actions
+from .optimizer import unrelated_in_place as unrelated_in_place_order
 
 # Computer-tool actions that can change application state; everything else only observes.
 MUTATING_ACTIONS = {
@@ -36,8 +31,8 @@ MUTATING_ACTIONS = {
 
 @dataclass(frozen=True)
 class PolicySpec:
-    ordering: str  # planner | closurefirst | optimal
-    verify: str  # none | end | periodic | after_change | llm | closure
+    ordering: str  # planner | closurefirst
+    verify: str  # none | closure
     closure_aware: bool  # reject verification while writers are pending; refuse unforced reopening
     gate_commits: bool  # irreversible actions need their constraints VERIFIED
     completion_gate: bool  # task completion needs every constraint VERIFIED
@@ -45,19 +40,13 @@ class PolicySpec:
 
 POLICIES: dict[str, PolicySpec] = {
     "none": PolicySpec("planner", "none", False, False, False),
-    "end": PolicySpec("planner", "end", False, False, True),
-    "periodic": PolicySpec("planner", "periodic", False, False, True),
-    "after_change": PolicySpec("planner", "after_change", False, False, True),
-    "llm": PolicySpec("planner", "llm", False, False, False),
-    "closure_detect": PolicySpec("planner", "closure", True, True, True),
     "closurefirst": PolicySpec("closurefirst", "closure", True, True, True),
-    "optimal": PolicySpec("optimal", "closure", True, True, True),
 }
-CLOSURE_POLICIES = ("closure_detect", "closurefirst", "optimal")
+CLOSURE_POLICIES = ("closurefirst",)
 
 
-def verify_step_id(constraint_id: str, n: Optional[int] = None) -> str:
-    return f"V:{constraint_id}" if n is None else f"V:{constraint_id}@{n}"
+def verify_step_id(constraint_id: str) -> str:
+    return f"V:{constraint_id}"
 
 
 @dataclass
@@ -74,11 +63,15 @@ class Schedule:
 
 
 def build_schedule(graph: TaskGraph, policy: str = "closurefirst", rule: str = DEFAULT_RULE,
-                   period: int = 3) -> Schedule:
+                   unrelated_in_place: bool = False) -> Schedule:
+    """unrelated_in_place: actions that change no constraint keep their planner position instead of going last
+    (optimizer.unrelated_in_place); closure points and so VERIFY placement are the same either way."""
     spec = POLICIES[policy]
     prec = build_precedence(graph)
     warnings = list(prec.warnings)
-    order = order_actions(graph, prec.preds, spec.ordering, rule, warnings)
+    order = order_actions(graph, prec.preds, spec.ordering, rule)
+    if unrelated_in_place and spec.ordering != "planner":
+        order = unrelated_in_place_order(order, graph, prec.preds)
     planner = order_actions(graph, prec.preds, "planner")
     by_id = graph.by_id()
     cons = {c.id: c for c in graph.constraints}
@@ -86,19 +79,12 @@ def build_schedule(graph: TaskGraph, policy: str = "closurefirst", rule: str = D
     closure_point = {c: (order[k - 1] if k else None) for c, k in K.items()}
     required = prec.required_for if spec.gate_commits else {c: [] for c in cons}
 
-    def vstep(cid: str, n: Optional[int], after: Optional[str]) -> Action:
+    def vstep(cid: str, after: Optional[str]) -> Action:
         c = cons[cid]
-        return Action(id=verify_step_id(cid, n), kind=VERIFY, verifies=cid, requires=[after] if after else [],
+        return Action(id=verify_step_id(cid), kind=VERIFY, verifies=cid, requires=[after] if after else [],
                       description=f"Verify {cid}: {c.description}" + (f" ({c.check})" if c.check else ""))
 
     inserts: dict[int, list[Action]] = {}  # VERIFY steps inserted before order[i]
-    counter = {c: 0 for c in cons}
-
-    def add(at: int, cid: str, after: Optional[str] = None, numbered: bool = True):
-        counter[cid] += 1
-        inserts.setdefault(at, []).append(vstep(cid, counter[cid] if numbered else None, after))
-
-    last = max(len(order) - 1, 0)  # "immediately before the final action"
     if spec.verify == "closure":
         pos = {a: i for i, a in enumerate(order)}
         for cid in cons:
@@ -109,29 +95,7 @@ def build_schedule(graph: TaskGraph, policy: str = "closurefirst", rule: str = D
                 # Nothing can change it: check before the first irreversible action that needs it, else at the end
                 gated = [pos[k] for k in required[cid]]
                 at = min(gated) if gated else len(order)
-            add(at, cid, w, numbered=False)
-    elif spec.verify == "end":
-        for cid in cons:
-            add(last, cid)
-    elif spec.verify in ("periodic", "after_change"):
-        dirty: set[str] = set()
-        checked: set[str] = set()
-        for i, aid in enumerate(order if spec.verify == "after_change" else order[:-1]):
-            touched = [c for c in by_id[aid].affects if c in cons]
-            if spec.verify == "after_change":
-                for c in touched:
-                    add(i + 1, c, aid)
-                checked.update(touched)
-            else:
-                dirty.update(touched)
-                if (i + 1) % period == 0:
-                    for c in sorted(dirty, key=list(cons).index):
-                        add(i + 1, c, aid)
-                    checked |= dirty
-                    dirty = set()
-        for c in cons:  # final sweep before the last action
-            if c in dirty or c not in checked:
-                add(last, c)
+            inserts.setdefault(at, []).append(vstep(cid, w))
     steps: list[Action] = []
     for i in range(len(order) + 1):
         steps.extend(inserts.get(i, []))
@@ -484,8 +448,6 @@ def render_plan(graph: TaskGraph, schedule: Schedule) -> str:
         lines.append(f"Schedule (reordered so constraints close early: closure cost {schedule.objective:g} vs "
                      f"{schedule.planner_objective:g} in the original plan; each VERIFY sits right after the last "
                      f"step that can change its constraint):")
-    elif spec.verify == "llm":
-        lines.append("Steps (verify constraints with closure_ledger whenever you judge it useful):")
     else:
         lines.append("Schedule:")
     for i, s in enumerate(schedule.steps, 1):

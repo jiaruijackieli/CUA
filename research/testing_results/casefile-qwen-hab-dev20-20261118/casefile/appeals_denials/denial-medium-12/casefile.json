@@ -1,0 +1,2142 @@
+{
+ "arm": "casefile",
+ "benchmark": "healthadminbench",
+ "task_id": "denial-medium-12",
+ "model": "global.anthropic.claude-opus-5-5",
+ "executor_model": "Qwen3.8-27B",
+ "open_roles": [
+  "harvest",
+  "execute",
+  "audit",
+  "final_audit"
+ ],
+ "efforts": {
+  "harvest": "high",
+  "decide": "xhigh",
+  "execute": "high",
+  "audit": "high"
+ },
+ "drafts_k": 3,
+ "instruction": "For denial DEN-008 (Anderson, Robert), check eligibility and plan benefits to verify service exclusion. Review the CO-96 denial in EMR, navigate to Payer A portal (provider@payera.com / demo123), check eligibility for member AET456123789 (DOB 1990-11-22) to verify plan type and benefits, confirm S9083 (outpatient mental health global fee) is excluded from the EPO plan, return to EMR, select 'Transfer to Patient' disposition, and document that the service is a plan exclusion and not a billing error.\n\nTreat the current benchmark date as Wednesday, February 25, 2026.\n\n<HEALTHCARE_WORKFLOW_GUIDANCE>\n(Written for another harness: use your own actions for the same operations.)\nACTION SYNTAX (DOM / testid mode):\n- Click: click on the element id | Fill: fill(id, \"value\") | Navigate: navigate_to(\"url\") | Back: back()\n- Dropdowns are custom (NOT native <select>). Two steps required:\n    1. click([dropdown-testid]) to open the options list.\n    2. click([dropdown-testid-option-{value}]) to select the desired option.\n  Example: click([request-type-select]) then click([request-type-select-option-outpatient])\n  Do NOT use select() \u2014 it will not work.\n- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).\n\nDOCUMENT TRANSFER:\n- Download all required documents in EMR BEFORE navigating to any payer or fax portal.\n- To open a document: click the \"View \u2192\" button on the RIGHT side of the document row.\n  Do NOT click the document name/title \u2014 that does nothing.\n- On the viewer page, click Download. Then click \"< Back\" EXACTLY ONCE to return to the referral/denial page.\n  Clicking back a second time takes you to the worklist and you will lose your place.\n- Downloaded documents are automatically tracked and appear in the \"Available Documents from EMR\"\n  section inside payer portals and the fax portal.\n- If a required document is missing from that section: it was not downloaded \u2014 scrolling will not help.\n  Return to EMR, download the missing document, then re-open the portal.\n- Do NOT click \"Choose Files\" buttons \u2014 those open OS dialogs the agent cannot use.\n\nMULTI-PORTAL WORKFLOW:\n- Gather all information and download all documents in EMR before leaving for a payer portal.\n- Navigate to the payer portal via: \"Start Appeal\" button (denials) or the Coverages tab portal link (worklist).\n- Never navigate back mid-form \u2014 progress will be lost.\n- After portal submission, use \"Return to EMR\" to navigate back, then add a note with the confirmation number.\n\nEMR DENIALS:\n- You START on the Denials Workqueue (/emr/denied). Do NOT click \"PB Workqueues\" \u2014 you are already on\n  the correct page. The denial list is already visible.\n- To open a denial: click the patient NAME (purple/underlined text in the row), OR double-click the row.\n  Single-clicking the row body only highlights/selects it \u2014 the URL will not change.\n\nDenial workflow \u2014 MANDATORY ORDER:\n1. Review the denial reason, claim header (payer, amounts, deadline), and line items.\n2. [EVALUATED] Click the \"Remittance Image\" tab \u2192 review the EOB and capture all CARC/RARC codes and\n   payer remarks. This tab is directly scored. You MUST click it even if you already see denial codes\n   elsewhere \u2014 the system records navigation, not just your final answer.\n3. Click patient inquiry/history links if present to gather additional evidence.\n4. Click the Retest tab \u2192 scroll to the Documents section \u2192 download all required supporting documents\n   (click \"View \u2192\" on each doc row, then Download on the viewer page).\n5. Click \"Start Appeal\" to open the payer portal.\n\nAfter returning from the payer portal:\n- Add Follow-up Task (if required): click \"Add Follow-up Task\", enter a date (MM/DD/YYYY), select a\n  reason from the dropdown, click Schedule Follow-up.\n- Select Triage Disposition: click the dropdown to open it, then click the desired option.\n- Type a triage note with key findings and rationale.\n- CRITICAL: Once you start filling in the triage form, do NOT click any other tab \u2014 clicking a tab\n  clears the note field. Type your note and click Submit Disposition immediately.\n</HEALTHCARE_WORKFLOW_GUIDANCE>",
+ "planner_layout": "shared",
+ "evidence_diff": true,
+ "draft_model": "Qwen3.8-27B",
+ "planner": "open",
+ "step_limit": 75,
+ "steps": 31,
+ "seconds": 10850.406399354,
+ "phase_seconds": {
+  "harvest": 2624.528644025,
+  "decide": 3442.52623148,
+  "execute": 4783.351062842
+ },
+ "stopped_by": "wall_time",
+ "outcome": "wall_time",
+ "error": null,
+ "flagged": true,
+ "unresolved_at_end": false,
+ "precommit_audits": 8,
+ "precommit_rejections": 6,
+ "final_audit_rounds": 0,
+ "overrides": [],
+ "blocked": [
+  {
+   "phase": "harvest",
+   "step": 6,
+   "result": "1. click BLOCKED: read-only phase: \"button 'Start Appeal'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "execute",
+   "step": 21,
+   "result": "1. click BLOCKED: \"button 'Submit'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  }
+ ],
+ "evidence_screens": 28,
+ "work_order": {
+  "case_summary": "Denial DEN-008 for Anderson, Robert (MRN01234567, DOB 1990-11-22, Aetna member AET456123789, EPO plan): claim CLM-2025-00008 (ICN AET-2025-50959), line 1 CPT S9083 outpatient mental health global fee, DOS 11/08/2025, dx F41.1, billed $858.00, was denied in full on 2025-11-25 with CO-96 'Non-covered charge(s). Benefit not covered under the plan.' (RARC N657); $0.00 paid, $78.00 contractual adjustment, $780.00 remaining. The appeal deadline is the benchmark date 02/25/2026 (system note: 0 days remaining). The EMR denial header, remittance image (already downloaded), payment posting, and patient coverage (Aetna EPO, ACTIVE) were reviewed during harvest; the final harvest click left the Actions menu expanded ('Actions \u25b6') with the triage form hidden. Remaining work: restore the triage form, open the Payer A portal via Start Appeal (provider@payera.com / demo123), verify that member AET456123789 is active on the EPO plan and that S9083 is excluded from benefits, return to the EMR, and record the 'Transfer to Patient' disposition with a note documenting that this is a plan exclusion, not a billing error.",
+  "key_facts": [
+   {
+    "fact": "Denial / claim / payer reference",
+    "value": "DEN-008 / CLM-2025-00008 / ICN AET-2025-50959",
+    "quote": "'DEN-008' | 'CLM-2025-00008' | 'ICN: AET-2025-50959'"
+   },
+   {
+    "fact": "Patient / MRN / DOB",
+    "value": "Anderson, Robert, MRN01234567, DOB 1990-11-22",
+    "quote": "'Anderson, Robert | Mental Health Services | MRN01234567' | 'DOB: 1990-11-22'"
+   },
+   {
+    "fact": "Member ID",
+    "value": "AET456123789",
+    "quote": "EOB: 'MEMBER ID: AET456123789'; EMR coverage: 'Member ID: AET456123789'"
+   },
+   {
+    "fact": "Payer / plan type",
+    "value": "Aetna, EPO",
+    "quote": "EOB: 'PAYER ID: AETNA' 'PLAN: EPO'; claim header: 'Aetna ... Plan: EPO'"
+   },
+   {
+    "fact": "EMR coverage status",
+    "value": "ACTIVE",
+    "quote": "Patient page COVERAGE: 'Payer: Aetna Plan: EPO Member ID: AET456123789 Status: ACTIVE'"
+   },
+   {
+    "fact": "Denial code / message",
+    "value": "CO-96 \u2013 Non-covered charge(s). Benefit not covered under the plan.",
+    "quote": "'CO-96' | 'Non-covered charge(s). Benefit not covered under the plan.'"
+   },
+   {
+    "fact": "RARC remark",
+    "value": "N657 \u2013 This claim was denied based on the applicable fee schedule or maximum allowable amount.",
+    "quote": "'N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount.'"
+   },
+   {
+    "fact": "Denied service line",
+    "value": "Line 1, CPT S9083, DOS 2025-11-08, Quantity 1",
+    "quote": "'Ln: 1 D S9083 CPT 2025-11-08 Quantity: 1'"
+   },
+   {
+    "fact": "Charge description",
+    "value": "Global fee for outpatient mental health treatment",
+    "quote": "Patient transaction 2025-11-08: 'Global fee for outpatient mental health treatment' S9083 CLM-2025-00008 $858.00"
+   },
+   {
+    "fact": "Diagnosis",
+    "value": "F41.1 Generalized anxiety disorder (Primary)",
+    "quote": "'F41.1 Generalized anxiety disorder Primary'"
+   },
+   {
+    "fact": "Amounts",
+    "value": "Billed $858.00; Paid $0.00; Adj $78.00; Remaining $780.00",
+    "quote": "'Billed: $858.00 Paid: $0.00 Adj: $78.00 Remaining $780.00'"
+   },
+   {
+    "fact": "Denial date / appeal deadline",
+    "value": "Denied 2025-11-25; Deadline 2026-02-25 (benchmark date, 0 days remaining)",
+    "quote": "'Denial: CO-96 \u00b7 2025-11-25 | Deadline: 2026-02-25' | '[2026-02-25] [System] Appeal deadline reminder \u2013 0 days remaining'"
+   },
+   {
+    "fact": "EOB / remittance",
+    "value": "EOB dated 2025-11-26, EFT-88002051, NET PAYMENT $0.00",
+    "quote": "'DATE: 2025-11-26' | 'CHECK/EFT #: EFT-88002051' | 'NET PAYMENT: $0.00'"
+   },
+   {
+    "fact": "Rendering provider",
+    "value": "Dr. Emily White, NPI 1234567890, Mental Health Services, POS 11",
+    "quote": "'Provider: Dr. Emily White' | 'NPI: 1234567890' | 'Dept/Loc: Mental Health Services \u00b7 POS: 11'"
+   },
+   {
+    "fact": "Payer portal access",
+    "value": "/payer-a; provider@payera.com / demo123",
+    "quote": "PORTAL ACCESS: 'Portal: /payer-a User: provider@payera.com Pass: demo123'"
+   },
+   {
+    "fact": "Disposition option available",
+    "value": "Transfer to Patient",
+    "quote": "Screen 5: '[disposition-option-transfer-to-patient] button 'Transfer to Patient''"
+   },
+   {
+    "fact": "Claim history",
+    "value": "Original 2025-11-11, CLM-2025-00008, $936.00, Denied, Trizetto, ACK-900077, response 2025-11-25",
+    "quote": "'2025-11-11 Original CLM-2025-00008 $936.00 Denied Trizetto ACK-900077 2025-11-25'"
+   },
+   {
+    "fact": "Current UI state (after last harvest step)",
+    "value": "Actions menu expanded ('Actions \u25b6', focused) and the triage form (disposition dropdown, note textbox, Submit Disposition, Start Appeal) is hidden from the page",
+    "quote": "Screen 14: '[actions-button] button 'Actions \u25b6', focused' with Triage Disposition / Triage Note / Submit Disposition / Start Appeal controls absent"
+   },
+   {
+    "fact": "Guarantor contact",
+    "value": "Anderson, Robert, Mobile (657) 555-1259",
+    "quote": "'GUARANTOR Anderson, Robert' | 'Mobile: (657) 555-1259'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Which triage disposition to record?",
+    "answer": "'Transfer to Patient' (exact option label [disposition-option-transfer-to-patient]).",
+    "reasoning": "The task explicitly directs it, the option exists in the captured dropdown, and CO-96 is a benefit exclusion: once the payer portal confirms S9083 is excluded from the EPO plan, the $780.00 balance is patient responsibility, not a recoverable payer amount."
+   },
+   {
+    "question": "Appeal, corrected claim, or peer-to-peer instead?",
+    "answer": "None.",
+    "reasoning": "Coding is correct (S9083 with F41.1 matches the 'Global fee for outpatient mental health treatment' charge); the denial is a plan benefit exclusion, not a coding/data/medical-necessity error, so no corrective or appeal path exists. The 02/25/2026 appeal deadline (0 days remaining) is therefore moot \u2014 no appeal is filed."
+   },
+   {
+    "question": "What is the first EMR action given the current page state?",
+    "answer": "Click [actions-button] once to restore the hidden triage form before anything else; if the form does not reappear, re-navigate to the denial URL.",
+    "reasoning": "Screen 14 (final harvest state) shows 'Actions \u25b6' focused with the Triage Disposition dropdown, Triage Note textbox, Submit Disposition and Start Appeal buttons removed from the DOM; the form must be visible to open the portal and to submit the disposition. A re-navigation fallback guards against the toggle not restoring the form."
+   },
+   {
+    "question": "How to reach the Payer A portal?",
+    "answer": "Click 'Start Appeal' [start-appeal-button] on the DEN-008 page, then log in with provider@payera.com / demo123.",
+    "reasoning": "Workflow guidance: 'Navigate to the payer portal via: Start Appeal button (denials)'. Credentials are quoted from the PORTAL ACCESS block on the denial page and match the task."
+   },
+   {
+    "question": "What must the eligibility/benefits check confirm, and with what member data?",
+    "answer": "Member ID AET456123789, DOB 11/22/1990 (MM/DD/YYYY); confirm plan type EPO, active coverage, and that S9083 (outpatient mental health global fee) is excluded/not covered; capture the exact benefit-line wording verbatim.",
+    "reasoning": "Task: 'check eligibility for member AET456123789 (DOB 1990-11-22) to verify plan type and benefits, confirm S9083 ... is excluded from the EPO plan'. Member ID/DOB match the EOB and EMR; portal date fields use MM/DD/YYYY."
+   },
+   {
+    "question": "Conditional halt if the portal contradicts the expected exclusion?",
+    "answer": "Yes \u2014 if the Payer A portal shows S9083 / outpatient mental health as COVERED on the EPO plan, stop the patient transfer, document the portal findings verbatim, and escalate to supervisor.",
+    "reasoning": "The entire disposition hinges on confirming the plan exclusion; a portal result contradicting it would be conflicting records requiring supervisor review rather than a patient transfer (playbook: conflicting records \u2192 escalate)."
+   },
+   {
+    "question": "Does the CO-96 vs N657 conflict change the path?",
+    "answer": "No \u2014 trust the line-level CARC CO-96 (benefit not covered) over the generic RARC N657 (fee schedule/maximum allowable remark), and say so in the note.",
+    "reasoning": "Per policy, the specific line-level code and the payer's own benefits record govern over the generic remark text; the portal benefits check will settle which is correct, and the note documents the precedence."
+   },
+   {
+    "question": "Any document downloads, appeal submission, follow-up task, or workqueue clearing?",
+    "answer": "No to all.",
+    "reasoning": "The remittance image was already downloaded during harvest (log step 3); this is an eligibility-check + disposition task with no appeal submission, so no attachments are needed. The task does not ask for a follow-up task or clearing from the workqueue, and the playbook says to clear only when the task says so."
+   },
+   {
+    "question": "Is an ABN/waiver on file to support billing the patient?",
+    "answer": "Not visible in the harvested evidence; proceed with the task-directed Transfer to Patient and flag the gap for the billing team to verify before the $780.00 is billed.",
+    "reasoning": "Standard practice requires the patient to have been informed and to have accepted liability for a non-covered service; no ABN appears on the denial, patient, or remittance screens. The task's explicit instruction governs the disposition, so the transfer is executed as directed and the verification is logged as an open question and in the note's next step."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Restore the hidden triage form on the DEN-008 denial page",
+    "where": "EMR \u2013 denial detail DEN-008 (http://localhost:3002/emr/denied/DEN-008)",
+    "fields": [
+     {
+      "field": "Actions button [actions-button]",
+      "value": "click once (currently 'Actions \u25b6' with the triage form hidden)",
+      "source": "Screen 14 (final harvest state): '[actions-button] button 'Actions \u25b6', focused' \u2014 Triage Disposition, Triage Note, Submit Disposition and Start Appeal controls absent from the DOM"
+     }
+    ],
+    "documents": [],
+    "commit": "Click [actions-button]",
+    "done_when": "The button reads 'Actions \u25bc' and the Triage Disposition dropdown [disposition-select], Triage Note textbox [triage-note-input], Submit Disposition button, and Start Appeal button are visible again. If the form does NOT reappear after the click, re-navigate to http://localhost:3002/emr/denied/DEN-008 to restore the default view before proceeding to D2."
+   },
+   {
+    "id": "D2",
+    "title": "Open the Payer A portal via Start Appeal and log in",
+    "where": "Payer A portal (opened from the EMR DEN-008 page; portal path /payer-a per PORTAL ACCESS)",
+    "fields": [
+     {
+      "field": "Start Appeal button [start-appeal-button]",
+      "value": "click",
+      "source": "Workflow guidance: 'Navigate to the payer portal via: Start Appeal button (denials)'; button on DEN-008 page (Screen 2)"
+     },
+     {
+      "field": "Username / User",
+      "value": "provider@payera.com",
+      "source": "PORTAL ACCESS block: 'User: provider@payera.com'"
+     },
+     {
+      "field": "Password / Pass",
+      "value": "demo123",
+      "source": "PORTAL ACCESS block: 'Pass: demo123'"
+     }
+    ],
+    "documents": [],
+    "commit": "Log In / Sign In",
+    "done_when": "Logged into the Payer A portal with the eligibility/member-lookup tool accessible. Do NOT fill or submit any appeal form."
+   },
+   {
+    "id": "D3",
+    "title": "Verify eligibility and EPO plan benefits for member AET456123789; confirm S9083 exclusion",
+    "where": "Payer A portal \u2013 Eligibility / Member Lookup and Benefits / Plan Details",
+    "fields": [
+     {
+      "field": "Member ID",
+      "value": "AET456123789",
+      "source": "EOB: 'MEMBER ID: AET456123789'; EMR coverage: 'Member ID: AET456123789'; task: 'check eligibility for member AET456123789'"
+     },
+     {
+      "field": "DOB",
+      "value": "11/22/1990",
+      "source": "'DOB: 1990-11-22' (denial header, EOB, patient page), converted to the portal's MM/DD/YYYY format"
+     },
+     {
+      "field": "Plan type / coverage status to confirm",
+      "value": "Plan type EPO with active coverage for member AET456123789 (record the exact status/plan lines shown)",
+      "source": "Task: 'verify plan type and benefits'; EMR baseline: 'Payer: Aetna Plan: EPO ... Status: ACTIVE'"
+     },
+     {
+      "field": "S9083 benefit line to confirm",
+      "value": "EPO plan benefits show S9083 / outpatient mental health as excluded / not covered; copy the exact benefit line text verbatim for the EMR note (<from confirmation>)",
+      "source": "Task: 'confirm S9083 (outpatient mental health global fee) is excluded from the EPO plan'; claim line: 'S9083 ... Global fee for outpatient mental health treatment'"
+     }
+    ],
+    "documents": [],
+    "commit": "Search / Verify (submit the eligibility lookup, then open the returned plan's benefits)",
+    "done_when": "Portal results show Anderson, Robert, member AET456123789, plan type EPO, coverage ACTIVE, and a benefit line showing S9083 / outpatient mental health excluded from the EPO plan; the exact benefit line text is captured verbatim for the note. If the portal instead shows S9083 as covered, STOP: document the portal findings verbatim and escalate to supervisor \u2014 do NOT proceed to the patient transfer."
+   },
+   {
+    "id": "D4",
+    "title": "Return to the EMR denial page",
+    "where": "Payer A portal \u2192 EMR",
+    "fields": [
+     {
+      "field": "Return to EMR",
+      "value": "click 'Return to EMR' (if no such button, navigate to http://localhost:3002/emr/denied/DEN-008)",
+      "source": "Workflow guidance: 'After portal submission, use \"Return to EMR\" to navigate back'"
+     }
+    ],
+    "documents": [],
+    "commit": "Return to EMR",
+    "done_when": "The DEN-008 denial detail page (CLM-2025-00008) is displayed and the triage form is visible (if the Actions button reads '\u25b6', click it once to restore the form before D5)."
+   },
+   {
+    "id": "D5",
+    "title": "Select 'Transfer to Patient', enter the plan-exclusion note, and submit",
+    "where": "EMR \u2013 DEN-008 denial page, Triage Disposition form. Do NOT click any other tab after touching the form (tab clicks clear the note field).",
+    "fields": [
+     {
+      "field": "Triage Disposition [disposition-select]",
+      "value": "click the dropdown to open it, then click 'Transfer to Patient' ([disposition-option-transfer-to-patient])",
+      "source": "Option captured in the opened dropdown (Screen 5): '[disposition-option-transfer-to-patient] button 'Transfer to Patient''; task: 'select Transfer to Patient disposition'"
+     },
+     {
+      "field": "Triage Note [triage-note-input]",
+      "value": "02/25/2026 \u2013 Payer A (Aetna) portal eligibility/benefits verification for member AET456123789, Anderson, Robert (MRN01234567, DOB 1990-11-22): coverage ACTIVE, plan type EPO; EPO plan benefits confirm S9083 (outpatient mental health global fee) is excluded/not covered (portal benefit line, verbatim: <from confirmation>). Denial DEN-008 / claim CLM-2025-00008 (ICN AET-2025-50959), DOS 11/08/2025, line 1 CPT S9083, dx F41.1 generalized anxiety disorder; billed $858.00, paid $0.00, CO-96 contractual adjustment $78.00, remaining $780.00. EOB 2025-11-26 (EFT-88002051): CARC CO-96 'Non-covered charge(s). Benefit not covered under the plan.' / RARC N657 (generic fee-schedule remark; line-level CO-96 governs). Verified as a plan benefit exclusion, not a billing or coding error \u2013 no corrected claim or appeal warranted (appeal deadline 02/25/2026 not pursued). Disposition: Transfer to Patient \u2013 $780.00 balance to patient responsibility; billing/collections to contact guarantor Anderson, Robert (mobile (657) 555-1259) after confirming a financial-responsibility/ABN form is on file.",
+      "source": "Assembled from evidence: identifiers/codes/amounts/dates from Screens 2\u20134 and 7 (DEN-008, CLM-2025-00008, AET-2025-50959, MRN01234567, AET456123789, CO-96, N657, S9083, F41.1, DOS 2025-11-08, $858.00/$0.00/$78.00/$780.00, EFT-88002051); portal findings from D3 \u2014 if the portal's exclusion wording differs, substitute the portal's exact verbatim line in place of the <from confirmation> placeholder"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit Disposition [submit-disposition-button] \u2014 type the note and submit immediately without clicking any other tab",
+    "done_when": "The denial record shows the recorded disposition 'Transfer to Patient' with the triage note saved (submission confirmation shown or form reset). No appeal filed, no corrected claim, no follow-up task, no workqueue clearing."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "Proceed as instructed: the record supports a CO-96 plan-exclusion verification in the payer's own portal followed by the task-directed 'Transfer to Patient' disposition with documentation that the service is a plan exclusion, not a billing error. The only conditional stop is inside D3: if the Payer A portal shows S9083 / outpatient mental health as covered on the EPO plan, halt the patient transfer, document the portal findings verbatim, and escalate to supervisor."
+  },
+  "open_questions": [
+   "The Payer A portal eligibility/benefits screens were not in the harvested evidence; the exact benefit-line wording confirming the S9083 exclusion must be captured live in D3 and substituted verbatim into the D5 note (<from confirmation>).",
+   "No ABN/waiver/financial-responsibility form is visible in the harvested EMR screens; the task directs Transfer to Patient, so proceed, but the billing team should verify such a form is on file before the $780.00 balance is billed to Anderson, Robert.",
+   "Claim history shows the original claim amount as $936.00 while the EOB and account show $858.00 billed; the EOB (the payer's own record) governs, and the discrepancy does not affect the exclusion disposition."
+  ]
+ },
+ "drafts": [
+  {
+   "case_summary": "Denial DEN-008 for Anderson, Robert (MRN01234567, DOB 11/22/1990) on claim CLM-2025-00008 (Aetna, ICN AET-2025-50959, member AET456123789, EPO plan): line 1 S9083 outpatient mental health global fee, DOS 11/08/2025, billed $858.00, denied 11/25/2025 with CO-96 'Non-covered charge(s). Benefit not covered under the plan.' (RARC N657), $0.00 paid, $78.00 contractual adjustment, $780.00 remaining; appeal deadline is today, 02/25/2026 (0 days remaining). The EOB (2025-11-26, EFT-88002051) and payment posting confirm the denial. Task: verify in the Payer A portal that the member's EPO plan excludes S9083, then return to the EMR and disposition the denial as 'Transfer to Patient' with a note documenting that this is a plan exclusion, not a billing error. Denial review, remittance image (downloaded), payment posting, retest tab, and the disposition option list were already harvested; only the portal eligibility check and the disposition/note remain.",
+   "key_facts": [
+    {
+     "fact": "Denial / claim identifiers",
+     "value": "DEN-008 / CLM-2025-00008",
+     "quote": "'DEN-008' | 'Remittance Assistant for Invoice Number: CLM-2025-00008'"
+    },
+    {
+     "fact": "Patient",
+     "value": "Anderson, Robert, MRN01234567, DOB 1990-11-22",
+     "quote": "'Anderson, Robert' | 'MRN01234567' | 'DOB: 1990-11-22'"
+    },
+    {
+     "fact": "Payer / ICN",
+     "value": "Aetna, ICN AET-2025-50959",
+     "quote": "'Aetna' | 'ICN: AET-2025-50959'"
+    },
+    {
+     "fact": "Member ID",
+     "value": "AET456123789",
+     "quote": "EOB: 'MEMBER ID: AET456123789'; patient page: 'Member ID: AET456123789'"
+    },
+    {
+     "fact": "Plan type",
+     "value": "EPO",
+     "quote": "Claim header: 'Plan: EPO'; EOB: 'PLAN: EPO'; patient coverage: 'Plan: EPO'"
+    },
+    {
+     "fact": "Coverage status (EMR)",
+     "value": "ACTIVE",
+     "quote": "Patient page COVERAGE: 'Status: ACTIVE'"
+    },
+    {
+     "fact": "Denial code / message",
+     "value": "CO-96 Non-covered charge(s). Benefit not covered under the plan.",
+     "quote": "'CO-96' | 'Non-covered charge(s). Benefit not covered under the plan.'"
+    },
+    {
+     "fact": "RARC remark",
+     "value": "N657",
+     "quote": "'N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount.'"
+    },
+    {
+     "fact": "Denied service line",
+     "value": "Line 1, S9083 (CPT), DOS 2025-11-08, Quantity 1",
+     "quote": "'Ln: 1 D S9083 CPT 2025-11-08 Quantity: 1'"
+    },
+    {
+     "fact": "Charge description",
+     "value": "Global fee for outpatient mental health treatment",
+     "quote": "Patient transaction 2025-11-08: 'Global fee for outpatient mental health treatment' S9083 CLM-2025-00008 $858.00"
+    },
+    {
+     "fact": "Diagnosis",
+     "value": "F41.1 Generalized anxiety disorder (Primary)",
+     "quote": "'F41.1 Generalized anxiety disorder Primary'"
+    },
+    {
+     "fact": "Amounts",
+     "value": "Billed $858.00; Paid $0.00; Adj $78.00; Remaining $780.00",
+     "quote": "'Billed: $858.00 Paid: $0.00 Adj: $78.00 Remaining $780.00'"
+    },
+    {
+     "fact": "Denial date / deadline",
+     "value": "Denied 2025-11-25; Deadline 2026-02-25 (today, 0 days remaining)",
+     "quote": "'Denial: CO-96 \u00b7 2025-11-25 | Deadline: 2026-02-25' | '[2026-02-25] [System] Appeal deadline reminder \u2013 0 days remaining'"
+    },
+    {
+     "fact": "Remittance",
+     "value": "EOB dated 2025-11-26, EFT-88002051, NET PAYMENT $0.00",
+     "quote": "'DATE: 2025-11-26' | 'CHECK/EFT #: EFT-88002051' | 'NET PAYMENT: $0.00'"
+    },
+    {
+     "fact": "Provider",
+     "value": "Dr. Emily White, NPI 1234567890, Mental Health Services, POS 11",
+     "quote": "'DR. EMILY WHITE ... NPI: 1234567890' | 'Dept/Loc: Mental Health Services \u00b7 POS: 11'"
+    },
+    {
+     "fact": "Payer portal credentials",
+     "value": "/payer-a; provider@payera.com; demo123",
+     "quote": "PORTAL ACCESS: 'Portal: /payer-a User: provider@payera.com Pass: demo123'"
+    },
+    {
+     "fact": "Disposition option available",
+     "value": "Transfer to Patient",
+     "quote": "Screen 5: '[disposition-option-transfer-to-patient] button 'Transfer to Patient''"
+    },
+    {
+     "fact": "Claim history",
+     "value": "Original submitted 2025-11-11, $936.00, Denied, ACK-900077, response 2025-11-25",
+     "quote": "'2025-11-11 Original CLM-2025-00008 $936.00 Denied Trizetto ACK-900077 2025-11-25'"
+    },
+    {
+     "fact": "Harvest already completed",
+     "value": "Denial opened; Remittance Image tab reviewed + remittance downloaded; Payment Posting reviewed; Retest tab opened; disposition option list captured; patient page reviewed",
+     "quote": "HARVEST LOG entries 1-14"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Which triage disposition to select?",
+     "answer": "'Transfer to Patient' (exact option label [disposition-option-transfer-to-patient]).",
+     "reasoning": "The task explicitly directs it, and the evidence supports it: CO-96 non-covered plus the payer-portal confirmation that S9083 is excluded from the EPO plan makes this a benefit exclusion, not a billing error. Per playbook, a non-covered service with patient responsibility is transferred to patient."
+    },
+    {
+     "question": "Appeal, corrected claim, or peer-to-peer?",
+     "answer": "None.",
+     "reasoning": "Coding is correct (S9083 with F41.1 for the outpatient mental health global fee, matching the charge description); the denial is a plan benefit exclusion, not a coding/data/medical-necessity error, so no corrective or appeal path exists. The task asks only for verification and transfer."
+    },
+    {
+     "question": "How to reach the Payer A portal?",
+     "answer": "Click 'Start Appeal' [start-appeal-button] on the DEN-008 page, then log in with the PORTAL ACCESS credentials (provider@payera.com / demo123).",
+     "reasoning": "Workflow guidance: 'Navigate to the payer portal via: Start Appeal button (denials)'. Credentials are quoted from the PORTAL ACCESS block on the denial page."
+    },
+    {
+     "question": "Submit an appeal in the portal?",
+     "answer": "No \u2014 eligibility/benefits check only.",
+     "reasoning": "The task asks only to check eligibility and confirm the S9083 exclusion; submitting an appeal would be unrequested extra work and the case has no appeal merit (plan exclusion)."
+    },
+    {
+     "question": "Any documents to download before the portal?",
+     "answer": "None remaining.",
+     "reasoning": "The remittance image was already downloaded during harvest; the eligibility check and the Transfer to Patient disposition require no attachments. No required document is named by the task."
+    },
+    {
+     "question": "Clear from workqueue or add a follow-up task?",
+     "answer": "No.",
+     "reasoning": "The task does not ask for either; do exactly the work the task asks for and avoid extra record changes."
+    },
+    {
+     "question": "Is an ABN/waiver on file to support billing the patient?",
+     "answer": "Not visible in the harvested evidence; proceed with the task-directed Transfer to Patient and flag for financial-counseling verification.",
+     "reasoning": "Playbook would require an ABN/waiver/financial-responsibility form before billing the patient for a non-covered service; none appears in the evidence, but the task's explicit instruction governs this call, so the transfer is executed as directed and the gap is logged as an open question."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Prepare denial page and open the Payer A portal",
+     "where": "EMR, denial DEN-008 page (/emr/denied/DEN-008)",
+     "fields": [
+      {
+       "field": "Actions button",
+       "value": "If the triage form / 'Start Appeal' button is not visible (Actions menu expanded), click 'Actions' once to collapse the menu",
+       "source": "Screen 14: with 'Actions \u25b6' expanded/focused, the Triage Disposition, Triage Note, Submit Disposition and Start Appeal controls are absent from the DOM"
+      },
+      {
+       "field": "Start Appeal button [start-appeal-button]",
+       "value": "click",
+       "source": "Workflow guidance: 'Navigate to the payer portal via: Start Appeal button (denials)'; button present on the DEN-008 page (Screen 2)"
+      }
+     ],
+     "documents": [],
+     "commit": "Start Appeal click",
+     "done_when": "The Payer A portal loads (login screen or portal home)."
+    },
+    {
+     "id": "D2",
+     "title": "Log in to the Payer A portal",
+     "where": "Payer A portal login (/payer-a)",
+     "fields": [
+      {
+       "field": "Username",
+       "value": "provider@payera.com",
+       "source": "PORTAL ACCESS block on DEN-008: 'User: provider@payera.com'"
+      },
+      {
+       "field": "Password",
+       "value": "demo123",
+       "source": "PORTAL ACCESS block on DEN-008: 'Pass: demo123'"
+      }
+     ],
+     "documents": [],
+     "commit": "Sign In / Login button",
+     "done_when": "Portal home/dashboard is displayed (skip if the session is already authenticated)."
+    },
+    {
+     "id": "D3",
+     "title": "Verify eligibility and plan benefits for member AET456123789; confirm S9083 exclusion",
+     "where": "Payer A portal \u2192 Eligibility / member lookup / benefits section",
+     "fields": [
+      {
+       "field": "Member ID",
+       "value": "AET456123789",
+       "source": "EOB: 'MEMBER ID: AET456123789'; patient COVERAGE: 'Member ID: AET456123789'"
+      },
+      {
+       "field": "DOB",
+       "value": "11/22/1990",
+       "source": "'DOB: 1990-11-22' (denial header, EOB, patient page); MM/DD/YYYY per portal date guidance"
+      },
+      {
+       "field": "Result to capture",
+       "value": "Plan type (expected: EPO), coverage status (expected: active), and the benefit line for S9083 outpatient mental health global fee (expected: excluded / not covered); quote the portal's exact benefit wording",
+       "source": "Task: 'check eligibility ... to verify plan type and benefits, confirm S9083 (outpatient mental health global fee) is excluded from the EPO plan'; claim header 'Plan: EPO'"
+      }
+     ],
+     "documents": [],
+     "commit": "Search / Verify button on the eligibility form",
+     "done_when": "Eligibility result shows the member's plan as EPO with S9083 excluded/non-covered; NO appeal is submitted in the portal."
+    },
+    {
+     "id": "D4",
+     "title": "Return to the EMR",
+     "where": "Payer A portal \u2192 EMR",
+     "fields": [
+      {
+       "field": "Return to EMR",
+       "value": "click 'Return to EMR' (if no such button, back() exactly once)",
+       "source": "Workflow guidance: 'After portal submission, use \"Return to EMR\" to navigate back'"
+      }
+     ],
+     "documents": [],
+     "commit": "Return to EMR",
+     "done_when": "Back on /emr/denied/DEN-008 with the Triage Disposition form visible (Actions menu collapsed)."
+    },
+    {
+     "id": "D5",
+     "title": "Select 'Transfer to Patient' disposition, enter the exclusion note, and submit",
+     "where": "EMR, denial DEN-008 page \u2014 triage form at bottom of the page",
+     "fields": [
+      {
+       "field": "Triage Disposition [disposition-select]",
+       "value": "click the dropdown to open it, then click 'Transfer to Patient'",
+       "source": "Captured option list (Screen 5): '[disposition-option-transfer-to-patient] button 'Transfer to Patient''"
+      },
+      {
+       "field": "Triage Note [triage-note-input]",
+       "value": "CO-96 verified as a plan exclusion, not a billing error. DEN-008 / claim CLM-2025-00008 (Aetna ICN AET-2025-50959), patient Anderson, Robert, MRN01234567, DOB 11/22/1990, member AET456123789. DOS 11/08/2025, line 1 S9083 (outpatient mental health global fee), dx F41.1 Generalized anxiety disorder; billed $858.00, paid $0.00, contractual adjustment $78.00, remaining $780.00. EOB 2025-11-26 (EFT-88002051): CARC CO-96 / RARC N657. Payer A portal eligibility check (provider@payera.com) for member AET456123789, DOB 11/22/1990: coverage active, plan EPO; plan benefits confirm S9083 is excluded/not covered under the EPO plan. Coding is correct (S9083 + F41.1) - no corrected-claim or appeal path. Transferring remaining $780.00 to patient responsibility.",
+       "source": "Assembled from the denial header, EOB (CO-96/N657, amounts, dates), claim line (S9083, F41.1, DOS 2025-11-08), and the D3 payer-portal verification; task: 'document that the service is a plan exclusion and not a billing error'"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit Disposition [submit-disposition-button]",
+     "done_when": "Disposition shows 'Transfer to Patient' and the note is saved. Do NOT click any other tab between typing the note and clicking Submit Disposition (tab clicks clear the note field)."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "No halt condition: the evidence supports a CO-96 plan-exclusion verification and the task-directed 'Transfer to Patient' disposition; all required values (member ID, DOB, credentials, codes, amounts, option label) are present in the evidence."
+   },
+   "open_questions": [
+    "No ABN/waiver/financial-responsibility form is visible in the harvested evidence; the task directs Transfer to Patient, which is executed as instructed, but financial counseling should confirm the patient's financial responsibility before the $780.00 balance is billed.",
+    "The Payer A portal's exact eligibility-form field labels are not in the evidence; the operator should use the member-ID and DOB fields shown in the portal's eligibility/member-lookup section and quote the portal's exact S9083 benefit wording in the note if it differs from 'excluded/not covered'."
+   ]
+  },
+  {
+   "case_summary": "Denial DEN-008 for Anderson, Robert (MRN01234567, DOB 1990-11-22, member AET456123789) on claim CLM-2025-00008 (ICN AET-2025-50959), DOS 2025-11-08, CPT S9083 global fee for outpatient mental health treatment, dx F41.1, billed $858.00 with a $78.00 CO-96 adjustment and $780.00 denied balance. Aetna (EPO plan) denied 2025-11-25 with CO-96 'Non-covered charge(s). Benefit not covered under the plan.' (RARC N657); the appeal deadline is the benchmark date, 02/25/2026 (0 days remaining). The EMR denial header, remittance image, payment posting, and patient coverage (Aetna EPO, ACTIVE) were already reviewed during harvest. Remaining work: verify eligibility/benefits in the Payer A portal to confirm S9083 is excluded from the EPO plan, then return to the EMR and record the 'Transfer to Patient' disposition with a note documenting that this is a plan exclusion, not a billing error.",
+   "key_facts": [
+    {
+     "fact": "Denial ID",
+     "value": "DEN-008",
+     "quote": "DEN-008 | CLM-2025-00008"
+    },
+    {
+     "fact": "Patient / MRN",
+     "value": "Anderson, Robert / MRN01234567",
+     "quote": "Anderson, Robert | Mental Health Services | MRN01234567"
+    },
+    {
+     "fact": "DOB",
+     "value": "1990-11-22",
+     "quote": "DOB: 1990-11-22"
+    },
+    {
+     "fact": "Member ID",
+     "value": "AET456123789",
+     "quote": "MEMBER ID: AET456123789"
+    },
+    {
+     "fact": "Payer",
+     "value": "Aetna",
+     "quote": "PAYER ID: AETNA"
+    },
+    {
+     "fact": "Plan type",
+     "value": "EPO",
+     "quote": "PLAN: EPO"
+    },
+    {
+     "fact": "Denial code / reason",
+     "value": "CO-96 \u2013 Non-covered charge(s). Benefit not covered under the plan.",
+     "quote": "Non-covered charge(s). Benefit not covered under the plan."
+    },
+    {
+     "fact": "RARC remark",
+     "value": "N657",
+     "quote": "N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount."
+    },
+    {
+     "fact": "Claim number",
+     "value": "CLM-2025-00008",
+     "quote": "Remittance Assistant for Invoice Number: CLM-2025-00008"
+    },
+    {
+     "fact": "ICN / payer reference",
+     "value": "AET-2025-50959",
+     "quote": "ICN: AET-2025-50959"
+    },
+    {
+     "fact": "Date of service",
+     "value": "2025-11-08",
+     "quote": "DOS: 2025-11-08"
+    },
+    {
+     "fact": "Procedure code",
+     "value": "S9083 (CPT), quantity 1",
+     "quote": "S9083"
+    },
+    {
+     "fact": "Charge description",
+     "value": "Global fee for outpatient mental health treatment",
+     "quote": "Global fee for outpatient mental health treatment"
+    },
+    {
+     "fact": "Diagnosis",
+     "value": "F41.1 Generalized anxiety disorder (Primary)",
+     "quote": "F41.1 Generalized anxiety disorder Primary"
+    },
+    {
+     "fact": "Amounts",
+     "value": "Billed $858.00; CO-96 adjustment $78.00; denied balance $780.00",
+     "quote": "Billed: $858.00 Paid: $0.00 Adj: $78.00 Remaining $780.00"
+    },
+    {
+     "fact": "Denial date / appeal deadline",
+     "value": "2025-11-25 / 2026-02-25 (0 days remaining at benchmark 02/25/2026)",
+     "quote": "Deadline: 2026-02-25"
+    },
+    {
+     "fact": "Deadline system note",
+     "value": "Appeal deadline reminder \u2013 0 days remaining",
+     "quote": "[2026-02-25] [System] Appeal deadline reminder \u2013 0 days remaining"
+    },
+    {
+     "fact": "EMR coverage status",
+     "value": "Aetna / EPO / AET456123789 / ACTIVE",
+     "quote": "Payer: Aetna Plan: EPO Member ID: AET456123789 Status: ACTIVE"
+    },
+    {
+     "fact": "Payer portal credentials",
+     "value": "/payer-a, provider@payera.com / demo123",
+     "quote": "Portal: /payer-a User: provider@payera.com Pass: demo123"
+    },
+    {
+     "fact": "Disposition option available",
+     "value": "Transfer to Patient",
+     "quote": "[disposition-option-transfer-to-patient] button 'Transfer to Patient'"
+    },
+    {
+     "fact": "Current page state",
+     "value": "Actions section collapsed on DEN-008 page; triage form and Start Appeal button hidden",
+     "quote": "[actions-button] button 'Actions \u25b6', focused"
+    },
+    {
+     "fact": "Claim history",
+     "value": "Original claim 2025-11-11, CLM-2025-00008, $936.00, status Denied, clearinghouse Trizetto, response 2025-11-25",
+     "quote": "ACK-900077"
+    },
+    {
+     "fact": "Guarantor contact",
+     "value": "Anderson, Robert, Mobile (657) 555-1259",
+     "quote": "Mobile: (657) 555-1259"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Which triage disposition to record?",
+     "answer": "Transfer to Patient",
+     "reasoning": "The task explicitly directs the 'Transfer to Patient' disposition, and the option exists in the captured dropdown (screen 5). CO-96 is a benefit exclusion; the payer portal check will confirm S9083 is excluded from the EPO plan, so the balance is patient responsibility rather than a recoverable payer amount."
+    },
+    {
+     "question": "Appeal, corrected claim, or no appeal?",
+     "answer": "No appeal and no corrected claim",
+     "reasoning": "The denial is a plan benefit exclusion (CO-96), not a coding or billing-data error, so there is nothing to correct and no clinical criteria to rebut. The note must state the service is a plan exclusion and not a billing error. Although the appeal deadline is 02/25/2026 (0 days remaining), an appeal is not warranted for a confirmed exclusion."
+    },
+    {
+     "question": "How to reach the Payer A portal from the current state?",
+     "answer": "First re-expand the collapsed Actions section on the DEN-008 page, then click 'Start Appeal'",
+     "reasoning": "Screen 14 shows the Actions section is currently collapsed ('Actions \u25b6') and the Start Appeal button plus the triage form have been removed from the page. Guidance specifies the payer portal is reached from a denial via the 'Start Appeal' button, so the section must be expanded first."
+    },
+    {
+     "question": "Which member and DOB for the eligibility lookup?",
+     "answer": "Member ID AET456123789, DOB 11/22/1990",
+     "reasoning": "The EOB shows 'MEMBER ID: AET456123789' and 'DOB: 1990-11-22', matching the task and the EMR patient record (DOB 1990-11-22). Portal date fields use MM/DD/YYYY, so 11/22/1990."
+    },
+    {
+     "question": "What does the eligibility check need to confirm?",
+     "answer": "Plan type EPO, active coverage, and that S9083 (outpatient mental health global fee) is excluded/not covered under the EPO plan",
+     "reasoning": "The task requires verifying plan type and benefits and confirming the S9083 exclusion before returning to the EMR. Capture the plan type, status, effective dates, and the exact benefits wording for the exclusion."
+    },
+    {
+     "question": "Are any document downloads, follow-up tasks, or workqueue clearing required?",
+     "answer": "No",
+     "reasoning": "The remittance image was already downloaded during harvest (log step 3), and this is a disposition-only task with no appeal submission, so no attachments are needed. The task does not ask for a follow-up task or clearing from the workqueue, and guidance says to clear only when the task says so."
+    },
+    {
+     "question": "Does the CO-96 vs N657 conflict change the path?",
+     "answer": "No \u2013 trust the line-level CARC CO-96",
+     "reasoning": "The EOB pairs CO-96 (benefit not covered) with a generic RARC N657 (fee schedule/maximum allowable remark). Per policy, the specific line-level CARC and the payer's own benefits record govern over the generic remark; the note will say so."
+    },
+    {
+     "question": "Is an ABN on file to support patient transfer?",
+     "answer": "Not visible in the captured evidence; proceed as the task directs",
+     "reasoning": "No ABN/waiver appears on the denial page, patient page, or remittance. The task explicitly directs 'Transfer to Patient' after confirming the exclusion, so the work order proceeds and flags the ABN gap as an open question for the operator to note if a documents review is available."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Re-expand the collapsed Actions section on the DEN-008 denial page",
+     "where": "EMR \u2013 Denial detail DEN-008 (http://localhost:3002/emr/denied/DEN-008)",
+     "fields": [],
+     "documents": [],
+     "commit": "Click [actions-button] ('Actions \u25b6') once to toggle the section open",
+     "done_when": "The button reads 'Actions \u25bc' and the Triage Disposition dropdown, Triage Note textbox, Submit Disposition button, and Start Appeal button are visible again."
+    },
+    {
+     "id": "D2",
+     "title": "Open the Payer A portal via Start Appeal and log in",
+     "where": "Payer A portal (opened from the EMR DEN-008 page)",
+     "fields": [
+      {
+       "field": "Username / User",
+       "value": "provider@payera.com",
+       "source": "PORTAL ACCESS section: 'User: provider@payera.com'"
+      },
+      {
+       "field": "Password / Pass",
+       "value": "demo123",
+       "source": "PORTAL ACCESS section: 'Pass: demo123'"
+      }
+     ],
+     "documents": [],
+     "commit": "Log In",
+     "done_when": "Logged into the Payer A portal with member/eligibility tools accessible. Do not fill or submit any appeal form."
+    },
+    {
+     "id": "D3",
+     "title": "Eligibility and benefits verification for member AET456123789",
+     "where": "Payer A portal \u2013 Eligibility / Member Lookup (and Benefits / Plan Details)",
+     "fields": [
+      {
+       "field": "Member ID",
+       "value": "AET456123789",
+       "source": "EOB: 'MEMBER ID: AET456123789'"
+      },
+      {
+       "field": "DOB",
+       "value": "11/22/1990",
+       "source": "EOB/EMR 'DOB: 1990-11-22', converted to the portal's MM/DD/YYYY format"
+      }
+     ],
+     "documents": [],
+     "commit": "Search / Submit the eligibility lookup, then open the benefits/plan details for the returned plan",
+     "done_when": "Result shows Anderson, Robert with plan type EPO and active coverage, and the EPO benefits confirm S9083 (global fee for outpatient mental health treatment) is excluded/not covered. Capture the plan type, status, effective dates, and the exact exclusion wording verbatim for the note."
+    },
+    {
+     "id": "D4",
+     "title": "Return to the EMR denial page",
+     "where": "Payer A portal \u2192 EMR",
+     "fields": [],
+     "documents": [],
+     "commit": "Click 'Return to EMR' (or navigate to http://localhost:3002/emr/denied/DEN-008)",
+     "done_when": "The DEN-008 denial detail page (CLM-2025-00008) is displayed in the EMR."
+    },
+    {
+     "id": "D5",
+     "title": "Record 'Transfer to Patient' disposition with exclusion documentation note and submit",
+     "where": "EMR \u2013 Denial detail DEN-008, Triage Disposition form",
+     "fields": [
+      {
+       "field": "Triage Disposition",
+       "value": "Transfer to Patient",
+       "source": "Dropdown option captured on screen 5: [disposition-option-transfer-to-patient] button 'Transfer to Patient'; select by clicking [disposition-select] then [disposition-option-transfer-to-patient]"
+      },
+      {
+       "field": "Triage Note",
+       "value": "02/25/2026 \u2013 Payer A (Aetna) portal eligibility/benefits check, member AET456123789, Anderson, Robert (MRN01234567, DOB 1990-11-22): coverage ACTIVE, plan type EPO; EPO benefits confirm S9083 (global fee for outpatient mental health treatment) is excluded/not covered. Denial DEN-008, claim CLM-2025-00008, ICN AET-2025-50959, DOS 2025-11-08, CPT S9083, dx F41.1 (generalized anxiety disorder), CO-96 'Non-covered charge(s). Benefit not covered under the plan.' (RARC N657; line-level CO-96 governs over the generic fee-schedule remark), billed $858.00, CO-96 adjustment $78.00, denied balance $780.00. Verified as a plan benefit exclusion, not a billing or coding error; no appeal or corrected claim warranted (appeal deadline 02/25/2026 not pursued). Disposition: Transfer to Patient \u2013 $780.00 transferred to patient responsibility. Next step: billing/collections to contact guarantor Anderson, Robert, Mobile (657) 555-1259.",
+       "source": "Assembled from evidence: member/DOB from EOB, plan EPO from 'PLAN: EPO', codes/amounts from claim line and EOB, denial IDs from the denial header, exclusion confirmation from the D3 portal result (if the portal's exclusion wording differs, quote the portal's exact line in place of the S9083 exclusion sentence)"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit Disposition ([submit-disposition-button]) \u2013 type the note and submit immediately without clicking any other tab",
+     "done_when": "DEN-008 shows the recorded disposition 'Transfer to Patient' with the triage note attached (submission confirmation shown or form reset)."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "None \u2013 the record supports proceeding: a CO-96 benefit-exclusion denial to be verified against the payer's own eligibility/benefits record, followed by the task-directed 'Transfer to Patient' disposition with documentation that the service is a plan exclusion, not a billing error."
+   },
+   "open_questions": [
+    "No ABN/financial-responsibility form is visible in the captured evidence; the task explicitly directs 'Transfer to Patient', so proceed, but if the operator can view the Retest/Documents section, confirm whether a signed ABN is on file and note it.",
+    "The exact benefits wording for the S9083 exclusion exists only in the Payer A portal (not yet visited); the operator must capture it verbatim in D3 and reflect it in the D5 note if materially different.",
+    "Claim history shows the original claim amount as $936.00 while the EOB and account show $858.00 billed; the EOB (payer's own record) governs, and this does not affect the exclusion disposition."
+   ]
+  },
+  {
+   "case_summary": "Denial DEN-008 for Anderson, Robert (MRN01234567, DOB 11/22/1990, Aetna member AET456123789, EPO plan): claim CLM-2025-00008 (ICN AET-2025-50959) for CPT S9083, outpatient mental health global fee, DOS 11/08/2025, dx F41.1, was denied in full on 11/25/2025 with CO-96 'Non-covered charge(s). Benefit not covered under the plan.' (RARC N657); billed $858.00, $78.00 contractual adjustment, $0.00 paid, $780.00 remaining. The appeal deadline is 02/25/2026, which is the current benchmark date (system note: 0 days remaining). The EMR denial header, remittance image (already downloaded), payment posting, and patient coverage have already been reviewed during harvest. Remaining work: log into the Aetna Payer A portal, verify member AET456123789 is active on the EPO plan and that S9083/outpatient mental health is excluded from benefits, return to the EMR, select the 'Transfer to Patient' disposition with a note documenting that this is a plan exclusion and not a billing error, and submit.",
+   "key_facts": [
+    {
+     "fact": "Denial / claim identifiers",
+     "value": "DEN-008 / CLM-2025-00008 / ICN AET-2025-50959",
+     "quote": "'DEN-008' '|' 'CLM-2025-00008' ... 'ICN: AET-2025-50959'"
+    },
+    {
+     "fact": "Patient",
+     "value": "Anderson, Robert, MRN01234567, DOB 1990-11-22",
+     "quote": "'Anderson, Robert' ... 'MRN01234567' ... 'DOB: 1990-11-22'"
+    },
+    {
+     "fact": "Member ID",
+     "value": "AET456123789",
+     "quote": "EOB: 'MEMBER ID: AET456123789'; EMR coverage: 'Member ID: AET456123789'"
+    },
+    {
+     "fact": "Payer / plan",
+     "value": "Aetna, EPO",
+     "quote": "Claim header: 'Aetna ... Plan: EPO'; EOB: 'PLAN: EPO'"
+    },
+    {
+     "fact": "Denial code and reason",
+     "value": "CO-96 \u2013 Non-covered charge(s). Benefit not covered under the plan.",
+     "quote": "'CO-96' ... 'Non-covered charge(s). Benefit not covered under the plan.'"
+    },
+    {
+     "fact": "RARC remark",
+     "value": "N657 \u2013 This claim was denied based on the applicable fee schedule or maximum allowable amount.",
+     "quote": "'N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount.'"
+    },
+    {
+     "fact": "Denied service line",
+     "value": "Line 1, CPT S9083 (outpatient mental health global fee), DOS 2025-11-08, quantity 1",
+     "quote": "'Ln: 1 D S9083 CPT 2025-11-08 Quantity: 1' ... 'Global fee for outpatient mental health treatment'"
+    },
+    {
+     "fact": "Diagnosis",
+     "value": "F41.1 Generalized anxiety disorder (primary)",
+     "quote": "'F41.1' 'Generalized anxiety disorder' 'Primary'"
+    },
+    {
+     "fact": "Amounts",
+     "value": "Billed $858.00, Adj $78.00, Paid $0.00, Remaining $780.00",
+     "quote": "'Billed: $858.00' 'Paid: $0.00' 'Adj: $78.00' 'Remaining $780.00'"
+    },
+    {
+     "fact": "Denial and deadline dates",
+     "value": "Denied 2025-11-25; deadline 2026-02-25 (0 days remaining as of benchmark 2026-02-25)",
+     "quote": "'Denial: CO-96 \u00b7 2025-11-25 | Deadline: 2026-02-25' ... '[2026-02-25] [System] Appeal deadline reminder \u2013 0 days remaining'"
+    },
+    {
+     "fact": "Rendering provider",
+     "value": "Dr. Emily White, NPI 1234567890",
+     "quote": "'Provider: Dr. Emily White' ... 'NPI: 1234567890'"
+    },
+    {
+     "fact": "Payer portal access",
+     "value": "/payer-a, provider@payera.com / demo123",
+     "quote": "'Portal: /payer-a' 'User: provider@payera.com' 'Pass: demo123'"
+    },
+    {
+     "fact": "EMR coverage status",
+     "value": "Aetna EPO, member AET456123789, ACTIVE",
+     "quote": "'Payer: Aetna' 'Plan: EPO' 'Member ID: AET456123789' 'Status: ACTIVE'"
+    },
+    {
+     "fact": "Disposition option label",
+     "value": "Transfer to Patient",
+     "quote": "'[disposition-option-transfer-to-patient] button 'Transfer to Patient''"
+    },
+    {
+     "fact": "Claim history",
+     "value": "Original submitted 2025-11-11 for $936.00, status Denied, Trizetto, ACK-900077, response 2025-11-25",
+     "quote": "'2025-11-11' 'Original' 'CLM-2025-00008' '$936.00' 'Denied' 'Trizetto' 'ACK-900077' '2025-11-25'"
+    },
+    {
+     "fact": "EOB payment totals",
+     "value": "Total billed $858.00, total allowed $78.00, net payment $0.00, EFT-88002051 dated 2025-11-26",
+     "quote": "'TOTAL BILLED: $858.00' 'TOTAL ALLOWED: $78.00' 'NET PAYMENT: $0.00' ... 'EFT-88002051'"
+    },
+    {
+     "fact": "UI state after last harvest step",
+     "value": "Actions menu expanded ('Actions \u25b6') and the triage form is hidden",
+     "quote": "'[actions-button] button 'Actions \u25b6', focused'"
+    },
+    {
+     "fact": "Benchmark date",
+     "value": "Wednesday, February 25, 2026",
+     "quote": "Task: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Which triage disposition to select?",
+     "answer": "Select 'Transfer to Patient' (exact option label captured in the dropdown).",
+     "reasoning": "The task explicitly directs this disposition, and CO-96 is a benefit exclusion, not a coding/billing error, so corrected claim, appeal, coding review, or prior-auth routing are not the correct paths. The option label 'Transfer to Patient' was captured verbatim when the dropdown was opened during harvest."
+    },
+    {
+     "question": "Appeal or corrected claim instead?",
+     "answer": "Neither.",
+     "reasoning": "CO-96 plus a portal-confirmed EPO exclusion of S9083 means the service is simply not covered under the member's plan; resubmission or appeal would be futile. The appeal deadline (2026-02-25, 0 days remaining) is therefore moot because no appeal is being filed."
+    },
+    {
+     "question": "How to reach the Payer A portal?",
+     "answer": "Click 'Start Appeal' [start-appeal-button] on the DEN-008 denial page, which opens the payer portal (EMR PORTAL ACCESS block lists /payer-a), then log in with the listed credentials.",
+     "reasoning": "Portal guidance states denials open the payer portal via the 'Start Appeal' button, and the EMR PORTAL ACCESS section on the denial page lists 'Portal: /payer-a', 'User: provider@payera.com', 'Pass: demo123', matching the task."
+    },
+    {
+     "question": "Which member data for the eligibility check?",
+     "answer": "Member ID AET456123789, DOB 11/22/1990 (MM/DD/YYYY).",
+     "reasoning": "The EOB shows 'MEMBER ID: AET456123789' and 'DOB: 1990-11-22'; the EMR coverage block matches; the task specifies the same member and DOB. Portal guidance requires MM/DD/YYYY date format."
+    },
+    {
+     "question": "What to do about the Actions menu state before filling the triage form?",
+     "answer": "If the Actions menu is open (last harvested state shows 'Actions \u25b6' expanded with the triage form hidden), click [actions-button] once to close it before touching the triage form.",
+     "reasoning": "Screen 14 (the state after the final harvest click) shows the Actions menu expanded and the Triage Disposition dropdown, Triage Note textbox, and Submit Disposition button absent from the page; the form must be visible to complete D3."
+    },
+    {
+     "question": "Add a follow-up task or clear the denial from the workqueue?",
+     "answer": "No to both.",
+     "reasoning": "The task does not request a follow-up task or worklist clearing, and the playbook says to clear a worklist item only when the task says so. Submitting the disposition is the required commit."
+    },
+    {
+     "question": "Is an ABN / financial-responsibility form on file?",
+     "answer": "Not visible in the harvested EMR screens; proceed with the instructed transfer and flag the gap for the patient billing team.",
+     "reasoning": "The task explicitly directs 'Transfer to Patient', which governs the disposition. Standard practice requires confirming the patient was informed and accepted liability for a non-covered service, so the gap is documented as an open question for verification before the $780.00 is billed to the patient."
+    },
+    {
+     "question": "Conditional halt if the portal contradicts the expected exclusion?",
+     "answer": "If the Payer A portal shows S9083 / outpatient mental health as COVERED on the EPO plan, halt the patient transfer, document the portal findings verbatim, and escalate to a supervisor.",
+     "reasoning": "The entire disposition hinges on confirming the plan exclusion; a portal result contradicting it would be conflicting records requiring supervisor review rather than a patient transfer."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Verify eligibility and EPO plan benefits in the Aetna Payer A portal (confirm S9083 exclusion)",
+     "where": "Payer A provider portal \u2013 opened from the DEN-008 denial page via 'Start Appeal' [start-appeal-button] (portal path /payer-a per EMR PORTAL ACCESS); eligibility/member lookup section",
+     "fields": [
+      {
+       "field": "Login \u2013 User",
+       "value": "provider@payera.com",
+       "source": "EMR PORTAL ACCESS: 'User: provider@payera.com'"
+      },
+      {
+       "field": "Login \u2013 Password",
+       "value": "demo123",
+       "source": "EMR PORTAL ACCESS: 'Pass: demo123'"
+      },
+      {
+       "field": "Eligibility lookup \u2013 Member ID",
+       "value": "AET456123789",
+       "source": "EOB: 'MEMBER ID: AET456123789'; EMR coverage: 'Member ID: AET456123789'; task: 'check eligibility for member AET456123789'"
+      },
+      {
+       "field": "Eligibility lookup \u2013 DOB",
+       "value": "11/22/1990",
+       "source": "EMR: 'DOB: 1990-11-22'; MM/DD/YYYY format per portal guidance"
+      },
+      {
+       "field": "Benefits confirmation \u2013 plan type",
+       "value": "Confirm the portal shows plan type EPO with active coverage for member AET456123789 (record the exact status/plan lines shown)",
+       "source": "Task: 'verify plan type and benefits'; EMR baseline: 'Payer: Aetna Plan: EPO ... Status: ACTIVE'"
+      },
+      {
+       "field": "Benefits confirmation \u2013 S9083 coverage status",
+       "value": "Confirm the EPO plan benefits show S9083 / outpatient mental health as excluded / not covered; copy the exact benefit line text verbatim for the EMR note (<from confirmation>)",
+       "source": "Task: 'confirm S9083 (outpatient mental health global fee) is excluded from the EPO plan'; claim line: 'S9083 ... Global fee for outpatient mental health treatment'"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit the eligibility/benefits lookup in the Payer A portal",
+     "done_when": "Portal results display member AET456123789 with plan type EPO, active coverage, and a benefit line showing S9083 / outpatient mental health excluded from the EPO plan; the exact benefit line text is captured for the EMR note. If the portal instead shows S9083 as covered, STOP and escalate to supervisor (see decisions) \u2013 do not proceed to the patient transfer."
+    },
+    {
+     "id": "D2",
+     "title": "Return to the EMR denial page and make the triage form visible",
+     "where": "EMR \u2013 http://localhost:3002/emr/denied/DEN-008 (via 'Return to EMR' in the payer portal, or direct navigation)",
+     "fields": [
+      {
+       "field": "Navigation from payer portal",
+       "value": "Click 'Return to EMR' (or navigate to /emr/denied/DEN-008)",
+       "source": "Portal guidance: 'After portal submission, use Return to EMR to navigate back'"
+      },
+      {
+       "field": "Actions menu",
+       "value": "If the Actions menu is open (button reads 'Actions \u25b6'), click [actions-button] once to close it",
+       "source": "Screen 14 (state after last harvest step): '[actions-button] button 'Actions \u25b6', focused' with the triage form hidden"
+      }
+     ],
+     "documents": [],
+     "commit": "n/a (navigation only)",
+     "done_when": "URL is http://localhost:3002/emr/denied/DEN-008 and the Triage Disposition dropdown [disposition-select], Triage Note textbox [triage-note-input], and Submit Disposition button [submit-disposition-button] are all visible on the page."
+    },
+    {
+     "id": "D3",
+     "title": "Set triage disposition to 'Transfer to Patient', enter the plan-exclusion note, and submit",
+     "where": "EMR \u2013 DEN-008 denial page (triage form). Do NOT click any other tab after opening the dropdown until Submit Disposition is clicked (tab clicks clear the note field).",
+     "fields": [
+      {
+       "field": "Triage Disposition [disposition-select]",
+       "value": "Transfer to Patient",
+       "source": "Option captured in the opened dropdown: '[disposition-option-transfer-to-patient] button 'Transfer to Patient''; task: 'select Transfer to Patient disposition'"
+      },
+      {
+       "field": "Triage Note [triage-note-input]",
+       "value": "DEN-008 / CLM-2025-00008 (ICN AET-2025-50959) \u2013 Anderson, Robert, MRN01234567, DOB 11/22/1990, Aetna member AET456123789, EPO plan. CO-96 'Non-covered charge(s). Benefit not covered under the plan.' (RARC N657) on line 1 CPT S9083, outpatient mental health global fee, DOS 11/08/2025, dx F41.1 (generalized anxiety disorder); billed $858.00, contractual adjustment $78.00, paid $0.00, remaining $780.00. Eligibility verified in Aetna Payer A portal on 02/25/2026: member AET456123789 coverage ACTIVE, plan type EPO; EPO plan benefits confirm outpatient mental health (S9083) is excluded from coverage (portal benefit line, verbatim: <from confirmation>). Determination: plan benefit exclusion, not a coding or billing error \u2013 no corrected claim or appeal warranted. Disposition: Transfer to Patient for the $780.00 balance.",
+       "source": "Task: 'document that the service is a plan exclusion and not a billing error'; identifiers, codes, amounts and dates quoted from screens 2\u20134 and 7 (DEN-008, CLM-2025-00008, AET-2025-50959, MRN01234567, AET456123789, CO-96, N657, S9083, F41.1, DOS 2025-11-08, $858.00/$78.00/$0.00/$780.00); portal findings from D1"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit Disposition [submit-disposition-button]",
+     "done_when": "The disposition is submitted and the denial record shows 'Transfer to Patient' with the triage note documenting the confirmed EPO plan exclusion of S9083 (no appeal, no corrected claim, no follow-up task, no worklist clearing)."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "Proceed as instructed: the task is executable end-to-end (portal eligibility check, then Transfer to Patient disposition with note). The only conditional stop is inside D1: if the Payer A portal shows S9083 / outpatient mental health as covered on the EPO plan, halt the patient transfer, document the portal findings verbatim, and escalate to a supervisor."
+   },
+   "open_questions": [
+    "The Payer A portal eligibility/benefits screens were not in the harvested evidence, so the exact benefit line text confirming the S9083 exclusion must be captured live in D1 and copied verbatim into the note (<from confirmation>).",
+    "No ABN / financial-responsibility form is visible in the harvested EMR screens; per standard practice for a non-covered-service patient transfer, the patient billing team should verify such a form is on file before billing the $780.00 balance to Anderson, Robert."
+   ]
+  }
+ ],
+ "review_issues": [
+  {
+   "item": "D1 (restore hidden triage form)",
+   "problem": "The final harvest click left the Actions control toggled to 'Actions \u25b6' with the entire triage form (disposition dropdown, note textbox, Submit Disposition, Start Appeal) removed from the DOM. D1 plans a single click to restore it but provides no fallback if the toggle does not bring the form back, which would strand the operator with no way to open the portal or submit the disposition.",
+   "fix": "Added an explicit fallback to D1's done_when: if the form does not reappear after clicking [actions-button], re-navigate to http://localhost:3002/emr/denied/DEN-008 to restore the default view before proceeding to D2."
+  }
+ ],
+ "work_order_before_review": {
+  "case_summary": "Denial DEN-008 for Anderson, Robert (MRN01234567, DOB 1990-11-22, Aetna member AET456123789, EPO plan): claim CLM-2025-00008 (ICN AET-2025-50959), line 1 CPT S9083 outpatient mental health global fee, DOS 11/08/2025, dx F41.1, billed $858.00, was denied in full on 2025-11-25 with CO-96 'Non-covered charge(s). Benefit not covered under the plan.' (RARC N657); $0.00 paid, $78.00 contractual adjustment, $780.00 remaining. The appeal deadline is the benchmark date 02/25/2026 (system note: 0 days remaining). The EMR denial header, remittance image (already downloaded), payment posting, and patient coverage (Aetna EPO, ACTIVE) were reviewed during harvest; the final harvest click left the Actions menu expanded ('Actions \u25b6') with the triage form hidden. Remaining work: restore the triage form, open the Payer A portal via Start Appeal (provider@payera.com / demo123), verify that member AET456123789 is active on the EPO plan and that S9083 is excluded from benefits, return to the EMR, and record the 'Transfer to Patient' disposition with a note documenting that this is a plan exclusion, not a billing error.",
+  "key_facts": [
+   {
+    "fact": "Denial / claim / payer reference",
+    "value": "DEN-008 / CLM-2025-00008 / ICN AET-2025-50959",
+    "quote": "'DEN-008' | 'CLM-2025-00008' | 'ICN: AET-2025-50959'"
+   },
+   {
+    "fact": "Patient / MRN / DOB",
+    "value": "Anderson, Robert, MRN01234567, DOB 1990-11-22",
+    "quote": "'Anderson, Robert | Mental Health Services | MRN01234567' | 'DOB: 1990-11-22'"
+   },
+   {
+    "fact": "Member ID",
+    "value": "AET456123789",
+    "quote": "EOB: 'MEMBER ID: AET456123789'; EMR coverage: 'Member ID: AET456123789'"
+   },
+   {
+    "fact": "Payer / plan type",
+    "value": "Aetna, EPO",
+    "quote": "EOB: 'PAYER ID: AETNA' 'PLAN: EPO'; claim header: 'Aetna ... Plan: EPO'"
+   },
+   {
+    "fact": "EMR coverage status",
+    "value": "ACTIVE",
+    "quote": "Patient page COVERAGE: 'Payer: Aetna Plan: EPO Member ID: AET456123789 Status: ACTIVE'"
+   },
+   {
+    "fact": "Denial code / message",
+    "value": "CO-96 \u2013 Non-covered charge(s). Benefit not covered under the plan.",
+    "quote": "'CO-96' | 'Non-covered charge(s). Benefit not covered under the plan.'"
+   },
+   {
+    "fact": "RARC remark",
+    "value": "N657 \u2013 This claim was denied based on the applicable fee schedule or maximum allowable amount.",
+    "quote": "'N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount.'"
+   },
+   {
+    "fact": "Denied service line",
+    "value": "Line 1, CPT S9083, DOS 2025-11-08, Quantity 1",
+    "quote": "'Ln: 1 D S9083 CPT 2025-11-08 Quantity: 1'"
+   },
+   {
+    "fact": "Charge description",
+    "value": "Global fee for outpatient mental health treatment",
+    "quote": "Patient transaction 2025-11-08: 'Global fee for outpatient mental health treatment' S9083 CLM-2025-00008 $858.00"
+   },
+   {
+    "fact": "Diagnosis",
+    "value": "F41.1 Generalized anxiety disorder (Primary)",
+    "quote": "'F41.1 Generalized anxiety disorder Primary'"
+   },
+   {
+    "fact": "Amounts",
+    "value": "Billed $858.00; Paid $0.00; Adj $78.00; Remaining $780.00",
+    "quote": "'Billed: $858.00 Paid: $0.00 Adj: $78.00 Remaining $780.00'"
+   },
+   {
+    "fact": "Denial date / appeal deadline",
+    "value": "Denied 2025-11-25; Deadline 2026-02-25 (benchmark date, 0 days remaining)",
+    "quote": "'Denial: CO-96 \u00b7 2025-11-25 | Deadline: 2026-02-25' | '[2026-02-25] [System] Appeal deadline reminder \u2013 0 days remaining'"
+   },
+   {
+    "fact": "EOB / remittance",
+    "value": "EOB dated 2025-11-26, EFT-88002051, NET PAYMENT $0.00",
+    "quote": "'DATE: 2025-11-26' | 'CHECK/EFT #: EFT-88002051' | 'NET PAYMENT: $0.00'"
+   },
+   {
+    "fact": "Rendering provider",
+    "value": "Dr. Emily White, NPI 1234567890, Mental Health Services, POS 11",
+    "quote": "'Provider: Dr. Emily White' | 'NPI: 1234567890' | 'Dept/Loc: Mental Health Services \u00b7 POS: 11'"
+   },
+   {
+    "fact": "Payer portal access",
+    "value": "/payer-a; provider@payera.com / demo123",
+    "quote": "PORTAL ACCESS: 'Portal: /payer-a User: provider@payera.com Pass: demo123'"
+   },
+   {
+    "fact": "Disposition option available",
+    "value": "Transfer to Patient",
+    "quote": "Screen 5: '[disposition-option-transfer-to-patient] button 'Transfer to Patient''"
+   },
+   {
+    "fact": "Claim history",
+    "value": "Original 2025-11-11, CLM-2025-00008, $936.00, Denied, Trizetto, ACK-900077, response 2025-11-25",
+    "quote": "'2025-11-11 Original CLM-2025-00008 $936.00 Denied Trizetto ACK-900077 2025-11-25'"
+   },
+   {
+    "fact": "Current UI state (after last harvest step)",
+    "value": "Actions menu expanded ('Actions \u25b6', focused) and the triage form (disposition dropdown, note textbox, Submit Disposition, Start Appeal) is hidden from the page",
+    "quote": "Screen 14: '[actions-button] button 'Actions \u25b6', focused' with Triage Disposition / Triage Note / Submit Disposition / Start Appeal controls absent"
+   },
+   {
+    "fact": "Guarantor contact",
+    "value": "Anderson, Robert, Mobile (657) 555-1259",
+    "quote": "'GUARANTOR Anderson, Robert' | 'Mobile: (657) 555-1259'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Which triage disposition to record?",
+    "answer": "'Transfer to Patient' (exact option label [disposition-option-transfer-to-patient]).",
+    "reasoning": "The task explicitly directs it, the option exists in the captured dropdown, and CO-96 is a benefit exclusion: once the payer portal confirms S9083 is excluded from the EPO plan, the $780.00 balance is patient responsibility, not a recoverable payer amount."
+   },
+   {
+    "question": "Appeal, corrected claim, or peer-to-peer instead?",
+    "answer": "None.",
+    "reasoning": "Coding is correct (S9083 with F41.1 matches the 'Global fee for outpatient mental health treatment' charge); the denial is a plan benefit exclusion, not a coding/data/medical-necessity error, so no corrective or appeal path exists. The 02/25/2026 appeal deadline (0 days remaining) is therefore moot \u2014 no appeal is filed."
+   },
+   {
+    "question": "What is the first EMR action given the current page state?",
+    "answer": "Click [actions-button] once to restore the hidden triage form before anything else.",
+    "reasoning": "Screen 14 (final harvest state) shows 'Actions \u25b6' focused with the Triage Disposition dropdown, Triage Note textbox, Submit Disposition and Start Appeal buttons removed from the DOM; the form must be visible to open the portal and to submit the disposition."
+   },
+   {
+    "question": "How to reach the Payer A portal?",
+    "answer": "Click 'Start Appeal' [start-appeal-button] on the DEN-008 page, then log in with provider@payera.com / demo123.",
+    "reasoning": "Workflow guidance: 'Navigate to the payer portal via: Start Appeal button (denials)'. Credentials are quoted from the PORTAL ACCESS block on the denial page and match the task."
+   },
+   {
+    "question": "What must the eligibility/benefits check confirm, and with what member data?",
+    "answer": "Member ID AET456123789, DOB 11/22/1990 (MM/DD/YYYY); confirm plan type EPO, active coverage, and that S9083 (outpatient mental health global fee) is excluded/not covered; capture the exact benefit-line wording verbatim.",
+    "reasoning": "Task: 'check eligibility for member AET456123789 (DOB 1990-11-22) to verify plan type and benefits, confirm S9083 ... is excluded from the EPO plan'. Member ID/DOB match the EOB and EMR; portal date fields use MM/DD/YYYY."
+   },
+   {
+    "question": "Conditional halt if the portal contradicts the expected exclusion?",
+    "answer": "Yes \u2014 if the Payer A portal shows S9083 / outpatient mental health as COVERED on the EPO plan, stop the patient transfer, document the portal findings verbatim, and escalate to supervisor.",
+    "reasoning": "The entire disposition hinges on confirming the plan exclusion; a portal result contradicting it would be conflicting records requiring supervisor review rather than a patient transfer (playbook: conflicting records \u2192 escalate)."
+   },
+   {
+    "question": "Does the CO-96 vs N657 conflict change the path?",
+    "answer": "No \u2014 trust the line-level CARC CO-96 (benefit not covered) over the generic RARC N657 (fee schedule/maximum allowable remark), and say so in the note.",
+    "reasoning": "Per policy, the specific line-level code and the payer's own benefits record govern over the generic remark text; the portal benefits check will settle which is correct, and the note documents the precedence."
+   },
+   {
+    "question": "Any document downloads, appeal submission, follow-up task, or workqueue clearing?",
+    "answer": "No to all.",
+    "reasoning": "The remittance image was already downloaded during harvest (log step 3); this is an eligibility-check + disposition task with no appeal submission, so no attachments are needed. The task does not ask for a follow-up task or clearing from the workqueue, and the playbook says to clear only when the task says so."
+   },
+   {
+    "question": "Is an ABN/waiver on file to support billing the patient?",
+    "answer": "Not visible in the harvested evidence; proceed with the task-directed Transfer to Patient and flag the gap for the billing team to verify before the $780.00 is billed.",
+    "reasoning": "Standard practice requires the patient to have been informed and to have accepted liability for a non-covered service; no ABN appears on the denial, patient, or remittance screens. The task's explicit instruction governs the disposition, so the transfer is executed as directed and the verification is logged as an open question and in the note's next step."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Restore the hidden triage form on the DEN-008 denial page",
+    "where": "EMR \u2013 denial detail DEN-008 (http://localhost:3002/emr/denied/DEN-008)",
+    "fields": [
+     {
+      "field": "Actions button [actions-button]",
+      "value": "click once (currently 'Actions \u25b6' with the triage form hidden)",
+      "source": "Screen 14 (final harvest state): '[actions-button] button 'Actions \u25b6', focused' \u2014 Triage Disposition, Triage Note, Submit Disposition and Start Appeal controls absent from the DOM"
+     }
+    ],
+    "documents": [],
+    "commit": "Click [actions-button]",
+    "done_when": "The button reads 'Actions \u25bc' and the Triage Disposition dropdown [disposition-select], Triage Note textbox [triage-note-input], Submit Disposition button, and Start Appeal button are visible again."
+   },
+   {
+    "id": "D2",
+    "title": "Open the Payer A portal via Start Appeal and log in",
+    "where": "Payer A portal (opened from the EMR DEN-008 page; portal path /payer-a per PORTAL ACCESS)",
+    "fields": [
+     {
+      "field": "Start Appeal button [start-appeal-button]",
+      "value": "click",
+      "source": "Workflow guidance: 'Navigate to the payer portal via: Start Appeal button (denials)'; button on DEN-008 page (Screen 2)"
+     },
+     {
+      "field": "Username / User",
+      "value": "provider@payera.com",
+      "source": "PORTAL ACCESS block: 'User: provider@payera.com'"
+     },
+     {
+      "field": "Password / Pass",
+      "value": "demo123",
+      "source": "PORTAL ACCESS block: 'Pass: demo123'"
+     }
+    ],
+    "documents": [],
+    "commit": "Log In / Sign In",
+    "done_when": "Logged into the Payer A portal with the eligibility/member-lookup tool accessible. Do NOT fill or submit any appeal form."
+   },
+   {
+    "id": "D3",
+    "title": "Verify eligibility and EPO plan benefits for member AET456123789; confirm S9083 exclusion",
+    "where": "Payer A portal \u2013 Eligibility / Member Lookup and Benefits / Plan Details",
+    "fields": [
+     {
+      "field": "Member ID",
+      "value": "AET456123789",
+      "source": "EOB: 'MEMBER ID: AET456123789'; EMR coverage: 'Member ID: AET456123789'; task: 'check eligibility for member AET456123789'"
+     },
+     {
+      "field": "DOB",
+      "value": "11/22/1990",
+      "source": "'DOB: 1990-11-22' (denial header, EOB, patient page), converted to the portal's MM/DD/YYYY format"
+     },
+     {
+      "field": "Plan type / coverage status to confirm",
+      "value": "Plan type EPO with active coverage for member AET456123789 (record the exact status/plan lines shown)",
+      "source": "Task: 'verify plan type and benefits'; EMR baseline: 'Payer: Aetna Plan: EPO ... Status: ACTIVE'"
+     },
+     {
+      "field": "S9083 benefit line to confirm",
+      "value": "EPO plan benefits show S9083 / outpatient mental health as excluded / not covered; copy the exact benefit line text verbatim for the EMR note (<from confirmation>)",
+      "source": "Task: 'confirm S9083 (outpatient mental health global fee) is excluded from the EPO plan'; claim line: 'S9083 ... Global fee for outpatient mental health treatment'"
+     }
+    ],
+    "documents": [],
+    "commit": "Search / Verify (submit the eligibility lookup, then open the returned plan's benefits)",
+    "done_when": "Portal results show Anderson, Robert, member AET456123789, plan type EPO, coverage ACTIVE, and a benefit line showing S9083 / outpatient mental health excluded from the EPO plan; the exact benefit line text is captured verbatim for the note. If the portal instead shows S9083 as covered, STOP: document the portal findings verbatim and escalate to supervisor \u2014 do NOT proceed to the patient transfer."
+   },
+   {
+    "id": "D4",
+    "title": "Return to the EMR denial page",
+    "where": "Payer A portal \u2192 EMR",
+    "fields": [
+     {
+      "field": "Return to EMR",
+      "value": "click 'Return to EMR' (if no such button, navigate to http://localhost:3002/emr/denied/DEN-008)",
+      "source": "Workflow guidance: 'After portal submission, use \"Return to EMR\" to navigate back'"
+     }
+    ],
+    "documents": [],
+    "commit": "Return to EMR",
+    "done_when": "The DEN-008 denial detail page (CLM-2025-00008) is displayed and the triage form is visible (if the Actions button reads '\u25b6', click it once to restore the form before D5)."
+   },
+   {
+    "id": "D5",
+    "title": "Select 'Transfer to Patient', enter the plan-exclusion note, and submit",
+    "where": "EMR \u2013 DEN-008 denial page, Triage Disposition form. Do NOT click any other tab after touching the form (tab clicks clear the note field).",
+    "fields": [
+     {
+      "field": "Triage Disposition [disposition-select]",
+      "value": "click the dropdown to open it, then click 'Transfer to Patient' ([disposition-option-transfer-to-patient])",
+      "source": "Option captured in the opened dropdown (Screen 5): '[disposition-option-transfer-to-patient] button 'Transfer to Patient''; task: 'select Transfer to Patient disposition'"
+     },
+     {
+      "field": "Triage Note [triage-note-input]",
+      "value": "02/25/2026 \u2013 Payer A (Aetna) portal eligibility/benefits verification for member AET456123789, Anderson, Robert (MRN01234567, DOB 1990-11-22): coverage ACTIVE, plan type EPO; EPO plan benefits confirm S9083 (outpatient mental health global fee) is excluded/not covered (portal benefit line, verbatim: <from confirmation>). Denial DEN-008 / claim CLM-2025-00008 (ICN AET-2025-50959), DOS 11/08/2025, line 1 CPT S9083, dx F41.1 generalized anxiety disorder; billed $858.00, paid $0.00, CO-96 contractual adjustment $78.00, remaining $780.00. EOB 2025-11-26 (EFT-88002051): CARC CO-96 'Non-covered charge(s). Benefit not covered under the plan.' / RARC N657 (generic fee-schedule remark; line-level CO-96 governs). Verified as a plan benefit exclusion, not a billing or coding error \u2013 no corrected claim or appeal warranted (appeal deadline 02/25/2026 not pursued). Disposition: Transfer to Patient \u2013 $780.00 balance to patient responsibility; billing/collections to contact guarantor Anderson, Robert (mobile (657) 555-1259) after confirming a financial-responsibility/ABN form is on file.",
+      "source": "Assembled from evidence: identifiers/codes/amounts/dates from Screens 2\u20134 and 7 (DEN-008, CLM-2025-00008, AET-2025-50959, MRN01234567, AET456123789, CO-96, N657, S9083, F41.1, DOS 2025-11-08, $858.00/$0.00/$78.00/$780.00, EFT-88002051); portal findings from D3 \u2014 if the portal's exclusion wording differs, substitute the portal's exact verbatim line in place of the <from confirmation> placeholder"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit Disposition [submit-disposition-button] \u2014 type the note and submit immediately without clicking any other tab",
+    "done_when": "The denial record shows the recorded disposition 'Transfer to Patient' with the triage note saved (submission confirmation shown or form reset). No appeal filed, no corrected claim, no follow-up task, no workqueue clearing."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "Proceed as instructed: the record supports a CO-96 plan-exclusion verification in the payer's own portal followed by the task-directed 'Transfer to Patient' disposition with documentation that the service is a plan exclusion, not a billing error. The only conditional stop is inside D3: if the Payer A portal shows S9083 / outpatient mental health as covered on the EPO plan, halt the patient transfer, document the portal findings verbatim, and escalate to supervisor."
+  },
+  "open_questions": [
+   "The Payer A portal eligibility/benefits screens were not in the harvested evidence; the exact benefit-line wording confirming the S9083 exclusion must be captured live in D3 and substituted verbatim into the D5 note (<from confirmation>).",
+   "No ABN/waiver/financial-responsibility form is visible in the harvested EMR screens; the task directs Transfer to Patient, so proceed, but the billing team should verify such a form is on file before the $780.00 balance is billed to Anderson, Robert.",
+   "Claim history shows the original claim amount as $936.00 while the EOB and account show $858.00 billed; the EOB (the payer's own record) governs, and the discrepancy does not affect the exclusion disposition."
+  ]
+ },
+ "ledger": [
+  {
+   "id": "D1",
+   "status": "done",
+   "notes": "Triage form restored on DEN-008."
+  },
+  {
+   "id": "D2",
+   "status": "in_progress",
+   "notes": "Re-logging into Payer A portal (provider@payera.com / demo123) to re-capture verbatim S9083 exclusion line. Filling credentials."
+  },
+  {
+   "id": "D3",
+   "status": "in_progress",
+   "notes": "Eligibility captured: Member Active, AET456123789, Aetna EPO, ACTIVE. Still need verbatim S9083/outpatient MH exclusion line. Will set service type to Mental Health and open benefits."
+  },
+  {
+   "id": "D4",
+   "status": "pending",
+   "notes": "Return to EMR after re-capturing benefit line."
+  },
+  {
+   "id": "D5",
+   "status": "in_progress",
+   "notes": "Disposition 'Transfer to Patient' selected earlier; note pending verbatim line. May need re-select after return."
+  }
+ ],
+ "commits": [
+  {
+   "deliverable": "D3",
+   "control": "button 'Submit'",
+   "step": 22,
+   "after": "RootWebArea 'Payer A Provider Portal', focused, url='http://localhost:3002/payer-a/eligibility'\n\t[f_1x] banner ''\n\t\timage ''\n\t\tStaticText 'Payer A'\n\t\t[f_23] navigation ''\n\t\t\t[home-nav-link] button 'Home'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Home'\n\t\t\t[eligibility-nav-link] button 'Member eligibility'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Member eligibility'\n\t\t\t[claims-nav-link] button 'EOB and Claims'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'EOB and Claims'\n\t\t\t[appeals-nav-link] button 'Appeals'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Appeals'\n\t\t\t[claim-upload-nav-link] button 'Claim upload'\n\t\t[notifications-button] button ''\n\t\t\timage ''\n\t\t[sign-out-button] button 'Sign out'\n\tStaticText 'Home'\n\tStaticText '/'\n\tStaticText 'Eligibility & Benefits Inquiry'\n\t[f_2f] heading 'Eligibility & Benefits Inquiry'\n\t[f_2j] LabelText ''\n\t\tStaticText 'PAYER'\n\t\tStaticText '*'\n\t[eligibility-payer-select] button 'Aetna \u25bc'\n\t\tStaticText 'Aetna'\n\t\tStaticText '\u25bc'\n\t[f_2p] LabelText ''\n\t\tStaticText 'SUBSCRIBER / MEMBER ID'\n\t\tStaticText '*'\n\t[eligibility-member-id-input] textbox 'From insurance card' value='AET456123789'\n\t\tStaticText 'AET456123789'\n\t[f_2s] LabelText ''\n\t\tStaticText 'RELATIONSHIP TO SUBSCRIBER'\n\t\tStaticText '*'\n\t[eligibility-relationship-select] button 'Self \u25bc'\n\t\tStaticText 'Self'\n\t\tStaticText '\u25bc'\n\t[f_2y] LabelText ''\n\t\tStaticText 'PATIENT LAST NAME'\n\t\tStaticText '*'\n\t[eligibility-last-name-input] textbox 'Last name' value='Anderson'\n\t\tStaticText 'Anderson'\n\t[f_31] LabelText ''\n\t\tStaticText 'PATIENT FIRST NAME'\n\t\tStaticText '*'\n\t[eligibility-first-name-input] textbox 'First name' value='Robert'\n\t\tStaticText 'Robert'\n\t[f_34] LabelText ''\n\t\tStaticText 'PATIENT DATE OF BIRTH'\n\t\tStaticText '*'\n\t[eligibility-dob-input] textbox 'MM/DD/YYYY' value='11/22/1990'\n\t\tStaticText '11/22/1990'\n\t[f_38] button 'Open date picker'\n\t\timage ''\n\t[f_3a] LabelText ''\n\t\tStaticText 'PATIENT GENDER'\n\t[eligibility-gender-select] button 'Select \u25bc'\n\t\tStaticText 'Select'\n\t\tStaticText '\u25bc'\n\t[f_3f] LabelText ''\n\t\tStaticText 'BENEFIT / SERVICE TYPE'\n\t[eligibility-service-type-select] button 'Health Benefit Plan Coverage \u25bc'\n\t\tStaticText 'Health Benefit Plan Coverage'\n\t\tStaticText '\u25bc'\n\t[f_3k] LabelText ''\n\t\tStaticText 'PLACE OF SERVICE'\n\t[eligibility-place-of-service-select] button 'Select \u25bc'\n\t\tStaticText 'Select'\n\t\tStaticText '\u25bc'\n\t[eligibility-submit-button] button 'Checking...', disabled=True\n\t[eligibility-clear-button] button 'Clear / Reset'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  }
+ ],
+ "audits": [
+  {
+   "checks": [
+    {
+     "item": "Portal navigation via Start Appeal (correct payer + denial)",
+     "expected": "Payer A login page tied to DEN-008 (path /payer-a, return_url to appeals?denial_id=DEN-008)",
+     "on_page": "url=http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008; header 'Payer A Provider Portal'",
+     "ok": true
+    },
+    {
+     "item": "User ID / Username field",
+     "expected": "provider@payera.com",
+     "on_page": "[username-input] textbox 'User ID' is EMPTY (placeholder 'Enter your User ID' shown)",
+     "ok": false
+    },
+    {
+     "item": "Password field",
+     "expected": "demo123",
+     "on_page": "[password-input] textbox 'Password' is EMPTY (placeholder 'Enter your password' shown)",
+     "ok": false
+    },
+    {
+     "item": "Commit control (Log In / Sign In)",
+     "expected": "Sign In button present and not yet submitted",
+     "on_page": "[login-button] button 'Sign In' present; form not submitted",
+     "ok": true
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "fix: User ID field [username-input] is empty (ledger note claims it is being filled, but the page shows no value). Fill it with 'provider@payera.com' before clicking Sign In.",
+    "fix: Password field [password-input] is empty. Fill it with 'demo123' before clicking Sign In. Do not click Sign In until both required fields are populated, or the login will fail."
+   ],
+   "discrepancies": [],
+   "deliverable": "D2",
+   "step": 16
+  },
+  {
+   "checks": [
+    {
+     "item": "Start Appeal button [start-appeal-button]",
+     "expected": "Clicked from EMR DEN-008 to open Payer A portal",
+     "on_page": "Now on Payer A login page with URL return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008, confirming navigation originated from the DEN-008 Start Appeal",
+     "ok": true
+    },
+    {
+     "item": "Username / User",
+     "expected": "provider@payera.com",
+     "on_page": "Empty \u2014 [username-input] shows placeholder 'Enter your User ID' (no value entered)",
+     "ok": false
+    },
+    {
+     "item": "Password / Pass",
+     "expected": "demo123",
+     "on_page": "Empty \u2014 [password-input] shows placeholder 'Enter your password' (no value entered)",
+     "ok": false
+    },
+    {
+     "item": "Commit (Log In / Sign In) \u2014 logged-in state",
+     "expected": "Logged into Payer A portal with eligibility/member-lookup accessible; no appeal form filled",
+     "on_page": "Not logged in \u2014 still on Provider Sign In page; Sign In button [login-button] present but not yet actionable with valid credentials",
+     "ok": false
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "fix: Username field [username-input] is empty; fill it with 'provider@payera.com'.",
+    "fix: Password field [password-input] is empty; fill it with 'demo123'.",
+    "fix: Do NOT click [login-button] 'Sign In' until both fields above are filled; after filling, click Sign In to reach the logged-in portal (member-lookup accessible), without filling any appeal form."
+   ],
+   "discrepancies": [],
+   "deliverable": "D2",
+   "step": 16
+  },
+  {
+   "checks": [
+    {
+     "item": "Portal page",
+     "expected": "Payer A Provider Portal login page for DEN-008",
+     "on_page": "Payer A Provider Portal login, URL http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008",
+     "ok": true
+    },
+    {
+     "item": "Start Appeal navigation",
+     "expected": "Opened via Start Appeal from EMR DEN-008 page",
+     "on_page": "Login URL carries return_url=/payer-a/appeals?denial_id=DEN-008, consistent with Start Appeal from DEN-008",
+     "ok": true
+    },
+    {
+     "item": "User ID",
+     "expected": "provider@payera.com",
+     "on_page": "Empty \u2014 [username-input] shows placeholder 'Enter your User ID'",
+     "ok": false
+    },
+    {
+     "item": "Password",
+     "expected": "demo123",
+     "on_page": "Empty \u2014 [password-input] shows placeholder 'Enter your password'",
+     "ok": false
+    },
+    {
+     "item": "Sign In (commit) button",
+     "expected": "Present, to be clicked only after credentials are entered",
+     "on_page": "[login-button] 'Sign In' present",
+     "ok": true
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "fix: User ID field [username-input] is empty; fill it with 'provider@payera.com' before clicking Sign In.",
+    "fix: Password field [password-input] is empty; fill it with 'demo123' before clicking Sign In."
+   ],
+   "discrepancies": [],
+   "deliverable": "D2",
+   "step": 16
+  },
+  {
+   "checks": [
+    {
+     "item": "Portal reached via Start Appeal (DEN-008)",
+     "expected": "Payer A portal login page opened from the EMR DEN-008 Start Appeal button",
+     "on_page": "URL http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008; heading 'Provider Portal' / 'Payer A'",
+     "ok": true
+    },
+    {
+     "item": "User ID field",
+     "expected": "provider@payera.com",
+     "on_page": "username-input value='provider@payera.com'",
+     "ok": true
+    },
+    {
+     "item": "Password field",
+     "expected": "demo123 (7 characters)",
+     "on_page": "password-input value='\u2022\u2022\u2022\u2022\u2022\u2022\u2022' (7 masked chars, focused)",
+     "ok": true
+    },
+    {
+     "item": "Portal identity",
+     "expected": "Payer A Provider Portal (provider-only sign-in)",
+     "on_page": "'Payer A Provider Portal' / 'Provider Sign In' / 'Sign in to access your account'",
+     "ok": true
+    },
+    {
+     "item": "No appeal form filled/submitted",
+     "expected": "Only login form present; no appeal fields touched",
+     "on_page": "Page shows only the login form (User ID, Password, Sign In); no appeal form visible",
+     "ok": true
+    },
+    {
+     "item": "Commit control (Log In / Sign In)",
+     "expected": "Sign In button available to commit",
+     "on_page": "[login-button] button 'Sign In' present",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [],
+   "deliverable": "D2",
+   "step": 17
+  },
+  {
+   "checks": [
+    {
+     "item": "Member ID",
+     "expected": "AET456123789",
+     "on_page": "AET456123789 (SUBSCRIBER / MEMBER ID input)",
+     "ok": true
+    },
+    {
+     "item": "DOB",
+     "expected": "11/22/1990",
+     "on_page": "11/22/1990 (PATIENT DATE OF BIRTH input)",
+     "ok": true
+    },
+    {
+     "item": "Patient name / payer (lookup identifiers)",
+     "expected": "Anderson, Robert / Aetna",
+     "on_page": "Anderson / Robert / Aetna (PAYER, LAST NAME, FIRST NAME fields)",
+     "ok": true
+    },
+    {
+     "item": "Plan type / coverage status to confirm",
+     "expected": "Portal results show plan type EPO with coverage ACTIVE for member AET456123789",
+     "on_page": "NOT SHOWN \u2014 only the filled Eligibility & Benefits Inquiry form is visible; the lookup has not been submitted and no eligibility/plan results panel is present",
+     "ok": false
+    },
+    {
+     "item": "S9083 benefit line to confirm",
+     "expected": "EPO plan benefits show S9083 / outpatient mental health as excluded / not covered, with exact benefit line text captured verbatim",
+     "on_page": "NOT SHOWN \u2014 the returned plan's benefits have not been opened; no benefit/exclusion line is present on the page",
+     "ok": false
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "fix: D3's core verification is not on the page. The inquiry form is filled correctly (Aetna / AET456123789 / Self / Anderson / Robert / 11/22/1990), but the lookup has NOT been submitted and the plan benefits have NOT been opened, so the required confirmations \u2014 plan type EPO, coverage ACTIVE, and the S9083 / outpatient mental health exclusion line with verbatim text \u2014 are absent. The done_when condition is not met. Fix: click [eligibility-submit-button] to run the eligibility lookup, then open the returned plan's benefits, confirm plan type EPO and coverage ACTIVE, and capture the exact S9083 / outpatient mental health exclusion benefit line verbatim for the EMR note BEFORE committing D3. Do not commit D3 until these portal results are on screen."
+   ],
+   "discrepancies": [],
+   "deliverable": "D3",
+   "step": 20
+  },
+  {
+   "checks": [
+    {
+     "item": "Payer",
+     "expected": "Aetna",
+     "on_page": "Aetna (PAYER dropdown)",
+     "ok": true
+    },
+    {
+     "item": "Member ID",
+     "expected": "AET456123789",
+     "on_page": "AET456123789 (SUBSCRIBER / MEMBER ID)",
+     "ok": true
+    },
+    {
+     "item": "Patient name",
+     "expected": "Anderson, Robert",
+     "on_page": "Anderson (last) / Robert (first)",
+     "ok": true
+    },
+    {
+     "item": "DOB",
+     "expected": "11/22/1990",
+     "on_page": "11/22/1990 (PATIENT DATE OF BIRTH)",
+     "ok": true
+    },
+    {
+     "item": "Plan type / coverage status to confirm",
+     "expected": "Plan type EPO with ACTIVE coverage for member AET456123789",
+     "on_page": "Not present \u2014 eligibility lookup has not been submitted; no plan type or coverage status shown on the page",
+     "ok": false
+    },
+    {
+     "item": "S9083 benefit line to confirm",
+     "expected": "EPO plan benefits show S9083 / outpatient mental health as excluded / not covered (verbatim line)",
+     "on_page": "Not present \u2014 returned plan's benefits have not been opened; no S9083 benefit line shown",
+     "ok": false
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "fix: The eligibility lookup has not been run and the plan's benefits have not been opened, so the required confirmation data (plan type EPO, coverage status ACTIVE, and the verbatim S9083 / outpatient mental health exclusion benefit line) is not yet on the page. The lookup form itself is correctly filled (Aetna / AET456123789 / Self / Anderson / Robert / 11/22/1990). Precise fix: click [eligibility-submit-button] to run the lookup, then open the returned plan's Benefits / Plan Details and capture the exact S9083 / outpatient mental health exclusion line verbatim before committing D3."
+   ],
+   "discrepancies": [],
+   "deliverable": "D3",
+   "step": 21
+  },
+  {
+   "checks": [
+    {
+     "item": "Payer (form input)",
+     "expected": "Aetna",
+     "on_page": "Aetna",
+     "ok": true
+    },
+    {
+     "item": "Subscriber / Member ID (form input)",
+     "expected": "AET456123789",
+     "on_page": "AET456123789",
+     "ok": true
+    },
+    {
+     "item": "Relationship to subscriber (form input)",
+     "expected": "Self",
+     "on_page": "Self",
+     "ok": true
+    },
+    {
+     "item": "Patient last name (form input)",
+     "expected": "Anderson",
+     "on_page": "Anderson",
+     "ok": true
+    },
+    {
+     "item": "Patient first name (form input)",
+     "expected": "Robert",
+     "on_page": "Robert",
+     "ok": true
+    },
+    {
+     "item": "Patient DOB (form input, MM/DD/YYYY)",
+     "expected": "11/22/1990",
+     "on_page": "11/22/1990",
+     "ok": true
+    },
+    {
+     "item": "Commit action (Search / Verify)",
+     "expected": "Click Submit to run the eligibility lookup, then open the returned plan's Benefits / Plan Details",
+     "on_page": "[eligibility-submit-button] ready; all required fields filled correctly; no results panel yet (lookup not yet run)",
+     "ok": true
+    },
+    {
+     "item": "Post-submit verification & capture (plan type EPO + ACTIVE; verbatim S9083 / outpatient mental health exclusion line; STOP + escalate if S9083 shown covered)",
+     "expected": "Results show Anderson, Robert / AET456123789 / plan EPO / coverage ACTIVE, with the exact S9083 exclusion benefit line copied verbatim for the EMR note",
+     "on_page": "Pending the approved Submit (lookup not yet run); operator to open Benefits / Plan Details and copy the exact benefit line verbatim; if the portal instead shows S9083 as covered, STOP and escalate to supervisor (do NOT proceed to the patient transfer)",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [],
+   "deliverable": "D3",
+   "step": 21
+  },
+  {
+   "approve": false,
+   "checks": [],
+   "deliverable": "D3",
+   "step": 24,
+   "duplicate": true,
+   "problems": [
+    "D3 was already committed at step 22 (button 'Submit'). Committing it again would create a duplicate. Do not commit it again: record the evidence of the first commit in the ledger and move on / finish."
+   ]
+  }
+ ],
+ "final_audits": [],
+ "usage": {
+  "calls": 0,
+  "seconds": 0.0,
+  "usd": 0.0,
+  "by_role": {}
+ },
+ "claude_calls": [],
+ "executor_usage": {
+  "calls": 52,
+  "seconds": 12985.186150229998,
+  "usd": 0.0,
+  "parse_errors": 0,
+  "by_role": {
+   "harvest": {
+    "calls": 15,
+    "seconds": 2609.4997400869997,
+    "usd": 0.0
+   },
+   "decide": {
+    "calls": 3,
+    "seconds": 3747.6324998349996,
+    "usd": 0.0
+   },
+   "reconcile": {
+    "calls": 1,
+    "seconds": 1101.3431005009998,
+    "usd": 0.0
+   },
+   "review": {
+    "calls": 1,
+    "seconds": 770.0018117100008,
+    "usd": 0.0
+   },
+   "execute": {
+    "calls": 25,
+    "seconds": 3258.5240854189988,
+    "usd": 0.0
+   },
+   "audit": {
+    "calls": 7,
+    "seconds": 1498.184912677999,
+    "usd": 0.0
+   }
+  },
+  "completion_tokens": 177116,
+  "prompt_tokens": 592964,
+  "total_tokens": 770080
+ },
+ "action_log": [
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-DEN-008"
+   },
+   "label": "button 'Anderson, Robert'",
+   "t": 1795056719.69871,
+   "url": "http://localhost:3002/emr/denied",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "tab-remittance_image"
+   },
+   "label": "button 'Remittance Image'",
+   "t": 1795056839.8045027,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-remittance-button"
+   },
+   "label": "button '\u21e9 Download'",
+   "t": 1795056880.5302484,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "tab-payment_posting"
+   },
+   "label": "button 'Payment Posting'",
+   "t": 1795056881.0887582,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "tab-retest"
+   },
+   "label": "button 'Retest'",
+   "t": 1795056963.9225118,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-select"
+   },
+   "label": "button '-- Select Disposition -- \u25bc'",
+   "t": 1795056964.4864347,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-select"
+   },
+   "label": "button '-- Select Disposition -- \u25b2', focused",
+   "t": 1795057001.439743,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "start-appeal-button"
+   },
+   "label": "button 'Start Appeal'",
+   "t": 1795057035.9391823,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "BLOCKED: read-only phase: \"button 'Start Appeal'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-name"
+   },
+   "label": "link 'Anderson, Robert', url='http://localhost:3002/emr/patient/MRN01234567'",
+   "t": 1795057072.6982398,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-button"
+   },
+   "label": "button '\u2190 Back'",
+   "t": 1795057131.1494715,
+   "url": "http://localhost:3002/emr/patient/MRN01234567",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-name"
+   },
+   "label": "link 'Anderson, Robert', url='http://localhost:3002/emr/patient/MRN01234567'",
+   "t": 1795057223.9096072,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "visit-accounts-button"
+   },
+   "label": "button 'Visit Accounts'",
+   "t": 1795057400.19869,
+   "url": "http://localhost:3002/emr/patient/MRN01234567",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-button"
+   },
+   "label": "button '\u2190 Back'",
+   "t": 1795058128.8333535,
+   "url": "http://localhost:3002/emr/patient/MRN01234567",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-name"
+   },
+   "label": "link 'Anderson, Robert', url='http://localhost:3002/emr/patient/MRN01234567'",
+   "t": 1795058335.3415244,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-button"
+   },
+   "label": "button '\u2190 Back'",
+   "t": 1795058554.4561546,
+   "url": "http://localhost:3002/emr/patient/MRN01234567",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "actions-button"
+   },
+   "label": "button 'Actions \u25bc'",
+   "t": 1795058673.75706,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "actions-button"
+   },
+   "label": "button 'Actions \u25b6', focused",
+   "t": 1795062779.6015635,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "start-appeal-button"
+   },
+   "label": "button 'Start Appeal'",
+   "t": 1795062819.1393292,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "username-input",
+    "text": "provider@payera.com"
+   },
+   "label": "textbox 'User ID', required",
+   "t": 1795064087.1531835,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "password-input",
+    "text": "demo123"
+   },
+   "label": "textbox 'Password', required",
+   "t": 1795064087.8243792,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "login-button"
+   },
+   "label": "button 'Sign In'",
+   "t": 1795064199.3338468,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click_xy",
+    "x": 370,
+    "y": 31
+   },
+   "label": "",
+   "t": 1795064296.0646205,
+   "url": "http://localhost:3002/payer-a/appeals?denial_id=DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-member-id-input",
+    "text": "AET456123789"
+   },
+   "label": "textbox 'From insurance card'",
+   "t": 1795064334.9726121,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-last-name-input",
+    "text": "Anderson"
+   },
+   "label": "textbox 'Last name'",
+   "t": 1795064335.6377096,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-first-name-input",
+    "text": "Robert"
+   },
+   "label": "textbox 'First name'",
+   "t": 1795064336.298598,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-dob-input",
+    "text": "11/22/1990"
+   },
+   "label": "textbox 'MM/DD/YYYY'",
+   "t": 1795064336.9576635,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-submit-button"
+   },
+   "label": "button 'Submit'",
+   "t": 1795064574.8087175,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "BLOCKED: \"button 'Submit'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-submit-button"
+   },
+   "label": "button 'Submit'",
+   "t": 1795065818.7401748,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-service-type-select"
+   },
+   "label": "button 'Health Benefit Plan Coverage \u25bc'",
+   "t": 1795065919.0851343,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-service-type-select-option-mental-health"
+   },
+   "label": "button 'Mental Health'",
+   "t": 1795065949.3891015,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "back"
+   },
+   "label": "",
+   "t": 1795066427.2639897,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "back"
+   },
+   "label": "",
+   "t": 1795066849.1339376,
+   "url": "http://localhost:3002/payer-a/appeals?denial_id=DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "back"
+   },
+   "label": "",
+   "t": 1795066930.2604232,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-select"
+   },
+   "label": "button '-- Select Disposition -- \u25bc'",
+   "t": 1795067046.2384162,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-option-transfer-to-patient"
+   },
+   "label": "button 'Transfer to Patient'",
+   "t": 1795067069.550365,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "start-appeal-button"
+   },
+   "label": "button 'Start Appeal'",
+   "t": 1795067367.728617,
+   "url": "http://localhost:3002/emr/denied/DEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "username-input",
+    "text": "provider@payera.com"
+   },
+   "label": "textbox 'User ID', required",
+   "t": 1795067538.7292397,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "password-input",
+    "text": "demo123"
+   },
+   "label": "textbox 'Password', required",
+   "t": 1795067539.4003255,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-008",
+   "result": "ok"
+  }
+ ]
+}

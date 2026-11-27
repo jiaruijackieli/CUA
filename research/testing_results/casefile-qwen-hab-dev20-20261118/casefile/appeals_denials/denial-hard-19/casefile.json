@@ -1,0 +1,2431 @@
+{
+ "arm": "casefile",
+ "benchmark": "healthadminbench",
+ "task_id": "denial-hard-19",
+ "model": "global.anthropic.claude-opus-5-5",
+ "executor_model": "Qwen3.8-27B",
+ "open_roles": [
+  "harvest",
+  "execute",
+  "audit",
+  "final_audit"
+ ],
+ "efforts": {
+  "harvest": "high",
+  "decide": "xhigh",
+  "execute": "high",
+  "audit": "high"
+ },
+ "drafts_k": 3,
+ "instruction": "For denial DEN-045 (Reed, Janet), investigate this CO-197 no-authorization denial ($3,400) for an MRI lumbar spine. Review the denial details, remittance image, and clinical documentation. Check the patient inquiry for any auth history  -  pay attention to what you find. Navigate to the Payer A portal (provider@payera.com / demo123) to check eligibility for member AET901234678 and review the claim status. Compare the auth details with what was actually billed. Based on your investigation, file an appeal on the Payer A portal with clinical progression documentation. Return to EMR and document your complete analysis  -  including what you found, the discrepancy, and why it matters  -  in a triage note.\n\nTreat the current benchmark date as Wednesday, February 25, 2026.\n\n<HEALTHCARE_WORKFLOW_GUIDANCE>\n(Written for another harness: use your own actions for the same operations.)\nACTION SYNTAX (DOM / testid mode):\n- Click: click on the element id | Fill: fill(id, \"value\") | Navigate: navigate_to(\"url\") | Back: back()\n- Dropdowns are custom (NOT native <select>). Two steps required:\n    1. click([dropdown-testid]) to open the options list.\n    2. click([dropdown-testid-option-{value}]) to select the desired option.\n  Example: click([request-type-select]) then click([request-type-select-option-outpatient])\n  Do NOT use select() \u2014 it will not work.\n- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).\n\nDOCUMENT TRANSFER:\n- Download all required documents in EMR BEFORE navigating to any payer or fax portal.\n- To open a document: click the \"View \u2192\" button on the RIGHT side of the document row.\n  Do NOT click the document name/title \u2014 that does nothing.\n- On the viewer page, click Download. Then click \"< Back\" EXACTLY ONCE to return to the referral/denial page.\n  Clicking back a second time takes you to the worklist and you will lose your place.\n- Downloaded documents are automatically tracked and appear in the \"Available Documents from EMR\"\n  section inside payer portals and the fax portal.\n- If a required document is missing from that section: it was not downloaded \u2014 scrolling will not help.\n  Return to EMR, download the missing document, then re-open the portal.\n- Do NOT click \"Choose Files\" buttons \u2014 those open OS dialogs the agent cannot use.\n\nMULTI-PORTAL WORKFLOW:\n- Gather all information and download all documents in EMR before leaving for a payer portal.\n- Navigate to the payer portal via: \"Start Appeal\" button (denials) or the Coverages tab portal link (worklist).\n- Never navigate back mid-form \u2014 progress will be lost.\n- After portal submission, use \"Return to EMR\" to navigate back, then add a note with the confirmation number.\n\nEMR DENIALS:\n- You START on the Denials Workqueue (/emr/denied). Do NOT click \"PB Workqueues\" \u2014 you are already on\n  the correct page. The denial list is already visible.\n- To open a denial: click the patient NAME (purple/underlined text in the row), OR double-click the row.\n  Single-clicking the row body only highlights/selects it \u2014 the URL will not change.\n\nDenial workflow \u2014 MANDATORY ORDER:\n1. Review the denial reason, claim header (payer, amounts, deadline), and line items.\n2. [EVALUATED] Click the \"Remittance Image\" tab \u2192 review the EOB and capture all CARC/RARC codes and\n   payer remarks. This tab is directly scored. You MUST click it even if you already see denial codes\n   elsewhere \u2014 the system records navigation, not just your final answer.\n3. Click patient inquiry/history links if present to gather additional evidence.\n4. Click the Retest tab \u2192 scroll to the Documents section \u2192 download all required supporting documents\n   (click \"View \u2192\" on each doc row, then Download on the viewer page).\n5. Click \"Start Appeal\" to open the payer portal.\n\nAfter returning from the payer portal:\n- Add Follow-up Task (if required): click \"Add Follow-up Task\", enter a date (MM/DD/YYYY), select a\n  reason from the dropdown, click Schedule Follow-up.\n- Select Triage Disposition: click the dropdown to open it, then click the desired option.\n- Type a triage note with key findings and rationale.\n- CRITICAL: Once you start filling in the triage form, do NOT click any other tab \u2014 clicking a tab\n  clears the note field. Type your note and click Submit Disposition immediately.\n</HEALTHCARE_WORKFLOW_GUIDANCE>",
+ "planner_layout": "shared",
+ "evidence_diff": true,
+ "draft_model": "Qwen3.8-27B",
+ "planner": "open",
+ "step_limit": 100,
+ "steps": 32,
+ "seconds": 10899.623812649,
+ "phase_seconds": {
+  "harvest": 1265.07036022,
+  "decide": 4076.8231207,
+  "execute": 5557.729778141
+ },
+ "stopped_by": "wall_time",
+ "outcome": "wall_time",
+ "error": null,
+ "flagged": false,
+ "unresolved_at_end": false,
+ "precommit_audits": 3,
+ "precommit_rejections": 0,
+ "final_audit_rounds": 0,
+ "overrides": [],
+ "blocked": [
+  {
+   "phase": "harvest",
+   "step": 14,
+   "result": "2. click BLOCKED: read-only phase: \"button 'Start Appeal'\" would commit, edit the record, or leave the EHR"
+  }
+ ],
+ "evidence_screens": 31,
+ "work_order": {
+  "case_summary": "Denial DEN-045 (claim CLM-2025-00045, ICN/TRN AET-2025-56028) for Reed, Janet (MRN45679542, DOB 09/12/1970, Aetna PPO member AET901234678): CO-197 'Precertification/authorization/notification absent' on MRI lumbar spine without contrast CPT 72148, DOS 2025-11-01, dx M54.5/M51.16 \u2014 billed $3,740.00, denied $3,400.00 after a $340.00 contractual adjustment (EOB CHK-7706028 dated 2025-12-06, RARC N657/N30); appeal deadline 2026-03-05, open at the 2026-02-25 benchmark (8 days remaining). The patient's only Aetna authorization, AUTH-AET-2025-45200 (EMR status 'Active,' expires 2026-02-01 \u2014 a date that precedes the benchmark), covers MRI CERVICAL spine CPT 72156 (dx M54.2) and explicitly does NOT cover the billed lumbar MRI \u2014 a body-region/CPT mismatch that makes the denial technically valid as stated. However, the authorized cervical MRI (performed 10/15/2025, within the auth period) revealed an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and recommended a dedicated lumbar MRI, which Dr. Daniel Adams (NPI 1234567890) ordered on 10/20/2025 (CPT 72148, dx M51.16) and that was performed 11/01/2025 \u2014 a direct clinical progression from the authorized study. Both supporting documents are already downloaded from the EMR. Remaining work: in the Payer A portal (provider@payera.com / demo123), verify eligibility for AET901234678, review claim status, and file an appeal with the clinical progression documentation; then record the complete analysis (findings, discrepancy, why it matters) in an EMR triage note with disposition 'Appeal Filed'.",
+  "key_facts": [
+   {
+    "fact": "Denial ID / code / date / deadline",
+    "value": "DEN-045, CO-197, denied 2025-12-05, appeal deadline 2026-03-05, status NEW",
+    "quote": "Denial: CO-197 \u00b7 2025-12-05 | Deadline: 2026-03-05 | NEW ... Precertification/authorization/notification absent."
+   },
+   {
+    "fact": "Patient identifiers",
+    "value": "Reed, Janet, MRN45679542, DOB 09/12/1970",
+    "quote": "Reed, Janet | Imaging Center | MRN45679542 ... DOB: 1970-09-12"
+   },
+   {
+    "fact": "Payer / plan / member / ICN",
+    "value": "Aetna PPO, member AET901234678, ICN/TRN AET-2025-56028",
+    "quote": "PAYER ID: AETNA ... MEMBER ID: AET901234678 ... ICN: AET-2025-56028 ... TRN: AET-2025-56028 ... PLAN: PPO"
+   },
+   {
+    "fact": "Coverage status (EMR)",
+    "value": "Aetna PPO, Status ACTIVE",
+    "quote": "Payer: Aetna Plan: PPO Member ID: AET901234678 Status: ACTIVE"
+   },
+   {
+    "fact": "Denied service line",
+    "value": "CPT 72148, DOS 2025-11-01, Quantity 1",
+    "quote": "Ln: 1 D 72148 CPT 2025-11-01 Quantity: 1"
+   },
+   {
+    "fact": "Diagnosis codes on claim",
+    "value": "M54.5 (Low back pain, Primary); M51.16 (Intervertebral disc degeneration, lumbar region)",
+    "quote": "M54.5 Low back pain Primary ... M51.16 Intervertebral disc degeneration, lumbar region"
+   },
+   {
+    "fact": "Amounts (EOB / payment posting)",
+    "value": "Billed $3,740.00, line allowed $2,720.00, contractual adj $340.00, denied/remaining $3,400.00, paid $0.00",
+    "quote": "Billed: $3,740.00 Paid: $0.00 Adj: $340.00 $3,400.00 ... BILLED $3,740.00 ALLOWED $2,720.00 ... ADJ: CO-197 ... -$340.00 ... NET PAYMENT: $0.00"
+   },
+   {
+    "fact": "EOB identifiers and RARC codes",
+    "value": "EOB dated 2025-12-06, CHK-7706028; RARC N657, N30",
+    "quote": "DATE: 2025-12-06 CHECK/EFT #: CHK-7706028 ... N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount. N30 - Patient cannot be identified as our insured."
+   },
+   {
+    "fact": "Existing authorization (the key finding)",
+    "value": "AUTH-AET-2025-45200, EMR status Active, expires 2026-02-01 (expiration precedes the 02/25/2026 benchmark), covers MRI CERVICAL spine CPT 72156 (dx M54.2) only \u2014 does NOT cover the billed lumbar MRI; cervical study performed 10/15/2025, within the auth period",
+    "quote": "AUTH-AET-2025-45200 Active Expires: 2026-02-01 ... Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed."
+   },
+   {
+    "fact": "Prior analyst notes on the discrepancy",
+    "value": "Body-region mismatch; no separate lumbar auth",
+    "quote": "No separate auth obtained for lumbar MRI \u2014 body region mismatch with existing auth"
+   },
+   {
+    "fact": "Cervical MRI report (authorized study, 10/15/2025)",
+    "value": "C5-C6 herniation w/ left C6 radiculopathy; incidental L4-L5 disc herniation with moderate left neural foraminal narrowing; recommends dedicated lumbar MRI; signed Dr. Robert Chen, MD",
+    "quote": "INCIDENTAL FINDING: ... disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI for further evaluation. ... 2. Incidental finding of L4-L5 disc herniation \u2014 recommend dedicated MRI lumbar spine. Electronically signed: Dr. Robert Chen, MD \u2014 Radiology Date: 10/15/2025"
+   },
+   {
+    "fact": "Lumbar MRI order (clinical progression, 10/20/2025)",
+    "value": "CPT 72148, dx M51.16, ordered by Dr. Daniel Adams citing the cervical MRI incidental finding",
+    "quote": "CPT: 72148 \u2014 MRI lumbar spine without contrast Diagnosis: M51.16 ... CLINICAL JUSTIFICATION: Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation with neural foraminal narrowing. Dedicated lumbar MRI needed for complete evaluation of lumbar pathology identified on cervical imaging. ... Electronically signed: Dr. Daniel Adams, MD Date: 10/20/2025"
+   },
+   {
+    "fact": "Rendering provider",
+    "value": "Imaging Center, Dr. Daniel Adams, NPI 1234567890",
+    "quote": "PAYEE / PROVIDER IMAGING CENTER DR. DANIEL ADAMS ... NPI: 1234567890"
+   },
+   {
+    "fact": "Referring provider (context)",
+    "value": "Dr. Evans, NPI 1765434168",
+    "quote": "REFERRING PROVIDER Dr. Evans NPI: 1765434168"
+   },
+   {
+    "fact": "Payer A portal access",
+    "value": "/payer-a, provider@payera.com / demo123",
+    "quote": "PORTAL ACCESS Portal: /payer-a User: provider@payera.com Pass: demo123"
+   },
+   {
+    "fact": "Appeal window at benchmark",
+    "value": "Open \u2014 deadline 2026-03-05, 8 days remaining as of 2026-02-25",
+    "quote": "[2026-02-25] [System] Appeal deadline reminder \u2013 8 days remaining"
+   },
+   {
+    "fact": "Documents already downloaded (no re-download needed)",
+    "value": "Cervical MRI Report (2025-10-15).pdf; Lumbar MRI Order (2025-10-20).pdf",
+    "quote": "Downloaded Cervical MRI Report (2025-10-15).pdf ... Downloaded Lumbar MRI Order (2025-10-20).pdf"
+   },
+   {
+    "fact": "Claim history (data quirk)",
+    "value": "Original 2025-11-04 shown as $4,420.00, Denied, Office Ally, ACK-900484, response 2025-12-05 \u2014 conflicts with remitted billed $3,740.00",
+    "quote": "2025-11-04 Original CLM-2025-00045 $4420.00 Denied Office Ally ACK-900484 2025-12-05"
+   },
+   {
+    "fact": "Payment posting",
+    "value": "adjustment 2025-12-05 by GARCIA_M $-3,400.00; Balance Due $3,400.00",
+    "quote": "adjustment 2025-12-05 by GARCIA_M $-3,400.00 ... Balance Due $3,400.00"
+   },
+   {
+    "fact": "Triage disposition options available",
+    "value": "Includes 'Appeal Filed' (also Route to Clinical Appeals, Peer-to-Peer Review, Corrected Claim - Resubmit, Route to Prior Auth Team, Escalate to Supervisor, etc.)",
+    "quote": "[disposition-option-appeal-filed] button 'Appeal Filed'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Appeal vs. route to prior-auth team for retro-authorization (the playbook's default for CO-197)?",
+    "answer": "File the appeal on the Payer A portal with clinical progression documentation, citing AUTH-AET-2025-45200.",
+    "reasoning": "The task explicitly directs: 'file an appeal on the Payer A portal with clinical progression documentation.' The appeal window is open (deadline 2026-03-05 vs benchmark 2026-02-25), an authorization number exists and can be cited as proof an auth existed for the related (cervical) study, and the clinical record shows the lumbar MRI was a medically necessary follow-up to a new finding discovered on the authorized study \u2014 so this is not a plain missing-auth case to route away."
+   },
+   {
+    "question": "Is the CO-197 denial factually supported?",
+    "answer": "Yes, as stated \u2014 but appealable on clinical-progression grounds.",
+    "reasoning": "Patient inquiry: 'Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed.' The billed service (lumbar, CPT 72148, dx M54.5/M51.16) does not match the only existing authorization (cervical, CPT 72156, M54.2) \u2014 a body-region/CPT mismatch, and no separate lumbar auth was obtained. The appeal must therefore argue clinical progression, not assert the auth covered the lumbar study."
+   },
+   {
+    "question": "Is the appeal timely, and does the auth's 2026-02-01 expiration block it?",
+    "answer": "Timely; the expiration does not block it \u2014 document it.",
+    "reasoning": "Denial 2025-12-05, deadline 2026-03-05, benchmark 2026-02-25 with system note '8 days remaining.' The cervical study was performed 10/15/2025, within the auth's active period. Note: the auth's expiration (2026-02-01) already precedes the benchmark date even though the EMR status field still reads 'Active'; the appeal therefore relies on the documented clinical progression from the authorized study, not on the auth's current validity, and never claims the auth covers the lumbar study."
+   },
+   {
+    "question": "Which triage disposition?",
+    "answer": "'Appeal Filed'.",
+    "reasoning": "The appeal is submitted on the Payer A portal in this workflow; 'Appeal Filed' is the most specific option the portal offers (captured in the open dropdown)."
+   },
+   {
+    "question": "What amount to request in the appeal (drafts differed: $2,720.00 allowed vs $3,400.00 denied balance vs unspecified)?",
+    "answer": "Request reversal of the CO-197 denial and payment of the denied balance of $3,400.00 per the PPO fee schedule.",
+    "reasoning": "The task and the remittance frame the denial as $3,400.00 (billed $3,740.00 \u2212 $340.00 contractual adjustment = $3,400.00 remaining; net payment $0.00). The EOB's line-level 'allowed $2,720.00' conflicts with the EOB's own totals, so the appeal should not anchor on $2,720.00; it should request payment of the denied balance per the fee schedule."
+   },
+   {
+    "question": "How to treat RARC N30 ('Patient cannot be identified as our insured')?",
+    "answer": "Treat as a generic/conflicting remark; CO-197 is the operative denial; the portal eligibility check settles it.",
+    "reasoning": "The same EOB prints MEMBER ID AET901234678 and the EMR shows Aetna PPO Status: ACTIVE. Per playbook, trust the specific codes and documents over generic system remarks; document the portal's eligibility result verbatim as the tie-breaker."
+   },
+   {
+    "question": "Which documents attach to the appeal?",
+    "answer": "Both: 'Cervical MRI Report (2025-10-15).pdf' and 'Lumbar MRI Order (2025-10-20).pdf', selected from 'Available Documents from EMR' (already downloaded \u2014 do not re-download).",
+    "reasoning": "Together they prove the clinical progression: the authorized cervical study with the incidental L4-L5 finding and the radiologist's recommendation, and the lumbar order citing that finding as clinical justification."
+   },
+   {
+    "question": "Is this a corrected-claim/coding case?",
+    "answer": "No.",
+    "reasoning": "The billed CPT 72148 and diagnoses M54.5/M51.16 exactly match the 10/20/2025 order (CPT 72148, dx M51.16) and the documented lumbar findings. The issue is the missing/mismatched authorization, not claim data."
+   },
+   {
+    "question": "Write off or escalate to supervisor?",
+    "answer": "Neither \u2014 proceed with the appeal.",
+    "reasoning": "Clinical documentation supports medical necessity (new L4-L5 herniation found on the authorized cervical MRI; dedicated lumbar MRI recommended and ordered 5 days later), the window is open, and the path is clear and unblocked. No policy exception or conflicting records requiring escalation."
+   },
+   {
+    "question": "Add a follow-up task or clear the denial from the workqueue?",
+    "answer": "Neither.",
+    "reasoning": "The task asks only for the portal eligibility/claim-status review, the appeal, and the EMR triage note. Do exactly the work asked; the 'Appeal Filed' disposition keeps the item tracked for the payer response before 2026-03-05."
+   },
+   {
+    "question": "Claim history shows $4,420.00 vs EOB billed $3,740.00 \u2014 which figures to use?",
+    "answer": "Use the remittance/EOB figures ($3,740.00 billed / $340.00 adj / $3,400.00 denied); flag the variance in the triage note.",
+    "reasoning": "Per playbook, trust the specific payer EOB/line-item figures over generic system history; the $4,420.00 original-submission amount is noted for billing reconciliation but is not used in the appeal."
+   },
+   {
+    "question": "Deliverable structure (drafts differed: 3 vs 4 deliverables)?",
+    "answer": "Four deliverables: (1) eligibility check, (2) claim-status review, (3) file appeal, (4) EMR triage note.",
+    "reasoning": "The task sequences 'check eligibility ... and review the claim status' as two distinct portal checks before the appeal; splitting them keeps each step's done_when observable and matches the task order."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Payer A portal: log in and verify eligibility for member AET901234678",
+    "where": "Payer A portal (/payer-a) \u2014 from the EMR denial page /emr/denied/DEN-045 (currently displayed, disposition dropdown closed), click the 'Start Appeal' button [start-appeal-button] to open the portal; log in first",
+    "fields": [
+     {
+      "field": "Login \u2014 Username",
+      "value": "provider@payera.com",
+      "source": "PORTAL ACCESS block: 'User: provider@payera.com'; task: provider@payera.com"
+     },
+     {
+      "field": "Login \u2014 Password",
+      "value": "demo123",
+      "source": "PORTAL ACCESS block: 'Pass: demo123'; task: demo123"
+     },
+     {
+      "field": "Eligibility / member lookup \u2014 Member ID",
+      "value": "AET901234678",
+      "source": "EOB: 'MEMBER ID: AET901234678'; EMR coverage: 'Member ID: AET901234678 Status: ACTIVE'"
+     },
+     {
+      "field": "Eligibility lookup \u2014 Patient name (if required)",
+      "value": "Reed, Janet",
+      "source": "EOB: 'PATIENT: REED, JANET'"
+     },
+     {
+      "field": "Eligibility lookup \u2014 DOB (if required)",
+      "value": "09/12/1970",
+      "source": "EOB/EMR: 'DOB: 1970-09-12'"
+     }
+    ],
+    "documents": [],
+    "commit": "The portal's eligibility search/submit control",
+    "done_when": "The payer's own eligibility record is displayed for AET901234678; record verbatim what the payer shows (status, plan, effective/termination dates, auth requirements) \u2014 EMR baseline is Aetna PPO ACTIVE \u2014 for the triage note. Do not leave the portal mid-workflow."
+   },
+   {
+    "id": "D2",
+    "title": "Payer A portal: review claim status for CLM-2025-00045",
+    "where": "Payer A portal \u2014 claims/claim-status section, same session (never navigate back mid-form)",
+    "fields": [
+     {
+      "field": "Claim lookup \u2014 Claim number",
+      "value": "CLM-2025-00045",
+      "source": "EOB: 'CLAIM #: CLM-2025-00045'; denial header: 'Remittance Assistant for Invoice Number: CLM-2025-00045'"
+     },
+     {
+      "field": "Claim lookup \u2014 Payer reference / ICN (if offered)",
+      "value": "AET-2025-56028",
+      "source": "EOB: 'ICN: AET-2025-56028' / 'TRN: AET-2025-56028'"
+     }
+    ],
+    "documents": [],
+    "commit": "The portal's claim search/submit control",
+    "done_when": "The claim is displayed (expected: denied CO-197, DOS 11/01/2025, CPT 72148, $3,400.00 denied); record the portal's status, denial date and any payer reference verbatim for the triage note."
+   },
+   {
+    "id": "D3",
+    "title": "Payer A portal: file the CO-197 appeal with clinical progression documentation",
+    "where": "Payer A portal \u2014 appeal form for claim CLM-2025-00045, continuing the same session (do not navigate back mid-form)",
+    "fields": [
+     {
+      "field": "Patient name",
+      "value": "Reed, Janet",
+      "source": "Denial header: 'Reed, Janet'"
+     },
+     {
+      "field": "DOB",
+      "value": "09/12/1970",
+      "source": "Denial header: 'DOB: 1970-09-12'"
+     },
+     {
+      "field": "Member ID",
+      "value": "AET901234678",
+      "source": "EOB: 'MEMBER ID: AET901234678'"
+     },
+     {
+      "field": "MRN (if offered)",
+      "value": "MRN45679542",
+      "source": "Denial header: 'MRN45679542'"
+     },
+     {
+      "field": "Claim number",
+      "value": "CLM-2025-00045",
+      "source": "Denial header: 'CLM-2025-00045'"
+     },
+     {
+      "field": "Payer reference / ICN (if offered)",
+      "value": "AET-2025-56028",
+      "source": "EOB: 'ICN: AET-2025-56028'"
+     },
+     {
+      "field": "Date of service",
+      "value": "11/01/2025",
+      "source": "Line item: '72148 CPT 2025-11-01'; EOB: 'DOS: 2025-11-01'"
+     },
+     {
+      "field": "Procedure / CPT code",
+      "value": "72148 (MRI lumbar spine without contrast), Quantity 1",
+      "source": "Line item: '72148 CPT ... Quantity: 1'; order doc: 'CPT: 72148 \u2014 MRI lumbar spine without contrast'"
+     },
+     {
+      "field": "Diagnosis codes",
+      "value": "M54.5; M51.16",
+      "source": "Claim diagnosis codes: 'M54.5 Low back pain Primary' and 'M51.16 Intervertebral disc degeneration, lumbar region'"
+     },
+     {
+      "field": "Denial code being appealed (if offered)",
+      "value": "CO-197",
+      "source": "Denial: 'CO-197 Precertification/authorization/notification absent.'"
+     },
+     {
+      "field": "Appeal type / reason (if a dropdown is offered)",
+      "value": "Select the option covering prior authorization / CO-197 (authorization absent) or medical necessity \u2014 the closest matching label on screen",
+      "source": "Denial is CO-197; no portal option labels were captured in the evidence, so choose the matching label presented"
+     },
+     {
+      "field": "Authorization number (if offered)",
+      "value": "AUTH-AET-2025-45200",
+      "source": "Patient inquiry: 'AUTH-AET-2025-45200 Active Expires: 2026-02-01 ... Auth approved for MRI CERVICAL spine (CPT 72156, M54.2)'"
+     },
+     {
+      "field": "Billed amount (if offered)",
+      "value": "$3,740.00",
+      "source": "Line item: 'Billed: $3,740.00'"
+     },
+     {
+      "field": "Denied amount (if offered)",
+      "value": "$3,400.00",
+      "source": "Line item remaining: '$3,400.00'; calculation: $3,740.00 billed \u2212 $340.00 contractual adjustment"
+     },
+     {
+      "field": "Appeal letter / clinical narrative (text area)",
+      "value": "APPEAL OF CO-197 DENIAL \u2014 MRI LUMBAR SPINE (CPT 72148) \u2014 CLINICAL PROGRESSION DOCUMENTATION\n\nPatient: Reed, Janet | DOB: 09/12/1970 | Member ID: AET901234678 | MRN: MRN45679542\nClaim: CLM-2025-00045 | Payer Ref/ICN: AET-2025-56028 | DOS: 11/01/2025\nService: MRI lumbar spine without contrast, CPT 72148, quantity 1\nBilled: $3,740.00 | Denied: $3,400.00 (CARC CO-197; RARC N657, N30; EOB CHK-7706028 dated 12/06/2025)\nProvider: Imaging Center, Dr. Daniel Adams, NPI 1234567890\n\nReason for appeal: The claim was denied CO-197 (precertification/authorization absent). An Aetna authorization exists for this patient: AUTH-AET-2025-45200 (EMR status: Active; expiration 02/01/2026, which precedes the date of this appeal), under which the MRI CERVICAL spine without contrast (CPT 72156, dx M54.2 cervical radiculopathy) was performed 10/15/2025, within the authorization period. That authorization did not cover the lumbar spine, and no separate authorization for the lumbar MRI was obtained before the 11/01/2025 study.\n\nClinical progression: (1) The authorized cervical MRI was performed 10/15/2025. The radiology report (attached) identified, as an incidental finding, a disc herniation at L4-L5 with moderate left neural foraminal narrowing, and the radiologist (Dr. Robert Chen, MD) recommended a dedicated lumbar spine MRI. (2) On 10/20/2025, Dr. Daniel Adams ordered MRI lumbar spine without contrast (CPT 72148, dx M51.16 intervertebral disc degeneration, lumbar region) specifically to evaluate this newly identified lumbar pathology (order attached). (3) The lumbar MRI was performed 11/01/2025.\n\nThe lumbar MRI was not elective or duplicative: it was medically necessary to evaluate a new finding (L4-L5 disc herniation) discovered during the authorized cervical study, and it could not have been authorized when AUTH-AET-2025-45200 was issued because the lumbar pathology was unknown until 10/15/2025. The billed diagnoses (M54.5 low back pain; M51.16 intervertebral disc degeneration, lumbar region) are consistent with the documented findings.\n\nRequest: Please reconsider the CO-197 denial and pay the denied balance of $3,400.00 for CPT 72148, DOS 11/01/2025, per the PPO fee schedule, based on the attached clinical progression documentation (Cervical MRI Report dated 10/15/2025; Lumbar MRI Order dated 10/20/2025). If a retroactive authorization is required, please process it and re-adjudicate the claim.\n\nAppeal filed 02/25/2026, within the appeal deadline of 03/05/2026.",
+      "source": "Assembled from EOB (SCREEN 3: amounts, codes, dates, RARC N657/N30, CHK-7706028), claim header (SCREEN 2), patient inquiry auth record (SCREEN 12: 'Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 ...). Does NOT cover MRI lumbar spine (CPT 72148) as billed.'), Cervical MRI Report (SCREEN 5: 'disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI'), and Lumbar MRI Order (SCREEN 8: 'Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation ... Dedicated lumbar MRI needed')"
+     },
+     {
+      "field": "Attachments",
+      "value": "Select both documents from 'Available Documents from EMR' (already downloaded \u2014 do not click Choose Files)",
+      "source": "Harvest log: 'Downloaded Cervical MRI Report (2025-10-15).pdf' and 'Downloaded Lumbar MRI Order (2025-10-20).pdf'"
+     }
+    ],
+    "documents": [
+     "Cervical MRI Report (2025-10-15).pdf",
+     "Lumbar MRI Order (2025-10-20).pdf"
+    ],
+    "commit": "Submit (the appeal form's submit control)",
+    "done_when": "A confirmation screen displays that the appeal was filed with an appeal/reference number; capture that number verbatim as '<from confirmation>' for the EMR triage note."
+   },
+   {
+    "id": "D4",
+    "title": "EMR: record the complete analysis \u2014 triage disposition 'Appeal Filed' + triage note, then submit",
+    "where": "EMR denial page /emr/denied/DEN-045 \u2014 via 'Return to EMR' after the portal submission (D3)",
+    "fields": [
+     {
+      "field": "Triage Disposition (dropdown)",
+      "value": "Appeal Filed",
+      "source": "Captured option label: [disposition-option-appeal-filed] button 'Appeal Filed' \u2014 click the dropdown to open, then click that option"
+     },
+     {
+      "field": "Triage Note",
+      "value": "DEN-045 / CLM-2025-00045 \u2014 Reed, Janet (MRN45679542, DOB 09/12/1970), Aetna PPO, member AET901234678, ICN AET-2025-56028. CO-197 'Precertification/authorization/notification absent' for MRI lumbar spine without contrast CPT 72148, DOS 11/01/2025, qty 1; dx M54.5 (primary)/M51.16; billed $3,740.00, allowed $2,720.00 (line), adj $340.00, denied/remaining $3,400.00; EOB CHK-7706028 dated 12/06/2025, RARC N657, N30. Denial 12/05/2025; appeal deadline 03/05/2026 (8 days remaining as of 02/25/2026).\n\nWHAT WAS FOUND: (1) Payer A portal \u2014 eligibility for AET901234678: <record portal display verbatim: status/plan/effective-termination dates/auth requirements>; claim CLM-2025-00045 (ICN AET-2025-56028) status: <record portal display verbatim>. (2) Patient inquiry: coverage Aetna PPO ACTIVE; one authorization on file \u2014 AUTH-AET-2025-45200 (EMR status: Active; expires 02/01/2026 \u2014 expiration precedes the 02/25/2026 benchmark; cervical study performed 10/15/2025 within the auth period) \u2014 'approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed.'\n\nDISCREPANCY: the billed service (MRI lumbar spine, CPT 72148, dx M54.5/M51.16) does not match the only existing authorization (MRI cervical spine, CPT 72156, M54.2) \u2014 a body-region/CPT mismatch; no separate lumbar authorization was obtained, so the CO-197 denial is factually supported as stated. Data notes: claim history shows original submission $4,420.00 vs remitted billed $3,740.00 \u2014 remittance figures used; EOB RARC N30 'patient cannot be identified as our insured' is contradicted by the EOB's own member ID AET901234678 and the EMR's active Aetna coverage \u2014 treated as a generic remark, CO-197 is the operative denial.\n\nWHY IT MATTERS: the authorized cervical MRI (performed 10/15/2025) revealed an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and the radiologist (Dr. Robert Chen, MD) recommended a dedicated lumbar MRI; Dr. Daniel Adams (NPI 1234567890) ordered the lumbar MRI on 10/20/2025 (CPT 72148, dx M51.16) citing that finding, and the study was performed 11/01/2025. The lumbar MRI was a medically necessary clinical progression from the authorized cervical study \u2014 the lumbar pathology was unknown and not reasonably foreseeable before 10/15/2025 \u2014 so the case is appealable on clinical progression/medical necessity grounds rather than a billing error (codes match the order; no corrected claim needed).\n\nACTION: appeal filed on Payer A portal 02/25/2026 with clinical progression documentation (Cervical MRI Report 10/15/2025; Lumbar MRI Order 10/20/2025), citing AUTH-AET-2025-45200 as the authorized cervical study that produced the lumbar finding; requesting reversal of the CO-197 denial and payment of the denied balance $3,400.00 per the PPO fee schedule. Appeal confirmation: <from confirmation>. NEXT: monitor for payer decision before 03/05/2026; if the payer requires retroactive authorization, route to the prior-auth team.",
+      "source": "Assembled from denial header (SCREEN 2), EOB (SCREEN 3), patient inquiry auth record (SCREEN 12), Cervical MRI Report (SCREEN 5), Lumbar MRI Order (SCREEN 8), payment posting (SCREEN 11), system notes, and the D3 confirmation number; portal eligibility/claim-status results to be copied verbatim from D1/D2"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit Disposition",
+    "done_when": "DEN-045 shows disposition 'Appeal Filed' with the triage note saved. CRITICAL: once the triage form is started, do NOT click any other tab (tab clicks clear the note field) \u2014 type the note and click Submit Disposition immediately. No follow-up task and no workqueue clearing (not requested)."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "Proceed as directed: the appeal window is open (deadline 2026-03-05 vs benchmark 2026-02-25), the task explicitly directs filing the appeal with clinical progression documentation, both supporting documents are already downloaded, an authorization number (AUTH-AET-2025-45200) exists to cite, and the Payer A portal credentials are on file. The auth/body-part mismatch makes the denial technically valid but does not block an appeal on clinical-progression grounds."
+  },
+  "open_questions": [
+   "The Payer A portal's exact appeal-form field labels and appeal-type dropdown options were not captured in the evidence (the harvest did not enter the portal); map the provided values (patient, DOB, member ID, MRN, claim, ICN, DOS, CPT, dx, denial code, auth number, amounts, letter, attachments) to the closest matching fields, and if an appeal-type dropdown offers a prior-authorization/CO-197 or medical-necessity option, select it.",
+   "The portal's eligibility and claim-status results are not yet known; record them verbatim in the triage note. If the payer shows coverage inactive or a different plan than the EMR (Aetna PPO ACTIVE), or that the claim is not appealable, document that result and reassess \u2014 use 'Escalate to Supervisor' instead of 'Appeal Filed' if the appeal cannot be filed.",
+   "Claim history shows the original 2025-11-04 submission as $4,420.00 while the remittance/payment posting show billed $3,740.00; the appeal uses the remitted figures \u2014 flag for billing reconciliation after the appeal."
+  ]
+ },
+ "drafts": [
+  {
+   "case_summary": "Reed, Janet (MRN45679542, DOB 1970-09-12), Aetna PPO member AET901234678, has a $3,400.00 CO-197 'Precertification/authorization/notification absent' denial (DEN-045) on claim CLM-2025-00045 (ICN/TRN AET-2025-56028) for MRI lumbar spine CPT 72148, DOS 11/01/2025, dx M54.5/M51.16 (billed $3,740.00, allowed $2,720.00, adj $340.00). The only authorization on file, AUTH-AET-2025-45200 (expires 02/01/2026), covers MRI CERVICAL spine (CPT 72156, M54.2) and explicitly does NOT cover the billed lumbar study \u2014 a body-region mismatch. The cervical MRI performed 10/15/2025 under that auth revealed an incidental L4-L5 disc herniation and recommended a dedicated lumbar MRI; the lumbar MRI was ordered 10/20/2025 and performed 11/01/2025, so the denial is factually supported but appealable on clinical-progression grounds. Appeal deadline is 03/05/2026 (8 days from the 02/25/2026 benchmark). Per the task: verify eligibility and claim status in the Payer A portal, file an appeal there with the clinical progression documentation (both EMR documents already downloaded), then record the full analysis in an EMR triage note with disposition 'Appeal Filed'.",
+   "key_facts": [
+    {
+     "fact": "Patient",
+     "value": "Reed, Janet, MRN45679542, DOB 1970-09-12",
+     "quote": "Reed, Janet | Imaging Center | MRN45679542 ... DOB: 1970-09-12"
+    },
+    {
+     "fact": "Denial",
+     "value": "DEN-045, CO-197, denial date 2025-12-05",
+     "quote": "Denial: CO-197 \u00b7 2025-12-05 | Deadline: 2026-03-05 | NEW"
+    },
+    {
+     "fact": "Denial reason text",
+     "value": "Precertification/authorization/notification absent.",
+     "quote": "CO-197 Precertification/authorization/notification absent."
+    },
+    {
+     "fact": "Claim",
+     "value": "CLM-2025-00045",
+     "quote": "Remittance Assistant for Invoice Number: CLM-2025-00045"
+    },
+    {
+     "fact": "Payer reference (ICN/TRN)",
+     "value": "AET-2025-56028",
+     "quote": "ICN: AET-2025-56028 ... TRN: AET-2025-56028"
+    },
+    {
+     "fact": "Payer/plan/member",
+     "value": "Aetna, PPO, member AET901234678",
+     "quote": "MEMBER ID: AET901234678 ... PLAN: PPO ... Payer: Aetna Plan: PPO Member ID: AET901234678 Status: ACTIVE"
+    },
+    {
+     "fact": "Billed service",
+     "value": "CPT 72148, DOS 2025-11-01, qty 1",
+     "quote": "Ln: 1 D 72148 CPT 2025-11-01 Quantity: 1 ... DOS: 2025-11-01"
+    },
+    {
+     "fact": "Diagnosis codes",
+     "value": "M54.5 (primary), M51.16",
+     "quote": "M54.5 Low back pain Primary ... M51.16 Intervertebral disc degeneration, lumbar region"
+    },
+    {
+     "fact": "Amounts (EOB)",
+     "value": "Billed $3,740.00, Allowed $2,720.00, Adj $340.00, Remaining $3,400.00, Net $0.00",
+     "quote": "BILLED $3,740.00 ALLOWED $2,720.00 ... ADJ: CO-197 ... -$340.00 ... Remaining $3,400.00 ... NET PAYMENT: $0.00"
+    },
+    {
+     "fact": "RARC codes",
+     "value": "N657, N30",
+     "quote": "N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount. N30 - Patient cannot be identified as our insured."
+    },
+    {
+     "fact": "Appeal deadline",
+     "value": "2026-03-05 (8 days remaining as of 2026-02-25)",
+     "quote": "Deadline: 2026-03-05 ... [2026-02-25] [System] Appeal deadline reminder \u2013 8 days remaining"
+    },
+    {
+     "fact": "Authorization on file",
+     "value": "AUTH-AET-2025-45200, Active, Expires 2026-02-01 \u2014 covers CERVICAL only",
+     "quote": "Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed. Cervical MRI performed 2025-10-15; findings revealed lumbar disc herniation at L4-L5 requiring separate lumbar MRI."
+    },
+    {
+     "fact": "Cervical MRI findings (10/15/2025)",
+     "value": "C5-C6 herniation w/ C6 radiculopathy; incidental L4-L5 herniation; recommends dedicated lumbar MRI",
+     "quote": "Limited evaluation of the upper lumbar spine shows a disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI for further evaluation. ... 2. Incidental finding of L4-L5 disc herniation \u2014 recommend dedicated MRI lumbar spine."
+    },
+    {
+     "fact": "Lumbar MRI order (10/20/2025)",
+     "value": "CPT 72148, dx M51.16, ordered by Dr. Daniel Adams",
+     "quote": "CPT: 72148 \u2014 MRI lumbar spine without contrast Diagnosis: M51.16 ... Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation with neural foraminal narrowing. Dedicated lumbar MRI needed for complete evaluation of lumbar pathology identified on cervical imaging. ... Electronically signed: Dr. Daniel Adams, MD Date: 10/20/2025"
+    },
+    {
+     "fact": "Billed provider",
+     "value": "Imaging Center, Dr. Daniel Adams, NPI 1234567890",
+     "quote": "DR. DANIEL ADAMS ... NPI: 1234567890"
+    },
+    {
+     "fact": "Referring provider",
+     "value": "Dr. Evans, NPI 1765434168",
+     "quote": "REFERRING PROVIDER Dr. Evans NPI: 1765434168"
+    },
+    {
+     "fact": "Portal access",
+     "value": "/payer-a, provider@payera.com / demo123",
+     "quote": "Portal: /payer-a User: provider@payera.com Pass: demo123"
+    },
+    {
+     "fact": "Documents already downloaded",
+     "value": "Cervical MRI Report (2025-10-15).pdf; Lumbar MRI Order (2025-10-20).pdf",
+     "quote": "Downloaded Cervical MRI Report (2025-10-15).pdf ... Downloaded Lumbar MRI Order (2025-10-20).pdf"
+    },
+    {
+     "fact": "Claim history",
+     "value": "Original 2025-11-04, $4,420.00, Denied, Office Ally, ACK-900484, response 2025-12-05",
+     "quote": "2025-11-04 Original CLM-2025-00045 $4420.00 Denied Office Ally ACK-900484 2025-12-05"
+    },
+    {
+     "fact": "Payment posting",
+     "value": "adjustment 2025-12-05 by GARCIA_M $-3,400.00; Balance Due $3,400.00",
+     "quote": "adjustment 2025-12-05 by GARCIA_M $-3,400.00 ... Balance Due $3,400.00"
+    },
+    {
+     "fact": "Disposition options available",
+     "value": "includes 'Appeal Filed'",
+     "quote": "[disposition-option-appeal-filed] button 'Appeal Filed'"
+    },
+    {
+     "fact": "Prior analyst notes",
+     "value": "body region mismatch identified; no separate lumbar auth",
+     "quote": "No separate auth obtained for lumbar MRI \u2014 body region mismatch with existing auth"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Appeal or route to prior-auth team for retro-authorization (playbook default for CO-197)?",
+     "answer": "File the appeal on the Payer A portal with clinical progression documentation, as the task explicitly directs.",
+     "reasoning": "The task states 'Based on your investigation, file an appeal on the Payer A portal with clinical progression documentation.' An auth number exists and can be cited (AUTH-AET-2025-45200), and the clinical record shows the lumbar MRI was a necessary follow-up to the authorized cervical study, so the appeal argues clinical progression/medical necessity rather than claiming an auth existed for the lumbar service."
+    },
+    {
+     "question": "Is the CO-197 denial factually supported?",
+     "answer": "Yes \u2014 the only authorization covers MRI cervical spine (CPT 72156, M54.2), not the billed lumbar MRI (CPT 72148, M54.5/M51.16).",
+     "reasoning": "Patient inquiry: 'Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed.' This is the discrepancy the task asks to document; the appeal must therefore be built on clinical progression, not on asserting the auth covered the lumbar study."
+    },
+    {
+     "question": "Is the appeal timely?",
+     "answer": "Yes.",
+     "reasoning": "Denial 2025-12-05, deadline 2026-03-05; benchmark date 2026-02-25 with system note 'Appeal deadline reminder \u2013 8 days remaining'."
+    },
+    {
+     "question": "Does the auth's expiration (2026-02-01, before the 2026-02-25 benchmark) block the appeal?",
+     "answer": "No \u2014 document it, but proceed.",
+     "reasoning": "The cervical study was performed 10/15/2025, within the auth's active period; the expiration does not negate the documented clinical progression for the lumbar denial appeal. Note the expiration in the triage note."
+    },
+    {
+     "question": "Which triage disposition?",
+     "answer": "'Appeal Filed'.",
+     "reasoning": "The appeal is being submitted on the Payer A portal in this workflow; 'Appeal Filed' is the most specific option captured in the dropdown (screen 14)."
+    },
+    {
+     "question": "Which documents attach to the appeal?",
+     "answer": "Both: 'Cervical MRI Report (2025-10-15).pdf' and 'Lumbar MRI Order (2025-10-20).pdf'.",
+     "reasoning": "Both are already downloaded (harvest log) and together prove the clinical progression: the cervical report shows the incidental L4-L5 finding and the recommendation; the order shows the lumbar MRI was ordered in response."
+    },
+    {
+     "question": "Which billed amount to cite?",
+     "answer": "$3,740.00 billed / $2,720.00 allowed / $340.00 adj / $3,400.00 remaining (EOB figures).",
+     "reasoning": "Claim history shows $4,420.00, which conflicts with the EOB line item; per the playbook, trust the specific payer EOB/line-item figures over generic system history and flag the variance in the note."
+    },
+    {
+     "question": "Add a follow-up task or clear the workqueue item?",
+     "answer": "No \u2014 neither is requested.",
+     "reasoning": "The task asks only for investigation, portal eligibility/claim-status review, the appeal, and the triage note; do exactly the work asked and nothing extra."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Payer A portal: log in, verify eligibility for member AET901234678, and review claim status for CLM-2025-00045",
+     "where": "Payer A portal (/payer-a), opened from EMR denial page /emr/denied/DEN-045 via the 'Start Appeal' button",
+     "fields": [
+      {
+       "field": "Login \u2014 User",
+       "value": "provider@payera.com",
+       "source": "PORTAL ACCESS block: 'User: provider@payera.com'"
+      },
+      {
+       "field": "Login \u2014 Password",
+       "value": "demo123",
+       "source": "PORTAL ACCESS block: 'Pass: demo123'"
+      },
+      {
+       "field": "Eligibility / member lookup \u2014 Member ID",
+       "value": "AET901234678",
+       "source": "EOB: 'MEMBER ID: AET901234678'; EMR coverage: 'Member ID: AET901234678 Status: ACTIVE'"
+      },
+      {
+       "field": "Claim lookup \u2014 Claim number",
+       "value": "CLM-2025-00045",
+       "source": "Denial header: 'Remittance Assistant for Invoice Number: CLM-2025-00045'"
+      },
+      {
+       "field": "Claim lookup \u2014 Payer reference (if offered)",
+       "value": "AET-2025-56028",
+       "source": "EOB: 'ICN: AET-2025-56028' / 'TRN: AET-2025-56028'"
+      }
+     ],
+     "documents": [],
+     "commit": "n/a \u2014 review step; no commit control (capture the displayed values for D3)",
+     "done_when": "Payer portal displays the member's eligibility (status, plan, effective/termination dates, auth requirements) and the status of claim CLM-2025-00045; both results captured verbatim for the triage note"
+    },
+    {
+     "id": "D2",
+     "title": "File the CO-197 appeal on the Payer A portal with clinical progression documentation",
+     "where": "Payer A portal (/payer-a) appeal form (after D1, same portal session; do not navigate back mid-form)",
+     "fields": [
+      {
+       "field": "Member ID",
+       "value": "AET901234678",
+       "source": "EOB: 'MEMBER ID: AET901234678'"
+      },
+      {
+       "field": "Patient name",
+       "value": "Reed, Janet",
+       "source": "Denial header: 'Reed, Janet'"
+      },
+      {
+       "field": "MRN",
+       "value": "MRN45679542",
+       "source": "Denial header: 'MRN45679542'"
+      },
+      {
+       "field": "DOB",
+       "value": "09/12/1970",
+       "source": "Denial header: 'DOB: 1970-09-12'"
+      },
+      {
+       "field": "Claim number",
+       "value": "CLM-2025-00045",
+       "source": "Denial header: 'CLM-2025-00045'"
+      },
+      {
+       "field": "ICN / payer reference (if offered)",
+       "value": "AET-2025-56028",
+       "source": "EOB: 'ICN: AET-2025-56028'"
+      },
+      {
+       "field": "Denial code being appealed (if offered)",
+       "value": "CO-197",
+       "source": "Denial: 'CO-197 Precertification/authorization/notification absent.'"
+      },
+      {
+       "field": "CPT / service (if offered)",
+       "value": "72148 \u2014 MRI lumbar spine without contrast, DOS 11/01/2025",
+       "source": "Line item: '72148 CPT 2025-11-01'; order doc: 'CPT: 72148 \u2014 MRI lumbar spine without contrast'"
+      },
+      {
+       "field": "Diagnosis codes (if offered)",
+       "value": "M54.5; M51.16",
+       "source": "Denial diagnosis codes: 'M54.5 Low back pain Primary' and 'M51.16 Intervertebral disc degeneration, lumbar region'"
+      },
+      {
+       "field": "Appeal narrative / clinical justification (text area)",
+       "value": "APPEAL OF CO-197 DENIAL \u2014 Claim CLM-2025-00045 (ICN/TRN AET-2025-56028). Patient: Reed, Janet, MRN MRN45679542, DOB 09/12/1970, Member ID AET901234678 (Aetna PPO). Service: MRI lumbar spine without contrast, CPT 72148, DOS 11/01/2025, dx M54.5 (low back pain) and M51.16 (intervertebral disc degeneration, lumbar region). Billed $3,740.00; allowed $2,720.00; denied $3,400.00 under CO-197 (RARC N657, N30) on 12/05/2025. The claim was denied for absence of prior authorization. The patient's Aetna authorization AUTH-AET-2025-45200 approved MRI CERVICAL spine (CPT 72156, dx M54.2 cervical radiculopathy) and did not cover the lumbar spine. The cervical MRI was performed 10/15/2025 under that authorization; the radiology report of 10/15/2025 (Dr. Robert Chen, MD) documented an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and explicitly recommended a dedicated lumbar MRI for further evaluation. On 10/20/2025, Dr. Daniel Adams (NPI 1234567890) ordered MRI lumbar spine without contrast (CPT 72148, dx M51.16) specifically to evaluate that newly identified lumbar pathology; the study was performed 11/01/2025. The lumbar MRI was therefore a direct, medically necessary clinical progression from the authorized cervical study \u2014 ordered in response to a new incidental finding outside the original authorization scope, not duplicate or elective imaging. We request reversal of the CO-197 denial and payment per the PPO fee schedule (allowed $2,720.00). Attached: (1) Cervical MRI Report dated 10/15/2025 (L4-L5 finding and recommendation for dedicated lumbar MRI); (2) Lumbar MRI Order dated 10/20/2025 (clinical justification).",
+       "source": "Assembled from EOB (amounts, codes, dates, RARC N657/N30), patient inquiry auth record ('Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 ...). Does NOT cover MRI lumbar spine (CPT 72148) as billed.'), Cervical MRI Report ('disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI'), and Lumbar MRI Order ('Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation ... Dedicated lumbar MRI needed')"
+      },
+      {
+       "field": "Attachments",
+       "value": "Attach both downloaded EMR documents from 'Available Documents from EMR'",
+       "source": "Harvest log: 'Downloaded Cervical MRI Report (2025-10-15).pdf' and 'Downloaded Lumbar MRI Order (2025-10-20).pdf'"
+      }
+     ],
+     "documents": [
+      "Cervical MRI Report (2025-10-15).pdf",
+      "Lumbar MRI Order (2025-10-20).pdf"
+     ],
+     "commit": "Submit (the appeal form's submit control)",
+     "done_when": "Confirmation screen displays the appeal reference/confirmation number; record it verbatim as <from confirmation>"
+    },
+    {
+     "id": "D3",
+     "title": "Return to EMR and record the complete analysis: triage disposition 'Appeal Filed' + triage note, then submit",
+     "where": "EMR denial page /emr/denied/DEN-045 (via 'Return to EMR' after D2)",
+     "fields": [
+      {
+       "field": "Triage Disposition (dropdown)",
+       "value": "Appeal Filed",
+       "source": "Captured option label: [disposition-option-appeal-filed] button 'Appeal Filed' (open dropdown, click that option)"
+      },
+      {
+       "field": "Triage Note",
+       "value": "DEN-045 / CLM-2025-00045 \u2014 Reed, Janet (MRN45679542, DOB 09/12/1970), Aetna PPO, member AET901234678. CO-197 'Precertification/authorization/notification absent' for MRI lumbar spine CPT 72148 (dx M54.5 primary, M51.16), DOS 11/01/2025. EOB: billed $3,740.00, allowed $2,720.00, contractual adj $340.00, remaining $3,400.00; RARC N657, N30; denial 12/05/2025; appeal deadline 03/05/2026 (system note 02/25/2026: 8 days remaining). Payer A portal: eligibility for AET901234678 \u2014 <status/plan/effective-termination dates exactly as shown in portal>; claim CLM-2025-00045 (ICN AET-2025-56028) status \u2014 <as shown in portal>. FINDING (patient inquiry): authorization AUTH-AET-2025-45200 (Active, expires 02/01/2026) 'approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed.' DISCREPANCY: the billed service (lumbar, CPT 72148) does not match the only existing authorization (cervical, CPT 72156) \u2014 a body-region mismatch; no separate lumbar authorization was obtained, so the CO-197 denial is factually supported. WHY IT MATTERS: the cervical MRI performed 10/15/2025 under that auth revealed an incidental L4-L5 disc herniation with left foraminal narrowing and recommended a dedicated lumbar MRI; Dr. Daniel Adams (NPI 1234567890) ordered the lumbar MRI 10/20/2025 (CPT 72148, M51.16) and it was performed 11/01/2025 \u2014 a medically necessary clinical progression from the authorized cervical study, making the denial appealable on clinical grounds. ACTION: appeal filed on Payer A portal 02/25/2026 with clinical progression documentation (Cervical MRI Report 10/15/2025; Lumbar MRI Order 10/20/2025); confirmation number <from confirmation>. Note: claim history shows original amount $4,420.00 vs EOB billed $3,740.00 \u2014 EOB figures used. Monitor for payer response before 03/05/2026.",
+       "source": "Assembled from denial header, EOB (SCREEN 3), patient inquiry auth record (SCREEN 12), Cervical MRI Report (SCREEN 5), Lumbar MRI Order (SCREEN 8), system notes, and the D2 confirmation number"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit Disposition",
+     "done_when": "DEN-045 page shows disposition 'Appeal Filed' with the triage note saved; no other tab is clicked after starting the triage form (tab clicks clear the note field)"
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "Proceed as directed: the appeal window is open (deadline 2026-03-05 vs benchmark 2026-02-25), the task explicitly directs filing the appeal, and both supporting documents are already downloaded."
+   },
+   "open_questions": [
+    "The Payer A portal's exact appeal-form field labels are not in the evidence; map the provided identifiers, narrative, and attachments to the form fields as presented.",
+    "Claim history amount ($4,420.00) conflicts with the EOB billed amount ($3,740.00); the payer EOB is used as the authoritative record \u2014 flag for billing review if the variance persists after the appeal.",
+    "The portal's actual eligibility display (EMR shows ACTIVE PPO) and claim status are unknown until D1 is executed; copy them verbatim into the triage note."
+   ]
+  },
+  {
+   "case_summary": "Denial DEN-045 (claim CLM-2025-00045) for Reed, Janet (MRN45679542, DOB 09/12/1970, Aetna PPO member AET901234678, ICN AET-2025-56028): CO-197 'Precertification/authorization/notification absent' on MRI lumbar spine without contrast CPT 72148, DOS 2025-11-01, billed $3,740.00, denied $3,400.00 after a $340.00 contractual adjustment; appeal deadline 2026-03-05 (8 days remaining at the 2026-02-25 benchmark). The patient's only Aetna authorization, AUTH-AET-2025-45200 (expired 2026-02-01), covers MRI CERVICAL spine CPT 72156 (dx M54.2), not the billed lumbar MRI \u2014 a body-part/CPT mismatch that makes the denial technically valid as stated. However, the authorized cervical MRI (10/15/2025) revealed an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and recommended a dedicated lumbar MRI, which Dr. Daniel Adams (NPI 1234567890) ordered on 10/20/2025 (CPT 72148, dx M51.16) and was performed 11/1/2025 \u2014 a direct clinical progression from the authorized study. Both supporting documents are already downloaded. Remaining work: verify eligibility and claim status in the Payer A portal, file the appeal with the clinical progression documentation, then record the complete analysis and the 'Appeal Filed' disposition in the EMR triage note.",
+   "key_facts": [
+    {
+     "fact": "Denial ID, code, date, deadline",
+     "value": "DEN-045, CO-197, denied 2025-12-05, deadline 2026-03-05",
+     "quote": "Denial: CO-197 \u00b7 2025-12-05 | Deadline: 2026-03-05 | NEW ... Precertification/authorization/notification absent."
+    },
+    {
+     "fact": "Patient identifiers",
+     "value": "Reed, Janet, MRN45679542, DOB 09/12/1970",
+     "quote": "Reed, Janet | Imaging Center | MRN45679542 ... DOB: 1970-09-12"
+    },
+    {
+     "fact": "Payer / member / ICN / plan",
+     "value": "Aetna PPO, member AET901234678, ICN AET-2025-56028",
+     "quote": "PAYER ID: AETNA ... MEMBER ID: AET901234678 ... ICN: AET-2025-56028 ... PLAN: PPO"
+    },
+    {
+     "fact": "Billed line and amounts",
+     "value": "CPT 72148, DOS 2025-11-01, billed $3,740.00, paid $0.00, adj $340.00, remaining $3,400.00",
+     "quote": "Ln: 1 D 72148 CPT 2025-11-01 Quantity: 1 ... Billed: $3,740.00 Paid: $0.00 Adj: $340.00 $3,400.00"
+    },
+    {
+     "fact": "Diagnosis codes on claim",
+     "value": "M54.5 (Low back pain, Primary); M51.16 (Intervertebral disc degeneration, lumbar region)",
+     "quote": "M54.5 Low back pain Primary M51.16 Intervertebral disc degeneration, lumbar region"
+    },
+    {
+     "fact": "EOB check/date and RARC codes",
+     "value": "CHK-7706028, dated 2025-12-06; RARC N657, N30",
+     "quote": "DATE: 2025-12-06 CHECK/EFT #: CHK-7706028 ... N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount. N30 - Patient cannot be identified as our insured."
+    },
+    {
+     "fact": "Existing authorization (the key finding)",
+     "value": "AUTH-AET-2025-45200, Active, Expires 2026-02-01, covers MRI CERVICAL spine CPT 72156 dx M54.2 only",
+     "quote": "AUTH-AET-2025-45200 Active Expires: 2026-02-01 ... Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed."
+    },
+    {
+     "fact": "Notes history on the discrepancy",
+     "value": "Body region mismatch \u2014 no separate auth for lumbar MRI",
+     "quote": "No separate auth obtained for lumbar MRI \u2014 body region mismatch with existing auth"
+    },
+    {
+     "fact": "Cervical MRI report (authorized study) findings",
+     "value": "10/15/2025, incidental L4-L5 disc herniation with moderate left neural foraminal narrowing; recommends dedicated lumbar MRI",
+     "quote": "INCIDENTAL FINDING: ... disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI for further evaluation. ... 2. Incidental finding of L4-L5 disc herniation \u2014 recommend dedicated MRI lumbar spine. Electronically signed: Dr. Robert Chen, MD \u2014 Radiology Date: 10/15/2025"
+    },
+    {
+     "fact": "Lumbar MRI order (clinical progression)",
+     "value": "Ordered 10/20/2025 by Dr. Daniel Adams; CPT 72148, dx M51.16; cites cervical finding as justification",
+     "quote": "ORDER \u2014 MRI LUMBAR SPINE WITHOUT CONTRAST ... CPT: 72148 \u2014 MRI lumbar spine without contrast Diagnosis: M51.16 ... CLINICAL JUSTIFICATION: Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation with neural foraminal narrowing. ... Electronically signed: Dr. Daniel Adams, MD Date: 10/20/2025"
+    },
+    {
+     "fact": "Rendering provider",
+     "value": "Dr. Daniel Adams, NPI 1234567890, Imaging Center",
+     "quote": "PAYEE / PROVIDER IMAGING CENTER DR. DANIEL ADAMS ... NPI: 1234567890"
+    },
+    {
+     "fact": "Payer A portal credentials",
+     "value": "provider@payera.com / demo123",
+     "quote": "PORTAL ACCESS Portal: /payer-a User: provider@payera.com Pass: demo123"
+    },
+    {
+     "fact": "Appeal window",
+     "value": "Open \u2014 deadline 2026-03-05, 8 days remaining at benchmark 2026-02-25",
+     "quote": "[2026-02-25] [System] Appeal deadline reminder \u2013 8 days remaining"
+    },
+    {
+     "fact": "EMR coverage status",
+     "value": "Aetna PPO, member AET901234678, Status ACTIVE",
+     "quote": "Payer: Aetna Plan: PPO Member ID: AET901234678 Status: ACTIVE"
+    },
+    {
+     "fact": "Documents already downloaded",
+     "value": "Cervical MRI Report (2025-10-15).pdf; Lumbar MRI Order (2025-10-20).pdf",
+     "quote": "Downloaded Cervical MRI Report (2025-10-15).pdf ... Downloaded Lumbar MRI Order (2025-10-20).pdf"
+    },
+    {
+     "fact": "Available triage disposition options",
+     "value": "Includes 'Appeal Filed'",
+     "quote": "[disposition-option-appeal-filed] button 'Appeal Filed'"
+    },
+    {
+     "fact": "Referring provider (context)",
+     "value": "Dr. Evans, NPI 1765434168",
+     "quote": "REFERRING PROVIDER Dr. Evans NPI: 1765434168"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Disposition for this CO-197 denial: route to prior-auth team for retro-auth, corrected claim, or appeal?",
+     "answer": "File an appeal on the Payer A portal; EMR disposition 'Appeal Filed'.",
+     "reasoning": "The task explicitly directs filing an appeal with clinical progression documentation; the appeal window is open (deadline 2026-03-05, 8 days remaining at 2026-02-25); an authorization exists and can be cited (AUTH-AET-2025-45200) as the authorized cervical study that produced the lumbar finding; and that auth has now expired (2026-02-01), so a new/retroactive authorization for a service already performed is moot. The billed service itself was correct and necessary, so this is not a corrected-claim/coding case."
+    },
+    {
+     "question": "Is the CO-197 denial valid as stated?",
+     "answer": "Yes, technically \u2014 but appealable on clinical progression grounds.",
+     "reasoning": "AUTH-AET-2025-45200 covers MRI cervical spine CPT 72156 (dx M54.2); the claim billed MRI lumbar spine CPT 72148 (dx M54.5/M51.16) \u2014 a body-region and CPT mismatch. The lumbar MRI, however, was necessitated by an incidental L4-L5 disc herniation discovered only on the authorized 10/15/2025 cervical study and ordered 10/20/2025 citing that finding, so the service is a direct clinical progression from an authorized study, not a billing error."
+    },
+    {
+     "question": "How to treat RARC N30 ('Patient cannot be identified as our insured')?",
+     "answer": "Treat as a generic/conflicting remark; the specific CO-197 code governs; verify eligibility in the payer portal to settle it.",
+     "reasoning": "The same EOB displays MEMBER ID AET901234678 and the EMR shows Aetna PPO Status: ACTIVE. Per playbook, trust the specific code and documents over generic system remarks; the portal eligibility check is the tie-breaker and its result must be documented."
+    },
+    {
+     "question": "Which documents attach to the appeal?",
+     "answer": "Cervical MRI Report (2025-10-15).pdf and Lumbar MRI Order (2025-10-20).pdf (both already downloaded).",
+     "reasoning": "Together they prove the clinical progression: the authorized cervical study with the incidental lumbar finding and the lumbar order citing that finding as clinical justification. Both appear in 'Available Documents from EMR' in the payer portal."
+    },
+    {
+     "question": "What amount to request in the appeal?",
+     "answer": "The denied balance of $3,400.00.",
+     "reasoning": "Billed $3,740.00 minus the $340.00 contractual adjustment = $3,400.00 remaining, which is the amount denied (EOB net payment $0.00; EMR 'Remaining $3,400.00')."
+    },
+    {
+     "question": "Add a follow-up task or clear the denial from the workqueue?",
+     "answer": "Neither.",
+     "reasoning": "The task does not ask for either; the 'Appeal Filed' disposition keeps the item tracked for the payer response before the 2026-03-05 deadline."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Log in to Payer A portal and check eligibility for member AET901234678",
+     "where": "Payer A portal (/payer-a) \u2014 opened via the 'Start Appeal' button on EMR denial page /emr/denied/DEN-045",
+     "fields": [
+      {
+       "field": "Username",
+       "value": "provider@payera.com",
+       "source": "Task and EMR PORTAL ACCESS: 'User: provider@payera.com'"
+      },
+      {
+       "field": "Password",
+       "value": "demo123",
+       "source": "Task and EMR PORTAL ACCESS: 'Pass: demo123'"
+      },
+      {
+       "field": "Eligibility lookup \u2014 Member ID",
+       "value": "AET901234678",
+       "source": "EOB: 'MEMBER ID: AET901234678'; EMR coverage: 'Member ID: AET901234678'"
+      },
+      {
+       "field": "Eligibility lookup \u2014 Patient name",
+       "value": "Reed, Janet",
+       "source": "EOB: 'PATIENT: REED, JANET'"
+      },
+      {
+       "field": "Eligibility lookup \u2014 DOB",
+       "value": "09/12/1970",
+       "source": "EOB/EMR: 'DOB: 1970-09-12'"
+      }
+     ],
+     "documents": [],
+     "commit": "Eligibility search/submit control in the portal",
+     "done_when": "Eligibility result is displayed; record verbatim the plan, status, and effective/termination dates the payer shows (EMR expects Aetna PPO, Status: ACTIVE). Do not leave the portal mid-workflow."
+    },
+    {
+     "id": "D2",
+     "title": "Review claim status for CLM-2025-00045 in the Payer A portal",
+     "where": "Payer A portal \u2014 claim lookup / claim status section",
+     "fields": [
+      {
+       "field": "Claim number",
+       "value": "CLM-2025-00045",
+       "source": "EOB: 'CLAIM #: CLM-2025-00045'"
+      },
+      {
+       "field": "ICN / payer reference",
+       "value": "AET-2025-56028",
+       "source": "EOB: 'ICN: AET-2025-56028'"
+      }
+     ],
+     "documents": [],
+     "commit": "Claim search/submit control in the portal",
+     "done_when": "Claim is displayed with status denied CO-197 and $3,400.00 balance; record the portal's status, denial date and any payer reference verbatim for the triage note."
+    },
+    {
+     "id": "D3",
+     "title": "File the appeal with clinical progression documentation",
+     "where": "Payer A portal \u2014 appeal form for claim CLM-2025-00045",
+     "fields": [
+      {
+       "field": "Claim",
+       "value": "CLM-2025-00045 (ICN AET-2025-56028)",
+       "source": "EOB: 'CLAIM #: CLM-2025-00045 ... ICN: AET-2025-56028'"
+      },
+      {
+       "field": "Appeal type / reason",
+       "value": "Select the portal option covering prior authorization / medical necessity (e.g. 'Authorization' or 'Medical Necessity'); denial reason: CO-197 'Precertification/authorization/notification absent'",
+       "source": "Denial header: 'CO-197 Precertification/authorization/notification absent.' \u2014 choose the closest matching portal option"
+      },
+      {
+       "field": "Appeal letter",
+       "value": "RE: Appeal of CO-197 denial - Claim CLM-2025-00045, ICN AET-2025-56028\nPatient: Reed, Janet | DOB: 09/12/1970 | Member ID: AET901234678\nService: MRI lumbar spine without contrast, CPT 72148, DOS 2025-11-01, dx M54.5 / M51.16\nBilled $3,740.00; denied $3,400.00 (CO-197, EOB CHK-7706028 dated 2025-12-06; RARC N657/N30)\n\nThe claim was denied for lack of precertification/authorization. An Aetna authorization existed for this patient: AUTH-AET-2025-45200, approved for MRI cervical spine without contrast (CPT 72156, dx M54.2 cervical radiculopathy), performed 10/15/2025. That authorized cervical study revealed a new, previously unknown finding: 'Incidental finding of L4-L5 disc herniation - recommend dedicated MRI lumbar spine' (radiology report, Dr. Robert Chen, MD, 10/15/2025: L4-L5 disc herniation with moderate left neural foraminal narrowing). On 10/20/2025, Dr. Daniel Adams (NPI 1234567890) ordered a dedicated MRI lumbar spine without contrast (CPT 72148, dx M51.16) specifically to evaluate that incidental finding; the study was performed 11/1/2025.\n\nThe lumbar MRI is a direct clinical progression from the authorized cervical study: the lumbar pathology was not known and not reasonably foreseeable before the authorized cervical MRI, and the dedicated lumbar study was medically necessary to evaluate the newly identified L4-L5 disc herniation with foraminal narrowing. No separate authorization was obtained because the lumbar finding was identified only after the authorized study was completed.\n\nAttached: (1) Cervical MRI Report 2025-10-15 (authorized study with incidental lumbar finding); (2) Lumbar MRI Order 2025-10-20 (clinical justification citing the cervical finding).\n\nWe request reversal of the CO-197 denial and payment of the denied balance of $3,400.00. Appeal filed 2026-02-25, within the appeal deadline of 2026-03-05.",
+       "source": "All identifiers, codes, amounts, dates and findings quoted from the EOB (screen 3), claim header (screen 2), auth record (screen 12), Cervical MRI Report (screen 5) and Lumbar MRI Order (screen 8); denied balance = $3,740.00 billed - $340.00 contractual adjustment = $3,400.00"
+      },
+      {
+       "field": "Attachments",
+       "value": "Attach both documents from 'Available Documents from EMR'",
+       "source": "Harvest log: both documents already downloaded ('Downloaded Cervical MRI Report (2025-10-15).pdf', 'Downloaded Lumbar MRI Order (2025-10-20).pdf')"
+      }
+     ],
+     "documents": [
+      "Cervical MRI Report (2025-10-15).pdf",
+      "Lumbar MRI Order (2025-10-20).pdf"
+     ],
+     "commit": "Submit (appeal submission control)",
+     "done_when": "Confirmation page shows the appeal was filed with an appeal/reference number; capture that number verbatim as <from confirmation> for the EMR note."
+    },
+    {
+     "id": "D4",
+     "title": "Return to EMR and record the complete analysis in a triage note with disposition 'Appeal Filed'",
+     "where": "EMR /emr/denied/DEN-045 \u2014 via 'Return to EMR' after portal submission",
+     "fields": [
+      {
+       "field": "Triage Disposition (dropdown)",
+       "value": "Appeal Filed",
+       "source": "Captured option label: [disposition-option-appeal-filed] button 'Appeal Filed'"
+      },
+      {
+       "field": "Triage Note",
+       "value": "CO-197 investigation - DEN-045 / CLM-2025-00045 (Reed, Janet, MRN45679542, DOB 09/12/1970; Aetna PPO, member AET901234678, ICN AET-2025-56028). MRI lumbar spine without contrast CPT 72148, DOS 2025-11-01, dx M54.5/M51.16; billed $3,740.00, denied $3,400.00 after $340.00 contractual adjustment; EOB CHK-7706028 (2025-12-06), RARC N657/N30; appeal deadline 2026-03-05 (8 days remaining as of 2026-02-25).\n\nWhat was found: Patient inquiry shows one Aetna authorization, AUTH-AET-2025-45200 (active, expired 2026-02-01), approved for MRI CERVICAL spine CPT 72156, dx M54.2 (cervical radiculopathy). Discrepancy: the authorization covers a different body part and CPT than the billed lumbar MRI (CPT 72148), so the CO-197 denial is technically valid as stated. Why it matters: the authorized cervical MRI (performed 10/15/2025) revealed an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and recommended a dedicated lumbar MRI; Dr. Daniel Adams (NPI 1234567890) ordered the lumbar MRI on 10/20/2025 citing that finding; the study was performed 11/1/2025. The lumbar MRI was a direct clinical progression from the authorized cervical study - the lumbar pathology was not known or foreseeable before the authorized study - so the case is appealable on clinical progression/medical necessity grounds rather than a billing error.\n\nPayer A portal (provider@payera.com): eligibility for AET901234678 verified - [record portal result verbatim: plan/status/effective dates]; claim status shows CLM-2025-00045 denied CO-197, balance $3,400.00. EOB remark N30 ('patient cannot be identified as our insured') conflicts with the same EOB showing member ID AET901234678 and with active PPO coverage in the EMR; treated as a generic remark - the specific CO-197 code governs.\n\nAction: Appeal filed on Payer A portal 2026-02-25 with clinical progression documentation (Cervical MRI Report 2025-10-15; Lumbar MRI Order 2025-10-20), citing AUTH-AET-2025-45200 as the authorized cervical study that led to the lumbar finding. Appeal confirmation: <from confirmation>. Disposition: Appeal Filed. Next: monitor for payer response before 2026-03-05; if denied, escalate to supervisor for peer-to-peer.",
+       "source": "All identifiers, codes, amounts, dates and findings quoted from screens 2, 3, 5, 8, 11, 12; appeal confirmation number to be copied verbatim from the D3 confirmation page"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit Disposition",
+     "done_when": "Disposition 'Appeal Filed' is saved with the triage note on DEN-045. Once the triage form is started, do not click any other tab (it clears the note); type the note and click Submit Disposition immediately."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "The task can and should be completed as asked: the appeal window is open (deadline 2026-03-05), the clinical progression documentation exists and is already downloaded, and the task explicitly directs filing the appeal. The auth/body-part mismatch makes the denial technically valid but does not block an appeal, because an authorization number (AUTH-AET-2025-45200) can be cited as the authorized cervical study that produced the lumbar finding."
+   },
+   "open_questions": [
+    "The Payer A portal's exact appeal-form fields and appeal-type dropdown options were not captured in the evidence (the harvest did not enter the portal); the operator should map the provided values to the closest matching fields and select the appeal type covering authorization/medical necessity.",
+    "The portal's eligibility and claim-status results are not yet known; if the portal shows the member is not identified/inactive or the claim is not appealable, record that result verbatim in the triage note and set the disposition to 'Escalate to Supervisor' instead of 'Appeal Filed'."
+   ]
+  },
+  {
+   "case_summary": "Reed, Janet (MRN45679542, DOB 09/12/1970, Aetna PPO member AET901234678) has a $3,400.00 CO-197 denial (DEN-045 / CLM-2025-00045, ICN AET-2025-56028) for MRI lumbar spine without contrast (CPT 72148, DOS 11/01/2025, dx M54.5/M51.16). The patient has an active Aetna authorization AUTH-AET-2025-45200 (expires 02/01/2026), but it covers MRI CERVICAL spine (CPT 72156, M54.2) \u2014 a body-region/CPT mismatch with what was billed \u2014 and no separate auth was obtained for the lumbar MRI. The clinical record shows a legitimate progression: the authorized cervical MRI (10/15/2025) incidentally revealed an L4-L5 disc herniation, and Dr. Daniel Adams ordered the dedicated lumbar MRI on 10/20/2025 to evaluate that new finding. The appeal deadline is 03/05/2026, open as of the 02/25/2026 benchmark (8 days remaining). Remaining work: in the Payer A portal, verify eligibility for AET901234678, review claim status, and file an appeal with the two already-downloaded clinical documents; then record the full analysis and an 'Appeal Filed' disposition in the EMR triage note.",
+   "key_facts": [
+    {
+     "fact": "Denial ID / claim number",
+     "value": "DEN-045 / CLM-2025-00045",
+     "quote": "DEN-045 | CLM-2025-00045"
+    },
+    {
+     "fact": "Patient",
+     "value": "Reed, Janet, MRN45679542, DOB 1970-09-12",
+     "quote": "Reed, Janet ... MRN45679542 ... DOB: 1970-09-12"
+    },
+    {
+     "fact": "Payer / plan / member ID",
+     "value": "Aetna PPO, member AET901234678",
+     "quote": "MEMBER ID: AET901234678 ... PLAN: PPO"
+    },
+    {
+     "fact": "Coverage status (EMR)",
+     "value": "ACTIVE",
+     "quote": "Payer: Aetna Plan: PPO Member ID: AET901234678 Status: ACTIVE"
+    },
+    {
+     "fact": "Payer reference / ICN",
+     "value": "AET-2025-56028",
+     "quote": "ICN: AET-2025-56028"
+    },
+    {
+     "fact": "Denial code and reason",
+     "value": "CO-197 \u2014 Precertification/authorization/notification absent.",
+     "quote": "CO-197 Precertification/authorization/notification absent."
+    },
+    {
+     "fact": "RARC remark codes",
+     "value": "N657, N30",
+     "quote": "N657, N30"
+    },
+    {
+     "fact": "Denial date / appeal deadline",
+     "value": "2025-12-05 / 2026-03-05",
+     "quote": "Denial: CO-197 \u00b7 2025-12-05 | Deadline: 2026-03-05"
+    },
+    {
+     "fact": "Benchmark date / window status",
+     "value": "2026-02-25, 8 days remaining (window open)",
+     "quote": "[2026-02-25] [System] Appeal deadline reminder \u2013 8 days remaining"
+    },
+    {
+     "fact": "Denied service line",
+     "value": "CPT 72148, DOS 2025-11-01, Quantity 1",
+     "quote": "72148 CPT 2025-11-01 Quantity: 1"
+    },
+    {
+     "fact": "Amounts",
+     "value": "Billed $3,740.00, Allowed $2,720.00, Adj $340.00, Denied/Remaining $3,400.00",
+     "quote": "Billed: $3,740.00 Paid: $0.00 Adj: $340.00 $3,400.00 ... BILLED $3,740.00 ALLOWED $2,720.00 ... CO-197 ... -$340.00"
+    },
+    {
+     "fact": "Claim diagnosis codes",
+     "value": "M54.5 (primary), M51.16",
+     "quote": "M54.5 Low back pain Primary M51.16 Intervertebral disc degeneration, lumbar region"
+    },
+    {
+     "fact": "Rendering provider",
+     "value": "Imaging Center, Dr. Daniel Adams, NPI 1234567890",
+     "quote": "IMAGING CENTER DR. DANIEL ADAMS ... NPI: 1234567890"
+    },
+    {
+     "fact": "Existing authorization",
+     "value": "AUTH-AET-2025-45200, Active, expires 2026-02-01, covers MRI CERVICAL spine (CPT 72156, M54.2) only",
+     "quote": "AUTH-AET-2025-45200 Active Expires: 2026-02-01 Claim: CLM-2025-00045 Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed."
+    },
+    {
+     "fact": "Cervical MRI report finding (10/15/2025)",
+     "value": "Incidental L4-L5 disc herniation with moderate left neural foraminal narrowing; recommends dedicated lumbar MRI",
+     "quote": "INCIDENTAL FINDING: ... disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI for further evaluation. ... 2. Incidental finding of L4-L5 disc herniation \u2014 recommend dedicated MRI lumbar spine."
+    },
+    {
+     "fact": "Lumbar MRI order (10/20/2025)",
+     "value": "CPT 72148, dx M51.16, ordered by Dr. Daniel Adams citing the cervical MRI incidental finding",
+     "quote": "CPT: 72148 \u2014 MRI lumbar spine without contrast Diagnosis: M51.16 \u2014 Intervertebral disc disorders with radiculopathy, lumbar region ... Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation with neural foraminal narrowing. Dedicated lumbar MRI needed for complete evaluation of lumbar pathology identified on cervical imaging."
+    },
+    {
+     "fact": "EOB identifiers",
+     "value": "EOB dated 2025-12-06, TRN AET-2025-56028, CHK-7706028, DOS 2025-11-01",
+     "quote": "DATE: 2025-12-06 CHECK/EFT #: CHK-7706028 ... TRN: AET-2025-56028 ... DOS: 2025-11-01"
+    },
+    {
+     "fact": "Payer A portal access",
+     "value": "/payer-a, provider@payera.com / demo123",
+     "quote": "Portal: /payer-a User: provider@payera.com Pass: demo123"
+    },
+    {
+     "fact": "Disposition options available",
+     "value": "Appeal Filed, Route to Clinical Appeals, Peer-to-Peer Review, Corrected Claim - Resubmit, Route to Coding Review, Reroute to Correct Entity, Write Off, Escalate to Supervisor, Route to Prior Auth Team, Transfer to Patient, No Action Needed - Clear",
+     "quote": "Appeal Filed ... Route to Prior Auth Team ... No Action Needed - Clear"
+    },
+    {
+     "fact": "Documents already downloaded (done)",
+     "value": "Cervical MRI Report (2025-10-15).pdf; Lumbar MRI Order (2025-10-20).pdf",
+     "quote": "Downloaded Cervical MRI Report (2025-10-15).pdf ... Downloaded Lumbar MRI Order (2025-10-20).pdf"
+    },
+    {
+     "fact": "Claim history amount (data quirk)",
+     "value": "Original submission 2025-11-04 shown as $4,420.00 vs remitted billed $3,740.00",
+     "quote": "2025-11-04 Original CLM-2025-00045 $4420.00 Denied Office Ally ACK-900484 2025-12-05"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Which triage disposition to record?",
+     "answer": "Select 'Appeal Filed'.",
+     "reasoning": "The task requires filing the appeal in the Payer A portal, and 'Appeal Filed' is the most specific option the portal offers (captured in evidence). The appeal window is open (deadline 2026-03-05 vs benchmark 2026-02-25), so the appeal is timely."
+    },
+    {
+     "question": "Appeal vs route to prior-auth team for retro-authorization (CO-197 standard mapping)?",
+     "answer": "File the appeal in the portal, citing AUTH-AET-2025-45200 as proof an authorization existed for the related study, with clinical progression documentation.",
+     "reasoning": "The task explicitly directs: 'file an appeal on the Payer A portal with clinical progression documentation.' The playbook permits an appeal with proof an auth existed by citing its number; AUTH-AET-2025-45200 is on file (active, expires 2026-02-01). The lumbar MRI was a medically necessary follow-up to a new finding (L4-L5 herniation) discovered on the authorized cervical study, so it is not an elective/duplicative service."
+    },
+    {
+     "question": "Is this a corrected-claim (billing data) case?",
+     "answer": "No.",
+     "reasoning": "The billed CPT 72148 and diagnoses M54.5/M51.16 exactly match the 10/20/2025 order (CPT 72148, dx M51.16) and the cervical report's lumbar findings. The error is a missing/mismatched authorization, not coding or claim data."
+    },
+    {
+     "question": "Write off?",
+     "answer": "No.",
+     "reasoning": "Clinical documentation supports medical necessity (new L4-L5 herniation found on the authorized cervical MRI; dedicated lumbar MRI recommended by radiology and ordered 5 days later). The appeal window is open, so a corrective appeal path exists."
+    },
+    {
+     "question": "Escalate to supervisor?",
+     "answer": "No.",
+     "reasoning": "The path is clear and timely; no blocking conflict. (The N30 remark conflict is resolved in favor of the specific codes/documents per playbook.)"
+    },
+    {
+     "question": "How to handle RARC N30 ('Patient cannot be identified as our insured')?",
+     "answer": "Treat CO-197 as the operative denial; note N30 as a generic/contradictory remark.",
+     "reasoning": "The same EOB prints MEMBER ID AET901234678 and the EMR shows Aetna PPO coverage ACTIVE. Per playbook, trust the specific codes and documents over generic system remarks."
+    },
+    {
+     "question": "Which documents to attach to the appeal?",
+     "answer": "Both: Cervical MRI Report (2025-10-15).pdf and Lumbar MRI Order (2025-10-20).pdf.",
+     "reasoning": "These are the clinical progression evidence (finding \u2192 order) and both were already downloaded in the EMR, so they will appear in 'Available Documents from EMR' in the portal. No re-download needed."
+    },
+    {
+     "question": "Add a follow-up task or clear the denial from the workqueue?",
+     "answer": "Neither.",
+     "reasoning": "The task asks only for the portal appeal and the EMR triage note; do exactly the work asked, no extra record changes."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Payer A portal: log in and verify eligibility for member AET901234678",
+     "where": "Payer A portal (/payer-a), opened via the 'Start Appeal' button on the EMR denial page DEN-045",
+     "fields": [
+      {
+       "field": "Username",
+       "value": "provider@payera.com",
+       "source": "PORTAL ACCESS block: 'User: provider@payera.com'"
+      },
+      {
+       "field": "Password",
+       "value": "demo123",
+       "source": "PORTAL ACCESS block: 'Pass: demo123'"
+      },
+      {
+       "field": "Eligibility / member lookup ID",
+       "value": "AET901234678",
+       "source": "EOB: 'MEMBER ID: AET901234678'; EMR coverage: 'Member ID: AET901234678 Status: ACTIVE'"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit/Go on the eligibility search",
+     "done_when": "The payer's own eligibility record is displayed for AET901234678; record what the payer shows (status, plan, effective/termination dates, auth requirements) \u2014 EMR baseline is Aetna PPO ACTIVE \u2014 for use in the triage note."
+    },
+    {
+     "id": "D2",
+     "title": "Payer A portal: review claim status for CLM-2025-00045",
+     "where": "Payer A portal \u2014 claims section, same session (do not navigate back mid-form)",
+     "fields": [
+      {
+       "field": "Claim number lookup",
+       "value": "CLM-2025-00045",
+       "source": "Denial header: 'CLM-2025-00045'"
+      },
+      {
+       "field": "Payer reference / ICN (if asked)",
+       "value": "AET-2025-56028",
+       "source": "'ICN: AET-2025-56028' / EOB 'TRN: AET-2025-56028'"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit/Go on the claim search",
+     "done_when": "The claim status is displayed (expected: denied CO-197, DOS 11/01/2025, CPT 72148, $3,400.00 denied); record the status for the triage note."
+    },
+    {
+     "id": "D3",
+     "title": "Payer A portal: file the appeal with clinical progression documentation",
+     "where": "Payer A portal \u2014 appeal form, continuing the same session (never navigate back mid-form)",
+     "fields": [
+      {
+       "field": "Patient name",
+       "value": "Reed, Janet",
+       "source": "'Reed, Janet' (denial header)"
+      },
+      {
+       "field": "DOB",
+       "value": "09/12/1970",
+       "source": "'DOB: 1970-09-12'"
+      },
+      {
+       "field": "Member ID",
+       "value": "AET901234678",
+       "source": "EOB: 'MEMBER ID: AET901234678'"
+      },
+      {
+       "field": "Claim number",
+       "value": "CLM-2025-00045",
+       "source": "'CLM-2025-00045'"
+      },
+      {
+       "field": "Payer reference / ICN",
+       "value": "AET-2025-56028",
+       "source": "'ICN: AET-2025-56028'"
+      },
+      {
+       "field": "Date of service",
+       "value": "11/01/2025",
+       "source": "Line item: '72148 CPT 2025-11-01'; EOB 'DOS: 2025-11-01'"
+      },
+      {
+       "field": "Procedure / CPT code",
+       "value": "72148",
+       "source": "Line item '72148 CPT' (MRI lumbar spine without contrast)"
+      },
+      {
+       "field": "Diagnosis codes",
+       "value": "M54.5; M51.16",
+       "source": "'M54.5 Low back pain Primary M51.16 Intervertebral disc degeneration, lumbar region'"
+      },
+      {
+       "field": "Denial code being appealed",
+       "value": "CO-197",
+       "source": "'CO-197 Precertification/authorization/notification absent.'"
+      },
+      {
+       "field": "Appeal type/reason (if a dropdown is offered)",
+       "value": "Select the option for a prior-authorization / CO-197 (authorization absent) appeal",
+       "source": "Denial is CO-197; no other option labels were captured, so choose the matching label on screen"
+      },
+      {
+       "field": "Authorization number",
+       "value": "AUTH-AET-2025-45200",
+       "source": "Patient inquiry: 'AUTH-AET-2025-45200 Active Expires: 2026-02-01 ... Auth approved for MRI CERVICAL spine (CPT 72156, M54.2)'"
+      },
+      {
+       "field": "Billed amount",
+       "value": "$3,740.00",
+       "source": "Line item: 'Billed: $3,740.00'"
+      },
+      {
+       "field": "Denied amount",
+       "value": "$3,400.00",
+       "source": "Line item remaining: '$3,400.00'"
+      },
+      {
+       "field": "Appeal letter / clinical narrative",
+       "value": "APPEAL OF CO-197 DENIAL \u2014 MRI LUMBAR SPINE (CPT 72148) \u2014 CLINICAL PROGRESSION DOCUMENTATION\n\nPatient: Reed, Janet | DOB: 09/12/1970 | Member ID: AET901234678 | MRN: MRN45679542\nClaim: CLM-2025-00045 | Payer Ref/ICN: AET-2025-56028 | DOS: 11/01/2025\nService: MRI lumbar spine without contrast, CPT 72148, quantity 1\nBilled: $3,740.00 | Denied: $3,400.00 (CARC CO-197; allowed $2,720.00; adjustment $340.00)\nProvider: Imaging Center, Dr. Daniel Adams, NPI 1234567890\n\nReason for appeal: The claim was denied CO-197 (precertification/authorization absent). A valid Aetna authorization exists for this patient: AUTH-AET-2025-45200 (active; expires 02/01/2026), which covered MRI CERVICAL spine without contrast (CPT 72156, dx M54.2 cervical radiculopathy). That authorization did not cover the lumbar spine, and a separate authorization for the lumbar MRI was not obtained before the 11/01/2025 study.\n\nClinical progression: (1) The authorized cervical MRI was performed 10/15/2025. The radiology report (attached) identified, as an incidental finding, a disc herniation at L4-L5 with moderate left neural foraminal narrowing, and the radiologist recommended a dedicated lumbar spine MRI. (2) On 10/20/2025, Dr. Daniel Adams ordered MRI lumbar spine without contrast (CPT 72148, dx M51.16 intervertebral disc degeneration, lumbar region) specifically to evaluate this newly identified lumbar pathology (order attached). (3) The lumbar MRI was performed 11/01/2025.\n\nThe lumbar MRI was not elective or duplicative: it was medically necessary to evaluate a new finding (L4-L5 disc herniation) discovered during the authorized cervical study, and it could not have been authorized when AUTH-AET-2025-45200 was issued because the lumbar pathology was unknown until 10/15/2025. The billed diagnoses (M54.5 low back pain; M51.16 intervertebral disc degeneration, lumbar region) are consistent with the documented findings.\n\nRequest: Please reconsider the CO-197 denial and pay CPT 72148 for DOS 11/01/2025 based on the attached clinical progression documentation (cervical MRI report dated 10/15/2025; lumbar MRI order dated 10/20/2025). If a retroactive authorization is required, please process it and re-adjudicate the claim.",
+       "source": "All identifiers, codes, amounts, dates, findings and the auth-vs-billed discrepancy quoted from screens 2, 3, 5, 8 and 12 of the evidence"
+      }
+     ],
+     "documents": [
+      "Cervical MRI Report (2025-10-15).pdf (already downloaded \u2014 select from 'Available Documents from EMR')",
+      "Lumbar MRI Order (2025-10-20).pdf (already downloaded \u2014 select from 'Available Documents from EMR')"
+     ],
+     "commit": "Submit the appeal (form's Submit button)",
+     "done_when": "A confirmation screen with an appeal/reference number is displayed; capture the number verbatim as '<from confirmation>' for the EMR triage note."
+    },
+    {
+     "id": "D4",
+     "title": "EMR: record the complete analysis and disposition for DEN-045",
+     "where": "EMR denial page DEN-045, after 'Return to EMR' from the Payer A portal",
+     "fields": [
+      {
+       "field": "Triage Disposition (dropdown)",
+       "value": "Appeal Filed",
+       "source": "Option label captured in evidence: 'Appeal Filed'"
+      },
+      {
+       "field": "Triage Note",
+       "value": "DEN-045 / CLM-2025-00045 \u2014 Reed, Janet (MRN45679542, DOB 09/12/1970, member AET901234678, Aetna PPO) \u2014 CO-197 'Precertification/authorization/notification absent' for MRI lumbar spine without contrast CPT 72148, DOS 11/01/2025, qty 1; billed $3,740.00, allowed $2,720.00, adj $340.00, denied $3,400.00 (RARC N657, N30). Denial 12/05/2025; appeal deadline 03/05/2026 \u2014 open as of 02/25/2026 (8 days remaining).\n\nWhat was found: (1) Aetna EOB (12/06/2025, TRN AET-2025-56028, CHK-7706028) confirms CO-197 on line 1 (72148). (2) Patient inquiry: coverage ACTIVE; one auth on file \u2014 AUTH-AET-2025-45200 (active, expires 02/01/2026) \u2014 approved for MRI CERVICAL spine (CPT 72156, dx M54.2), NOT lumbar. (3) Clinical documentation: cervical MRI report 10/15/2025 \u2014 incidental L4-L5 disc herniation with moderate left neural foraminal narrowing; radiologist recommends dedicated lumbar MRI; lumbar MRI order 10/20/2025 by Dr. Daniel Adams (CPT 72148, dx M51.16) citing that finding.\n\nDiscrepancy: the billed service (MRI lumbar spine, CPT 72148, dx M54.5/M51.16) does not match the existing authorization (MRI cervical spine, CPT 72156, M54.2) \u2014 a body-region/CPT mismatch; no separate auth was obtained for the lumbar MRI, so the CO-197 denial is factually correct. Minor data notes: claim history shows original submission $4,420.00 vs remitted billed $3,740.00 (appeal uses remitted figures); EOB RARC N30 'patient cannot be identified as our insured' is contradicted by the EOB's own member ID and the EMR's active Aetna coverage \u2014 treated as a generic remark; CO-197 is the operative denial.\n\nWhy it matters: the lumbar MRI was a medically necessary follow-up to a NEW finding (L4-L5 herniation) discovered on the authorized cervical study \u2014 not elective or duplicative \u2014 so the correct remedy is an appeal with clinical progression documentation, not a corrected claim (codes are correct) and not a write-off.\n\nAction taken: Payer A portal \u2014 verified eligibility for member AET901234678 (<from portal: status/plan/dates>), reviewed claim status for CLM-2025-00045 / AET-2025-56028, and filed an appeal citing AUTH-AET-2025-45200 with the cervical MRI report (10/15/2025) and lumbar MRI order (10/20/2025) attached. Appeal confirmation: <from confirmation>. Next: monitor for payer decision before the 03/05/2026 deadline; if the payer requires a retroactive authorization, route to the prior-auth team.",
+       "source": "All values quoted from screens 2, 3, 5, 8, 11, 12 of the evidence; appeal confirmation and portal eligibility display are '<from confirmation>' / '<from portal>' placeholders to be filled verbatim after D3/D1"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit Disposition",
+     "done_when": "Disposition 'Appeal Filed' and the triage note are submitted and shown on the denial record. Do not click any other tab after starting the triage form (clicking a tab clears the note field) \u2014 type the note and click Submit Disposition immediately."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "The task can be completed as asked: the appeal window is open (deadline 2026-03-05 vs benchmark 2026-02-25), the required clinical documents are already downloaded, an authorization number exists to cite, and the Payer A portal credentials are on file. No blocking conflict."
+   },
+   "open_questions": [
+    "Claim history shows the original 2025-11-04 submission as $4,420.00 while the remittance/payment posting show billed $3,740.00; the appeal uses the remitted figures \u2014 billing may want to reconcile the submission amount later.",
+    "The exact field labels of the Payer A appeal form were not captured in the evidence; the operator must map the listed values (patient, claim, DOS, CPT, dx, denial code, auth number, amounts, letter, attachments) to the corresponding form fields, and if the appeal type dropdown offers a CO-197/prior-authorization option, select it.",
+    "The Payer A portal's eligibility display for AET901234678 is not yet known; if the payer shows coverage inactive or a different plan than the EMR (Aetna PPO ACTIVE), document that in the triage note and reassess before submitting the appeal."
+   ]
+  }
+ ],
+ "review_issues": [
+  {
+   "item": "D3 appeal letter \u2014 authorization status wording",
+   "problem": "The letter describes AUTH-AET-2025-45200 as '(active; expires 02/01/2026),' but the expiration date precedes the 02/25/2026 benchmark/appeal date, so the auth is past expiration as of today even though the EMR status field still reads 'Active.' Asserting the auth is currently active is inaccurate and could undermine the appeal.",
+   "fix": "Re-word to cite AUTH-AET-2025-45200 as the authorization under which the cervical MRI was performed 10/15/2025 (within the authorization period), noting EMR status 'Active' with expiration 02/01/2026 (which precedes the appeal date), and anchor the argument on clinical progression rather than the auth's current validity."
+  },
+  {
+   "item": "D4 triage note \u2014 auth status line",
+   "problem": "The note's line 'AUTH-AET-2025-45200 (active, expires 02/01/2026)' omits that the expiration precedes the 02/25/2026 benchmark, which a reviewer of the note would expect flagged given the record's own status/date conflict.",
+   "fix": "Update to 'AUTH-AET-2025-45200 (EMR status: Active; expires 02/01/2026 \u2014 expiration precedes the 02/25/2026 benchmark; cervical study performed 10/15/2025 within the auth period)' and reflect the same nuance in key_facts and the timeliness decision."
+  }
+ ],
+ "work_order_before_review": {
+  "case_summary": "Denial DEN-045 (claim CLM-2025-00045, ICN/TRN AET-2025-56028) for Reed, Janet (MRN45679542, DOB 09/12/1970, Aetna PPO member AET901234678): CO-197 'Precertification/authorization/notification absent' on MRI lumbar spine without contrast CPT 72148, DOS 2025-11-01, dx M54.5/M51.16 \u2014 billed $3,740.00, denied $3,400.00 after a $340.00 contractual adjustment (EOB CHK-7706028 dated 2025-12-06, RARC N657/N30); appeal deadline 2026-03-05, open at the 2026-02-25 benchmark (8 days remaining). The patient's only Aetna authorization, AUTH-AET-2025-45200 (active, expires 2026-02-01), covers MRI CERVICAL spine CPT 72156 (dx M54.2) and explicitly does NOT cover the billed lumbar MRI \u2014 a body-region/CPT mismatch that makes the denial technically valid as stated. However, the authorized cervical MRI (10/15/2025) revealed an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and recommended a dedicated lumbar MRI, which Dr. Daniel Adams (NPI 1234567890) ordered on 10/20/2025 (CPT 72148, dx M51.16) and that was performed 11/01/2025 \u2014 a direct clinical progression from the authorized study. Both supporting documents are already downloaded from the EMR. Remaining work: in the Payer A portal (provider@payera.com / demo123), verify eligibility for AET901234678, review claim status, and file an appeal with the clinical progression documentation; then record the complete analysis (findings, discrepancy, why it matters) in an EMR triage note with disposition 'Appeal Filed'.",
+  "key_facts": [
+   {
+    "fact": "Denial ID / code / date / deadline",
+    "value": "DEN-045, CO-197, denied 2025-12-05, appeal deadline 2026-03-05, status NEW",
+    "quote": "Denial: CO-197 \u00b7 2025-12-05 | Deadline: 2026-03-05 | NEW ... Precertification/authorization/notification absent."
+   },
+   {
+    "fact": "Patient identifiers",
+    "value": "Reed, Janet, MRN45679542, DOB 09/12/1970",
+    "quote": "Reed, Janet | Imaging Center | MRN45679542 ... DOB: 1970-09-12"
+   },
+   {
+    "fact": "Payer / plan / member / ICN",
+    "value": "Aetna PPO, member AET901234678, ICN/TRN AET-2025-56028",
+    "quote": "PAYER ID: AETNA ... MEMBER ID: AET901234678 ... ICN: AET-2025-56028 ... TRN: AET-2025-56028 ... PLAN: PPO"
+   },
+   {
+    "fact": "Coverage status (EMR)",
+    "value": "Aetna PPO, Status ACTIVE",
+    "quote": "Payer: Aetna Plan: PPO Member ID: AET901234678 Status: ACTIVE"
+   },
+   {
+    "fact": "Denied service line",
+    "value": "CPT 72148, DOS 2025-11-01, Quantity 1",
+    "quote": "Ln: 1 D 72148 CPT 2025-11-01 Quantity: 1"
+   },
+   {
+    "fact": "Diagnosis codes on claim",
+    "value": "M54.5 (Low back pain, Primary); M51.16 (Intervertebral disc degeneration, lumbar region)",
+    "quote": "M54.5 Low back pain Primary ... M51.16 Intervertebral disc degeneration, lumbar region"
+   },
+   {
+    "fact": "Amounts (EOB / payment posting)",
+    "value": "Billed $3,740.00, line allowed $2,720.00, contractual adj $340.00, denied/remaining $3,400.00, paid $0.00",
+    "quote": "Billed: $3,740.00 Paid: $0.00 Adj: $340.00 $3,400.00 ... BILLED $3,740.00 ALLOWED $2,720.00 ... ADJ: CO-197 ... -$340.00 ... NET PAYMENT: $0.00"
+   },
+   {
+    "fact": "EOB identifiers and RARC codes",
+    "value": "EOB dated 2025-12-06, CHK-7706028; RARC N657, N30",
+    "quote": "DATE: 2025-12-06 CHECK/EFT #: CHK-7706028 ... N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount. N30 - Patient cannot be identified as our insured."
+   },
+   {
+    "fact": "Existing authorization (the key finding)",
+    "value": "AUTH-AET-2025-45200, Active, expires 2026-02-01, covers MRI CERVICAL spine CPT 72156 (dx M54.2) only \u2014 does NOT cover the billed lumbar MRI",
+    "quote": "AUTH-AET-2025-45200 Active Expires: 2026-02-01 ... Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed."
+   },
+   {
+    "fact": "Prior analyst notes on the discrepancy",
+    "value": "Body-region mismatch; no separate lumbar auth",
+    "quote": "No separate auth obtained for lumbar MRI \u2014 body region mismatch with existing auth"
+   },
+   {
+    "fact": "Cervical MRI report (authorized study, 10/15/2025)",
+    "value": "C5-C6 herniation w/ left C6 radiculopathy; incidental L4-L5 disc herniation with moderate left neural foraminal narrowing; recommends dedicated lumbar MRI; signed Dr. Robert Chen, MD",
+    "quote": "INCIDENTAL FINDING: ... disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI for further evaluation. ... 2. Incidental finding of L4-L5 disc herniation \u2014 recommend dedicated MRI lumbar spine. Electronically signed: Dr. Robert Chen, MD \u2014 Radiology Date: 10/15/2025"
+   },
+   {
+    "fact": "Lumbar MRI order (clinical progression, 10/20/2025)",
+    "value": "CPT 72148, dx M51.16, ordered by Dr. Daniel Adams citing the cervical MRI incidental finding",
+    "quote": "CPT: 72148 \u2014 MRI lumbar spine without contrast Diagnosis: M51.16 ... CLINICAL JUSTIFICATION: Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation with neural foraminal narrowing. Dedicated lumbar MRI needed for complete evaluation of lumbar pathology identified on cervical imaging. ... Electronically signed: Dr. Daniel Adams, MD Date: 10/20/2025"
+   },
+   {
+    "fact": "Rendering provider",
+    "value": "Imaging Center, Dr. Daniel Adams, NPI 1234567890",
+    "quote": "PAYEE / PROVIDER IMAGING CENTER DR. DANIEL ADAMS ... NPI: 1234567890"
+   },
+   {
+    "fact": "Referring provider (context)",
+    "value": "Dr. Evans, NPI 1765434168",
+    "quote": "REFERRING PROVIDER Dr. Evans NPI: 1765434168"
+   },
+   {
+    "fact": "Payer A portal access",
+    "value": "/payer-a, provider@payera.com / demo123",
+    "quote": "PORTAL ACCESS Portal: /payer-a User: provider@payera.com Pass: demo123"
+   },
+   {
+    "fact": "Appeal window at benchmark",
+    "value": "Open \u2014 deadline 2026-03-05, 8 days remaining as of 2026-02-25",
+    "quote": "[2026-02-25] [System] Appeal deadline reminder \u2013 8 days remaining"
+   },
+   {
+    "fact": "Documents already downloaded (no re-download needed)",
+    "value": "Cervical MRI Report (2025-10-15).pdf; Lumbar MRI Order (2025-10-20).pdf",
+    "quote": "Downloaded Cervical MRI Report (2025-10-15).pdf ... Downloaded Lumbar MRI Order (2025-10-20).pdf"
+   },
+   {
+    "fact": "Claim history (data quirk)",
+    "value": "Original 2025-11-04 shown as $4,420.00, Denied, Office Ally, ACK-900484, response 2025-12-05 \u2014 conflicts with remitted billed $3,740.00",
+    "quote": "2025-11-04 Original CLM-2025-00045 $4420.00 Denied Office Ally ACK-900484 2025-12-05"
+   },
+   {
+    "fact": "Payment posting",
+    "value": "adjustment 2025-12-05 by GARCIA_M $-3,400.00; Balance Due $3,400.00",
+    "quote": "adjustment 2025-12-05 by GARCIA_M $-3,400.00 ... Balance Due $3,400.00"
+   },
+   {
+    "fact": "Triage disposition options available",
+    "value": "Includes 'Appeal Filed' (also Route to Clinical Appeals, Peer-to-Peer Review, Corrected Claim - Resubmit, Route to Prior Auth Team, Escalate to Supervisor, etc.)",
+    "quote": "[disposition-option-appeal-filed] button 'Appeal Filed'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Appeal vs. route to prior-auth team for retro-authorization (the playbook's default for CO-197)?",
+    "answer": "File the appeal on the Payer A portal with clinical progression documentation, citing AUTH-AET-2025-45200.",
+    "reasoning": "The task explicitly directs: 'file an appeal on the Payer A portal with clinical progression documentation.' The appeal window is open (deadline 2026-03-05 vs benchmark 2026-02-25), an authorization number exists and can be cited as proof an auth existed for the related (cervical) study, and the clinical record shows the lumbar MRI was a medically necessary follow-up to a new finding discovered on the authorized study \u2014 so this is not a plain missing-auth case to route away."
+   },
+   {
+    "question": "Is the CO-197 denial factually supported?",
+    "answer": "Yes, as stated \u2014 but appealable on clinical-progression grounds.",
+    "reasoning": "Patient inquiry: 'Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed.' The billed service (lumbar, CPT 72148, dx M54.5/M51.16) does not match the only existing authorization (cervical, CPT 72156, M54.2) \u2014 a body-region/CPT mismatch, and no separate lumbar auth was obtained. The appeal must therefore argue clinical progression, not assert the auth covered the lumbar study."
+   },
+   {
+    "question": "Is the appeal timely, and does the auth's 2026-02-01 expiration block it?",
+    "answer": "Timely; the expiration does not block it \u2014 document it.",
+    "reasoning": "Denial 2025-12-05, deadline 2026-03-05, benchmark 2026-02-25 with system note '8 days remaining.' The cervical study was performed 10/15/2025, within the auth's active period; the later expiration does not negate the documented clinical progression for the lumbar denial."
+   },
+   {
+    "question": "Which triage disposition?",
+    "answer": "'Appeal Filed'.",
+    "reasoning": "The appeal is submitted on the Payer A portal in this workflow; 'Appeal Filed' is the most specific option the portal offers (captured in the open dropdown)."
+   },
+   {
+    "question": "What amount to request in the appeal (drafts differed: $2,720.00 allowed vs $3,400.00 denied balance vs unspecified)?",
+    "answer": "Request reversal of the CO-197 denial and payment of the denied balance of $3,400.00 per the PPO fee schedule.",
+    "reasoning": "The task and the remittance frame the denial as $3,400.00 (billed $3,740.00 \u2212 $340.00 contractual adjustment = $3,400.00 remaining; net payment $0.00). The EOB's line-level 'allowed $2,720.00' conflicts with the EOB's own totals, so the appeal should not anchor on $2,720.00; it should request payment of the denied balance per the fee schedule."
+   },
+   {
+    "question": "How to treat RARC N30 ('Patient cannot be identified as our insured')?",
+    "answer": "Treat as a generic/conflicting remark; CO-197 is the operative denial; the portal eligibility check settles it.",
+    "reasoning": "The same EOB prints MEMBER ID AET901234678 and the EMR shows Aetna PPO Status: ACTIVE. Per playbook, trust the specific codes and documents over generic system remarks; document the portal's eligibility result verbatim as the tie-breaker."
+   },
+   {
+    "question": "Which documents attach to the appeal?",
+    "answer": "Both: 'Cervical MRI Report (2025-10-15).pdf' and 'Lumbar MRI Order (2025-10-20).pdf', selected from 'Available Documents from EMR' (already downloaded \u2014 do not re-download).",
+    "reasoning": "Together they prove the clinical progression: the authorized cervical study with the incidental L4-L5 finding and the radiologist's recommendation, and the lumbar order citing that finding as clinical justification."
+   },
+   {
+    "question": "Is this a corrected-claim/coding case?",
+    "answer": "No.",
+    "reasoning": "The billed CPT 72148 and diagnoses M54.5/M51.16 exactly match the 10/20/2025 order (CPT 72148, dx M51.16) and the documented lumbar findings. The issue is the missing/mismatched authorization, not claim data."
+   },
+   {
+    "question": "Write off or escalate to supervisor?",
+    "answer": "Neither \u2014 proceed with the appeal.",
+    "reasoning": "Clinical documentation supports medical necessity (new L4-L5 herniation found on the authorized cervical MRI; dedicated lumbar MRI recommended and ordered 5 days later), the window is open, and the path is clear and unblocked. No policy exception or conflicting records requiring escalation."
+   },
+   {
+    "question": "Add a follow-up task or clear the denial from the workqueue?",
+    "answer": "Neither.",
+    "reasoning": "The task asks only for the portal eligibility/claim-status review, the appeal, and the EMR triage note. Do exactly the work asked; the 'Appeal Filed' disposition keeps the item tracked for the payer response before 2026-03-05."
+   },
+   {
+    "question": "Claim history shows $4,420.00 vs EOB billed $3,740.00 \u2014 which figures to use?",
+    "answer": "Use the remittance/EOB figures ($3,740.00 billed / $340.00 adj / $3,400.00 denied); flag the variance in the triage note.",
+    "reasoning": "Per playbook, trust the specific payer EOB/line-item figures over generic system history; the $4,420.00 original-submission amount is noted for billing reconciliation but is not used in the appeal."
+   },
+   {
+    "question": "Deliverable structure (drafts differed: 3 vs 4 deliverables)?",
+    "answer": "Four deliverables: (1) eligibility check, (2) claim-status review, (3) file appeal, (4) EMR triage note.",
+    "reasoning": "The task sequences 'check eligibility ... and review the claim status' as two distinct portal checks before the appeal; splitting them keeps each step's done_when observable and matches the task order."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Payer A portal: log in and verify eligibility for member AET901234678",
+    "where": "Payer A portal (/payer-a) \u2014 from the EMR denial page /emr/denied/DEN-045 (currently displayed, disposition dropdown closed), click the 'Start Appeal' button [start-appeal-button] to open the portal; log in first",
+    "fields": [
+     {
+      "field": "Login \u2014 Username",
+      "value": "provider@payera.com",
+      "source": "PORTAL ACCESS block: 'User: provider@payera.com'; task: provider@payera.com"
+     },
+     {
+      "field": "Login \u2014 Password",
+      "value": "demo123",
+      "source": "PORTAL ACCESS block: 'Pass: demo123'; task: demo123"
+     },
+     {
+      "field": "Eligibility / member lookup \u2014 Member ID",
+      "value": "AET901234678",
+      "source": "EOB: 'MEMBER ID: AET901234678'; EMR coverage: 'Member ID: AET901234678 Status: ACTIVE'"
+     },
+     {
+      "field": "Eligibility lookup \u2014 Patient name (if required)",
+      "value": "Reed, Janet",
+      "source": "EOB: 'PATIENT: REED, JANET'"
+     },
+     {
+      "field": "Eligibility lookup \u2014 DOB (if required)",
+      "value": "09/12/1970",
+      "source": "EOB/EMR: 'DOB: 1970-09-12'"
+     }
+    ],
+    "documents": [],
+    "commit": "The portal's eligibility search/submit control",
+    "done_when": "The payer's own eligibility record is displayed for AET901234678; record verbatim what the payer shows (status, plan, effective/termination dates, auth requirements) \u2014 EMR baseline is Aetna PPO ACTIVE \u2014 for the triage note. Do not leave the portal mid-workflow."
+   },
+   {
+    "id": "D2",
+    "title": "Payer A portal: review claim status for CLM-2025-00045",
+    "where": "Payer A portal \u2014 claims/claim-status section, same session (never navigate back mid-form)",
+    "fields": [
+     {
+      "field": "Claim lookup \u2014 Claim number",
+      "value": "CLM-2025-00045",
+      "source": "EOB: 'CLAIM #: CLM-2025-00045'; denial header: 'Remittance Assistant for Invoice Number: CLM-2025-00045'"
+     },
+     {
+      "field": "Claim lookup \u2014 Payer reference / ICN (if offered)",
+      "value": "AET-2025-56028",
+      "source": "EOB: 'ICN: AET-2025-56028' / 'TRN: AET-2025-56028'"
+     }
+    ],
+    "documents": [],
+    "commit": "The portal's claim search/submit control",
+    "done_when": "The claim is displayed (expected: denied CO-197, DOS 11/01/2025, CPT 72148, $3,400.00 denied); record the portal's status, denial date and any payer reference verbatim for the triage note."
+   },
+   {
+    "id": "D3",
+    "title": "Payer A portal: file the CO-197 appeal with clinical progression documentation",
+    "where": "Payer A portal \u2014 appeal form for claim CLM-2025-00045, continuing the same session (do not navigate back mid-form)",
+    "fields": [
+     {
+      "field": "Patient name",
+      "value": "Reed, Janet",
+      "source": "Denial header: 'Reed, Janet'"
+     },
+     {
+      "field": "DOB",
+      "value": "09/12/1970",
+      "source": "Denial header: 'DOB: 1970-09-12'"
+     },
+     {
+      "field": "Member ID",
+      "value": "AET901234678",
+      "source": "EOB: 'MEMBER ID: AET901234678'"
+     },
+     {
+      "field": "MRN (if offered)",
+      "value": "MRN45679542",
+      "source": "Denial header: 'MRN45679542'"
+     },
+     {
+      "field": "Claim number",
+      "value": "CLM-2025-00045",
+      "source": "Denial header: 'CLM-2025-00045'"
+     },
+     {
+      "field": "Payer reference / ICN (if offered)",
+      "value": "AET-2025-56028",
+      "source": "EOB: 'ICN: AET-2025-56028'"
+     },
+     {
+      "field": "Date of service",
+      "value": "11/01/2025",
+      "source": "Line item: '72148 CPT 2025-11-01'; EOB: 'DOS: 2025-11-01'"
+     },
+     {
+      "field": "Procedure / CPT code",
+      "value": "72148 (MRI lumbar spine without contrast), Quantity 1",
+      "source": "Line item: '72148 CPT ... Quantity: 1'; order doc: 'CPT: 72148 \u2014 MRI lumbar spine without contrast'"
+     },
+     {
+      "field": "Diagnosis codes",
+      "value": "M54.5; M51.16",
+      "source": "Claim diagnosis codes: 'M54.5 Low back pain Primary' and 'M51.16 Intervertebral disc degeneration, lumbar region'"
+     },
+     {
+      "field": "Denial code being appealed (if offered)",
+      "value": "CO-197",
+      "source": "Denial: 'CO-197 Precertification/authorization/notification absent.'"
+     },
+     {
+      "field": "Appeal type / reason (if a dropdown is offered)",
+      "value": "Select the option covering prior authorization / CO-197 (authorization absent) or medical necessity \u2014 the closest matching label on screen",
+      "source": "Denial is CO-197; no portal option labels were captured in the evidence, so choose the matching label presented"
+     },
+     {
+      "field": "Authorization number (if offered)",
+      "value": "AUTH-AET-2025-45200",
+      "source": "Patient inquiry: 'AUTH-AET-2025-45200 Active Expires: 2026-02-01 ... Auth approved for MRI CERVICAL spine (CPT 72156, M54.2)'"
+     },
+     {
+      "field": "Billed amount (if offered)",
+      "value": "$3,740.00",
+      "source": "Line item: 'Billed: $3,740.00'"
+     },
+     {
+      "field": "Denied amount (if offered)",
+      "value": "$3,400.00",
+      "source": "Line item remaining: '$3,400.00'; calculation: $3,740.00 billed \u2212 $340.00 contractual adjustment"
+     },
+     {
+      "field": "Appeal letter / clinical narrative (text area)",
+      "value": "APPEAL OF CO-197 DENIAL \u2014 MRI LUMBAR SPINE (CPT 72148) \u2014 CLINICAL PROGRESSION DOCUMENTATION\n\nPatient: Reed, Janet | DOB: 09/12/1970 | Member ID: AET901234678 | MRN: MRN45679542\nClaim: CLM-2025-00045 | Payer Ref/ICN: AET-2025-56028 | DOS: 11/01/2025\nService: MRI lumbar spine without contrast, CPT 72148, quantity 1\nBilled: $3,740.00 | Denied: $3,400.00 (CARC CO-197; RARC N657, N30; EOB CHK-7706028 dated 12/06/2025)\nProvider: Imaging Center, Dr. Daniel Adams, NPI 1234567890\n\nReason for appeal: The claim was denied CO-197 (precertification/authorization absent). An Aetna authorization exists for this patient: AUTH-AET-2025-45200 (active; expires 02/01/2026), which covered MRI CERVICAL spine without contrast (CPT 72156, dx M54.2 cervical radiculopathy). That authorization did not cover the lumbar spine, and no separate authorization for the lumbar MRI was obtained before the 11/01/2025 study.\n\nClinical progression: (1) The authorized cervical MRI was performed 10/15/2025. The radiology report (attached) identified, as an incidental finding, a disc herniation at L4-L5 with moderate left neural foraminal narrowing, and the radiologist (Dr. Robert Chen, MD) recommended a dedicated lumbar spine MRI. (2) On 10/20/2025, Dr. Daniel Adams ordered MRI lumbar spine without contrast (CPT 72148, dx M51.16 intervertebral disc degeneration, lumbar region) specifically to evaluate this newly identified lumbar pathology (order attached). (3) The lumbar MRI was performed 11/01/2025.\n\nThe lumbar MRI was not elective or duplicative: it was medically necessary to evaluate a new finding (L4-L5 disc herniation) discovered during the authorized cervical study, and it could not have been authorized when AUTH-AET-2025-45200 was issued because the lumbar pathology was unknown until 10/15/2025. The billed diagnoses (M54.5 low back pain; M51.16 intervertebral disc degeneration, lumbar region) are consistent with the documented findings.\n\nRequest: Please reconsider the CO-197 denial and pay the denied balance of $3,400.00 for CPT 72148, DOS 11/01/2025, per the PPO fee schedule, based on the attached clinical progression documentation (Cervical MRI Report dated 10/15/2025; Lumbar MRI Order dated 10/20/2025). If a retroactive authorization is required, please process it and re-adjudicate the claim.\n\nAppeal filed 02/25/2026, within the appeal deadline of 03/05/2026.",
+      "source": "Assembled from EOB (SCREEN 3: amounts, codes, dates, RARC N657/N30, CHK-7706028), claim header (SCREEN 2), patient inquiry auth record (SCREEN 12: 'Auth approved for MRI CERVICAL spine (CPT 72156, M54.2 ...). Does NOT cover MRI lumbar spine (CPT 72148) as billed.'), Cervical MRI Report (SCREEN 5: 'disc herniation at L4-L5 with moderate left neural foraminal narrowing. Recommend dedicated lumbar MRI'), and Lumbar MRI Order (SCREEN 8: 'Cervical MRI performed 10/15/2025 revealed incidental finding of L4-L5 disc herniation ... Dedicated lumbar MRI needed')"
+     },
+     {
+      "field": "Attachments",
+      "value": "Select both documents from 'Available Documents from EMR' (already downloaded \u2014 do not click Choose Files)",
+      "source": "Harvest log: 'Downloaded Cervical MRI Report (2025-10-15).pdf' and 'Downloaded Lumbar MRI Order (2025-10-20).pdf'"
+     }
+    ],
+    "documents": [
+     "Cervical MRI Report (2025-10-15).pdf",
+     "Lumbar MRI Order (2025-10-20).pdf"
+    ],
+    "commit": "Submit (the appeal form's submit control)",
+    "done_when": "A confirmation screen displays that the appeal was filed with an appeal/reference number; capture that number verbatim as '<from confirmation>' for the EMR triage note."
+   },
+   {
+    "id": "D4",
+    "title": "EMR: record the complete analysis \u2014 triage disposition 'Appeal Filed' + triage note, then submit",
+    "where": "EMR denial page /emr/denied/DEN-045 \u2014 via 'Return to EMR' after the portal submission (D3)",
+    "fields": [
+     {
+      "field": "Triage Disposition (dropdown)",
+      "value": "Appeal Filed",
+      "source": "Captured option label: [disposition-option-appeal-filed] button 'Appeal Filed' \u2014 click the dropdown to open, then click that option"
+     },
+     {
+      "field": "Triage Note",
+      "value": "DEN-045 / CLM-2025-00045 \u2014 Reed, Janet (MRN45679542, DOB 09/12/1970), Aetna PPO, member AET901234678, ICN AET-2025-56028. CO-197 'Precertification/authorization/notification absent' for MRI lumbar spine without contrast CPT 72148, DOS 11/01/2025, qty 1; dx M54.5 (primary)/M51.16; billed $3,740.00, allowed $2,720.00 (line), adj $340.00, denied/remaining $3,400.00; EOB CHK-7706028 dated 12/06/2025, RARC N657, N30. Denial 12/05/2025; appeal deadline 03/05/2026 (8 days remaining as of 02/25/2026).\n\nWHAT WAS FOUND: (1) Payer A portal \u2014 eligibility for AET901234678: <record portal display verbatim: status/plan/effective-termination dates/auth requirements>; claim CLM-2025-00045 (ICN AET-2025-56028) status: <record portal display verbatim>. (2) Patient inquiry: coverage Aetna PPO ACTIVE; one authorization on file \u2014 AUTH-AET-2025-45200 (active, expires 02/01/2026) \u2014 'approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed.'\n\nDISCREPANCY: the billed service (MRI lumbar spine, CPT 72148, dx M54.5/M51.16) does not match the only existing authorization (MRI cervical spine, CPT 72156, M54.2) \u2014 a body-region/CPT mismatch; no separate lumbar authorization was obtained, so the CO-197 denial is factually supported as stated. Data notes: claim history shows original submission $4,420.00 vs remitted billed $3,740.00 \u2014 remittance figures used; EOB RARC N30 'patient cannot be identified as our insured' is contradicted by the EOB's own member ID AET901234678 and the EMR's active Aetna coverage \u2014 treated as a generic remark, CO-197 is the operative denial.\n\nWHY IT MATTERS: the authorized cervical MRI (performed 10/15/2025) revealed an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and the radiologist (Dr. Robert Chen, MD) recommended a dedicated lumbar MRI; Dr. Daniel Adams (NPI 1234567890) ordered the lumbar MRI on 10/20/2025 (CPT 72148, dx M51.16) citing that finding, and the study was performed 11/01/2025. The lumbar MRI was a medically necessary clinical progression from the authorized cervical study \u2014 the lumbar pathology was unknown and not reasonably foreseeable before 10/15/2025 \u2014 so the case is appealable on clinical progression/medical necessity grounds rather than a billing error (codes match the order; no corrected claim needed).\n\nACTION: appeal filed on Payer A portal 02/25/2026 with clinical progression documentation (Cervical MRI Report 10/15/2025; Lumbar MRI Order 10/20/2025), citing AUTH-AET-2025-45200 as the authorized cervical study that produced the lumbar finding; requesting reversal of the CO-197 denial and payment of the denied balance $3,400.00 per the PPO fee schedule. Appeal confirmation: <from confirmation>. NEXT: monitor for payer decision before 03/05/2026; if the payer requires retroactive authorization, route to the prior-auth team.",
+      "source": "Assembled from denial header (SCREEN 2), EOB (SCREEN 3), patient inquiry auth record (SCREEN 12), Cervical MRI Report (SCREEN 5), Lumbar MRI Order (SCREEN 8), payment posting (SCREEN 11), system notes, and the D3 confirmation number; portal eligibility/claim-status results to be copied verbatim from D1/D2"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit Disposition",
+    "done_when": "DEN-045 shows disposition 'Appeal Filed' with the triage note saved. CRITICAL: once the triage form is started, do NOT click any other tab (tab clicks clear the note field) \u2014 type the note and click Submit Disposition immediately. No follow-up task and no workqueue clearing (not requested)."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "Proceed as directed: the appeal window is open (deadline 2026-03-05 vs benchmark 2026-02-25), the task explicitly directs filing the appeal with clinical progression documentation, both supporting documents are already downloaded, an authorization number (AUTH-AET-2025-45200) exists to cite, and the Payer A portal credentials are on file. The auth/body-part mismatch makes the denial technically valid but does not block an appeal on clinical-progression grounds."
+  },
+  "open_questions": [
+   "The Payer A portal's exact appeal-form field labels and appeal-type dropdown options were not captured in the evidence (the harvest did not enter the portal); map the provided values (patient, DOB, member ID, MRN, claim, ICN, DOS, CPT, dx, denial code, auth number, amounts, letter, attachments) to the closest matching fields, and if an appeal-type dropdown offers a prior-authorization/CO-197 or medical-necessity option, select it.",
+   "The portal's eligibility and claim-status results are not yet known; record them verbatim in the triage note. If the payer shows coverage inactive or a different plan than the EMR (Aetna PPO ACTIVE), or that the claim is not appealable, document that result and reassess \u2014 use 'Escalate to Supervisor' instead of 'Appeal Filed' if the appeal cannot be filed.",
+   "Claim history shows the original 2025-11-04 submission as $4,420.00 while the remittance/payment posting show billed $3,740.00; the appeal uses the remitted figures \u2014 flag for billing reconciliation after the appeal."
+  ]
+ },
+ "ledger": [
+  {
+   "id": "D1",
+   "status": "done",
+   "notes": "Portal eligibility for AET901234678 (verbatim): 'Member Active \u2014 Eligible'. Member Name: Reed, Janet; Member ID: AET901234678; Group #: GRP-44821; Group Name: Bay Area Medical Group; Plan: Aetna PPO; Effective Date: 2024-01-01; PCP: Dr. Daniel Adams. Benefits (in-network): Copay $30, Coinsurance 20%, Deductible $1,800 met/$200 remaining, OOP Max $4,500 met/$3,500 remaining. Prior Authorization: Required for surgical and specialty services. Matches EMR baseline (Aetna PPO ACTIVE); resolves RARC N30 as generic remark."
+  },
+  {
+   "id": "D2",
+   "status": "done",
+   "notes": "Portal Claim Detail \u2014 CLM-2025-00045 (verbatim): Status 'Denied'; Claim ID CLM-2025-00045; Check # \u2014; Claim Type Professional; Member Reed, Janet; Member ID AET901234678; Provider Dr. Daniel Adams; Service Date 2025-11-01; Paid Date \u2014; Total Billed $3,400.00; Total Paid $0.00. ADJUSTMENT/DENIAL: Code CO-197, Reason 'Precertification/authorization/notification absent. MRI lumbar spine.' Service line: CPT 72148 MRI lumbar spine without contrast, Billed $3,400.00, Allowed $0.00, Paid $0.00, Status Denied. Note: portal 'Total Billed' $3,400.00 = net after $340 contractual adj (EOB billed $3,740.00); no separate payer ref/ICN displayed on detail page."
+  },
+  {
+   "id": "D3",
+   "status": "done",
+   "notes": "COMMITTED. Appeal filed on Payer A portal. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Claim ID CLM-2025-00045; Member Reed, Janet (AET901234678); Dispute Type: Appeal; Denied Amount $3,400.00; Submitted 2/25/2026. Written decision within 60 calendar days. Narrative cited AUTH-AET-2025-45200 (cervical, CPT 72156) + clinical progression to lumbar (CPT 72148); both docs attached (Cervical MRI Report 2025-10-15.pdf, Lumbar MRI Order 2025-10-20.pdf); requested reversal of CO-197 + $3,400.00. READ-ONLY DISCREPANCY (flagged in narrative + EMR note): portal pre-filled NPI 1234567900 vs EOB/EMR NPI 1234567890; payer identifiers match (member AET901234678 + claim CLM-2025-00045); correct NPI stated in narrative."
+  },
+  {
+   "id": "D4",
+   "status": "committed",
+   "notes": "Auditor APPROVED D4; clicking Submit Disposition now (no edits). Triage form: disposition 'Appeal Filed' + full analysis note (verbatim portal eligibility + claim status; auth/body-region discrepancy; clinical-progression rationale; APL-AET-000001 verbatim; flags: portal NPI 1234567900 vs EOB/EMR 1234567890, claim-history $4,420.00 vs remitted $3,740.00, RARC N30 generic remark). Will verify on screen that disposition 'Appeal Filed' + note are saved before marking done. No follow-up task, no workqueue clear (not requested)."
+  }
+ ],
+ "commits": [
+  {
+   "deliverable": "D1",
+   "control": "button 'Submit'",
+   "step": 19,
+   "after": "RootWebArea 'Payer A Provider Portal', focused, url='http://localhost:3002/payer-a/eligibility'\n\t[f_3o] banner ''\n\t\timage ''\n\t\tStaticText 'Payer A'\n\t\t[f_3u] navigation ''\n\t\t\t[home-nav-link] button 'Home'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Home'\n\t\t\t[eligibility-nav-link] button 'Member eligibility'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Member eligibility'\n\t\t\t[claims-nav-link] button 'EOB and Claims'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'EOB and Claims'\n\t\t\t[appeals-nav-link] button 'Appeals'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Appeals'\n\t\t\t[claim-upload-nav-link] button 'Claim upload'\n\t\t[notifications-button] button ''\n\t\t\timage ''\n\t\t[sign-out-button] button 'Sign out'\n\tStaticText 'Home'\n\tStaticText '/'\n\tStaticText 'Eligibility & Benefits Inquiry'\n\t[f_46] heading 'Eligibility & Benefits Inquiry'\n\t[f_4a] LabelText ''\n\t\tStaticText 'PAYER'\n\t\tStaticText '*'\n\t[eligibility-payer-select] button 'Aetna \u25bc'\n\t\tStaticText 'Aetna'\n\t\tStaticText '\u25bc'\n\t[f_4g] LabelText ''\n\t\tStaticText 'SUBSCRIBER / MEMBER ID'\n\t\tStaticText '*'\n\t[eligibility-member-id-input] textbox 'From insurance card' value='AET901234678'\n\t\tStaticText 'AET901234678'\n\t[f_4j] LabelText ''\n\t\tStaticText 'RELATIONSHIP TO SUBSCRIBER'\n\t\tStaticText '*'\n\t[eligibility-relationship-select] button 'Self \u25bc'\n\t\tStaticText 'Self'\n\t\tStaticText '\u25bc'\n\t[f_4p] LabelText ''\n\t\tStaticText 'PATIENT LAST NAME'\n\t\tStaticText '*'\n\t[eligibility-last-name-input] textbox 'Last name' value='Reed'\n\t\tStaticText 'Reed'\n\t[f_4s] LabelText ''\n\t\tStaticText 'PATIENT FIRST NAME'\n\t\tStaticText '*'\n\t[eligibility-first-name-input] textbox 'First name' value='Janet'\n\t\tStaticText 'Janet'\n\t[f_4v] LabelText ''\n\t\tStaticText 'PATIENT DATE OF BIRTH'\n\t\tStaticText '*'\n\t[eligibility-dob-input] textbox 'MM/DD/YYYY' value='09/12/1970'\n\t\tStaticText '09/12/1970'\n\t[f_4z] button 'Open date picker'\n\t\timage ''\n\t[f_51] LabelText ''\n\t\tStaticText 'PATIENT GENDER'\n\t[eligibility-gender-select] button 'Select \u25bc'\n\t\tStaticText 'Select'\n\t\tStaticText '\u25bc'\n\t[f_56] LabelText ''\n\t\tStaticText 'BENEFIT / SERVICE TYPE'\n\t[eligibility-service-type-select] button 'Health Benefit Plan Coverage \u25bc'\n\t\tStaticText 'Health Benefit Plan Coverage'\n\t\tStaticText '\u25bc'\n\t[f_5b] LabelText ''\n\t\tStaticText 'PLACE OF SERVICE'\n\t[eligibility-place-of-service-select] button 'Select \u25bc'\n\t\tStaticText 'Select'\n\t\tStaticText '\u25bc'\n\t[eligibility-submit-button] button 'Checking...', disabled=True\n\t[eligibility-clear-button] button 'Clear / Reset'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  },
+  {
+   "deliverable": "D3",
+   "control": "button 'Submit Appeal'",
+   "step": 26,
+   "after": "RootWebArea 'Payer A Provider Portal', focused, url='http://localhost:3002/payer-a/appeals?claim_id=CLM-2025-00045&member_id=AET901234678'\n\t[f_bi] banner ''\n\t\timage ''\n\t\tStaticText 'Payer A'\n\t\t[f_bo] navigation ''\n\t\t\t[home-nav-link] button 'Home'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Home'\n\t\t\t[eligibility-nav-link] button 'Member eligibility'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Member eligibility'\n\t\t\t[claims-nav-link] button 'EOB and Claims'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'EOB and Claims'\n\t\t\t[appeals-nav-link] button 'Appeals'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Appeals'\n\t\t\t[claim-upload-nav-link] button 'Claim upload'\n\t\t[notifications-button] button ''\n\t\t\timage ''\n\t\t[sign-out-button] button 'Sign out'\n\t[f_bv] complementary ''\n\t\t[f_bw] navigation ''\n\t\t\t[f_by] heading 'CLAIMS & PAYMENTS'\n\t\t\t[f_bz] list ''\n\t\t\t\t[f_c0] listitem ''\n\t\t\t\t\t[claim-status-nav] button 'Claim Status'\n\t\t\t[f_c2] heading 'RESOURCES'\n\t\t\t[f_c3] list ''\n\t\t\t\t[f_c4] listitem ''\n\t\t\t\t\t[eob-claims-button] button 'EOB & Claims'\n\t\t\t\t[f_c5] listitem ''\n\t\t\t\t\t[eligibility-button] button 'Eligibility'\n\t\t\t\t[f_c6] listitem ''\n\t\t\t\t\t[back-to-dashboard-button] button 'Back to Dashboard'\n\t[f_c7] main ''\n\t\tStaticText 'Home'\n\t\tStaticText '/'\n\t\tStaticText 'Claims & Payments'\n\t\tStaticText '/'\n\t\tStaticText 'Submit Dispute'\n\t\t[f_cg] heading 'Appeal Submitted Successfully'\n\t\timage ''\n\t\t[f_em] heading 'Your appeal has been received'\n\t\t[f_en] paragraph ''\n\t\t\tStaticText 'Your appeal will be reviewed by a clinical reviewer. You will receive a written decision within 60 calendar days.'\n\t\tStaticText 'CONFIRMATION NUMBER'\n\t\tStaticText 'APL-AET-000001'\n\t\tStaticText 'Please save this number for your records. Use it to track the status of your dispute.'\n\t\tStaticText 'Claim ID:'\n\t\tStaticText 'CLM-2025-00045'\n\t\tStaticText 'Member:'\n\t\tStaticText 'Reed, Janet'\n\t\tStaticText '('\n\t\tStaticText 'AET901234678'\n\t\tStaticText ')'\n\t\tStaticText 'Dispute Type:'\n\t\tStaticText 'Appeal'\n\t\tStaticText 'Denied Amount:'\n\t\tStaticText '$'\n\t\tStaticText '3,400.00'\n\t\tStaticText 'Submitted:'\n\t\tStaticText '2/25/2026'\n\t\t[return-to-epic-button] button 'Return to EMR'\n\t\t[back-to-claim-status-button] button 'Back to Claim Status'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  },
+  {
+   "deliverable": "D4",
+   "control": "button 'Submit Disposition'",
+   "step": 32,
+   "after": "RootWebArea 'Health System - EMR', focused, url='http://localhost:3002/emr/denied/DEN-045'\n\tStaticText 'EMR'\n\t[back-to-denials-button] button '\u2190 Back to Denials'\n\tStaticText 'Remittance Assistant for Invoice Number:'\n\tStaticText 'CLM-2025-00045'\n\tStaticText '9:00:00 AM'\n\tStaticText 'AUTH_USER'\n\t[patient-name] link 'Reed, Janet', url='http://localhost:3002/emr/patient/MRN45679542'\n\tStaticText '|'\n\tStaticText 'Imaging Center'\n\tStaticText '|'\n\tStaticText 'MRN45679542'\n\tStaticText ','\n\tStaticText 'Personal/Family'\n\tStaticText '|'\n\tStaticText 'Home:'\n\tStaticText '(654) 555-3804'\n\tStaticText '|'\n\tStaticText 'Mobile:'\n\tStaticText '(654) 555-2628'\n\tStaticText '|'\n\tStaticText 'Insurance:'\n\tStaticText '$3,400.00'\n\tStaticText '|'\n\tStaticText 'Undistributed:'\n\tStaticText '$-340.00'\n\tStaticText '|'\n\tStaticText 'DOB:'\n\tStaticText '1970-09-12'\n\tStaticText '|'\n\tStaticText 'Email:'\n\tStaticText 'reed44@example.com'\n\tStaticText '|'\n\tStaticText 'Self-pay:'\n\tStaticText '$0.00'\n\tStaticText '|'\n\tStaticText 'Bad debt:'\n\tStaticText '$0.00'\n\tStaticText '|'\n\tStaticText 'Propensity to Pay: Med'\n\t[tab-retest] button 'Retest'\n\t[tab-remittance_image] button 'Remittance Image'\n\t[tab-payment_posting] button 'Payment Posting'\n\tStaticText 'Edit'\n\tStaticText 'CLM-2025-00045'\n\tStaticText '...'\n\tStaticText 'Remittance Assistant for Invoice Number:'\n\tStaticText 'CLM-2025-00045'\n\tStaticText 'Denial:'\n\tStaticText 'CO-197'\n\tStaticText '\u00b7'\n\tStaticText '2025-12-05'\n\tStaticText '|'\n\tStaticText 'Deadline:'\n\tStaticText '2026-03-05'\n\tStaticText '|'\n\tStaticText 'NEW'\n\tStaticText 'Payment Information from Remittance File'\n\tStaticText '\u24d8'\n\tStaticText '\u25c7'\n\tStaticText 'Errors'\n\t[f_dc] table ''\n\t\t[f_dd] rowgroup ''\n\t\t\t[f_de] row ''\n\t\t\t\t[f_df] columnheader 'Code'\n\t\t\t\t[f_dg] columnheader 'Error Message'\n\t\t[f_dh] rowgroup ''\n\t\t\t[f_di] row ''\n\t\t\t\t[denial-code-display] cell 'CO-197'\n\t\t\t\t[denial-reason-display] cell 'Precertification/authorization/notification absent.'\n\t\t\t[f_dj] row ''\n\t\t\t\t[f_dk] cell 'Remark'\n\t\t\t\t[f_dl] cell 'N657N30'\n\t\t\t\t\tStaticText 'N657'\n\t\t\t\t\tStaticText 'N30'\n\tStaticText 'CLM-2025-00045'\n\tStaticText 'Aetna'\n\tStaticText 'D'\n\tStaticText 'Reed, Janet'\n\tStaticText 'Status:'\n\tStaticText 'NEW'\n\tStaticText '| ICN:'\n\tStaticText 'AET-2025-56028'\n\tStaticText 'Dept/Loc:'\n\tStaticText 'Imaging Center'\n\tStaticText '\u00b7 POS:'\n\tStaticText '11'\n\tStaticText 'Plan:'\n\tStaticText 'PPO'\n\tStaticText 'Provider:'\n\tStaticText 'Dr. Daniel Adams'\n\tStaticText 'Billed:'\n\tStaticText '$3,740.00'\n\tStaticText 'Paid:'\n\tStaticText '$0.00'\n\tStaticText 'Adj:'\n\tStaticText '$340.00'\n\tStaticText 'Remaining'\n\tStaticText '$3,400.00'\n\tStaticText 'Ln:'\n\tStaticText '1'\n\tStaticText 'D'\n\tStaticText '72148'\n\t[f_ep] superscript ''\n\t\tStaticText 'CPT'\n\tStaticText '2025-11-01'\n\tStaticText 'Quantity:'\n\tStaticText '1'\n\tStaticText '\u25c7'\n\tStaticText 'CO-197'\n\tStaticText ':'\n\tStaticText 'Precertification/authorization/notification absent.'\n\tStaticText 'Billed:'\n\tStaticText '$3,740.00'\n\tStaticText 'Paid:'\n\tStaticText '$0.00'\n\tStaticText 'Adj:'\n\tStaticText '$340.00'\n\tStaticText '$3,400.00'\n\t[f_fc] heading 'Diagnosis Codes'\n\tStaticText 'M54.5'\n\tStaticText 'Low back pain'\n\tStaticText 'Primary'\n\tStaticText 'M51.16'\n\tStaticText 'Intervertebral disc degeneration, lumbar region'\n\tStaticText 'Procedure codes:'\n\tStaticText '72148'\n\t[f_fk] heading 'Claim History'\n\t[f_fl] table ''\n\t\t[f_fm] rowgroup ''\n\t\t\t[f_fn] row ''\n\t\t\t\t[f_fo] columnheader 'Date'\n\t\t\t\t[f_fp] columnheader 'Type'\n\t\t\t\t[f_fq] columnheader 'Claim #'\n\t\t\t\t[f_fr] columnheader 'Amount'\n\t\t\t\t[f_fs] columnheader 'Status'\n\t\t\t\t[f_ft] columnheader 'Clearinghouse'\n\t\t\t\t[f_fu] columnheader 'Ack ID'\n\t\t\t\t[f_fv] columnheader 'Response Date'\n\t\t[f_fw] rowgroup ''\n\t\t\t[claim-history-0] row ''\n\t\t\t\t[f_fx] cell '2025-11-04'\n\t\t\t\t[f_fy] cell 'Original'\n\t\t\t\t\tStaticText 'Original'\n\t\t\t\t[f_g0] cell 'CLM-2025-00045'\n\t\t\t\t[f_g1] cell '$4420.00'\n\t\t\t\t[f_g2] cell 'Denied'\n\t\t\t\t[f_g3] cell 'Office Ally'\n\t\t\t\t[f_g4] cell 'ACK-900484'\n\t\t\t\t[f_g5] cell '2025-12-05'\n\t[f_g8] heading 'Documents'\n\t[toggle-docs-section] button '\u25b2'\n\tStaticText '\ud83d\udcc4'\n\tStaticText 'Cervical MRI Report (2025-10-15).pdf'\n\tStaticText '2025-10-15'\n\tStaticText '\u2022'\n\tStaticText 'CLINICAL NOTE'\n\t[view-doc-DOC-045-RAD] button 'View \u2192'\n\tStaticText '\ud83d\udcc4'\n\tStaticText 'Lumbar MRI Order (2025-10-20).pdf'\n\tStaticText '2025-10-20'\n\tStaticText '\u2022'\n\tStaticText 'CLINICAL NOTE'\n\t[view-doc-DOC-045-ORD] button 'View \u2192'\n\t[f_gn] heading 'Notes'\n\t[f_gp] heading 'System Notes'\n\tStaticText 'System'\n\tStaticText '[2025-12-05] [System] Denial received \u2013 CO-197 \u2013 assigned to WQ: PB Denials - Auth Required'\n\tStaticText 'System'\n\tStaticText '[2025-12-10] [System] WQ item reviewed by JONES_T'\n\tStaticText 'System'\n\tStaticText '[2026-02-25] [System] Appeal deadline reminder \u2013 8 days remaining'\n\t[f_h1] heading 'Notes History'\n\tStaticText 'CO-197 no auth for MRI lumbar spine (CPT 72148)'\n\tStaticText 'AUTH_USER'\n\tStaticText 'Auth AUTH-AET-2025-45200 exists but covers MRI CERVICAL spine (CPT 72156, M54.2), not lumbar'\n\tStaticText 'AUTH_USER'\n\tStaticText 'Cervical MRI findings on 2025-10-15 revealed lumbar disc herniation at L4-L5 requiring lumbar MRI'\n\tStaticText 'AUTH_USER'\n\tStaticText 'No separate auth obtained for lumbar MRI \u2014 body region mismatch with existing auth'\n\tStaticText 'AUTH_USER'\n\tStaticText 'Triage Note'\n\tStaticText \"[2/25/2026, 9:00:00 AM] [Triage Note] DEN-045 / CLM-2025-00045 \u2014 Reed, Janet (MRN45679542, DOB 09/12/1970), Aetna PPO, member AET901234678, ICN AET-2025-56028. CO-197 'Precertification/authorization/notification absent' for MRI lumbar spine without contrast CPT 72148, DOS 11/01/2025, qty 1; dx M54.5 (primary)/M51.16; billed $3,740.00, line allowed $2,720.00, adj $340.00, denied/remaining $3,400.00; EOB CHK-7706028 dated 12/06/2025, RARC N657, N30. Denial 12/05/2025; appeal deadline 03/05/2026 (8 days remaining as of 02/25/2026). WHAT WAS FOUND: (1) Payer A portal \u2014 eligibility for AET901234678 (verbatim): 'Member Active \u2014 Eligible'. Member Name: Reed, Janet; Member ID: AET901234678; Group #: GRP-44821; Group Name: Bay... [5034 more chars]"
+  }
+ ],
+ "audits": [
+  {
+   "checks": [
+    {
+     "item": "Login \u2014 Username",
+     "expected": "provider@payera.com",
+     "on_page": "Logged in to Payer A portal (session active at /payer-a/eligibility; ledger confirms login with provider@payera.com)",
+     "ok": true
+    },
+    {
+     "item": "Login \u2014 Password",
+     "expected": "demo123",
+     "on_page": "Login completed successfully (portal session established)",
+     "ok": true
+    },
+    {
+     "item": "Eligibility \u2014 Payer",
+     "expected": "Aetna (EMR: Aetna PPO)",
+     "on_page": "PAYER select = 'Aetna'",
+     "ok": true
+    },
+    {
+     "item": "Eligibility \u2014 Member ID",
+     "expected": "AET901234678",
+     "on_page": "SUBSCRIBER / MEMBER ID = 'AET901234678'",
+     "ok": true
+    },
+    {
+     "item": "Eligibility \u2014 Patient last name",
+     "expected": "Reed",
+     "on_page": "PATIENT LAST NAME = 'Reed'",
+     "ok": true
+    },
+    {
+     "item": "Eligibility \u2014 Patient first name",
+     "expected": "Janet",
+     "on_page": "PATIENT FIRST NAME = 'Janet'",
+     "ok": true
+    },
+    {
+     "item": "Eligibility \u2014 DOB",
+     "expected": "09/12/1970",
+     "on_page": "PATIENT DATE OF BIRTH = '09/12/1970'",
+     "ok": true
+    },
+    {
+     "item": "Eligibility \u2014 Relationship to subscriber",
+     "expected": "Self (not contradicted by work order; patient is the insured per EOB)",
+     "on_page": "RELATIONSHIP TO SUBSCRIBER = 'Self'",
+     "ok": true
+    },
+    {
+     "item": "Commit control ready",
+     "expected": "Submit button present and form complete (all required * fields filled)",
+     "on_page": "[eligibility-submit-button] 'Submit' present; all required fields (Payer, Member ID, Relationship, Last, First, DOB) populated; optional fields (Gender, Place of Service) left at defaults, Benefit = 'Health Benefit Plan Coverage'",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [],
+   "deliverable": "D1",
+   "step": 18
+  },
+  {
+   "checks": [
+    {
+     "item": "Patient name",
+     "expected": "Reed, Janet",
+     "on_page": "CLAIM INFORMATION: Patient 'Reed, Janet'; narrative 'Patient: Reed, Janet'",
+     "ok": true
+    },
+    {
+     "item": "DOB",
+     "expected": "09/12/1970",
+     "on_page": "No dedicated DOB field on form; narrative line 'DOB: 09/12/1970'",
+     "ok": true
+    },
+    {
+     "item": "Member ID",
+     "expected": "AET901234678",
+     "on_page": "CLAIM INFORMATION: Member ID 'AET901234678'",
+     "ok": true
+    },
+    {
+     "item": "MRN (if offered)",
+     "expected": "MRN45679542",
+     "on_page": "No MRN field offered; narrative line 'MRN: MRN45679542'",
+     "ok": true
+    },
+    {
+     "item": "Claim number",
+     "expected": "CLM-2025-00045",
+     "on_page": "Heading 'Submit Dispute - CLM-2025-00045'; Claim ID 'CLM-2025-00045'",
+     "ok": true
+    },
+    {
+     "item": "Payer reference / ICN (if offered)",
+     "expected": "AET-2025-56028",
+     "on_page": "No ICN field offered; narrative line 'ICN: AET-2025-56028'",
+     "ok": true
+    },
+    {
+     "item": "Date of service",
+     "expected": "11/01/2025",
+     "on_page": "CLAIM INFORMATION: Service Date '2025-11-01'; narrative 'DOS: 11/01/2025'",
+     "ok": true
+    },
+    {
+     "item": "Procedure / CPT code",
+     "expected": "72148 (MRI lumbar spine without contrast), Quantity 1",
+     "on_page": "Narrative 'Service: MRI lumbar spine w/o contrast, CPT 72148, qty 1'",
+     "ok": true
+    },
+    {
+     "item": "Diagnosis codes",
+     "expected": "M54.5; M51.16",
+     "on_page": "Narrative 'Billed dx (M54.5, M51.16) are consistent with documented findings'",
+     "ok": true
+    },
+    {
+     "item": "Denial code being appealed",
+     "expected": "CO-197",
+     "on_page": "CLAIM INFORMATION: Denial Code 'CO-197'; narrative appeals CO-197",
+     "ok": true
+    },
+    {
+     "item": "Appeal type / reason",
+     "expected": "Appeal covering prior authorization / CO-197 or medical necessity (closest label)",
+     "on_page": "Dispute Type: 'Appeal' \u2014 'This denial is based on medical necessity or coverage criteria. Your request will be reviewed by a clinical reviewer.' No dropdown offered; narrative addresses CO-197 authorization absence + medical necessity",
+     "ok": true
+    },
+    {
+     "item": "Authorization number (if offered)",
+     "expected": "AUTH-AET-2025-45200",
+     "on_page": "No auth field offered; narrative 'Aetna auth AUTH-AET-2025-45200 (status Active; expires 02/01/2026) covered MRI CERVICAL spine (CPT 72156, dx M54.2)... did NOT cover the lumbar spine; no separate lumbar auth'",
+     "ok": true
+    },
+    {
+     "item": "Billed amount (if offered)",
+     "expected": "$3,740.00",
+     "on_page": "No billed-amount field offered; narrative 'Billed: $3,740.00'",
+     "ok": true
+    },
+    {
+     "item": "Denied amount",
+     "expected": "$3,400.00",
+     "on_page": "CLAIM INFORMATION: Denied Amount '$ 3,400.00'; narrative 'Denied: $3,400.00'",
+     "ok": true
+    },
+    {
+     "item": "Appeal letter / clinical narrative",
+     "expected": "Full CO-197 appeal narrative: identifiers, DOS, CPT 72148, dx M54.5/M51.16, amounts, RARC N657/N30, EOB CHK-7706028 12/06/2025, auth AUTH-AET-2025-45200 scope (cervical only, expires 02/01/2026), 3-step clinical progression (cervical MRI 10/15/2025 incidental L4-L5 herniation + Dr. Robert Chen recommendation; Adams lumbar order 10/20/2025; lumbar MRI 11/01/2025), medical-necessity rationale, request to pay $3,400.00 / retroactive auth, filed 02/25/2026 within deadline 03/05/2026",
+     "on_page": "All key content present verbatim or in equivalent wording (title 'CLINICAL PROGRESSION' with 'clinical progression documentation' phrased in the request line; 'Member' for 'Member ID'; 'w/o contrast'/'qty 1' abbreviations; RARC N657/N30, CHK-7706028, all dates, amounts, provider NPI 1234567890 correct in narrative). No factual contradictions; 163 characters remaining",
+     "ok": true
+    },
+    {
+     "item": "Attachments",
+     "expected": "Cervical MRI Report (2025-10-15).pdf and Lumbar MRI Order (2025-10-20).pdf attached from Available Documents from EMR",
+     "on_page": "Both documents attached in SUPPORTING DOCUMENTATION (orange Remove rows: Cervical MRI Report (2025-10-15).pdf, Lumbar MRI Order (2025-10-20).pdf); gray rows are the Available Documents list \u2014 no duplicates or extras attached",
+     "ok": true
+    },
+    {
+     "item": "Expedited review",
+     "expected": "Not required by work order (leave as operator set)",
+     "on_page": "Checkbox unchecked",
+     "ok": true
+    },
+    {
+     "item": "Provider NPI (portal pre-fill)",
+     "expected": "1234567890 (EOB/EMR rendering provider NPI)",
+     "on_page": "NPI field pre-filled by portal with '1234567900'; narrative correctly states NPI 1234567890",
+     "ok": false
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [
+    "Portal pre-filled NPI 1234567900 in the PROVIDER INFORMATION section vs EOB/EMR rendering provider NPI 1234567890. Payer identifiers for this case match (Member ID AET901234678, Claim CLM-2025-00045, patient Reed, Janet, provider name Dr. Daniel Adams), and NPI is not a D3 work-order field; the correct NPI 1234567890 is stated in the appeal narrative. Classified as non-blocking prefilled-provider discrepancy \u2014 record in EMR triage note; do not block the commit."
+   ],
+   "deliverable": "D3",
+   "step": 25
+  },
+  {
+   "checks": [
+    {
+     "item": "Triage Disposition (dropdown)",
+     "expected": "Appeal Filed",
+     "on_page": "disposition-select shows 'Appeal Filed \u25bc'",
+     "ok": true
+    },
+    {
+     "item": "Triage Note \u2014 header identifiers & denial facts",
+     "expected": "DEN-045/CLM-2025-00045; Reed, Janet MRN45679542 DOB 09/12/1970; Aetna PPO AET901234678; ICN AET-2025-56028; CO-197; CPT 72148 DOS 11/01/2025 qty 1; dx M54.5(primary)/M51.16; billed $3,740.00, allowed $2,720.00, adj $340.00, denied $3,400.00; EOB CHK-7706028 12/06/2025 RARC N657/N30; denial 12/05/2025; deadline 03/05/2026 (8 days as of 02/25/2026)",
+     "on_page": "All present verbatim in note paragraph 1; matches page header (CLM-2025-00045, Aetna, PPO, ICN AET-2025-56028, CO-197, 72148 2025-11-01 qty 1, M54.5/M51.16, Billed $3,740.00/Adj $340.00/Remaining $3,400.00, Remarks N657 N30)",
+     "ok": true
+    },
+    {
+     "item": "Triage Note \u2014 WHAT WAS FOUND (portal eligibility + claim status + patient inquiry auth)",
+     "expected": "Verbatim Payer A eligibility for AET901234678 (status/plan/effective date/auth requirements) + verbatim claim CLM-2025-00045 status + patient-inquiry auth record AUTH-AET-2025-45200 (cervical-only, does NOT cover lumbar)",
+     "on_page": "Present: eligibility 'Member Active \u2014 Eligible', Plan Aetna PPO, Effective 2024-01-01, Prior Auth 'Required for surgical and specialty services'; claim status 'Denied' with CO-197 line CPT 72148; auth record quoted verbatim incl. 'Does NOT cover MRI lumbar spine (CPT 72148) as billed.' (placeholders expanded from D1/D2 ledger)",
+     "ok": true
+    },
+    {
+     "item": "Triage Note \u2014 DISCREPANCY (body-region/CPT mismatch + data notes)",
+     "expected": "Billed lumbar CPT 72148 vs only auth cervical CPT 72156 (body-region/CPT mismatch), no separate lumbar auth, CO-197 factually supported; claim-history $4,420.00 vs remitted $3,740.00 flag; RARC N30 treated as generic remark",
+     "on_page": "Present verbatim with 'flag for billing reconciliation' and N30-as-generic-remark interpretation; CO-197 identified as operative denial",
+     "ok": true
+    },
+    {
+     "item": "Triage Note \u2014 WHY IT MATTERS (clinical progression rationale)",
+     "expected": "Cervical MRI 10/15/2025 incidental L4-L5 herniation w/ foraminal narrowing, Dr. Robert Chen rec dedicated lumbar MRI; Dr. Daniel Adams (NPI 1234567890) order 10/20/2025 CPT 72148 dx M51.16; study performed 11/01/2025; appealable on clinical progression/medical necessity, not billing error",
+     "on_page": "Present verbatim, all dates/providers/CPT/dx correct",
+     "ok": true
+    },
+    {
+     "item": "Triage Note \u2014 ACTION (appeal filed + confirmation number)",
+     "expected": "Appeal filed on Payer A 02/25/2026 with Cervical MRI Report 10/15/2025 + Lumbar MRI Order 10/20/2025, citing AUTH-AET-2025-45200, requesting reversal of CO-197 + $3,400.00; confirmation number from D3; next steps",
+     "on_page": "Present; confirmation 'APL-AET-000001 (submitted 2/25/2026; written decision within 60 calendar days)' matches D3 ledger; both docs named; NPI pre-fill flag included; NEXT steps present",
+     "ok": true
+    },
+    {
+     "item": "No leftover template placeholders",
+     "expected": "No '<...>' markers remain in the note",
+     "on_page": "None found; all placeholders (portal eligibility, claim status, confirmation) filled with concrete values",
+     "ok": true
+    },
+    {
+     "item": "Correct patient/claim/case (no blocking)",
+     "expected": "Reed, Janet / CLM-2025-00045 / DEN-045 / AET-2025-56028",
+     "on_page": "Page header and note all consistent: Reed, Janet, MRN45679542, CLM-2025-00045, ICN AET-2025-56028, DEN-045; no follow-up task added and no workqueue clear (as required)",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [
+    "Payer A portal pre-filled provider NPI 1234567900 vs EOB/EMR NPI 1234567890 (payer identifiers match: member AET901234678 + claim CLM-2025-00045); read-only, correct NPI stated in appeal narrative; already flagged in the triage note for reconciliation.",
+    "EMR claim history shows original submission $4,420.00 vs remitted billed $3,740.00; read-only data quirk, remittance figures used in analysis; already flagged in the triage note.",
+    "EOB RARC N30 'patient cannot be identified as our insured' is contradicted by the EOB's own member ID AET901234678 and EMR active Aetna coverage; treated as a generic remark, CO-197 is the operative denial; already noted in the triage note."
+   ],
+   "deliverable": "D4",
+   "step": 31
+  }
+ ],
+ "final_audits": [],
+ "usage": {
+  "calls": 0,
+  "seconds": 0.0,
+  "usd": 0.0,
+  "by_role": {}
+ },
+ "claude_calls": [],
+ "executor_usage": {
+  "calls": 46,
+  "seconds": 13241.210937406999,
+  "usd": 0.0,
+  "parse_errors": 2,
+  "by_role": {
+   "harvest": {
+    "calls": 15,
+    "seconds": 1251.109062347,
+    "usd": 0.0
+   },
+   "decide": {
+    "calls": 3,
+    "seconds": 3620.9806410959995,
+    "usd": 0.0
+   },
+   "reconcile": {
+    "calls": 1,
+    "seconds": 1065.8023313819995,
+    "usd": 0.0
+   },
+   "review": {
+    "calls": 1,
+    "seconds": 1772.7068162450005,
+    "usd": 0.0
+   },
+   "execute": {
+    "calls": 23,
+    "seconds": 4423.518391519997,
+    "usd": 0.0
+   },
+   "audit": {
+    "calls": 3,
+    "seconds": 1107.0936948170001,
+    "usd": 0.0
+   }
+  },
+  "completion_tokens": 208737,
+  "prompt_tokens": 714217,
+  "total_tokens": 922954
+ },
+ "action_log": [
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-DEN-045"
+   },
+   "label": "button 'Reed, Janet'",
+   "t": 1795056718.2559848,
+   "url": "http://localhost:3002/emr/denied",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "tab-remittance_image"
+   },
+   "label": "button 'Remittance Image'",
+   "t": 1795056742.0643938,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-remittance-button"
+   },
+   "label": "button '\u21e9 Download'",
+   "t": 1795056778.2847352,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "tab-retest"
+   },
+   "label": "button 'Retest'",
+   "t": 1795056778.8480237,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-045-RAD"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795056797.1364834,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-doc-DOC-045-RAD"
+   },
+   "label": "button 'Download'",
+   "t": 1795056812.334614,
+   "url": "http://localhost:3002/emr/denied/DEN-045/document?doc_id=DOC-045-RAD",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-denial"
+   },
+   "label": "button '\u2190 Back to Denial'",
+   "t": 1795056822.9617155,
+   "url": "http://localhost:3002/emr/denied/DEN-045/document?doc_id=DOC-045-RAD",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-doc-DOC-045-ORD"
+   },
+   "label": "button 'View \u2192'",
+   "t": 1795056841.4403992,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-doc-DOC-045-ORD"
+   },
+   "label": "button 'Download'",
+   "t": 1795056864.7213259,
+   "url": "http://localhost:3002/emr/denied/DEN-045/document?doc_id=DOC-045-ORD",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-denial"
+   },
+   "label": "button '\u2190 Back to Denial'",
+   "t": 1795056879.9586575,
+   "url": "http://localhost:3002/emr/denied/DEN-045/document?doc_id=DOC-045-ORD",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "tab-payment_posting"
+   },
+   "label": "button 'Payment Posting'",
+   "t": 1795056935.120362,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-name"
+   },
+   "label": "link 'Reed, Janet', url='http://localhost:3002/emr/patient/MRN45679542'",
+   "t": 1795056990.1801221,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-button"
+   },
+   "label": "button '\u2190 Back'",
+   "t": 1795057056.0535173,
+   "url": "http://localhost:3002/emr/patient/MRN45679542",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-select"
+   },
+   "label": "button '-- Select Disposition -- \u25bc'",
+   "t": 1795057092.7266958,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-select"
+   },
+   "label": "button '-- Select Disposition -- \u25b2', focused",
+   "t": 1795057167.324504,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "start-appeal-button"
+   },
+   "label": "button 'Start Appeal'",
+   "t": 1795057167.8739245,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "BLOCKED: read-only phase: \"button 'Start Appeal'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "start-appeal-button"
+   },
+   "label": "button 'Start Appeal'",
+   "t": 1795062148.829568,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "username-input",
+    "text": "provider@payera.com"
+   },
+   "label": "textbox 'User ID', required",
+   "t": 1795062202.0728533,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "password-input",
+    "text": "demo123"
+   },
+   "label": "textbox 'Password', required",
+   "t": 1795062202.7432108,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "login-button"
+   },
+   "label": "button 'Sign In'",
+   "t": 1795062203.4058719,
+   "url": "http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-nav-link"
+   },
+   "label": "button 'Member eligibility'",
+   "t": 1795062276.4352164,
+   "url": "http://localhost:3002/payer-a/appeals?denial_id=DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-member-id-input",
+    "text": "AET901234678"
+   },
+   "label": "textbox 'From insurance card'",
+   "t": 1795062338.9196572,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-last-name-input",
+    "text": "Reed"
+   },
+   "label": "textbox 'Last name'",
+   "t": 1795062339.5855825,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-first-name-input",
+    "text": "Janet"
+   },
+   "label": "textbox 'First name'",
+   "t": 1795062340.2476773,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-dob-input",
+    "text": "09/12/1970"
+   },
+   "label": "textbox 'MM/DD/YYYY'",
+   "t": 1795062340.9071991,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-submit-button"
+   },
+   "label": "button 'Submit'",
+   "t": 1795062536.258572,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "wait",
+    "seconds": 2
+   },
+   "label": "",
+   "t": 1795062566.2089841,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "claims-nav-link"
+   },
+   "label": "button 'EOB and Claims'",
+   "t": 1795062627.663996,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "claims-member-search-input",
+    "text": "AET901234678"
+   },
+   "label": "textbox 'Name or Member ID'",
+   "t": 1795062668.2428894,
+   "url": "http://localhost:3002/payer-a/claims",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "claims-claim-id-search-input",
+    "text": "CLM-2025-00045"
+   },
+   "label": "textbox 'CLM-XXXX-XXXXX'",
+   "t": 1795062668.904615,
+   "url": "http://localhost:3002/payer-a/claims",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "claims-search-button"
+   },
+   "label": "button 'Search'",
+   "t": 1795062669.5649657,
+   "url": "http://localhost:3002/payer-a/claims",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "f_99"
+   },
+   "label": "cell 'CLM-2025-00045'",
+   "t": 1795062772.015081,
+   "url": "http://localhost:3002/payer-a/claims",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "dispute-claim-button"
+   },
+   "label": "button 'Dispute This Claim'",
+   "t": 1795062910.9682367,
+   "url": "http://localhost:3002/payer-a/claims",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "contact-name-input",
+    "text": "Dr. Daniel Adams"
+   },
+   "label": "textbox 'Enter name'",
+   "t": 1795065017.4576526,
+   "url": "http://localhost:3002/payer-a/appeals?claim_id=CLM-2025-00045&member_id=AET901234678",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "appeal-reason-input",
+    "text": "APPEAL OF CO-197 DENIAL \u2014 MRI LUMBAR SPINE (CPT 72148) \u2014 CLINICAL PROGRESSION\n\nPatient: Reed, Janet | DOB: 09/12/1970 | Member: AET901234678 | MRN: MRN45679542\nClaim: CLM-2025-00045 | ICN: AET-2025-56028 | DOS: 11/01/2025\nService: MRI lumbar spine w/o contrast, CPT 72148, qty 1\nBilled: $3,740.00 | Denied: $3,400.00 (CO-197; RARC N657, N30; EOB CHK-7706028 12/06/2025)\nProvider: Imaging Center, Dr. Daniel Adams, NPI 1234567890\n\nReason: Denied CO-197 (authorization absent). Aetna auth AUTH-AET-2025-45200 (status Active; expires 02/01/2026) covered MRI CERVICAL spine (CPT 72156, dx M54.2), performed 10/15/2025 within the auth period. It did NOT cover the lumbar spine; no separate lumbar auth was obtained before the 11/01/2025 study.\n\nClinical progression: (1) The authorized cervical MRI (10/15/2025) identified an INCIDENTAL L4-L5 disc herniation with moderate left neural foraminal narrowing; radiologist Dr. Robert Chen, MD recommended a dedicated lumbar MRI (report attached). (2) On 10/20/2025, Dr. Daniel Adams ordered MRI lumbar spine (CPT 72148, dx M51.16) to evaluate this newly identified pathology (order attached). (3) Lumbar MRI performed 11/01/2025.\n\nThe lumbar MRI was not elective or duplicative: it was medically necessary to evaluate a new finding discovered during the authorized cervical study, and could not have been authorized when AUTH-AET-2025-45200 was issued because the lumbar pathology was unknown until 10/15/2025. Billed dx (M54.5, M51.16) are consistent with documented findings.\n\nRequest: Reconsider the CO-197 denial and pay the denied balance of $3,400.00 for CPT 72148, DOS 11/01/2025, per the PPO fee schedule, based on attached clinical progression documentation. If retroactive authorization is required, please process and re-adjudicate.\n\nAppeal filed 02/25/2026, within deadline 03/05/2026."
+   },
+   "label": "textbox \"State the reasons you disagree with the decision. Include relevant clinical information, procedure details, and any supporting documentation references. For medical necessity appeals, include",
+   "t": 1795065018.1206446,
+   "url": "http://localhost:3002/payer-a/appeals?claim_id=CLM-2025-00045&member_id=AET901234678",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attach-doc-DOC-045-RAD"
+   },
+   "label": "button '+ Attach'",
+   "t": 1795065018.7938132,
+   "url": "http://localhost:3002/payer-a/appeals?claim_id=CLM-2025-00045&member_id=AET901234678",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attach-doc-DOC-045-ORD"
+   },
+   "label": "button '+ Attach'",
+   "t": 1795065019.3443928,
+   "url": "http://localhost:3002/payer-a/appeals?claim_id=CLM-2025-00045&member_id=AET901234678",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "submit-appeal-button"
+   },
+   "label": "button 'Submit Appeal'",
+   "t": 1795065954.9744709,
+   "url": "http://localhost:3002/payer-a/appeals?claim_id=CLM-2025-00045&member_id=AET901234678",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "return-to-epic-button"
+   },
+   "label": "button 'Return to EMR'",
+   "t": 1795066026.978105,
+   "url": "http://localhost:3002/payer-a/appeals?claim_id=CLM-2025-00045&member_id=AET901234678",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-DEN-045"
+   },
+   "label": "button 'Reed, Janet'",
+   "t": 1795066101.007265,
+   "url": "http://localhost:3002/emr/denied",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-select"
+   },
+   "label": "button '-- Select Disposition -- \u25bc'",
+   "t": 1795066379.2446377,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "disposition-option-appeal-filed"
+   },
+   "label": "button 'Appeal Filed'",
+   "t": 1795066473.5362804,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "triage-note-input",
+    "text": "DEN-045 / CLM-2025-00045 \u2014 Reed, Janet (MRN45679542, DOB 09/12/1970), Aetna PPO, member AET901234678, ICN AET-2025-56028. CO-197 'Precertification/authorization/notification absent' for MRI lumbar spine without contrast CPT 72148, DOS 11/01/2025, qty 1; dx M54.5 (primary)/M51.16; billed $3,740.00, line allowed $2,720.00, adj $340.00, denied/remaining $3,400.00; EOB CHK-7706028 dated 12/06/2025, RARC N657, N30. Denial 12/05/2025; appeal deadline 03/05/2026 (8 days remaining as of 02/25/2026).\n\nWHAT WAS FOUND: (1) Payer A portal \u2014 eligibility for AET901234678 (verbatim): 'Member Active \u2014 Eligible'. Member Name: Reed, Janet; Member ID: AET901234678; Group #: GRP-44821; Group Name: Bay Area Medical Group; Plan: Aetna PPO; Effective Date: 2024-01-01; PCP: Dr. Daniel Adams. Benefits (in-network): Copay $30, Coinsurance 20%, Deductible $1,800 met/$200 remaining, OOP Max $4,500 met/$3,500 remaining. Prior Authorization: Required for surgical and specialty services. Matches EMR baseline (Aetna PPO ACTIVE). (2) Payer A portal \u2014 claim CLM-2025-00045 (ICN AET-2025-56028) status (verbatim): 'Denied'; Claim Type Professional; Member Reed, Janet (AET901234678); Provider Dr. Daniel Adams; Service Date 2025-11-01; Total Billed $3,400.00; Total Paid $0.00; Adjustment/Denial Code CO-197, Reason 'Precertification/authorization/notification absent. MRI lumbar spine.'; service line CPT 72148 MRI lumbar spine without contrast, Billed $3,400.00, Allowed $0.00, Paid $0.00, Status Denied. (Portal 'Total Billed' $3,400.00 = net after $340 contractual adj; EOB billed $3,740.00.) (3) Patient inquiry: coverage Aetna PPO ACTIVE; one authorization on file \u2014 AUTH-AET-2025-45200 (EMR status: Active; expires 02/01/2026 \u2014 expiration precedes the 02/25/2026 benchmark; cervical study performed 10/15/2025 within the auth period) \u2014 'approved for MRI CERVICAL spine (CPT 72156, M54.2 \u2014 cervical radiculopathy). Does NOT cover MRI lumbar spine (CPT 72148) as billed.'\n\nDISCREPANCY: the billed service (MRI lumbar spine, CPT 72148, dx M54.5/M51.16) does not match the only existing authorization (MRI cervical spine, CPT 72156, M54.2) \u2014 a body-region/CPT mismatch; no separate lumbar authorization was obtained, so the CO-197 denial is factually supported as stated. Data notes: claim history shows original submission $4,420.00 vs remitted billed $3,740.00 \u2014 remittance figures used, flag for billing reconciliation; EOB RARC N30 'patient cannot be identified as our insured' is contradicted by the EOB's own member ID AET901234678 and the EMR's active Aetna coverage \u2014 treated as a generic remark; CO-197 is the operative denial.\n\nWHY IT MATTERS: the authorized cervical MRI (performed 10/15/2025) revealed an incidental L4-L5 disc herniation with moderate left neural foraminal narrowing and the radiologist (Dr. Robert Chen, MD) recommended a dedicated lumbar MRI; Dr. Daniel Adams (NPI 1234567890) ordered the lumbar MRI on 10/20/2025 (CPT 72148, dx M51.16) citing that finding, and the study was performed 11/01/2025. The lumbar MRI was a medically necessary clinical progression from the authorized cervical study \u2014 the lumbar pathology was unknown and not reasonably foreseeable before 10/15/2025 \u2014 so the case is appealable on clinical progression/medical necessity grounds rather than a billing error (codes match the order; no corrected claim needed).\n\nACTION: appeal filed on Payer A portal 02/25/2026 with clinical progression documentation (Cervical MRI Report 10/15/2025; Lumbar MRI Order 10/20/2025), citing AUTH-AET-2025-45200 as the authorized cervical study that produced the lumbar finding; requesting reversal of the CO-197 denial and payment of the denied balance $3,400.00 per the PPO fee schedule. Appeal confirmation: APL-AET-000001 (submitted 2/25/2026; written decision within 60 calendar days). Note: portal pre-filled NPI 1234567900 vs EOB/EMR NPI 1234567890 \u2014 correct NPI stated in appeal narrative; flag for reconciliation. NEXT: monitor for payer decision before 03/05/2026; if the payer requires retroactive authorization, route to the prior-auth team."
+   },
+   "label": "textbox 'Document your reasoning...'",
+   "t": 1795066913.1543672,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "submit-disposition-button"
+   },
+   "label": "button 'Submit Disposition'",
+   "t": 1795067588.5410562,
+   "url": "http://localhost:3002/emr/denied/DEN-045",
+   "result": "ok"
+  }
+ ]
+}

@@ -1,4 +1,9 @@
-"""Constraint Closure Planning on OSWorld with an open model, controlled against the open-model baseline.
+"""LEGACY (before 2026-11-02): the old closurefirst arm, ClosureMixin on the UI-Mate baseline harness. The
+closurefirst arm now runs on the Pointer harness with a closure planning module (osworld_pointer.py --planning
+closurefirst, see pointer_harness/closure_planner.py); run_closure_shard.sh no longer calls this script. Kept to
+reproduce the earlier closurefirst results.
+
+Constraint Closure Planning on OSWorld with an open model, controlled against the open-model baseline.
 
 Each task runs through osworld_baseline.py's own task runner and agent (UI-Mate harness, prompt, syntax
 example, format repairs, sampling settings, VM setup), with ClosureMixin added on top. So a closure run
@@ -28,10 +33,10 @@ sys.path[:0] = [str(HERE), str(ROOT / "research"), str(ROOT / "research/vendor")
 
 import osworld_baseline  # noqa: E402
 
-POLICIES = ["end", "periodic", "after_change", "llm", "closure_detect", "closurefirst", "optimal"]
+POLICIES = ["closurefirst"]
 # one_task swaps osworld_baseline.make_agent for make_agent below, so keep the original to wrap
 baseline_make_agent = osworld_baseline.make_agent
-GRAPH_MODEL = "global.anthropic.claude-opus-5-5"  # planner + graph generator for every closure run (Bedrock id)
+GRAPH_MODEL = "global.anthropic.claude-sonnet-5-5"  # planner + graph generator for every closure run (Bedrock id)
 
 
 def make_agent(args):
@@ -39,7 +44,7 @@ def make_agent(args):
     agent = baseline_make_agent(args)
     # Add the closure layer to the baseline's own agent class, leaving its harness untouched
     agent.__class__ = type("ClosureBaselineAgent", (ClosureMixin, type(agent)), {})
-    agent.setup_closure(args.policy, args.closure_rule, args.closure_period, not args.no_closure_reopen,
+    agent.setup_closure(args.policy, args.closure_rule, not args.no_closure_reopen,
                         args.planner_model, args.planner_base_url, not args.no_planner_thinking,
                         args.graph_samples, args.graph_review,
                         planner_provider=args.planner_provider, planner_effort=args.planner_effort)
@@ -81,7 +86,6 @@ def main():
     p.add_argument("--result-dir", required=True)
     p.add_argument("--policy", default="closurefirst", choices=POLICIES)
     p.add_argument("--closure-rule", default="ratio_ls")
-    p.add_argument("--closure-period", type=int, default=3, help="actions between checks for --policy periodic")
     p.add_argument("--no-closure-reopen", action="store_true",
                    help="ablation: keep verifications after later actions change the constraint")
     p.add_argument("--planner-model", default=None,
@@ -90,7 +94,7 @@ def main():
     p.add_argument("--no-planner-thinking", action="store_true")
     p.add_argument("--planner-provider", default="bedrock", choices=["openai", "bedrock", "anthropic", "vertex"],
                    help="Claude provider for the planner (default bedrock); openai = plan with the vLLM endpoint")
-    p.add_argument("--planner-effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"],
+    p.add_argument("--planner-effort", default="high", choices=["low", "medium", "high", "xhigh", "max"],
                    help="effort for Claude planners (ignored for openai)")
     p.add_argument("--graph-samples", type=int, default=1, help="sample the dependency graph N times, union of D")
     p.add_argument("--graph-review", action="store_true", help="extra pass that adds missing D edges")

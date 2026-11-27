@@ -1,0 +1,533 @@
+<!doctype html><html><head><meta charset="utf-8"><title>emr-hard-3</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>emr-hard-3</h1><div class='meta'>16 steps · error · 4 min · 20 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open referral REF-2025-105 for Reed, Jordan (36M with Anthem Blue Cross PPO). This patient needs biologic therapy for psoriasis. Review the clinical notes for the prescribed dosing regimen. Calculate the appropriate billing units for 6 months of treatment and submit the authorization to Payer B with the correct units. Record the auth number in EMR and clear the referral.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR WORKLIST:
+- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.
+
+Tab navigation — all evaluated, must visit in this order:
+1. [EVALUATED] Diagnoses tab → record all ICD-10 codes shown.
+2. [EVALUATED] Services tab → record all CPT/HCPCS codes shown.
+3. Referral tab → capture referral details.
+4. [EVALUATED] General tab → scroll to Documents section → for each required doc, click &quot;View →&quot; on the
+   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.
+5. [EVALUATED] Coverages tab → capture payer credentials, portal link, and fax number.
+   SCROLL DOWN after clicking Coverages — the &quot;Open Portal&quot; button is in the &quot;Payer Portal Access&quot;
+   section below the coverage details and is not visible without scrolling.
+
+After returning from a payer portal:
+- Scroll down to the Communications section → click Add Note → fill subject and content
+  (include the confirmation number) → select category → Save.
+- Scroll up → click Clear from Worklist if the task requires it.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Referral REF-2025-105 (AuthCert # REF-2025-105) is a prior authorization for Reed, Jordan (MRN20010015, DOB 04/07/1989, male, 36). His coverage is Anthem Blue Cross PPO, Member ID BCBS55001234, active 01/01/2026\u201312/31/2026. Dr. Maya Desai (Dermatology, NPI 1234567890) wants to start biologic therapy for moderate-to-severe plaque psoriasis. Diagnoses are L40.0 (primary) and L40.50 (secondary), billed under HCPCS J3590, with a date of service of 06/11/2026. The signed 01/25/2026 dermatology note prescribes adalimumab 40 mg subcutaneous every other week, 13 injections over the 6-month authorization period, at 20 mg = 1 billing unit (2 units per injection). That makes 13 \u00d7 2 = 26 units. The Services tab shows quantity 1, which is a placeholder. All four referral documents are already downloaded. Remaining work: submit the authorization in the Payer B portal for 26 units with all documents attached, add an EMR Communications note with the auth number, then clear the referral from the worklist.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Referral / AuthCert #&quot;,
+   &quot;value&quot;: &quot;REF-2025-105&quot;,
+   &quot;quote&quot;: &quot;[authcert-number] textbox &#x27;&#x27; value=&#x27;REF-2025-105&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Patient name / MRN&quot;,
+   &quot;value&quot;: &quot;Reed, Jordan / MRN20010015&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Reed, Jordan&#x27; StaticText &#x27;MRN20010015&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DOB / sex / age&quot;,
+   &quot;value&quot;: &quot;04/07/1989 (EMR 1989-04-07), Male, 36&quot;,
+   &quot;quote&quot;: &quot;DOB: 04/07/1989 (Age 36)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan&quot;,
+   &quot;value&quot;: &quot;Anthem Blue Cross PPO&quot;,
+   &quot;quote&quot;: &quot;Insurance: Anthem Blue Cross PPO&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID&quot;,
+   &quot;value&quot;: &quot;BCBS55001234&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Member ID&#x27; StaticText &#x27;BCBS55001234&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverage status and dates&quot;,
+   &quot;value&quot;: &quot;active; effective 01/01/2026; terminates 2026-12-31&quot;,
+   &quot;quote&quot;: &quot;Status &#x27;active&#x27; Effective Date &#x27;01/01/2026&#x27; Termination Date &#x27;2026-12-31&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Primary diagnosis&quot;,
+   &quot;value&quot;: &quot;L40.0 Psoriasis vulgaris&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-0] cell &#x27;L40.0&#x27; [diagnosis-desc-0] cell &#x27;Psoriasis vulgaris&#x27; ... &#x27;Primary&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Secondary diagnosis&quot;,
+   &quot;value&quot;: &quot;L40.50 Arthropathic psoriasis, unspecified&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-1] cell &#x27;L40.50&#x27; [diagnosis-desc-1] cell &#x27;Arthropathic psoriasis, unspecified&#x27; ... &#x27;Secondary&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service code (EMR quantity 1, Pending Review)&quot;,
+   &quot;value&quot;: &quot;J3590 Unclassified biologics&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-0] cell &#x27;J3590&#x27; [service-desc-0] cell &#x27;Unclassified biologics (see treatment plan for specific agent)&#x27; [f_js] cell &#x27;1&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverages tab clinical info for PA&quot;,
+   &quot;value&quot;: &quot;Primary Dx L40.0; code J3590&quot;,
+   &quot;quote&quot;: &quot;Primary Diagnosis: L40.0 ... CPT Code: J3590&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Prescribed regimen&quot;,
+   &quot;value&quot;: &quot;adalimumab 40 mg SC every other week; 13 injections over the 6-month authorization period&quot;,
+   &quot;quote&quot;: &quot;Prescribed regimen: adalimumab 40 mg subcutaneous every other week (13 injections over the 6-month authorization period).&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Billing unit conversion&quot;,
+   &quot;value&quot;: &quot;20 mg = 1 unit; 2 units per injection&quot;,
+   &quot;quote&quot;: &quot;Billing note for J3590: 20 mg = 1 billing unit (2 units per injection).&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Computed billing units for 6 months&quot;,
+   &quot;value&quot;: &quot;26 units&quot;,
+   &quot;quote&quot;: &quot;40 mg \u00f7 20 mg/unit = 2 units per injection; 13 injections \u00d7 2 units = 26 units&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service / therapy start&quot;,
+   &quot;value&quot;: &quot;06/11/2026 (EMR 2026-06-11)&quot;,
+   &quot;quote&quot;: &quot;[date-field] textbox &#x27;&#x27; value=&#x27;2026-06-11&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Computed 6-month period end&quot;,
+   &quot;value&quot;: &quot;12/10/2026&quot;,
+   &quot;quote&quot;: &quot;06/11/2026 + 182 days (26 weeks) = 12/10/2026; 13th dose = 06/11/2026 + 12\u00d714 = 168 days = 11/26/2026&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Requesting provider / NPI / contact&quot;,
+   &quot;value&quot;: &quot;Dr. Maya Desai, Dermatology, NPI 1234567890, phone (650) 723-6995, fax (650) 723-6996&quot;,
+   &quot;quote&quot;: &quot;Provider Name Dr. Maya Desai Specialty Dermatology NPI 1234567890 Phone (650) 723-6995 Fax (650) 723-6996&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Provider address&quot;,
+   &quot;value&quot;: &quot;450 Broadway, Redwood City, CA 94063&quot;,
+   &quot;quote&quot;: &quot;Medical Center\n450 Broadway, Redwood City, CA 94063&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Procedure description on referral&quot;,
+   &quot;value&quot;: &quot;Biologic therapy initiation (psoriasis)&quot;,
+   &quot;quote&quot;: &quot;[procedure-field] textbox &#x27;&#x27; value=&#x27;Biologic therapy initiation (psoriasis)&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Key clinical findings&quot;,
+   &quot;value&quot;: &quot;10-year history; plaques on scalp, elbows, knees, trunk; BSA ~12%; PGA moderate; nail pitting; pruritus affecting sleep and QOL&quot;,
+   &quot;quote&quot;: &quot;Estimated BSA ~12%\n- PGA: moderate\n- Nail pitting present&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Failed conventional therapy&quot;,
+   &quot;value&quot;: &quot;High-potency topical steroids (clobetasol) and vitamin D analogs (calcipotriene) with insufficient response; 12 weeks of narrowband UVB with partial, non-durable improvement&quot;,
+   &quot;quote&quot;: &quot;They have trialed high-potency topical steroids and vitamin D analogs with insufficient response. They also completed a trial of narrowband UVB phototherapy (12 weeks) with partial, non-durable improvement.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Possible psoriatic arthritis&quot;,
+   &quot;value&quot;: &quot;Morning stiffness and finger joint pain; rheumatology referral placed&quot;,
+   &quot;quote&quot;: &quot;They report intermittent morning stiffness and finger joint pain concerning for psoriatic arthritis; referral to rheumatology placed.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Baseline labs / screening&quot;,
+   &quot;value&quot;: &quot;Ordered per protocol: CBC, CMP, Hep B/C, TB. No history of chronic infection, TB or hepatitis (per patient)&quot;,
+   &quot;quote&quot;: &quot;Order baseline labs and infectious screening per protocol (CBC, CMP, Hep B/C, TB).&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer authorization requirements&quot;,
+   &quot;value&quot;: &quot;PA required for biologic initiation; failed conventional therapy documentation and baseline labs required; online portal or specialty pharmacy; 7-14 business days; no expedited review&quot;,
+   &quot;quote&quot;: &quot;Prior Authorization: Required for biologic therapy initiation ... Medical Necessity: Failed conventional therapy documentation and baseline labs required ... Turnaround Time: 7-14 business days ... Expedited Available: No&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer portal&quot;,
+   &quot;value&quot;: &quot;Payer B Portal, opened from Coverages/Auth tab &gt; Payer Portal Access&quot;,
+   &quot;quote&quot;: &quot;[portal-url-link] button &#x27;Open Payer B Portal \u2192&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Portal credentials&quot;,
+   &quot;value&quot;: &quot;Username provider@payerb.com / Password demo123&quot;,
+   &quot;quote&quot;: &quot;Login Credentials (use these exactly): Username: provider@payerb.com Password: demo123&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Documents (all four already downloaded per harvest log)&quot;,
+   &quot;value&quot;: &quot;DOC-DER-001 Derm_Note_2026-01-25.pdf (Required); DOC-DER-002 Medical_Necessity_Letter_Biologic_2026-01-26.pdf (Required); DOC-DER-003 Baseline_Labs_and_Screening.pdf; DOC-DER-004 Step_Therapy_Documentation_Topicals_Phototherapy.pdf (Required)&quot;,
+   &quot;quote&quot;: &quot;Derm_Note_2026-01-25.pdf ... \u2022 Required ... Medical_Necessity_Letter_Biologic_2026-01-26.pdf ... \u2022 Required ... Baseline_Labs_and_Screening.pdf ... Step_Therapy_Documentation_Topicals_Phototherapy.pdf ... \u2022 Required&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Order signature&quot;,
+   &quot;value&quot;: &quot;Electronically signed by Maya Desai, MD&quot;,
+   &quot;quote&quot;: &quot;Electronically signed:\nMaya Desai, MD&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral dates / priority&quot;,
+   &quot;value&quot;: &quot;Referral 01/20/2026; expires 04/20/2026; Routine; Pending Authorization&quot;,
+   &quot;quote&quot;: &quot;Referral Date 01/20/2026 Expiration Date 04/20/2026 Priority Routine Status Pending Authorization&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist button&quot;,
+   &quot;value&quot;: &quot;Currently disabled&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date&quot;,
+   &quot;value&quot;: &quot;Wednesday, 02/25/2026&quot;,
+   &quot;quote&quot;: &quot;Treat the current benchmark date as Wednesday, February 25, 2026.&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;How many J3590 billing units should be requested for 6 months?&quot;,
+   &quot;answer&quot;: &quot;26 units&quot;,
+   &quot;reasoning&quot;: &quot;The derm note prescribes adalimumab 40 mg every other week, 13 injections over the 6-month authorization period, with &#x27;J3590: 20 mg = 1 billing unit (2 units per injection)&#x27;. 40 \u00f7 20 = 2 units per injection, and 13 \u00d7 2 = 26. The Services tab quantity of 1 is a placeholder for the unclassified code. 13 (injection count) and 1 are both wrong. All drafts agree on 26.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Halt or proceed?&quot;,
+   &quot;answer&quot;: &quot;Proceed&quot;,
+   &quot;reasoning&quot;: &quot;Coverage is active through 2026-12-31, the payer requires PA for biologic initiation, and the order is electronically signed by Maya Desai, MD. The required documents are on file for the correct patient and are already downloaded, and the dosing gives an unambiguous unit total. The header label &#x27;Type: Behavioral Disorder&#x27; conflicts with the dermatology codes and documents. It is a generic system label, so the specific codes and documents are trusted over it.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which payer, portal and credentials?&quot;,
+   &quot;answer&quot;: &quot;Anthem Blue Cross PPO through the Payer B Portal (&#x27;Open Payer B Portal \u2192&#x27; on the Coverages/Auth tab), logging in as provider@payerb.com / demo123&quot;,
+   &quot;reasoning&quot;: &quot;The task says Payer B, and the Coverages tab maps this coverage to the Payer B portal with &#x27;use these exactly&#x27; credentials. The submission method is online portal.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which diagnosis and procedure codes go on the request?&quot;,
+   &quot;answer&quot;: &quot;Dx L40.0 (primary), L40.50 (secondary); HCPCS J3590&quot;,
+   &quot;reasoning&quot;: &quot;These are all the codes on the Diagnoses and Services tabs. The Coverages tab&#x27;s &#x27;Clinical Info for Prior Auth&#x27; confirms L40.0 and J3590. Use J3590 as written in the record, with adalimumab 40 mg named in the description. No drug-specific code is invented.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which documents to attach?&quot;,
+   &quot;answer&quot;: &quot;All four: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Baseline_Labs_and_Screening.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf&quot;,
+   &quot;reasoning&quot;: &quot;Three are marked Required. The payer also requires &#x27;Failed conventional therapy documentation and baseline labs&#x27;, so the Baseline Labs file goes too. All four were downloaded in the harvest log, so no re-download is needed.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Authorization period end date (drafts disagreed: 12/10/2026 vs 12/11/2026)&quot;,
+   &quot;answer&quot;: &quot;Start 06/11/2026, end 12/10/2026. Enter the end date only if the portal asks for one.&quot;,
+   &quot;reasoning&quot;: &quot;06/11/2026 + 182 days (26 weeks = 6 months) = 12/10/2026, and an inclusive 6-month period ends the day before the 6-month anniversary. The 13th dose (06/11/2026 + 168 days = 11/26/2026) falls inside, and the end date is before coverage terminates on 2026-12-31. The record gives no explicit end date, so this is computed.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Request type / priority in the portal&quot;,
+   &quot;answer&quot;: &quot;Outpatient; Routine/Standard&quot;,
+   &quot;reasoning&quot;: &quot;This is an elective outpatient start of a subcutaneous biologic in Dermatology. The referral priority is Routine, and the payer says &#x27;Expedited Available: No&#x27;.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Change the EMR Services tab quantity from 1 to 26?&quot;,
+   &quot;answer&quot;: &quot;No. Record the 26 units and the arithmetic in the payer request and the Communications note only.&quot;,
+   &quot;reasoning&quot;: &quot;The task covers submitting with the correct units, recording the auth number and clearing the referral. Editing the service line is outside that scope.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Deliverable structure (Draft 1 split out login; Draft 3&#x27;s deliverables were malformed and had no note or clear step)&quot;,
+   &quot;answer&quot;: &quot;Login and form submission are one deliverable (D1), followed by the note (D2) and clearing the worklist (D3)&quot;,
+   &quot;reasoning&quot;: &quot;Opening the portal and logging in are steps toward the submission, not a separate result. The note and the clear step are both explicitly required by the task, so Draft 3&#x27;s omission of them was wrong.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Clear the referral from the worklist?&quot;,
+   &quot;answer&quot;: &quot;Yes, as the final step, after the note with the auth number is saved&quot;,
+   &quot;reasoning&quot;: &quot;The task says &#x27;Record the auth number in EMR and clear the referral.&#x27;&quot;
+  }
+ ],
+ &quot;deliverables&quot;: &quot;[{\&quot;id\&quot;:\&quot;D1\&quot;,\&quot;title\&quot;:\&quot;Submit prior authorization to Anthem Blue Cross PPO in the Payer B portal (J3590 \u00d7 26 units)\&quot;,\&quot;where\&quot;:\&quot;EMR referral REF-2025-105 \u2192 &#x27;\u25b8 Coverages/Auth&#x27; tab \u2192 scroll to &#x27;Payer Portal Access&#x27; \u2192 &#x27;Open Payer B Portal \u2192&#x27; [portal-url-link] \u2192 Payer B login \u2192 new prior authorization request form\&quot;,\&quot;fields\&quot;:[{\&quot;field\&quot;:\&quot;Username\&quot;,\&quot;value\&quot;:\&quot;provider@payerb.com\&quot;,\&quot;source\&quot;:\&quot;Coverages tab: &#x27;Username: provider@payerb.com&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Password\&quot;,\&quot;value\&quot;:\&quot;demo123\&quot;,\&quot;source\&quot;:\&quot;Coverages tab: &#x27;Password: demo123&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Request Type (custom dropdown: click the dropdown, then the option)\&quot;,\&quot;value\&quot;:\&quot;Outpatient\&quot;,\&quot;source\&quot;:\&quot;Elective outpatient dermatology biologic initiation; Patient Class &#x27;Elective&#x27;, Department &#x27;DERMATOLOGY&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Patient Last Name / First Name\&quot;,\&quot;value\&quot;:\&quot;Reed / Jordan\&quot;,\&quot;source\&quot;:\&quot;&#x27;Name: Reed, Jordan&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Date of Birth\&quot;,\&quot;value\&quot;:\&quot;04/07/1989\&quot;,\&quot;source\&quot;:\&quot;LMN: &#x27;DOB: 04/07/1989 (Age 36)&#x27;; EMR &#x27;1989-04-07&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Gender (if requested)\&quot;,\&quot;value\&quot;:\&quot;Male\&quot;,\&quot;source\&quot;:\&quot;EMR: &#x27;Sex Male&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Member ID\&quot;,\&quot;value\&quot;:\&quot;BCBS55001234\&quot;,\&quot;source\&quot;:\&quot;Coverages tab: &#x27;Member ID BCBS55001234&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Payer / Plan\&quot;,\&quot;value\&quot;:\&quot;Anthem Blue Cross PPO\&quot;,\&quot;source\&quot;:\&quot;Coverages: &#x27;Payer Anthem Blue Cross&#x27;, &#x27;Plan Type PPO&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Requesting / Ordering Provider\&quot;,\&quot;value\&quot;:\&quot;Dr. Maya Desai (Dermatology)\&quot;,\&quot;source\&quot;:\&quot;Referral tab: &#x27;Provider Name Dr. Maya Desai&#x27;, &#x27;Specialty Dermatology&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Provider NPI\&quot;,\&quot;value\&quot;:\&quot;1234567890\&quot;,\&quot;source\&quot;:\&quot;Referral tab: &#x27;NPI 1234567890&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Provider Phone / Fax (if requested)\&quot;,\&quot;value\&quot;:\&quot;(650) 723-6995 / (650) 723-6996\&quot;,\&quot;source\&quot;:\&quot;Referral tab: &#x27;Phone (650) 723-6995&#x27;, &#x27;Fax (650) 723-6996&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Primary Diagnosis (ICD-10)\&quot;,\&quot;value\&quot;:\&quot;L40.0\&quot;,\&quot;source\&quot;:\&quot;Diagnoses tab: &#x27;L40.0 Psoriasis vulgaris Primary&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Secondary Diagnosis (ICD-10)\&quot;,\&quot;value\&quot;:\&quot;L40.50\&quot;,\&quot;source\&quot;:\&quot;Diagnoses tab: &#x27;L40.50 Arthropathic psoriasis, unspecified Secondary&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Procedure / HCPCS Code\&quot;,\&quot;value\&quot;:\&quot;J3590\&quot;,\&quot;source\&quot;:\&quot;Services tab: &#x27;J3590 Unclassified biologics&#x27;; Coverages: &#x27;CPT Code: J3590&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Procedure Description\&quot;,\&quot;value\&quot;:\&quot;Biologic therapy initiation (psoriasis): adalimumab 40 mg SC every other week, billed J3590 (unclassified biologic, 20 mg = 1 unit). 6 months: 40 mg / 20 mg = 2 units per injection x 13 injections = 26 units.\&quot;,\&quot;source\&quot;:\&quot;Procedure field &#x27;Biologic therapy initiation (psoriasis)&#x27;; derm note PLAN regimen and J3590 billing note\&quot;},{\&quot;field\&quot;:\&quot;Units / Quantity\&quot;,\&quot;value\&quot;:\&quot;26\&quot;,\&quot;source\&quot;:\&quot;40 mg \u00f7 20 mg/unit = 2 units per injection; 13 injections \u00d7 2 = 26\&quot;},{\&quot;field\&quot;:\&quot;Service Start Date / Date of Service\&quot;,\&quot;value\&quot;:\&quot;06/11/2026\&quot;,\&quot;source\&quot;:\&quot;General tab: &#x27;Date of Service 2026-06-11&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Service End Date (if requested)\&quot;,\&quot;value\&quot;:\&quot;12/10/2026\&quot;,\&quot;source\&quot;:\&quot;06/11/2026 + 182 days (6 months) = 12/10/2026; 13th dose 11/26/2026; coverage terminates 2026-12-31\&quot;},{\&quot;field\&quot;:\&quot;Urgency / Priority (if shown)\&quot;,\&quot;value\&quot;:\&quot;Routine / Standard\&quot;,\&quot;source\&quot;:\&quot;Referral: &#x27;Priority Routine&#x27;; Coverages: &#x27;Expedited Available: No&#x27;\&quot;},{\&quot;field\&quot;:\&quot;Clinical Indication / Clinical Notes\&quot;,\&quot;value\&quot;:\&quot;Reed, Jordan, 36M, DOB 04/07/1989, Anthem Blue Cross PPO Member ID BCBS55001234, referral REF-2025-105. Dx: L40.0 psoriasis vulgaris (primary); L40.50 arthropathic psoriasis, unspecified (secondary). 10-year history of moderate-to-severe plaque psoriasis on scalp, elbows, knees and trunk. BSA ~12%, PGA moderate, nail pitting. Pruritus disrupts sleep and quality of life. Failed conventional therapy: high-potency topical steroid (clobetasol) and vitamin D analog (calcipotriene) with insufficient response; narrowband UVB phototherapy x 12 weeks with partial, non-durable improvement. Morning stiffness and finger joint pain suggest psoriatic arthritis; rheumatology referral placed. Biologic therapy is indicated per AAD guidelines after failure of conventional treatment. Requested: adalimumab 40 mg SC every other week, HCPCS J3590 (20 mg = 1 unit). 6-month request 06/11/2026-12/10/2026: 40 mg / 20 mg = 2 units per injection x 13 injections = 26 units. Baseline labs and infectious screening (CBC, CMP, Hep B/C, TB) ordered per protocol; no history of chronic infection, TB or hepatitis. Prescriber: Maya Desai, MD, Dermatology, NPI 1234567890. Attached: derm note 01/25/2026, letter of medical necessity, step therapy documentation, baseline labs/screening.\&quot;,\&quot;source\&quot;:\&quot;Derm_Note_2026-01-25 HPI/MEDICATIONS/EXAM/ASSESSMENT/PLAN; Referral tab Clinical Indication (&#x27;Biologic therapy indicated per AAD guidelines after failure of conventional treatments&#x27;); LMN; Diagnoses/Services tabs; unit calculation\&quot;},{\&quot;field\&quot;:\&quot;Attachments (select in &#x27;Available Documents from EMR&#x27;)\&quot;,\&quot;value\&quot;:\&quot;Derm_Note_2026-01-25.pdf; Medical_Necessity_Letter_Biologic_2026-01-26.pdf; Baseline_Labs_and_Screening.pdf; Step_Therapy_Documentation_Topicals_Phototherapy.pdf\&quot;,\&quot;source\&quot;:\&quot;EMR Documents: DOC-DER-001, -002, -004 marked &#x27;\u2022 Required&#x27;; DOC-DER-003 covers the payer&#x27;s baseline labs requirement; all four downloaded per harvest log\&quot;}]\&quot;,\&quot;documents\&quot;:[\&quot;Derm_Note_2026-01-25.pdf\&quot;,\&quot;Medical_Necessity_Letter_Biologic_2026-01-26.pdf\&quot;,\&quot;Baseline_Labs_and_Screening.pdf\&quot;,\&quot;Step_Therapy_Documentation_Topicals_Phototherapy.pdf\&quot;],\&quot;commit\&quot;:\&quot;Submit\&quot;,\&quot;done_when\&quot;:\&quot;The Payer B portal shows a submission confirmation with an authorization/reference number and status for Reed, Jordan, J3590 \u00d7 26 units, L40.0/L40.50. Copy the auth number and status exactly as shown, then click &#x27;Return to EMR&#x27;.\&quot;},{\&quot;id\&quot;:\&quot;D2\&quot;,\&quot;title\&quot;:\&quot;Record the authorization number in an EMR Communications note\&quot;,\&quot;where\&quot;:\&quot;EMR referral REF-2025-105 (after &#x27;Return to EMR&#x27;) \u2192 scroll to &#x27;\ud83d\udcac Communications&#x27; \u2192 &#x27;\u2709 Note&#x27; [add-note]\&quot;,\&quot;fields\&quot;:[{\&quot;field\&quot;:\&quot;Subject\&quot;,\&quot;value\&quot;:\&quot;Prior Auth Submitted - Anthem Blue Cross PPO (Payer B) - Auth # &lt;from confirmation&gt; - Adalimumab J3590 x 26 units\&quot;,\&quot;source\&quot;:\&quot;Auth number from D1 confirmation; units 13 \u00d7 2 = 26\&quot;},{\&quot;field\&quot;:\&quot;Content\&quot;,\&quot;value\&quot;:\&quot;Prior authorization submitted to Anthem Blue Cross PPO through the Payer B portal for Reed, Jordan (MRN20010015, DOB 04/07/1989, Member ID BCBS55001234), referral/AuthCert REF-2025-105. Authorization/Reference #: &lt;from confirmation&gt;. Payer status: &lt;from confirmation&gt;. Service: biologic therapy initiation for psoriasis with adalimumab 40 mg SC every other week, HCPCS J3590 (unclassified biologics, 20 mg = 1 billing unit). Dx: L40.0 psoriasis vulgaris (primary), L40.50 arthropathic psoriasis, unspecified (secondary). Units requested: 26. Calculation: 40 mg / 20 mg = 2 units per injection x 13 injections over 6 months = 26. The EMR Services tab lists qty 1 as a placeholder; 26 units were submitted per the 01/25/2026 derm note. Period: 06/11/2026-12/10/2026. Requesting provider: Dr. Maya Desai, Dermatology, NPI 1234567890. Attached: Derm_Note_2026-01-25.pdf, Medical_Necessity_Letter_Biologic_2026-01-26.pdf, Baseline_Labs_and_Screening.pdf, Step_Therapy_Documentation_Topicals_Phototherapy.pdf. Payer turnaround is 7-14 business days, with no expedited option. Next steps: watch the Payer B portal for the determination and confirm the approval covers 26 units before the 06/11/2026 start. Referral expires 04/20/2026 (before the DOS), so it may need renewal. Referral cleared from worklist.\&quot;,\&quot;source\&quot;:\&quot;D1 confirmation plus EMR Coverages, Diagnoses, Services and Referral tabs, derm note PLAN, unit arithmetic\&quot;},{\&quot;field\&quot;:\&quot;Category\&quot;,\&quot;value\&quot;:\&quot;Prior Authorization (or the closest option, e.g. &#x27;Authorization&#x27;)\&quot;,\&quot;source\&quot;:\&quot;The note records a payer authorization submission and auth number\&quot;}]\&quot;,\&quot;documents\&quot;:[],\&quot;commit\&quot;:\&quot;Save\&quot;,\&quot;done_when\&quot;:\&quot;The Communications section shows the saved note, no longer &#x27;No communications yet&#x27;, with the auth number copied exactly from the Payer B confirmation.\&quot;},{\&quot;id\&quot;:\&quot;D3\&quot;,\&quot;title\&quot;:\&quot;Clear referral REF-2025-105 from the worklist\&quot;,\&quot;where\&quot;:\&quot;EMR referral REF-2025-105 \u2192 scroll to the top \u2192 &#x27;\u2713 Clear from Worklist&#x27; [clear-from-worklist-button]\&quot;,\&quot;fields\&quot;:[],\&quot;documents\&quot;:[],\&quot;commit\&quot;:\&quot;\u2713 Clear from Worklist\&quot;,\&quot;done_when\&quot;:\&quot;The button is enabled and has been clicked, and REF-2025-105 (Reed, Jordan, MRN20010015) no longer appears in the Active worklist.\&quot;}]&quot;,
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;Nothing blocks the submission. Coverage is active (01/01/2026\u201312/31/2026), PA is required for biologic initiation, and the order is electronically signed by Maya Desai, MD. The required documentation is on file for the correct patient and already downloaded. The dosing gives an unambiguous total: 13 injections \u00d7 2 units = 26 units of J3590. Submit 26, not the placeholder quantity 1 on the Services tab.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The Payer B form&#x27;s field labels and the note-category options are not in the evidence. Map the values to the closest matching on-screen labels, and leave optional fields such as End Date blank if the form doesn&#x27;t have them.&quot;,
+  &quot;The referral expires 04/20/2026, but the planned date of service is 06/11/2026. The submission today (02/25/2026) is inside the referral window, but the referral may need renewing before therapy starts. Flag this to the referring office.&quot;,
+  &quot;The payer requires baseline labs. &#x27;Baseline_Labs_and_Screening.pdf&#x27; and &#x27;Step_Therapy_Documentation_Topicals_Phototherapy.pdf&#x27; contain the same text as the 01/25/2026 derm note, which only orders CBC, CMP, Hep B/C and TB screening; no results appear. The payer may ask for the actual results.&quot;,
+  &quot;The record bills under the unclassified code J3590 (20 mg = 1 unit) on every screen, so J3590 is used. The payer may ask for a drug-specific adalimumab HCPCS code or NDC, which the record does not give.&quot;,
+  &quot;The header label &#x27;Type: Behavioral Disorder&#x27; does not match this dermatology biologic request. It looks like a system label error and was ignored in favor of the specific codes and documents.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Worklist shows 48 referrals; REF-2025-105 Reed, Jordan (MRN20010015, Dermatology, Anthem Blue Cross PPO, Pending).</p><details><summary>still to read</summary><ul><li>Open REF-2025-105</li><li>Diagnoses</li><li>Services</li><li>Referral</li><li>General/Documents</li><li>Coverages</li><li>Notes</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist shows 48 referrals; REF-2025-105 Reed, Jordan (MRN20010015, Dermatology, Anthem Blue Cross PPO, Pending).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Open REF-2025-105&quot;,
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Referral&quot;,
+  &quot;General/Documents&quot;,
+  &quot;Coverages&quot;,
+  &quot;Notes&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-105&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-105]</code> button &#x27;Reed, Jordan&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral REF-2025-105 is open on the General tab. It shows the procedure &quot;Biologic therapy initiation (psoriasis)&quot;, a date of service of 2026-06-11 and Dr. Maya Desai as provider. Four documents are listed: DOC-DER-001 Derm Note, 002 Medical Necessity Letter, 003 Baseline Labs and 004 Step Therapy.</p><details><summary>still to read</summary><ul><li>Diagnoses</li><li>Services</li><li>Referral</li><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>DOC-DER-001</li><li>DOC-DER-002</li><li>DOC-DER-003</li><li>DOC-DER-004</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral REF-2025-105 is open on the General tab. It shows the procedure \&quot;Biologic therapy initiation (psoriasis)\&quot;, a date of service of 2026-06-11 and Dr. Maya Desai as provider. Four documents are listed: DOC-DER-001 Derm Note, 002 Medical Necessity Letter, 003 Baseline Labs and 004 Step Therapy.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Referral&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;DOC-DER-001&quot;,
+  &quot;DOC-DER-002&quot;,
+  &quot;DOC-DER-003&quot;,
+  &quot;DOC-DER-004&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Diagnoses tab lists L40.0 Psoriasis vulgaris as the primary diagnosis and L40.50 Arthropathic psoriasis, unspecified as secondary.</p><details><summary>still to read</summary><ul><li>Services</li><li>Procedures</li><li>Flags</li><li>Referral</li><li>Coverages/Auth</li><li>Documents DOC-DER-001..004</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Diagnoses tab lists L40.0 Psoriasis vulgaris as the primary diagnosis and L40.50 Arthropathic psoriasis, unspecified as secondary.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Services&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Referral&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Documents DOC-DER-001..004&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Services tab lists one service: J3590, Unclassified biologics (see treatment plan for specific agent), quantity 1, status Pending Review.</p><details><summary>still to read</summary><ul><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>Referral</li><li>Documents DOC-DER-001..004</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Services tab lists one service: J3590, Unclassified biologics (see treatment plan for specific agent), quantity 1, status Pending Review.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Documents DOC-DER-001..004&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-procedures&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-procedures]</code> button &#x27;▸ Procedures&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Procedures tab shows the activity history: the authorization was created on 01/20/2026, the medical necessity letter was generated, and the request was assigned to reviewer Karl Bean (Pending). The header reads AuthCert 105, Class PPO.</p><details><summary>still to read</summary><ul><li>Flags</li><li>Coverages/Auth</li><li>Referral</li><li>Documents DOC-DER-001..004</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Procedures tab shows the activity history: the authorization was created on 01/20/2026, the medical necessity letter was generated, and the request was assigned to reviewer Karl Bean (Pending). The header reads AuthCert 105, Class PPO.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Documents DOC-DER-001..004&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-flags&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-flags]</code> button &#x27;▸ Flags&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Flags tab shows three flags: Prior Authorization Required, Medical Necessity Review Required and Clinical Documentation Available.</p><details><summary>still to read</summary><ul><li>Coverages/Auth</li><li>Referral</li><li>General documents DOC-DER-001..004</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Flags tab shows three flags: Prior Authorization Required, Medical Necessity Review Required and Clinical Documentation Available.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;General documents DOC-DER-001..004&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Coverages/Auth tab lists Anthem Blue Cross PPO, member ID BCBS55001234, active from 01/01/2026 to 2026-12-31. Prior auth is required and goes through the online portal. Payer B portal login is provider@payerb.com / demo123, with diagnosis L40.0 and code J3590.</p><details><summary>still to read</summary><ul><li>Referral tab</li><li>General tab documents DOC-DER-001..004</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Coverages/Auth tab lists Anthem Blue Cross PPO, member ID BCBS55001234, active from 01/01/2026 to 2026-12-31. Prior auth is required and goes through the online portal. Payer B portal login is provider@payerb.com / demo123, with diagnosis L40.0 and code J3590.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Referral tab&quot;,
+  &quot;General tab documents DOC-DER-001..004&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-referral]</code> button &#x27;▸ Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The Referral tab names Dr. Maya Desai (NPI 1234567890) as referring provider; she is referring to the Anthem Blue Cross Authorization Department. The referral runs from 01/20/2026 to 04/20/2026 with Routine priority. Clinical indication: moderate-to-severe plaque psoriasis (BSA ~12%) that failed topicals and phototherapy.</p><details><summary>still to read</summary><ul><li>DOC-DER-001 Derm Note</li><li>DOC-DER-002 Medical Necessity Letter</li><li>DOC-DER-003 Baseline Labs</li><li>DOC-DER-004 Step Therapy</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Referral tab names Dr. Maya Desai (NPI 1234567890) as referring provider; she is referring to the Anthem Blue Cross Authorization Department. The referral runs from 01/20/2026 to 04/20/2026 with Routine priority. Clinical indication: moderate-to-severe plaque psoriasis (BSA ~12%) that failed topicals and phototherapy.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-001 Derm Note&quot;,
+  &quot;DOC-DER-002 Medical Necessity Letter&quot;,
+  &quot;DOC-DER-003 Baseline Labs&quot;,
+  &quot;DOC-DER-004 Step Therapy&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-preauth&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-preauth]</code> button &#x27;▸ General&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Back on the General tab. All tabs have been visited, and 4 documents are listed (DOC-DER-001 to 004). None of them has been opened or downloaded yet.</p><details><summary>still to read</summary><ul><li>DOC-DER-001 Derm Note</li><li>DOC-DER-002 Medical Necessity Letter</li><li>DOC-DER-003 Baseline Labs</li><li>DOC-DER-004 Step Therapy</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the General tab. All tabs have been visited, and 4 documents are listed (DOC-DER-001 to 004). None of them has been opened or downloaded yet.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-001 Derm Note&quot;,
+  &quot;DOC-DER-002 Medical Necessity Letter&quot;,
+  &quot;DOC-DER-003 Baseline Labs&quot;,
+  &quot;DOC-DER-004 Step Therapy&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-001]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-001</span></h2><div class="cols"><div class="say"><p class="obs">The Derm Note DOC-DER-001 viewer is open. It prescribes adalimumab 40 mg SC every other week, 13 injections over the 6-month auth period. Billing for J3590 is 20 mg = 1 unit, so 2 units per injection and 26 units total. Downloading the note, then going back to the referral.</p><details><summary>still to read</summary><ul><li>DOC-DER-002 Medical Necessity Letter</li><li>DOC-DER-003 Baseline Labs</li><li>DOC-DER-004 Step Therapy</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Derm Note DOC-DER-001 viewer is open. It prescribes adalimumab 40 mg SC every other week, 13 injections over the 6-month auth period. Billing for J3590 is 20 mg = 1 unit, so 2 units per injection and 26 units total. Downloading the note, then going back to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-002 Medical Necessity Letter&quot;,
+  &quot;DOC-DER-003 Baseline Labs&quot;,
+  &quot;DOC-DER-004 Step Therapy&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the referral&#x27;s General tab after downloading DOC-DER-001. Documents DOC-DER-002, 003 and 004 still need to be opened and downloaded.</p><details><summary>still to read</summary><ul><li>DOC-DER-002 Medical Necessity Letter</li><li>DOC-DER-003 Baseline Labs</li><li>DOC-DER-004 Step Therapy</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the referral&#x27;s General tab after downloading DOC-DER-001. Documents DOC-DER-002, 003 and 004 still need to be opened and downloaded.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-002 Medical Necessity Letter&quot;,
+  &quot;DOC-DER-003 Baseline Labs&quot;,
+  &quot;DOC-DER-004 Step Therapy&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-002&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-002]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 12 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/auth-letter</span></h2><div class="cols"><div class="say"><p class="obs">The Medical Necessity Letter (DOC-DER-002) viewer is open. It supports biologic therapy for moderate-to-severe plaque psoriasis (BSA ~12%) after topicals and phototherapy failed. Downloading the letter, then going back to the referral.</p><details><summary>still to read</summary><ul><li>DOC-DER-003 Baseline Labs</li><li>DOC-DER-004 Step Therapy</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Medical Necessity Letter (DOC-DER-002) viewer is open. It supports biologic therapy for moderate-to-severe plaque psoriasis (BSA ~12%) after topicals and phototherapy failed. Downloading the letter, then going back to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-003 Baseline Labs&quot;,
+  &quot;DOC-DER-004 Step Therapy&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-auth-letter&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-auth-letter]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 13 · step 13 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">Back on the referral&#x27;s General tab after downloading DOC-DER-002 (Medical Necessity Letter). DOC-DER-003 (Baseline Labs) and DOC-DER-004 (Step Therapy) still need to be opened and downloaded.</p><details><summary>still to read</summary><ul><li>DOC-DER-003 Baseline Labs view/download</li><li>DOC-DER-004 Step Therapy view/download</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the referral&#x27;s General tab after downloading DOC-DER-002 (Medical Necessity Letter). DOC-DER-003 (Baseline Labs) and DOC-DER-004 (Step Therapy) still need to be opened and downloaded.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-003 Baseline Labs view/download&quot;,
+  &quot;DOC-DER-004 Step Therapy view/download&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-003&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-003]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 14 · step 14 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-003</span></h2><div class="cols"><div class="say"><p class="obs">The DOC-DER-003 viewer, titled &quot;Baseline Labs and Screening&quot; (Dr. Desai, 2026-01-26), is open. Its body is the same text as the 01/25/2026 derm note: adalimumab 40 mg SC every other week, 13 injections, 20 mg = 1 unit for J3590. Downloading it, then going back to the referral.</p><details><summary>still to read</summary><ul><li>DOC-DER-004 Step Therapy</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The DOC-DER-003 viewer, titled \&quot;Baseline Labs and Screening\&quot; (Dr. Desai, 2026-01-26), is open. Its body is the same text as the 01/25/2026 derm note: adalimumab 40 mg SC every other week, 13 injections, 20 mg = 1 unit for J3590. Downloading it, then going back to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-004 Step Therapy&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 15 · step 15 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the referral&#x27;s General tab after downloading DOC-DER-003. DOC-DER-004 (Step Therapy Documentation) is the last document still to open and download.</p><details><summary>still to read</summary><ul><li>DOC-DER-004 Step Therapy Documentation</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the referral&#x27;s General tab after downloading DOC-DER-003. DOC-DER-004 (Step Therapy Documentation) is the last document still to open and download.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DOC-DER-004 Step Therapy Documentation&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-DER-004&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-DER-004]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 16 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-105/clinical-note?doc_id=DOC-DER-004</span></h2><div class="cols"><div class="say"><p class="obs">The DOC-DER-004 viewer, titled &quot;Step Therapy Documentation Topicals Phototherapy&quot; (Dr. Desai, 2026-01-25), is open. Its body is the same derm note text: adalimumab 40 mg SC every other week, 13 injections, and for J3590 20 mg = 1 unit (2 units per injection). That makes 26 units for 6 months. Downloading it, then going back to the referral.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The DOC-DER-004 viewer, titled \&quot;Step Therapy Documentation Topicals Phototherapy\&quot; (Dr. Desai, 2026-01-25), is open. Its body is the same derm note text: adalimumab 40 mg SC every other week, 13 injections, and for J3590 20 mg = 1 unit (2 units per injection). That makes 26 units for 6 months. Downloading it, then going back to the referral.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

@@ -1,5 +1,8 @@
 """PointerAgent for the OSWorld harness (lib_run_single.run_single_example): upstream main.py's orchestrator.
 
+planning="pointer" is the Pointer arm (upstream milestone planner); planning="closurefirst" swaps in
+ClosurePlanner (constraint closure graph + ClosureFirst schedule as milestones) and changes nothing else.
+
 First predict(): feasibility gate (Claude) -> FAIL if infeasible, else planner (Claude) -> milestones.
 Every predict(): the open-model executor works until it emits one GUI action (returned as pyautogui code),
 `done` (DONE) or `fail` (FAIL); an exhausted inner budget returns WAIT. As in upstream's reported runs the
@@ -19,18 +22,28 @@ from pointer.knowledge import KnowledgeBank
 from pointer.types import AgentState, ExecutorAction, ExecutorDecision, Phase
 
 from .claude_agents import CLAUDE_MODEL, FeasibilityGate, Planner
+from .closure_planner import ClosurePlanner
 from .executor import OpenExecutor
 from .vm import VMHandle
 
 logger = logging.getLogger("desktopenv.agent")
 
+PLANNING = ("pointer", "closurefirst")
+
 
 class PointerAgent:
     def __init__(self, model: str, base_url: str, claude_model: str = CLAUDE_MODEL, gate_effort: str = "high",
-                 planner_effort: str = "max", use_gate: bool = True, **executor_kwargs):
+                 planner_effort: str = "max", use_gate: bool = True, planning: str = "pointer",
+                 closure_options: Optional[dict] = None, plan_view: Optional[str] = None, **executor_kwargs):
+        if planning not in PLANNING:
+            raise ValueError(f"planning must be one of {PLANNING}, got {planning!r}")
         self.claude_model, self.gate_effort, self.planner_effort = claude_model, gate_effort, planner_effort
+        self.planning = planning
+        self.closure_options = closure_options or {}  # ClosurePlanner: graph_samples, graph_review, rule
         self.use_gate = use_gate
-        self.executor = OpenExecutor(model, base_url, **executor_kwargs)
+        # what the executor sees of the plan: closurefirst shows only the current milestone (+ case file), 11-26
+        self.plan_view = plan_view or ("current" if planning == "closurefirst" else "full")
+        self.executor = OpenExecutor(model, base_url, plan_view=self.plan_view, **executor_kwargs)
         self.logger = logger
         self.reset()
 
@@ -42,8 +55,9 @@ class PointerAgent:
         self.executor.env = self.env
         self.inference_stats = self.executor.stats  # executor LLM calls, saved in status.json
         self.gate: Optional[FeasibilityGate] = None
-        self.planner: Optional[Planner] = None
-        self.report: dict = {"gate": None, "plan": None, "decision": None, "phase_seconds": {}}
+        self.planner = None  # Planner or ClosurePlanner
+        self.report: dict = {"planning": self.planning, "plan_view": self.plan_view, "gate": None, "plan": None, "decision": None,
+                             "phase_seconds": {}}
 
     def _start(self, instruction: str, screenshot: bytes):
         knowledge = KnowledgeBank()
@@ -61,7 +75,10 @@ class PointerAgent:
                 self.state.phase = Phase.FAILED
                 return
         start = time.monotonic()
-        self.planner = Planner(knowledge, self.claude_model, self.planner_effort)
+        if self.planning == "closurefirst":
+            self.planner = ClosurePlanner(knowledge, self.claude_model, self.planner_effort, **self.closure_options)
+        else:
+            self.planner = Planner(knowledge, self.claude_model, self.planner_effort)
         self.state.plan = self.planner.run(instruction, screenshot)
         self.report["phase_seconds"]["planner"] = time.monotonic() - start
         self.report["plan"] = self.state.plan.to_dict()
@@ -98,7 +115,9 @@ class PointerAgent:
             "tool_counts": dict(ex.tool_counts), "unknown_tools": ex.unknown_tools, "compactions": ex.compactions,
             "gate_usage": self.gate.llm.usage_totals() if self.gate else None,
             "gate_transcript": self.gate.llm.transcript if self.gate else None,
-            "planner_usage": self.planner.llm.usage_totals() if self.planner else None,
+            "planner_usage": self.planner.usage_totals() if self.planner else None,
         })
+        if isinstance(self.planner, ClosurePlanner):
+            self.report["closure_plan"] = self.planner.info
         with open(os.path.join(result_dir, "pointer.json"), "w", encoding="utf-8") as f:
             json.dump(self.report, f, indent=2, default=str)

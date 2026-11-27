@@ -6,8 +6,7 @@ default), schedules VERIFY steps, and then drives execution through a `closure_l
 next to the computer tool. Under closure policies the ledger rejects premature verification, refuses
 steps that would reopen a verified constraint unless forced (and reopens it when forced), blocks
 irreversible actions whose constraints are unverified, and blocks task completion until every
-constraint is verified. Baseline policies (end / periodic / after_change / llm / closure_detect)
-reuse the same machinery with a different schedule, for controlled comparisons.
+constraint is verified. Policy none is the plain AnthropicAgent.
 """
 from __future__ import annotations
 
@@ -24,8 +23,8 @@ from mm_agents.anthropic.utils import get_model_name
 from .closure import POLICIES, ClosureLedger, build_schedule, render_plan
 from .optimizer import DEFAULT_RULE
 from .planner import make_client, plan_task
-from .prompts import (CLOSURE_SYSTEM_PROMPT, CLOSURE_TOOL, CLOSURE_TOOL_NAME, LLM_TIMING_PROMPT,  # noqa: F401
-                      MAX_LEDGER_ONLY_TURNS, NOOP_COMMAND, PLANNER_RETRIES, SCHEDULED_VERIFY_PROMPT, policy_prompt)
+from .prompts import (CLOSURE_SYSTEM_PROMPT, CLOSURE_TOOL, CLOSURE_TOOL_NAME, MAX_LEDGER_ONLY_TURNS, NOOP_COMMAND,
+                      PLANNER_RETRIES)
 
 import logging
 logger = logging.getLogger("desktopenv.agent")
@@ -33,7 +32,7 @@ logger = logging.getLogger("desktopenv.agent")
 
 class ConstraintClosureAgent(AnthropicAgent):
     def __init__(self, *args, max_completion_blocks: int = 2, verification_policy: str = "closurefirst",
-                 closure_rule: str = DEFAULT_RULE, closure_period: int = 3, closure_reopen: bool = True,
+                 closure_rule: str = DEFAULT_RULE, closure_reopen: bool = True,
                  graph_model: Optional[str] = None, graph_samples: int = 1, graph_review: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
         if verification_policy not in POLICIES or verification_policy == "none":
@@ -42,7 +41,6 @@ class ConstraintClosureAgent(AnthropicAgent):
         self.max_completion_blocks = max_completion_blocks
         self.verification_policy = verification_policy
         self.closure_rule = closure_rule
-        self.closure_period = closure_period
         self.closure_reopen = closure_reopen
         self.graph_model = graph_model
         self.graph_samples = graph_samples
@@ -91,11 +89,11 @@ class ConstraintClosureAgent(AnthropicAgent):
             logger.info("Planner found no constraints; running without constraint closure")
             self.plan_info = info | {"error": "no constraints"}
             return
-        schedule = build_schedule(graph, self.verification_policy, self.closure_rule, self.closure_period)
+        schedule = build_schedule(graph, self.verification_policy, self.closure_rule)
         self.ledger = ClosureLedger(graph, schedule, reopen=self.closure_reopen)
         self.plan_text = render_plan(graph, schedule)
         self.system_prompt_suffix = (self._base_system_prompt_suffix + "\n\n"
-                                     + policy_prompt(self.verification_policy)).strip()
+                                     + CLOSURE_SYSTEM_PROMPT).strip()
         self.plan_info = info | {"graph": graph.to_dict(), "rule": self.closure_rule,
                                  "graph_samples": self.graph_samples, "graph_review": self.graph_review}
         logger.info(f"Constraint closure plan ({self.verification_policy}):\n{self.plan_text}")

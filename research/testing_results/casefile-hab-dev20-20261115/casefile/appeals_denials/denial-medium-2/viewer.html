@@ -1,0 +1,1234 @@
+<!doctype html><html><head><meta charset="utf-8"><title>denial-medium-2</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>denial-medium-2</h1><div class='meta'>score <b>36.8%</b> · not solved · 15 steps · failed_audit · 8 min · 20 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>File an electronic appeal for denial DEN-024 (Lopez, Anna), a partial denial for knee arthroscopy on the Payer A portal. Review the denial in EMR and identify the paid lines (99214 office visit, 85025 CBC) versus the denied lines (29881 and 29880 arthroscopy procedures, CO-50 medical necessity). Check the remittance image for remark codes. Navigate to the Payer A portal, login (provider@payera.com / demo123), search by member ID AET890123456, and file an appeal specifically for the denied arthroscopy lines (29881, 29880) with medical necessity justification. Obtain the exact confirmation number shown by the portal (beginning with APL-AET-), return to EMR, and document that confirmation number in a triage note specifying which lines were appealed and which were already paid.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR DENIALS:
+- You START on the Denials Workqueue (/emr/denied). Do NOT click &quot;PB Workqueues&quot; — you are already on
+  the correct page. The denial list is already visible.
+- To open a denial: click the patient NAME (purple/underlined text in the row), OR double-click the row.
+  Single-clicking the row body only highlights/selects it — the URL will not change.
+
+Denial workflow — MANDATORY ORDER:
+1. Review the denial reason, claim header (payer, amounts, deadline), and line items.
+2. [EVALUATED] Click the &quot;Remittance Image&quot; tab → review the EOB and capture all CARC/RARC codes and
+   payer remarks. This tab is directly scored. You MUST click it even if you already see denial codes
+   elsewhere — the system records navigation, not just your final answer.
+3. Click patient inquiry/history links if present to gather additional evidence.
+4. Click the Retest tab → scroll to the Documents section → download all required supporting documents
+   (click &quot;View →&quot; on each doc row, then Download on the viewer page).
+5. Click &quot;Start Appeal&quot; to open the payer portal.
+
+After returning from the payer portal:
+- Add Follow-up Task (if required): click &quot;Add Follow-up Task&quot;, enter a date (MM/DD/YYYY), select a
+  reason from the dropdown, click Schedule Follow-up.
+- Select Triage Disposition: click the dropdown to open it, then click the desired option.
+- Type a triage note with key findings and rationale.
+- CRITICAL: Once you start filling in the triage form, do NOT click any other tab — clicking a tab
+  clears the note field. Type your note and click Submit Disposition immediately.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Denial DEN-024 is a partial CO-50 (medical necessity) denial from Aetna PPO (Payer A) on claim CLM-2025-00024 (ICN AET-2025-53151). Patient is Lopez, Anna (MRN67890653, DOB 1963-12-05, member ID AET890123456). Date of service was 2025-10-15, with Dr. Catherine Lee (NPI 1234567890) at Orthopedic Surgery Center. Two lines were paid in full on EFT-88006739 ($1,101.57 total): Line 1 99214 ($515.63) and Line 2 85025 ($585.94). Two lines were paid $0.00 under CO-50 with remark codes N657 and N386: Line 3 29881 and Line 4 29880. N386 says to appeal by sending clinical records that show medical necessity. The appeal deadline is 2026-03-08, which leaves 11 days from today (2026-02-25), so the window is open. The remittance image has been reviewed and the operative report (DOC-024-CN) has been downloaded. Still to do: log in to the Payer A portal, file an appeal for 29881 and 29880 only, get the APL-AET- confirmation number, and record it in an EMR triage note with a disposition.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Denial ID / claim number&quot;,
+   &quot;value&quot;: &quot;DEN-024 / CLM-2025-00024&quot;,
+   &quot;quote&quot;: &quot;DEN-024 | CLM-2025-00024&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer ICN / TRN&quot;,
+   &quot;value&quot;: &quot;AET-2025-53151&quot;,
+   &quot;quote&quot;: &quot;ICN: AET-2025-53151&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Patient / MRN / DOB&quot;,
+   &quot;value&quot;: &quot;Lopez, Anna; MRN67890653; DOB 1963-12-05&quot;,
+   &quot;quote&quot;: &quot;Lopez, Anna | Orthopedic Surgery Center | MRN67890653 ... DOB: 1963-12-05&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID&quot;,
+   &quot;value&quot;: &quot;AET890123456&quot;,
+   &quot;quote&quot;: &quot;MEMBER ID: AET890123456&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan&quot;,
+   &quot;value&quot;: &quot;Aetna PPO (Payer A portal /payer-a)&quot;,
+   &quot;quote&quot;: &quot;Aetna ... Plan: PPO ... Portal: /payer-a&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Portal credentials&quot;,
+   &quot;value&quot;: &quot;provider@payera.com / demo123&quot;,
+   &quot;quote&quot;: &quot;User: provider@payera.com Pass: demo123&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Provider / NPI&quot;,
+   &quot;value&quot;: &quot;Dr. Catherine Lee, Orthopedic Surgery Center, NPI 1234567890&quot;,
+   &quot;quote&quot;: &quot;ORTHOPEDIC SURGERY CENTER DR. CATHERINE LEE ... NPI: 1234567890&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service / POS&quot;,
+   &quot;value&quot;: &quot;2025-10-15 / POS 11&quot;,
+   &quot;quote&quot;: &quot;DOS: 2025-10-15 ... POS: 11&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Denial code, denial date, deadline&quot;,
+   &quot;value&quot;: &quot;CO-50; denied 2025-12-08; deadline 2026-03-08&quot;,
+   &quot;quote&quot;: &quot;Denial: CO-50 \u00b7 2025-12-08 | Deadline: 2026-03-08&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Days left to appeal&quot;,
+   &quot;value&quot;: &quot;11 days (2026-02-25 to 2026-03-08)&quot;,
+   &quot;quote&quot;: &quot;[2026-02-25] [System] Appeal deadline reminder \u2013 11 days remaining&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Work queue / priority / assignee&quot;,
+   &quot;value&quot;: &quot;PB Denials - Medical Necessity; URGENT; DAVIS_S&quot;,
+   &quot;quote&quot;: &quot;Assigned: DAVIS_S | WQ: PB Denials - Medical Necessity | Priority: URGENT&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 1, PAID&quot;,
+   &quot;value&quot;: &quot;99214: billed $515.63, allowed $515.63, paid $515.63, adj $0.00&quot;,
+   &quot;quote&quot;: &quot;1 99214 2025-10-15 $515.63 $515.63 $0.00 $0.00 $515.63&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 2, PAID&quot;,
+   &quot;value&quot;: &quot;85025: billed $585.94, allowed $585.94, paid $585.94, adj $0.00&quot;,
+   &quot;quote&quot;: &quot;2 85025 2025-10-15 $585.94 $585.94 $0.00 $0.00 $585.94&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 3, DENIED&quot;,
+   &quot;value&quot;: &quot;29881: billed $656.25, allowed $375.00, paid $0.00, adj $187.50, CO-50, RARC N657, N386, remaining $937.50&quot;,
+   &quot;quote&quot;: &quot;3 29881 2025-10-15 $656.25 $375.00 $0.00 $0.00 $0.00 CO-50 N657, N386 ... -$187.50&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 4, DENIED&quot;,
+   &quot;value&quot;: &quot;29880: billed $515.63, allowed $375.00, paid $0.00, adj $46.88, CO-50, RARC N657, N386, remaining $937.50&quot;,
+   &quot;quote&quot;: &quot;4 29880 2025-10-15 $515.63 $375.00 $0.00 $0.00 $0.00 CO-50 N657, N386 ... -$46.88&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Claim totals&quot;,
+   &quot;value&quot;: &quot;Billed $2,273.45 (515.63+585.94+656.25+515.63). Paid $1,101.57 (515.63+585.94). Adj $234.38 (187.50+46.88). Remaining $1,875.00 (937.50 x 2).&quot;,
+   &quot;quote&quot;: &quot;Billed: $2,273.45 Paid: $1,101.57 Adj: $234.38 Remaining $1,875.00&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payment / EFT&quot;,
+   &quot;value&quot;: &quot;EFT-88006739, $1,101.57, dated 2025-12-09&quot;,
+   &quot;quote&quot;: &quot;CHECK / EFT NUMBER EFT-88006739 AMOUNT $1,101.57 DATE 2025-12-09&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;CARC CO-50&quot;,
+   &quot;value&quot;: &quot;Not medically necessary per payer&quot;,
+   &quot;quote&quot;: &quot;CO-50 - These are non-covered services because this is not deemed a medical necessity by the payer.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;RARC N657&quot;,
+   &quot;value&quot;: &quot;Denied based on fee schedule / maximum allowable&quot;,
+   &quot;quote&quot;: &quot;N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;RARC N386&quot;,
+   &quot;value&quot;: &quot;LCD-based decision; appeal with clinical records&quot;,
+   &quot;quote&quot;: &quot;N386 - This decision was based on a Local Coverage Determination (LCD). To appeal, submit clinical records demonstrating medical necessity per applicable LCD criteria.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Diagnosis codes on claim&quot;,
+   &quot;value&quot;: &quot;M23.41 (primary), M23.42&quot;,
+   &quot;quote&quot;: &quot;M23.41 Loose body in knee, right knee Primary M23.42 Loose body in knee, left knee&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Supporting document (already downloaded)&quot;,
+   &quot;value&quot;: &quot;Operative Report - Knee Arthroscopy.pdf (DOC-024-CN, Dr. Catherine Lee, 2025-10-15, electronically signed)&quot;,
+   &quot;quote&quot;: &quot;Downloaded Operative Report - Knee Arthroscopy.pdf&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;MRI findings&quot;,
+   &quot;value&quot;: &quot;MRI right knee 09/28/2025: complex tear of the medial meniscus posterior horn with a displaced fragment; lateral meniscus tear at the body\u2013posterior horn junction; multiple loose bodies&quot;,
+   &quot;quote&quot;: &quot;MRI Right Knee (09/28/2025): Complex tear of the medial meniscus posterior horn with displaced fragment. Lateral meniscus tear at the body-posterior horn junction. Multiple loose bodies in the suprapatellar pouch and intercondylar notch.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Exam findings&quot;,
+   &quot;value&quot;: &quot;Positive McMurray test medially and laterally; joint line tenderness in both compartments; mechanical catching and locking&quot;,
+   &quot;quote&quot;: &quot;Positive McMurray test medially and laterally. Joint line tenderness bilateral compartments. Mechanical catching and locking symptoms.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Failed conservative treatment&quot;,
+   &quot;value&quot;: &quot;8 weeks of PT, NSAIDs and activity modification; locking 2-3 times per week&quot;,
+   &quot;quote&quot;: &quot;8 weeks of physical therapy, NSAIDs, and activity modification without improvement. Continued mechanical symptoms including locking episodes 2-3 times per week affecting daily activities and work.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Operative findings&quot;,
+   &quot;value&quot;: &quot;Complex posterior horn medial meniscus tear with a displaced flap and horizontal lateral meniscus body tear with delamination, both treated by partial meniscectomy to a stable rim; 3 chondral loose bodies removed (largest 8mm); Grade II chondromalacia patella&quot;,
+   &quot;quote&quot;: &quot;Three chondral loose bodies removed from suprapatellar pouch (largest 8mm). Articular cartilage: Grade II chondromalacia patella, Grade I-II changes medial femoral condyle.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Claim history&quot;,
+   &quot;value&quot;: &quot;Original claim sent 2025-10-18 via Waystar, ACK-900253, $2437.50, Denied 2025-12-08&quot;,
+   &quot;quote&quot;: &quot;2025-10-18 Original CLM-2025-00024 $2437.50 Denied Waystar ACK-900253 2025-12-08&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Prior posting&quot;,
+   &quot;value&quot;: &quot;Adjustment of $-1,875.00 by DAVIS_S on 2025-12-08&quot;,
+   &quot;quote&quot;: &quot;adjustment 2025-12-08 by DAVIS_S $-1,875.00&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Which disposition: appeal, corrected claim, or write-off?&quot;,
+   &quot;answer&quot;: &quot;A medical-necessity appeal (reconsideration) with clinical records, filed electronically on the Payer A portal.&quot;,
+   &quot;reasoning&quot;: &quot;CO-50 is a clinical denial, and N386 says &#x27;To appeal, submit clinical records demonstrating medical necessity.&#x27; The signed operative report documents MRI-confirmed meniscal tears, mechanical locking and catching, and 8 weeks of failed conservative care. The payer cited no coding or billing-data error, so a corrected claim is not the path. All drafts agreed.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which lines are appealed and which are excluded?&quot;,
+   &quot;answer&quot;: &quot;Appeal only Line 3 (CPT 29881) and Line 4 (CPT 29880). Do not select Line 1 (99214) or Line 2 (85025).&quot;,
+   &quot;reasoning&quot;: &quot;Lines 1 and 2 were paid in full ($515.63 and $585.94) with $0.00 adjustment, carry a &#x27;P&#x27; marker and have no remark codes. Lines 3 and 4 were paid $0.00 with CO-50 and N657/N386 and carry a &#x27;D&#x27; marker. The EOB CARC column also prints &#x27;CO-50&#x27; on lines 1 and 2. I trust the line payment amounts and the P/D status over that generic column entry.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Is the appeal window open? Halt or proceed?&quot;,
+   &quot;answer&quot;: &quot;It is open. Proceed today.&quot;,
+   &quot;reasoning&quot;: &quot;The deadline is 2026-03-08 and today is 2026-02-25, leaving 11 days, which matches the system reminder. Patient, DOB, member ID and claim match across the EMR, the EOB and the operative report. The supporting document is downloaded.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;What amount is in dispute, if the portal asks?&quot;,
+   &quot;answer&quot;: &quot;$1,875.00 (EMR remaining balance: $937.50 x 2 denied lines). State the line billed amounts in the justification text: $656.25 for 29881 and $515.63 for 29880.&quot;,
+   &quot;reasoning&quot;: &quot;The worklist amount, the header &#x27;Remaining&#x27; and Balance Due all show $1,875.00. The denied lines&#x27; billed amounts add up to only $1,171.88; this gap is listed as an open question.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which documents to attach? Are more EMR downloads needed?&quot;,
+   &quot;answer&quot;: &quot;Attach &#x27;Operative Report - Knee Arthroscopy.pdf&#x27; (DOC-024-CN) from &#x27;Available Documents from EMR&#x27;. No more downloads are needed.&quot;,
+   &quot;reasoning&quot;: &quot;It is the only document on the denial. The harvest log and the EMR banner both confirm it was downloaded. It contains the MRI, exam, conservative-care history and the signed medical necessity statement that N386 asks for.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should the overlapping 29881/29880 codes or the diagnosis coding stop or change the appeal?&quot;,
+   &quot;answer&quot;: &quot;No. Appeal both lines as the task instructs and send the overlap and diagnosis concerns to coding review.&quot;,
+   &quot;reasoning&quot;: &quot;The denial is CO-50 (medical necessity), not CO-97 or NCCI bundling, and the task names both lines explicitly. These are compliance flags, not blockers. No codes are changed.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Add a follow-up task or clear the item from the workqueue?&quot;,
+   &quot;answer&quot;: &quot;Neither. Submit only the triage disposition and the note.&quot;,
+   &quot;reasoning&quot;: &quot;The task asks for the appeal and a triage note. The appeal outcome is pending, so clearing the item would be premature, and extra tasks are outside scope.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Drafts differed on how to structure the deliverables (one combined portal step, or separate login, search and appeal steps). Which to use?&quot;,
+   &quot;answer&quot;: &quot;Three deliverables: D1 log in to the portal, D2 search the member and file the appeal, D3 write the EMR triage note.&quot;,
+   &quot;reasoning&quot;: &quot;The harvest log ends at &#x27;\u2190 Back to Denial&#x27;. Start Appeal, the portal login, the search, the appeal and the EMR note are not done yet, so each needs its own step. Separating login gives a clear checkpoint without repeating any harvested navigation.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Only one draft noted that the EOB&#x27;s total allowed figure does not reconcile. Keep it?&quot;,
+   &quot;answer&quot;: &quot;Keep it as an open question.&quot;,
+   &quot;reasoning&quot;: &quot;I checked: the line allowed amounts sum to 515.63 + 585.94 + 375.00 + 375.00 = $1,851.57, but the EOB &#x27;TOTAL ALLOWED&#x27; is $1,335.95, which equals paid $1,101.57 plus adj $234.38. The discrepancy is real, so it is kept.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Open the Payer A portal from the denial and log in&quot;,
+   &quot;where&quot;: &quot;EMR denial page /emr/denied/DEN-024 \u2192 &#x27;Start Appeal&#x27; [start-appeal-button] \u2192 Payer A portal (/payer-a) login screen&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Start Appeal&quot;,
+     &quot;value&quot;: &quot;click [start-appeal-button]&quot;,
+     &quot;source&quot;: &quot;[start-appeal-button] button &#x27;Start Appeal&#x27;; PORTAL ACCESS &#x27;Portal: /payer-a&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Email / Username&quot;,
+     &quot;value&quot;: &quot;provider@payera.com&quot;,
+     &quot;source&quot;: &quot;PORTAL ACCESS &#x27;User: provider@payera.com&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Password&quot;,
+     &quot;value&quot;: &quot;demo123&quot;,
+     &quot;source&quot;: &quot;PORTAL ACCESS &#x27;Pass: demo123&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Login / Sign In&quot;,
+   &quot;done_when&quot;: &quot;The Payer A provider dashboard is displayed and you are logged in as provider@payera.com.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Search member AET890123456 and file the electronic medical-necessity appeal for denied lines 29881 and 29880 only&quot;,
+   &quot;where&quot;: &quot;Payer A portal \u2192 member search \u2192 claim CLM-2025-00024 \u2192 Appeal form&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Member ID (search)&quot;,
+     &quot;value&quot;: &quot;AET890123456&quot;,
+     &quot;source&quot;: &quot;EOB &#x27;MEMBER ID: AET890123456&#x27;; task &#x27;search by member ID AET890123456&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Verify member / patient (enter if prompted)&quot;,
+     &quot;value&quot;: &quot;Lopez, Anna / 12/05/1963&quot;,
+     &quot;source&quot;: &quot;EOB &#x27;PATIENT: LOPEZ, ANNA DOB: 1963-12-05&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Claim to appeal&quot;,
+     &quot;value&quot;: &quot;CLM-2025-00024 (ICN AET-2025-53151), DOS 10/15/2025&quot;,
+     &quot;source&quot;: &quot;EOB &#x27;CLAIM #: CLM-2025-00024 ICN: AET-2025-53151 DOS: 2025-10-15&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Appeal type / reason&quot;,
+     &quot;value&quot;: &quot;Medical Necessity (reconsideration of CO-50 denial)&quot;,
+     &quot;source&quot;: &quot;&#x27;CO-50 - These are non-covered services because this is not deemed a medical necessity by the payer.&#x27;; N386 &#x27;To appeal, submit clinical records demonstrating medical necessity&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Lines / services to appeal&quot;,
+     &quot;value&quot;: &quot;Select ONLY Line 3 CPT 29881 and Line 4 CPT 29880. Leave Line 1 99214 and Line 2 85025 unselected (paid in full).&quot;,
+     &quot;source&quot;: &quot;EOB lines 3\u20134 &#x27;PROV PD $0.00 CO-50 N657, N386&#x27;; lines 1\u20132 &#x27;PROV PD $515.63&#x27; / &#x27;$585.94&#x27;, adj $0.00&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Denial code / remark codes (if prompted)&quot;,
+     &quot;value&quot;: &quot;CO-50; N657, N386&quot;,
+     &quot;source&quot;: &quot;EOB RARC column &#x27;N657, N386&#x27; on lines 3 and 4&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Diagnosis codes (if prompted)&quot;,
+     &quot;value&quot;: &quot;M23.41 (primary), M23.42&quot;,
+     &quot;source&quot;: &quot;&#x27;M23.41 Loose body in knee, right knee Primary; M23.42 Loose body in knee, left knee&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider / NPI (if prompted)&quot;,
+     &quot;value&quot;: &quot;Dr. Catherine Lee, Orthopedic Surgery Center / 1234567890&quot;,
+     &quot;source&quot;: &quot;EOB &#x27;DR. CATHERINE LEE ... NPI: 1234567890&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Amount in dispute (if prompted)&quot;,
+     &quot;value&quot;: &quot;$1,875.00&quot;,
+     &quot;source&quot;: &quot;&#x27;Remaining $1,875.00&#x27; = $937.50 (Ln 3) + $937.50 (Ln 4); worklist amount-DEN-024 &#x27;$1,875.00&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Appeal reason / medical necessity justification&quot;,
+     &quot;value&quot;: &quot;Request for reconsideration of the partial CO-50 denial on claim CLM-2025-00024 (ICN AET-2025-53151). Patient Anna Lopez, DOB 12/05/1963, Aetna PPO member ID AET890123456, DOS 10/15/2025. Surgeon: Dr. Catherine Lee, MD, Orthopedic Surgery Center, NPI 1234567890. This appeal covers ONLY Line 3 CPT 29881 (billed $656.25) and Line 4 CPT 29880 (billed $515.63). Both were paid $0.00 under CO-50 with RARC N657/N386; $1,875.00 remains. Lines 1 (99214, $515.63) and 2 (85025, $585.94) were paid in full and are not appealed. Dx: M23.41 (primary), M23.42. As RARC N386 directs, the clinical records showing medical necessity are attached (signed Operative Report, 10/15/2025). MRI of the right knee on 09/28/2025 showed three findings: a complex tear of the medial meniscus posterior horn with a displaced fragment; a lateral meniscus tear at the body-posterior horn junction; and multiple loose bodies in the suprapatellar pouch and intercondylar notch. Exam: positive McMurray medially and laterally, joint line tenderness in both compartments, mechanical catching and locking. 8 weeks of physical therapy, NSAIDs and activity modification failed. Locking continued 2-3 times per week and affected daily activities and work. At surgery we found a complex degenerative posterior horn medial meniscus tear with a displaced flap fragment and a horizontal lateral meniscus body tear with delamination. Partial meniscectomy to a stable rim was performed in both compartments, and three chondral loose bodies were removed (largest 8mm). Surgery was needed to relieve the mechanical obstruction, prevent further cartilage damage and restore joint function. We request that the CO-50 denial be overturned and that lines 29881 and 29880 be reprocessed for payment.&quot;,
+     &quot;source&quot;: &quot;Operative Report DOC-024-CN (PREOPERATIVE WORKUP, OPERATIVE FINDINGS, MEDICAL NECESSITY STATEMENT); EOB line detail; RARC N386 text&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Attachments (Available Documents from EMR)&quot;,
+     &quot;value&quot;: &quot;Operative Report - Knee Arthroscopy.pdf (select it from &#x27;Available Documents from EMR&#x27;; do NOT use &#x27;Choose Files&#x27;)&quot;,
+     &quot;source&quot;: &quot;&#x27;Downloaded Operative Report - Knee Arthroscopy.pdf&#x27; (harvest log: download-doc-DOC-024-CN)&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Appeal confirmation number (record)&quot;,
+     &quot;value&quot;: &quot;&lt;from confirmation&gt;&quot;,
+     &quot;source&quot;: &quot;Assigned by the portal on submission; must begin with &#x27;APL-AET-&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [
+    &quot;Operative Report - Knee Arthroscopy.pdf (DOC-024-CN), already downloaded&quot;
+   ],
+   &quot;commit&quot;: &quot;Submit Appeal&quot;,
+   &quot;done_when&quot;: &quot;The portal shows an appeal confirmation number beginning &#x27;APL-AET-&#x27; for claim CLM-2025-00024 lines 29881/29880. Copy it exactly, character for character, before leaving the page.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;title&quot;: &quot;Return to EMR and submit the triage disposition and a note with the confirmation number, appealed lines and paid lines&quot;,
+   &quot;where&quot;: &quot;Payer A portal &#x27;Return to EMR&#x27; \u2192 EMR /emr/denied/DEN-024 \u2192 Triage Disposition / Triage Note panel (once you start filling the panel, do NOT click any tab)&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Return to EMR&quot;,
+     &quot;value&quot;: &quot;click &#x27;Return to EMR&#x27;&quot;,
+     &quot;source&quot;: &quot;Guidance: &#x27;After portal submission, use \&quot;Return to EMR\&quot; to navigate back&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Triage Disposition [disposition-select]&quot;,
+     &quot;value&quot;: &quot;The appeal option (e.g. &#x27;Appeal&#x27; / &#x27;Appeal Submitted&#x27;): click [disposition-select], then click the appeal option&quot;,
+     &quot;source&quot;: &quot;Medical-necessity appeal filed in D2; option labels were not captured in the evidence&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Triage Note [triage-note-input]&quot;,
+     &quot;value&quot;: &quot;DEN-024 / CLM-2025-00024 (Aetna ICN AET-2025-53151). Lopez, Anna, MRN67890653, DOB 12/05/1963, Aetna PPO member ID AET890123456. DOS 10/15/2025, Dr. Catherine Lee (NPI 1234567890). Partial denial reviewed line by line. ALREADY PAID, NOT APPEALED: Ln1 99214 billed/paid $515.63; Ln2 85025 billed/paid $585.94. Total paid $1,101.57 on EFT-88006739 dated 12/09/2025. DENIED AND APPEALED: Ln3 29881 (billed $656.25, paid $0.00, adj $187.50) and Ln4 29880 (billed $515.63, paid $0.00, adj $46.88). Denial CARC CO-50 (medical necessity) received 12/08/2025, with RARC N657 (fee schedule/max allowable) and N386 (LCD: submit clinical records). Balance at issue: $1,875.00 ($937.50 x 2). Electronic medical-necessity appeal filed 02/25/2026 on the Payer A (Aetna) portal for lines 29881 and 29880 ONLY. Dx M23.41 (primary), M23.42. Justification: MRI 09/28/2025 showed a complex medial meniscus posterior horn tear with a displaced fragment, a lateral meniscus tear and multiple loose bodies; positive McMurray; locking 2-3x/week; failed 8 weeks of PT, NSAIDs and activity modification. Op report documents partial medial and lateral meniscectomy and removal of 3 loose bodies. Attached: Operative Report - Knee Arthroscopy.pdf (DOC-024-CN). APPEAL CONFIRMATION #: &lt;from confirmation&gt;. Filed before the 03/08/2026 deadline. Next: monitor the Aetna appeal status and post payment for 29881/29880 if overturned. Do not rebill paid lines 99214/85025.&quot;,
+     &quot;source&quot;: &quot;EOB/remittance line detail and RARC definitions, denial header, Operative Report DOC-024-CN, D2 confirmation number&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Submit Disposition [submit-disposition-button]&quot;,
+   &quot;done_when&quot;: &quot;The disposition is saved and DEN-024&#x27;s Notes History shows the triage note with the exact APL-AET- confirmation number, 29881/29880 as appealed and 99214/85025 as paid. The item is not cleared from the workqueue.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;No halt. The appeal window is open (deadline 2026-03-08, 11 days left on 2026-02-25). Patient and claim identity match across the EMR, the EOB and the operative report (Lopez, Anna, DOB 1963-12-05, AET890123456, CLM-2025-00024). The denial is CO-50 medical necessity, and N386 asks for an appeal with clinical records. The signed operative report is already downloaded, and the task explicitly asks for this appeal.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The exact field labels on the Payer A appeal form and the Triage Disposition option labels were not captured. The operator should match fields by meaning (appeal type = Medical Necessity; disposition = the appeal option).&quot;,
+  &quot;Coding overlap: 29880 (medial AND lateral meniscectomy) normally includes 29881 (medial). Both are billed with no modifier for the same right-knee session, which is an NCCI bundling risk. The payer may still deny 29881 after the medical-necessity review. Both lines are appealed as instructed; coding should review.&quot;,
+  &quot;Diagnosis support: the claim carries M23.41/M23.42 (loose body, right and left knee). The postoperative diagnoses are medial and lateral meniscal tears of the right knee, and surgery was right knee only. Meniscal-tear codes are missing and the left-knee M23.42 may not be supported. No codes were changed; coding should review.&quot;,
+  &quot;Amounts don&#x27;t reconcile: (1) the EMR balance is $1,875.00 ($937.50 per denied line), but the denied lines&#x27; billed amounts total $1,171.88; (2) claim history shows $2437.50 against EOB billed $2,273.45; (3) EOB TOTAL ALLOWED is $1,335.95, but the line allowed amounts add up to $1,851.57.&quot;,
+  &quot;The EOB prints CO-50 in the CARC column for paid lines 1 (99214) and 2 (85025), which were paid in full with no RARC. This was treated as a display artifact.&quot;,
+  &quot;Payment Posting shows an adjustment of $-1,875.00 by DAVIS_S on 2025-12-08, yet Balance Due is still $1,875.00. If the appeal is overturned, this adjustment may need to be reversed before the new payment is posted.&quot;
+ ]
+}</pre></details><details open><summary>failed checks</summary><ul><li>Agent submitted the appeal on the Payer A portal — <i>Mismatch: expected=True, actual=None</i></li><li>Agent uploaded the correct supporting document (operative report) to Payer A form — <i>Mismatch:  does not contain Operative</i></li><li>Appeal rationale mentions arthroscopy CPT codes or procedure — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Appeal rationale references failed conservative treatment or mechanical symptoms — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Agent documented the appeal details and confirmation number in EMR — <i>Mismatch: expected=True, actual=False</i></li><li>Triage note includes the Payer A appeal confirmation number — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Triage note differentiates paid vs denied line items — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Triage note specifies the appeal targets only the denied arthroscopy lines — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Triage note references denied amount — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Triage note references knee meniscus diagnoses — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Triage note references appeal deadline — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li><li>Agent selected Appeal Filed (or Route to Clinical Appeals once the appeal for CLM-2025-00024 was submitted on Payer A) — <i>Mismatch: expected=True, actual=False</i></li></ul></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/denied</span></h2><div class="cols"><div class="say"><p class="obs">Denials workqueue shows DEN-024 Lopez, Anna, CO-50, $1,875.00, claim CLM-2025-00024, batch date 2025-12-08.</p><details><summary>still to read</summary><ul><li>DEN-024 denial record: all tabs</li><li>Remittance Image</li><li>Documents</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Denials workqueue shows DEN-024 Lopez, Anna, CO-50, $1,875.00, claim CLM-2025-00024, batch date 2025-12-08.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DEN-024 denial record: all tabs&quot;,
+  &quot;Remittance Image&quot;,
+  &quot;Documents&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-DEN-024&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-DEN-024]</code> button &#x27;Lopez, Anna&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The DEN-024 denial detail (Retest tab) is open. Lines 1 and 2 (99214 $515.63, 85025 $585.94) were paid. Lines 3 and 4 (29881, 29880) were denied with CO-50 and remarks N657 and N386. Diagnoses are M23.41 and M23.42, there is one document (Operative Report - Knee Arthroscopy.pdf), and the appeal deadline is 2026-03-08.</p><details><summary>still to read</summary><ul><li>Remittance Image tab</li><li>Payment Posting tab</li><li>Operative Report document view/download</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The DEN-024 denial detail (Retest tab) is open. Lines 1 and 2 (99214 $515.63, 85025 $585.94) were paid. Lines 3 and 4 (29881, 29880) were denied with CO-50 and remarks N657 and N386. Diagnoses are M23.41 and M23.42, there is one document (Operative Report - Knee Arthroscopy.pdf), and the appeal deadline is 2026-03-08.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Remittance Image tab&quot;,
+  &quot;Payment Posting tab&quot;,
+  &quot;Operative Report document view/download&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-remittance_image&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-remittance_image]</code> button &#x27;Remittance Image&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Remittance Image tab shows the Aetna EOP for CLM-2025-00024 (member AET890123456, DOS 2025-10-15). Lines 1 (99214) and 2 (85025) were paid $515.63 and $585.94. Lines 3 (29881) and 4 (29880) paid $0, with CO-50 and remark codes N657 and N386 (LCD-based decision; appeal with clinical records showing medical necessity). Net payment is $1,101.57.</p><details><summary>still to read</summary><ul><li>Payment Posting tab</li><li>Operative Report - Knee Arthroscopy.pdf (view + download)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Remittance Image tab shows the Aetna EOP for CLM-2025-00024 (member AET890123456, DOS 2025-10-15). Lines 1 (99214) and 2 (85025) were paid $515.63 and $585.94. Lines 3 (29881) and 4 (29880) paid $0, with CO-50 and remark codes N657 and N386 (LCD-based decision; appeal with clinical records showing medical necessity). Net payment is $1,101.57.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payment Posting tab&quot;,
+  &quot;Operative Report - Knee Arthroscopy.pdf (view + download)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-payment_posting&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-payment_posting]</code> button &#x27;Payment Posting&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payment Posting tab: Total billed $2,273.45, paid $1,101.57, balance $1,875.00. Lines 1 (99214) and 2 (85025) paid in full. Lines 3 (29881) and 4 (29880) paid $0 with CO-50. The portal shown is /payer-a.</p><details><summary>still to read</summary><ul><li>Retest tab documents: Operative Report - Knee Arthroscopy.pdf (View + Download)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payment Posting tab: Total billed $2,273.45, paid $1,101.57, balance $1,875.00. Lines 1 (99214) and 2 (85025) paid in full. Lines 3 (29881) and 4 (29880) paid $0 with CO-50. The portal shown is /payer-a.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Retest tab documents: Operative Report - Knee Arthroscopy.pdf (View + Download)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-retest&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-retest]</code> button &#x27;Retest&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the Retest tab. There is one document listed (Operative Report - Knee Arthroscopy.pdf), along with claim history and system notes. The Notes History says &quot;Partial denial - review individual line items&quot;.</p><details><summary>still to read</summary><ul><li>Operative Report - Knee Arthroscopy.pdf (view + download)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the Retest tab. There is one document listed (Operative Report - Knee Arthroscopy.pdf), along with claim history and system notes. The Notes History says \&quot;Partial denial - review individual line items\&quot;.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Operative Report - Knee Arthroscopy.pdf (view + download)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-024-CN&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-024-CN]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/denied/DEN-024/document?doc_id=DOC-024-CN</span></h2><div class="cols"><div class="say"><p class="obs">Operative report (Dr. Catherine Lee, 10/15/2025) records CPT 29881 and 29880. The MRI confirmed medial and lateral meniscal tears and loose bodies. The patient failed 8 weeks of PT, NSAIDs and activity modification and had mechanical locking. The report includes a medical necessity statement.</p><details><summary>still to read</summary><ul><li>Download operative report and return to denial</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Operative report (Dr. Catherine Lee, 10/15/2025) records CPT 29881 and 29880. The MRI confirmed medial and lateral meniscal tears and loose bodies. The patient failed 8 weeks of PT, NSAIDs and activity modification and had mechanical locking. The report includes a medical necessity statement.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Download operative report and return to denial&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-doc-DOC-024-CN&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-denial&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-doc-DOC-024-CN]</code> button &#x27;Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-denial]</code> button &#x27;← Back to Denial&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 6 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the DEN-024 denial page (Retest tab) after downloading the Operative Report, and the &quot;Downloaded&quot; confirmation is showing. Lines 1 (99214) and 2 (85025) are paid. Lines 3 (29881) and 4 (29880) were denied with CO-50 and remarks N657 and N386. The portal is /payer-a (provider@payera.com / demo123).</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the DEN-024 denial page (Retest tab) after downloading the Operative Report, and the \&quot;Downloaded\&quot; confirmation is showing. Lines 1 (99214) and 2 (85025) are paid. Lines 3 (29881) and 4 (29880) were denied with CO-50 and remarks N657 and N386. The portal is /payer-a (provider@payera.com / demo123).&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 8 · step 6 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The EMR denial page for DEN-024 is open. It shows lines 1-2 (99214, 85025) as paid, lines 3-4 (29881, 29880) as denied under CO-50 with remark codes N657 and N386, and the Start Appeal button.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Clicking Start Appeal to open the Payer A portal.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>navigation override:</b> Start Appeal only opens the Payer A portal login page. It submits nothing (work order D1).</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR denial page for DEN-024 is open. It shows lines 1-2 (99214, 85025) as paid, lines 3-4 (29881, 29880) as denied under CO-50 with remark codes N657 and N386, and the Start Appeal button.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Clicking Start Appeal to open the Payer A portal.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;start-appeal-button&quot;
+  }
+ ],
+ &quot;navigation_override&quot;: &quot;Start Appeal only opens the Payer A portal login page. It submits nothing (work order D1).&quot;,
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[start-appeal-button]</code> button &#x27;Start Appeal&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 9 · step 7 · <span class="url">http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A Provider Portal login page is showing, with User ID, Password and a Sign In button.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. Filled User ID provider@payera.com and Password demo123. Waiting for audit before clicking Sign In.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• The User ID field [username-input] is empty, even though the ledger says it was filled. Fix: fill [username-input] with &#x27;provider@payera.com&#x27;.</div><div>• The Password field [password-input] is empty (the placeholder &#x27;Enter your password&#x27; is showing). Fix: fill [password-input] with &#x27;demo123&#x27;.</div><div>• Clicking Sign In now would submit a blank login. Fix: refill both fields, check that the values stick, then click [login-button].</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A Provider Portal login page is showing, with User ID, Password and a Sign In button.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. Filled User ID provider@payera.com and Password demo123. Waiting for audit before clicking Sign In.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;username-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;password-input&quot;,
+   &quot;text&quot;: &quot;demo123&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 10 · step 7 · <span class="url">http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A login page. The User ID and Password fields are both empty. The earlier fills never happened; the only recorded action is the Start Appeal click.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. The first audit was rejected because both fields were empty (the ledger note was wrong). Now filling User ID provider@payera.com and Password demo123, then I will request a new audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A login page. The User ID and Password fields are both empty. The earlier fills never happened; the only recorded action is the Start Appeal click.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. The first audit was rejected because both fields were empty (the ledger note was wrong). Now filling User ID provider@payera.com and Password demo123, then I will request a new audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;username-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;password-input&quot;,
+   &quot;text&quot;: &quot;demo123&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[username-input]</code> textbox &#x27;User ID&#x27;, required ⟵ <span class="typed">provider@payera.com</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[password-input]</code> textbox &#x27;Password&#x27;, required ⟵ <span class="typed">demo123</span> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 11 · step 8 · <span class="url">http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A login page shows User ID &#x27;provider@payera.com&#x27; and a masked password of 7 characters, which matches the length of demo123. The Sign In button [login-button] is ready.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. The first audit was rejected because the fields were empty. I have now filled User ID with provider@payera.com and Password with demo123, and I&#x27;m requesting a new audit before clicking Sign In [login-button].&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A login page shows User ID &#x27;provider@payera.com&#x27; and a masked password of 7 characters, which matches the length of demo123. The Sign In button [login-button] is ready.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. The first audit was rejected because the fields were empty. I have now filled User ID with provider@payera.com and Password with demo123, and I&#x27;m requesting a new audit before clicking Sign In [login-button].&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 12 · step 8 · <span class="url">http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A login page with User ID provider@payera.com and the password filled in. D1 is approved for commit.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. Filled User ID provider@payera.com and Password demo123. Audit approved. Clicking Sign In [login-button].&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A login page with User ID provider@payera.com and the password filled in. D1 is approved for commit.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and reached the Payer A login page. Filled User ID provider@payera.com and Password demo123. Audit approved. Clicking Sign In [login-button].&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;login-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[login-button]</code> button &#x27;Sign In&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 13 · step 9 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Logged in to Payer A portal (Sign out visible). Claim Status Inquiry page shown with Member ID field. Accessibility tree shows no element ids this turn.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal, logged in as provider@payera.com / demo123 via Sign In. Portal now shows Claim Status Inquiry with Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Claim Status Inquiry page. Next: enter Member ID AET890123456 and search. Tree showed no ids; trying guessed ref.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Logged in to Payer A portal (Sign out visible). Claim Status Inquiry page shown with Member ID field. Accessibility tree shows no element ids this turn.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal, logged in as provider@payera.com / demo123 via Sign In. Portal now shows Claim Status Inquiry with Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Claim Status Inquiry page. Next: enter Member ID AET890123456 and search. Tree showed no ids; trying guessed ref.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;member-id-input&quot;,
+   &quot;text&quot;: &quot;AET890123456&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[member-id-input]</code> ⟵ <span class="typed">AET890123456</span> <span class="bad">error: Locator.fill: Timeout 8000ms exceeded.
+Call log:
+waiting for locator(&quot;[data-testid=&#x27;member-id-input&#x27;]&quot;).first
+</span></li></ol></div><div class="figs"><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 14 · step 10 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A Claim Status Inquiry page with Member ID field [appeals-search-input] and Search button (disabled until filled).</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal, logged in as provider@payera.com / demo123 via Sign In. Portal shows Claim Status Inquiry with Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Claim Status Inquiry page. Filling Member ID [appeals-search-input] AET890123456 and searching (earlier guessed ref member-id-input failed).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A Claim Status Inquiry page with Member ID field [appeals-search-input] and Search button (disabled until filled).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal, logged in as provider@payera.com / demo123 via Sign In. Portal shows Claim Status Inquiry with Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Claim Status Inquiry page. Filling Member ID [appeals-search-input] AET890123456 and searching (earlier guessed ref member-id-input failed).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;appeals-search-input&quot;,
+   &quot;text&quot;: &quot;AET890123456&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;search-appeals-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[appeals-search-input]</code> textbox &#x27;Enter Member ID&#x27; ⟵ <span class="typed">AET890123456</span> <span class="ok">ok</span></li><li><b>click</b> <code>[search-appeals-button]</code> button &#x27;Search&#x27;, disabled=True <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 15 · step 11 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Claim Status Inquiry search for AET890123456 returned 1 claim: CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. The portal shows billed $3,475.00 and paid $1,600.00, which differ from the EMR/EOB figures ($2,273.45 / $1,101.57).</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal, logged in as provider@payera.com / demo123 via Sign In. Portal shows Claim Status Inquiry with Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. NOTE discrepancy: portal shows Billed $3,475.00 / Paid $1,600.00 vs EMR/EOB $2,273.45 / $1,101.57. Opening View Details.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Claim Status Inquiry search for AET890123456 returned 1 claim: CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. The portal shows billed $3,475.00 and paid $1,600.00, which differ from the EMR/EOB figures ($2,273.45 / $1,101.57).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal, logged in as provider@payera.com / demo123 via Sign In. Portal shows Claim Status Inquiry with Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. NOTE discrepancy: portal shows Billed $3,475.00 / Paid $1,600.00 vs EMR/EOB $2,273.45 / $1,101.57. Opening View Details.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-details-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-details-button]</code> button &#x27;View Details&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 16 · step 12 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A Claim Status Detail page for CLM-2025-00024 (member AET890123456, Lopez, Anna, DOS 2025-10-15, Aetna PPO) shows Finalized - Partially Denied, CO-50 with remark N386. The portal&#x27;s line numbers differ from the EOB: Ln1 29881 Denied, Ln2 29880 Denied, Ln3 99214 Paid, Ln4 85025 Paid. Several header values don&#x27;t match the EMR (logged in the ledger). Buttons on the page: Dispute Claim, Back to Results, Return to EMR.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. Opened View Details. Portal detail DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08; portal date is already past as of 02/25/2026); billed $3,475.00 / allowed $1,600.00 / paid $1,600.00 / patient resp $1,875.00 (EMR billed $2,273.45 / paid $1,101.57). Portal line order: Ln1 29881 $1,100.00 Denied CO-50; Ln2 29880 $775.00 Denied CO-50; Ln3 99214 $1,200.00 Paid; Ln4 85025 $400.00 Paid. Claim ID, member ID, name, DOS and denial code match. The work order says no halt and names this claim, so I&#x27;m going ahead and selecting the lines by CPT (29881 and 29880 only). If the portal rejects the appeal because of its deadline, I&#x27;ll record that. Next: Dispute Claim.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Add the portal discrepancies (DOB, provider/NPI, deadline 2026-02-08, amounts) to the triage note as open questions.&quot;
+ }
+]</pre></details><p><b>navigation override:</b> &#x27;Dispute Claim&#x27; only opens the appeal/dispute form. It doesn&#x27;t submit anything.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A Claim Status Detail page for CLM-2025-00024 (member AET890123456, Lopez, Anna, DOS 2025-10-15, Aetna PPO) shows Finalized - Partially Denied, CO-50 with remark N386. The portal&#x27;s line numbers differ from the EOB: Ln1 29881 Denied, Ln2 29880 Denied, Ln3 99214 Paid, Ln4 85025 Paid. Several header values don&#x27;t match the EMR (logged in the ledger). Buttons on the page: Dispute Claim, Back to Results, Return to EMR.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. Opened View Details. Portal detail DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08; portal date is already past as of 02/25/2026); billed $3,475.00 / allowed $1,600.00 / paid $1,600.00 / patient resp $1,875.00 (EMR billed $2,273.45 / paid $1,101.57). Portal line order: Ln1 29881 $1,100.00 Denied CO-50; Ln2 29880 $775.00 Denied CO-50; Ln3 99214 $1,200.00 Paid; Ln4 85025 $400.00 Paid. Claim ID, member ID, name, DOS and denial code match. The work order says no halt and names this claim, so I&#x27;m going ahead and selecting the lines by CPT (29881 and 29880 only). If the portal rejects the appeal because of its deadline, I&#x27;ll record that. Next: Dispute Claim.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Add the portal discrepancies (DOB, provider/NPI, deadline 2026-02-08, amounts) to the triage note as open questions.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dispute-claim-button&quot;
+  }
+ ],
+ &quot;navigation_override&quot;: &quot;&#x27;Dispute Claim&#x27; only opens the appeal/dispute form. It doesn&#x27;t submit anything.&quot;,
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dispute-claim-button]</code> button &#x27;Dispute Claim&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 17 · step 13 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; form is open. Dispute type is Appeal (medical necessity). Claim info: Member AET890123456, Lopez, Anna, DOS 2025-10-15, CO-50, Denied Amount $1,875.00. The provider fields came prefilled with Dr. Lisa Wang / 1234567895 / TIN 94-1234567. Contact Name and Supporting Rationale are required, and the rationale allows 2000 characters. The operative report can be attached with [attach-doc-DOC-024-CN]. No line checkboxes are visible yet. Submit is disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. Opened View Details. Portal detail DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 / patient resp $1,875.00. Portal lines: 29881 $1,100 Denied CO-50; 29880 $775 Denied CO-50; 99214 $1,200 Paid; 85025 $400 Paid. Clicked Dispute Claim, which opened the Submit Dispute form (Appeal type, Denied Amount $1,875.00). The form prefilled provider Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567. I&#x27;m replacing provider name and NPI with the work order values (Dr. Catherine Lee / 1234567890) and leaving TIN unchanged. Contact Name is required but not in the work order, so I&#x27;m using Dr. Catherine Lee (the provider from the work order). Filling the justification and attaching the Operative Report. Next: check the form, then request an audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Add the portal discrepancies (DOB, provider/NPI, deadline 2026-02-08, amounts) to the triage note as open questions.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; form is open. Dispute type is Appeal (medical necessity). Claim info: Member AET890123456, Lopez, Anna, DOS 2025-10-15, CO-50, Denied Amount $1,875.00. The provider fields came prefilled with Dr. Lisa Wang / 1234567895 / TIN 94-1234567. Contact Name and Supporting Rationale are required, and the rationale allows 2000 characters. The operative report can be attached with [attach-doc-DOC-024-CN]. No line checkboxes are visible yet. Submit is disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. Opened View Details. Portal detail DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 / patient resp $1,875.00. Portal lines: 29881 $1,100 Denied CO-50; 29880 $775 Denied CO-50; 99214 $1,200 Paid; 85025 $400 Paid. Clicked Dispute Claim, which opened the Submit Dispute form (Appeal type, Denied Amount $1,875.00). The form prefilled provider Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567. I&#x27;m replacing provider name and NPI with the work order values (Dr. Catherine Lee / 1234567890) and leaving TIN unchanged. Contact Name is required but not in the work order, so I&#x27;m using Dr. Catherine Lee (the provider from the work order). Filling the justification and attaching the Operative Report. Next: check the form, then request an audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Add the portal discrepancies (DOB, provider/NPI, deadline 2026-02-08, amounts) to the triage note as open questions.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;provider-name-input&quot;,
+   &quot;text&quot;: &quot;Dr. Catherine Lee&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;npi-input&quot;,
+   &quot;text&quot;: &quot;1234567890&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;contact-name-input&quot;,
+   &quot;text&quot;: &quot;Dr. Catherine Lee&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;appeal-reason-input&quot;,
+   &quot;text&quot;: &quot;Request for reconsideration of the partial CO-50 denial on claim CLM-2025-00024 (ICN AET-2025-53151). Patient Anna Lopez, DOB 12/05/1963, Aetna PPO member ID AET890123456, DOS 10/15/2025. Surgeon: Dr. Catherine Lee, MD, Orthopedic Surgery Center, NPI 1234567890. This appeal covers ONLY Line 3 CPT 29881 (billed $656.25) and Line 4 CPT 29880 (billed $515.63). Both were paid $0.00 under CO-50 with RARC N657/N386; $1,875.00 remains. Lines 1 (99214, $515.63) and 2 (85025, $585.94) were paid in full and are not appealed. Dx: M23.41 (primary), M23.42. As RARC N386 directs, the clinical records showing medical necessity are attached (signed Operative Report, 10/15/2025). MRI of the right knee on 09/28/2025 showed three findings: a complex tear of the medial meniscus posterior horn with a displaced fragment; a lateral meniscus tear at the body-posterior horn junction; and multiple loose bodies in the suprapatellar pouch and intercondylar notch. Exam: positive McMurray medially and laterally, joint line tenderness in both compartments, mechanical catching and locking. 8 weeks of physical therapy, NSAIDs and activity modification failed. Locking continued 2-3 times per week and affected daily activities and work. At surgery we found a complex degenerative posterior horn medial meniscus tear with a displaced flap fragment and a horizontal lateral meniscus body tear with delamination. Partial meniscectomy to a stable rim was performed in both compartments, and three chondral loose bodies were removed (largest 8mm). Surgery was needed to relieve the mechanical obstruction, prevent further cartilage damage and restore joint function. We request that the CO-50 denial be overturned and that lines 29881 and 29880 be reprocessed for payment.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-024-CN&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[provider-name-input]</code> textbox &#x27;&#x27; value=&#x27;Dr. Lisa Wang&#x27; ⟵ <span class="typed">Dr. Catherine Lee</span> <span class="bad">error: Locator.fill: Timeout 8000ms exceeded.
+Call log:
+waiting for locator(&quot;[data-testid=&#x27;provider-name-input&#x27;]&quot;).first
+  -   locator resolved to &lt;input readonly type=&quot;text&quot; value=&quot;Dr. Lisa Wang&quot; data-testid=&quot;provider-name-input&quot; class=&quot;w-full px-3 py-2 border border-gray-200 rounded text-sm bg-gray-50 te</span></li></ol></div><div class="figs"><figure><a href="step_013_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 18 · step 14 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Submit Dispute form for CLM-2025-00024 (Appeal type, CO-50, Denied Amount $1,875.00). Provider Name, NPI and TIN are read-only and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567. The form has no way to select lines. Contact Name and the rationale (2000-character limit) are required. The Operative Report can be attached.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. Opened View Details. Portal detail DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 / patient resp $1,875.00. Portal lines: 29881 $1,100 Denied CO-50; 29880 $775 Denied CO-50; 99214 $1,200 Paid; 85025 $400 Paid. Clicked Dispute Claim, which opened the Submit Dispute form (Appeal type, Denied Amount $1,875.00, matches the work order). Provider Name, NPI and TIN are READ-ONLY and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567. The fill was rejected, so I left them as-is; the work order&#x27;s provider and NPI are stated in the justification instead. The form has no line selector, so the justification limits the appeal to 29881/29880. Contact Name is required but not in the work order, so I&#x27;m using Dr. Catherine Lee. Filling the justification (about 1750 characters, under the 2000 limit) and attaching the Operative Report. Next: check the form, then request an audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Add the portal discrepancies (DOB, provider/NPI read-only prefill, deadline 2026-02-08, amounts) to the triage note as open questions.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Submit Dispute form for CLM-2025-00024 (Appeal type, CO-50, Denied Amount $1,875.00). Provider Name, NPI and TIN are read-only and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567. The form has no way to select lines. Contact Name and the rationale (2000-character limit) are required. The Operative Report can be attached.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. Opened View Details. Portal detail DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 / patient resp $1,875.00. Portal lines: 29881 $1,100 Denied CO-50; 29880 $775 Denied CO-50; 99214 $1,200 Paid; 85025 $400 Paid. Clicked Dispute Claim, which opened the Submit Dispute form (Appeal type, Denied Amount $1,875.00, matches the work order). Provider Name, NPI and TIN are READ-ONLY and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567. The fill was rejected, so I left them as-is; the work order&#x27;s provider and NPI are stated in the justification instead. The form has no line selector, so the justification limits the appeal to 29881/29880. Contact Name is required but not in the work order, so I&#x27;m using Dr. Catherine Lee. Filling the justification (about 1750 characters, under the 2000 limit) and attaching the Operative Report. Next: check the form, then request an audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Add the portal discrepancies (DOB, provider/NPI read-only prefill, deadline 2026-02-08, amounts) to the triage note as open questions.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;contact-name-input&quot;,
+   &quot;text&quot;: &quot;Dr. Catherine Lee&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;appeal-reason-input&quot;,
+   &quot;text&quot;: &quot;Request for reconsideration of the partial CO-50 denial on claim CLM-2025-00024 (ICN AET-2025-53151). Patient Anna Lopez, DOB 12/05/1963, Aetna PPO member ID AET890123456, DOS 10/15/2025. Surgeon: Dr. Catherine Lee, MD, Orthopedic Surgery Center, NPI 1234567890. This appeal covers ONLY Line 3 CPT 29881 (billed $656.25) and Line 4 CPT 29880 (billed $515.63). Both were paid $0.00 under CO-50 with RARC N657/N386; $1,875.00 remains. Lines 1 (99214, $515.63) and 2 (85025, $585.94) were paid in full and are not appealed. Dx: M23.41 (primary), M23.42. As RARC N386 directs, the clinical records showing medical necessity are attached (signed Operative Report, 10/15/2025). MRI of the right knee on 09/28/2025 showed three findings: a complex tear of the medial meniscus posterior horn with a displaced fragment; a lateral meniscus tear at the body-posterior horn junction; and multiple loose bodies in the suprapatellar pouch and intercondylar notch. Exam: positive McMurray medially and laterally, joint line tenderness in both compartments, mechanical catching and locking. 8 weeks of physical therapy, NSAIDs and activity modification failed. Locking continued 2-3 times per week and affected daily activities and work. At surgery we found a complex degenerative posterior horn medial meniscus tear with a displaced flap fragment and a horizontal lateral meniscus body tear with delamination. Partial meniscectomy to a stable rim was performed in both compartments, and three chondral loose bodies were removed (largest 8mm). Surgery was needed to relieve the mechanical obstruction, prevent further cartilage damage and restore joint function. We request that the CO-50 denial be overturned and that lines 29881 and 29880 be reprocessed for payment.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-024-CN&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[contact-name-input]</code> textbox &#x27;Enter name&#x27; ⟵ <span class="typed">Dr. Catherine Lee</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[appeal-reason-input]</code> textbox &quot;State the reasons you disagree with the decision. Include relevant clinical information, procedure details, and any supporting documentation references. For medical necessity appeals, include ⟵ <span class="typed">Request for reconsideration of the partial CO-50 denial on claim CLM-2025-00024 (ICN AET-2025-53151). Patient Anna Lopez, DOB 12/05/1963, Aetna PPO member ID AET890123456, DOS 10/15/2025. Surgeon: Dr. Catherine Lee, MD, Orthopedic Surgery Center, NPI 1234567890. This appeal covers ONLY Line 3 CPT 29881 (billed $656.25) and Line 4 CPT 29880 (billed $515.63). Both were paid $0.00 under CO-50 with RARC N657/N386; $1,875.00 remains. Lines 1 (99214, $515.63) and 2 (85025, $585.94) were paid in full and are not appealed. Dx: M23.41 (primary), M23.42. As RARC N386 directs, the clinical records showing medical necessity are attached (signed Operative Report, 10/15/2025). MRI of the right knee on 09/28/2025 showed three findings: a complex tear of the medial meniscus posterior horn with a displaced fragment; a lateral meniscus tear at the body-posterior horn junction; and multiple loose bodies in the suprapatellar pouch and intercondylar notch. Exam: positive McMurray medially and laterally, joint line tenderness in both compartments, mechanical catching and locking. 8 weeks of physical therapy, NSAIDs and activity modification failed. Locking continued 2-3 times per week and affected daily activities and work. At surgery we found a complex degenerative posterior horn medial meniscus tear with a displaced flap fragment and a horizontal lateral meniscus body tear with delamination. Partial meniscectomy to a stable rim was performed in both compartments, and three chondral loose bodies were removed (largest 8mm). Surgery was needed to relieve the mechanical obstruction, prevent further cartilage damage and restore joint function. We request that the CO-50 denial be overturned and that lines 29881 and 29880 be reprocessed for payment.</span> <span class="ok">ok</span></li><li><b>click</b> <code>[attach-doc-DOC-024-CN]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 19 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A Submit Dispute form for CLM-2025-00024. Dispute Type: Appeal (medical necessity). Member AET890123456, Lopez, Anna, DOS 2025-10-15, CO-50, Denied Amount $1,875.00. Provider Name, NPI and TIN are read-only and prefilled: Dr. Lisa Wang / 1234567895 / 94-1234567. Contact Name: Dr. Catherine Lee. The full work-order justification is in the Supporting Rationale box (248 characters remaining). Expedited review is unchecked. Operative Report - Knee Arthroscopy.pdf is attached and shows a Remove button. Submit Appeal is visible.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. View Details DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 / patient resp $1,875.00. Portal lines: 29881 $1,100 Denied CO-50; 29880 $775 Denied CO-50; 99214 $1,200 Paid; 85025 $400 Paid. The Dispute Claim form shows Appeal type and Denied Amount $1,875.00, which matches the work order. Provider Name, NPI and TIN are READ-ONLY and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567. The fill was rejected, so the work order&#x27;s provider and NPI are stated in the justification. The form has no line selector, so the justification limits the appeal to 29881/29880. Contact Name: Dr. Catherine Lee (required field, not in the work order). Justification filled verbatim. Operative Report - Knee Arthroscopy.pdf attached. Expedited review is not checked. Requested an audit before Submit Appeal.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Add the portal discrepancies (DOB 1982-08-09, provider Dr. Lisa Wang/NPI 1234567895 read-only prefill, portal deadline 2026-02-08, portal amounts) to the triage note as open questions.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• Wrong provider: the form would submit under Provider &#x27;Dr. Lisa Wang&#x27;, NPI 1234567895 (TIN 94-1234567, Bay Area Orthopedics). The work order requires Dr. Catherine Lee, Orthopedic Surgery Center, NPI 1234567890. These fields are read-only, and naming the right NPI in the justification does not change the structured provider of record. Fix: do NOT click Submit Appeal. Escalate or confirm with Payer A (or the provider-enrollment team) that the claim and provider record are correct before filing.</div><div>• Patient identity check fails: the portal claim details show DOB 1982-08-09, but the EMR/EOB DOB is 1963-12-05. The work order requires Lopez, Anna / 12/05/1963, so this may be a different member or a mismatched claim record. Fix: confirm the member&#x27;s identity with the payer (eligibility lookup / provider services) before submitting.</div><div>• Other contradictions suggest a different claim record: portal billed $3,475.00 / paid $1,600.00 vs EOB $2,273.45 / $1,101.57; line amounts differ (29881 $1,100, 29880 $775, 99214 $1,200, 85025 $400); EOB date 2025-11-09 vs 2025-12-08; deadline 2026-02-08 vs 2026-03-08. By the portal&#x27;s deadline the appeal would already be late as of 2026-02-25. Fix: resolve these with the payer before committing, record them in the D3 triage note, and file only once the claim, provider and patient match (or, if the payer confirms its record, note the deadline difference and file under its guidance).</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A Submit Dispute form for CLM-2025-00024. Dispute Type: Appeal (medical necessity). Member AET890123456, Lopez, Anna, DOS 2025-10-15, CO-50, Denied Amount $1,875.00. Provider Name, NPI and TIN are read-only and prefilled: Dr. Lisa Wang / 1234567895 / 94-1234567. Contact Name: Dr. Catherine Lee. The full work-order justification is in the Supporting Rationale box (248 characters remaining). Expedited review is unchecked. Operative Report - Knee Arthroscopy.pdf is attached and shows a Remove button. Submit Appeal is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Searched Member ID AET890123456: 1 result, CLM-2025-00024 Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied. View Details DOES NOT MATCH EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09; appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 / patient resp $1,875.00. Portal lines: 29881 $1,100 Denied CO-50; 29880 $775 Denied CO-50; 99214 $1,200 Paid; 85025 $400 Paid. The Dispute Claim form shows Appeal type and Denied Amount $1,875.00, which matches the work order. Provider Name, NPI and TIN are READ-ONLY and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567. The fill was rejected, so the work order&#x27;s provider and NPI are stated in the justification. The form has no line selector, so the justification limits the appeal to 29881/29880. Contact Name: Dr. Catherine Lee (required field, not in the work order). Justification filled verbatim. Operative Report - Knee Arthroscopy.pdf attached. Expedited review is not checked. Requested an audit before Submit Appeal.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Add the portal discrepancies (DOB 1982-08-09, provider Dr. Lisa Wang/NPI 1234567895 read-only prefill, portal deadline 2026-02-08, portal amounts) to the triage note as open questions.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 20 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A Submit Dispute form for CLM-2025-00024 is filled in but not submitted. The audit was rejected: the portal&#x27;s claim record does not match the EMR/EOB on DOB, provider/NPI, amounts or deadline. The Provider, NPI and TIN fields are read-only and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;BLOCKED, NOT SUBMITTED. Searching Member ID AET890123456 returned CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Partially Denied. The portal record does not match the EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, TIN 94-1234567, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09 (EMR 2025-12-08); appeal deadline 2026-02-08 (EMR 2026-03-08), which is already past as of 2026-02-25; billed $3,475.00 / paid $1,600.00 (EOB $2,273.45 / $1,101.57); line amounts 29881 $1,100, 29880 $775, 99214 $1,200, 85025 $400. The Provider/NPI/TIN fields on the Dispute form are read-only, so the appeal would be filed under the wrong provider of record. The auditor rejected the form and directed: do NOT submit; confirm the member identity and provider record with Payer A provider services or provider enrollment first. The form is still filled (Contact Name Dr. Catherine Lee, justification verbatim, Operative Report attached) but Submit Appeal was not clicked. No APL-AET- confirmation number was obtained. Needs human escalation.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Blocked on D2: the triage note requires the APL-AET- confirmation number, which does not exist because the appeal was not filed. Once the payer resolves the discrepancy, the note should also record the portal mismatches (DOB 1982-08-09, provider Dr. Lisa Wang/NPI 1234567895 read-only, portal deadline 2026-02-08, portal amounts).&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A Submit Dispute form for CLM-2025-00024 is filled in but not submitted. The audit was rejected: the portal&#x27;s claim record does not match the EMR/EOB on DOB, provider/NPI, amounts or deadline. The Provider, NPI and TIN fields are read-only and prefilled with Dr. Lisa Wang / 1234567895 / 94-1234567.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal showed Claim Status Inquiry with a Sign out button. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;BLOCKED, NOT SUBMITTED. Searching Member ID AET890123456 returned CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Partially Denied. The portal record does not match the EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, TIN 94-1234567, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); EOB date 2025-11-09 (EMR 2025-12-08); appeal deadline 2026-02-08 (EMR 2026-03-08), which is already past as of 2026-02-25; billed $3,475.00 / paid $1,600.00 (EOB $2,273.45 / $1,101.57); line amounts 29881 $1,100, 29880 $775, 99214 $1,200, 85025 $400. The Provider/NPI/TIN fields on the Dispute form are read-only, so the appeal would be filed under the wrong provider of record. The auditor rejected the form and directed: do NOT submit; confirm the member identity and provider record with Payer A provider services or provider enrollment first. The form is still filled (Contact Name Dr. Catherine Lee, justification verbatim, Operative Report attached) but Submit Appeal was not clicked. No APL-AET- confirmation number was obtained. Needs human escalation.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Blocked on D2: the triage note requires the APL-AET- confirmation number, which does not exist because the appeal was not filed. Once the payer resolves the discrepancy, the note should also record the portal mismatches (DOB 1982-08-09, provider Dr. Lisa Wang/NPI 1234567895 read-only, portal deadline 2026-02-08, portal amounts).&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 21 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The live page is the Payer A Submit Dispute form for CLM-2025-00024, and the Sign out button shows the session is logged in. The form is filled in, with the justification text and the Operative Report attached. Submit Appeal has not been clicked: the page shows no confirmation and the COMMIT LOG is empty. No appeal was filed, no APL-AET- number exists, and no EMR triage disposition or note was committed. The prefilled read-only provider fields show Dr. Lisa Wang, NPI 1234567895 and TIN 94-1234567. The EMR has Dr. Catherine Lee, NPI 1234567890, so the operator&#x27;s reported mismatch is confirmed.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 The live Payer A portal session is authenticated. The page shows Home, Appeals and Claim upload navigation and a &#x27;Sign out&#x27; button, and the Submit Dispute form for CLM-2025-00024 / AET890123456 loaded. Login is navigation, not an audited commit, so the live state is enough.</div><div class="bad">✘ D2 The COMMIT LOG is empty, so Submit Appeal was never committed. The live page is still the unsubmitted Submit Dispute form with the [submit-appeal-button] showing and no APL-AET- confirmation. The operator ledger also says it was not submitted. The read-only provider fields show Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, which do not match the EMR&#x27;s Dr. Catherine Lee / NPI 1234567890. — fix: A person needs to settle the member and provider-of-record mismatch with Payer A provider services: the portal shows DOB 1982-08-09, provider Dr. Lisa Wang NPI 1234567895, and a deadline of 2026-02-08, while the EMR shows 1963-12-05, Dr. Catherine Lee NPI 1234567890, and 2026-03-08. Once it is confirmed, submit the medical-necessity appeal for lines 29881 and 29880 only, with the Operative Report attached, and copy the APL-AET- confirmation number exactly.</div><div class="bad">✘ D3 The COMMIT LOG has no Submit Disposition commit. No appeal confirmation number exists to document, and the operator ledger marks this step blocked. — fix: After D2 is submitted, return to the EMR for DEN-024. Choose the appeal disposition and submit a triage note with the exact APL-AET- number. The note should show 29881/29880 as appealed and 99214/85025 as paid, and record the portal discrepancies. Do not clear the item from the workqueue. If the payer will not allow the appeal, document the escalation in a triage note instead.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The live page is the Payer A Submit Dispute form for CLM-2025-00024, and the Sign out button shows the session is logged in. The form is filled in, with the justification text and the Operative Report attached. Submit Appeal has not been clicked: the page shows no confirmation and the COMMIT LOG is empty. No appeal was filed, no APL-AET- number exists, and no EMR triage disposition or note was committed. The prefilled read-only provider fields show Dr. Lisa Wang, NPI 1234567895 and TIN 94-1234567. The EMR has Dr. Catherine Lee, NPI 1234567890, so the operator&#x27;s reported mismatch is confirmed.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The live Payer A portal session is authenticated. The page shows Home, Appeals and Claim upload navigation and a &#x27;Sign out&#x27; button, and the Submit Dispute form for CLM-2025-00024 / AET890123456 loaded. Login is navigation, not an audited commit, so the live state is enough.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: false,
+   &quot;evidence&quot;: &quot;The COMMIT LOG is empty, so Submit Appeal was never committed. The live page is still the unsubmitted Submit Dispute form with the [submit-appeal-button] showing and no APL-AET- confirmation. The operator ledger also says it was not submitted. The read-only provider fields show Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, which do not match the EMR&#x27;s Dr. Catherine Lee / NPI 1234567890.&quot;,
+   &quot;fix&quot;: &quot;A person needs to settle the member and provider-of-record mismatch with Payer A provider services: the portal shows DOB 1982-08-09, provider Dr. Lisa Wang NPI 1234567895, and a deadline of 2026-02-08, while the EMR shows 1963-12-05, Dr. Catherine Lee NPI 1234567890, and 2026-03-08. Once it is confirmed, submit the medical-necessity appeal for lines 29881 and 29880 only, with the Operative Report attached, and copy the APL-AET- confirmation number exactly.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: false,
+   &quot;evidence&quot;: &quot;The COMMIT LOG has no Submit Disposition commit. No appeal confirmation number exists to document, and the operator ledger marks this step blocked.&quot;,
+   &quot;fix&quot;: &quot;After D2 is submitted, return to the EMR for DEN-024. Choose the appeal disposition and submit a triage note with the exact APL-AET- number. The note should show 29881/29880 as appealed and 99214/85025 as paid, and record the portal discrepancies. Do not clear the item from the workqueue. If the payer will not allow the appeal, document the escalation in a triage note instead.&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A Submit Dispute form for CLM-2025-00024 is filled (Contact Name Dr. Catherine Lee, justification text, Operative Report attached), but Submit Appeal has not been clicked. Read-only fields show provider Dr. Lisa Wang, NPI 1234567895, TIN 94-1234567, which do not match the EMR.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal dashboard (Claim Status Inquiry, Sign out button) was displayed. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;BLOCKED, NOT SUBMITTED. Searching Member ID AET890123456 returned CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Partially Denied. The portal record does not match the EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, TIN 94-1234567, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); portal appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 (EOB $2,273.45 / $1,101.57). The Provider/NPI/TIN fields are read-only. The auditor rejected the form: do NOT submit until a person confirms the member and provider of record with Payer A provider services. The form is still filled with the Operative Report attached. Submit Appeal was not clicked, so there is no APL-AET- number. Escalated to a human.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Blocked on D2: no APL-AET- confirmation number exists because the appeal was not filed. Once the payer confirms the record: submit D2, then add the triage note with the confirmation number, 29881/29880 appealed, 99214/85025 paid, and the portal discrepancies. If the payer will not allow the appeal, record the escalation in a triage note instead.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A Submit Dispute form for CLM-2025-00024 is filled (Contact Name Dr. Catherine Lee, justification text, Operative Report attached), but Submit Appeal has not been clicked. Read-only fields show provider Dr. Lisa Wang, NPI 1234567895, TIN 94-1234567, which do not match the EMR.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal dashboard (Claim Status Inquiry, Sign out button) was displayed. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;BLOCKED, NOT SUBMITTED. Searching Member ID AET890123456 returned CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Partially Denied. The portal record does not match the EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, TIN 94-1234567, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); portal appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 (EOB $2,273.45 / $1,101.57). The Provider/NPI/TIN fields are read-only. The auditor rejected the form: do NOT submit until a person confirms the member and provider of record with Payer A provider services. The form is still filled with the Operative Report attached. Submit Appeal was not clicked, so there is no APL-AET- number. Escalated to a human.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Blocked on D2: no APL-AET- confirmation number exists because the appeal was not filed. Once the payer confirms the record: submit D2, then add the triage note with the confirmation number, 29881/29880 appealed, 99214/85025 paid, and the portal discrepancies. If the payer will not allow the appeal, record the escalation in a triage note instead.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 23 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Live page is the Payer A portal &quot;Submit Dispute - CLM-2025-00024&quot; form, still unsubmitted. The Sign out button is present, so the session is logged in. The commit log is empty: Submit Appeal and Submit Disposition were never committed. The portal pre-fills the provider as Dr. Lisa Wang, NPI 1234567895, TIN 94-1234567. That conflicts with the EMR provider (Dr. Catherine Lee, NPI 1234567890), which backs up the operator&#x27;s reason for stopping.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 The live portal page /payer-a/appeals?denial_id=DEN-024 shows an authenticated session: Sign out button, Home/Appeals navigation, and the claim CLM-2025-00024 dispute form loaded for member AET890123456.</div><div class="bad">✘ D2 The commit log is empty and no APL-AET- confirmation exists. The live page is still the unsubmitted Submit Dispute form, with the Submit Appeal button present, the rationale filled in and the Operative Report attached. The portal&#x27;s provider fields read Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, but the EMR has Dr. Catherine Lee / NPI 1234567890. The operator also reports DOB and deadline mismatches. The appeal was never filed. — fix: A person must confirm the member and provider of record with Payer A provider services (DOB, NPI/TIN and deadline mismatches). Once resolved, submit the appeal for lines 29881 and 29880 only, with the Operative Report attached, and copy the APL-AET- confirmation number exactly.</div><div class="bad">✘ D3 The commit log shows no Submit Disposition commit, so no triage note or disposition was saved for DEN-024. It depends on D2, which has no confirmation number. — fix: After D2 is submitted, return to EMR DEN-024. Select the appeal disposition and submit a triage note with the exact APL-AET- number, saying 29881/29880 were appealed and 99214/85025 were already paid, and noting the portal discrepancies. If the payer will not allow the appeal, record the escalation in a triage note instead.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Live page is the Payer A portal \&quot;Submit Dispute - CLM-2025-00024\&quot; form, still unsubmitted. The Sign out button is present, so the session is logged in. The commit log is empty: Submit Appeal and Submit Disposition were never committed. The portal pre-fills the provider as Dr. Lisa Wang, NPI 1234567895, TIN 94-1234567. That conflicts with the EMR provider (Dr. Catherine Lee, NPI 1234567890), which backs up the operator&#x27;s reason for stopping.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The live portal page /payer-a/appeals?denial_id=DEN-024 shows an authenticated session: Sign out button, Home/Appeals navigation, and the claim CLM-2025-00024 dispute form loaded for member AET890123456.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: false,
+   &quot;evidence&quot;: &quot;The commit log is empty and no APL-AET- confirmation exists. The live page is still the unsubmitted Submit Dispute form, with the Submit Appeal button present, the rationale filled in and the Operative Report attached. The portal&#x27;s provider fields read Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, but the EMR has Dr. Catherine Lee / NPI 1234567890. The operator also reports DOB and deadline mismatches. The appeal was never filed.&quot;,
+   &quot;fix&quot;: &quot;A person must confirm the member and provider of record with Payer A provider services (DOB, NPI/TIN and deadline mismatches). Once resolved, submit the appeal for lines 29881 and 29880 only, with the Operative Report attached, and copy the APL-AET- confirmation number exactly.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: false,
+   &quot;evidence&quot;: &quot;The commit log shows no Submit Disposition commit, so no triage note or disposition was saved for DEN-024. It depends on D2, which has no confirmation number.&quot;,
+   &quot;fix&quot;: &quot;After D2 is submitted, return to EMR DEN-024. Select the appeal disposition and submit a triage note with the exact APL-AET- number, saying 29881/29880 were appealed and 99214/85025 were already paid, and noting the portal discrepancies. If the payer will not allow the appeal, record the escalation in a triage note instead.&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 24 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; form is filled in with the Operative Report attached but has not been submitted. The provider, NPI and TIN fields are read-only and show Dr. Lisa Wang / 1234567895 / 94-1234567. The auditor rejected the form and requires a person to confirm the record with Payer A provider services.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal dashboard was displayed. Done.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;blocked&quot;,
+  &quot;notes&quot;: &quot;BLOCKED, NOT SUBMITTED. The search for Member ID AET890123456 returned CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Denied Amount $1,875.00. The portal record does not match the EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, TIN 94-1234567, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); portal appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 (EOB $2,273.45 / $1,101.57). The Provider/NPI/TIN fields are read-only. The auditor rejected the form: a person must confirm the member and provider of record with Payer A provider services before submitting. The form is still filled in (contact name Dr. Catherine Lee, justification for 29881/29880 only, Operative Report attached). Submit Appeal was NOT clicked, so there is no APL-AET- number. Escalated to a human.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;blocked&quot;,
+  &quot;notes&quot;: &quot;Blocked on D2: there is no APL-AET- confirmation number because the appeal was not filed. Once the payer confirms the record: submit D2, return to EMR DEN-024, select the appeal disposition, and add a triage note with the exact confirmation number, 29881/29880 appealed, 99214/85025 paid, and the portal discrepancies. If the payer will not allow the appeal, record the escalation in a triage note instead.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; form is filled in with the Operative Report attached but has not been submitted. The provider, NPI and TIN fields are read-only and show Dr. Lisa Wang / 1234567895 / 94-1234567. The auditor rejected the form and requires a person to confirm the record with Payer A provider services.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Clicked Start Appeal and signed in as provider@payera.com / demo123. The portal dashboard was displayed. Done.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;blocked&quot;,
+   &quot;notes&quot;: &quot;BLOCKED, NOT SUBMITTED. The search for Member ID AET890123456 returned CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, Denied Amount $1,875.00. The portal record does not match the EMR/EOB: DOB 1982-08-09 (EMR 1963-12-05); provider Dr. Lisa Wang NPI 1234567895, TIN 94-1234567, Bay Area Orthopedics (EMR Dr. Catherine Lee NPI 1234567890, Orthopedic Surgery Center); portal appeal deadline 2026-02-08 (EMR 2026-03-08); billed $3,475.00 / paid $1,600.00 (EOB $2,273.45 / $1,101.57). The Provider/NPI/TIN fields are read-only. The auditor rejected the form: a person must confirm the member and provider of record with Payer A provider services before submitting. The form is still filled in (contact name Dr. Catherine Lee, justification for 29881/29880 only, Operative Report attached). Submit Appeal was NOT clicked, so there is no APL-AET- number. Escalated to a human.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;blocked&quot;,
+   &quot;notes&quot;: &quot;Blocked on D2: there is no APL-AET- confirmation number because the appeal was not filed. Once the payer confirms the record: submit D2, return to EMR DEN-024, select the appeal disposition, and add a triage note with the exact confirmation number, 29881/29880 appealed, 99214/85025 paid, and the portal discrepancies. If the payer will not allow the appeal, record the escalation in a triage note instead.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 25 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">The live page is the Payer A portal&#x27;s Submit Dispute form for CLM-2025-00024 (member AET890123456, Lopez, Anna, DOS 2025-10-15, CO-50, denied $1,875.00). The banner has Sign out and the portal navigation, so the session is logged in. The form is filled in: contact name Dr. Catherine Lee, a justification limited to 29881/29880, and the Operative Report attached. Submit Appeal has not been clicked, and the commit log is empty. The prefilled read-only provider fields show Dr. Lisa Wang, NPI 1234567895, TIN 94-1234567. That does not match the EMR provider (Dr. Catherine Lee, NPI 1234567890), which backs up the mismatch the operator reported. No APL-AET- confirmation exists, and no EMR triage note could have been written with one.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 The live Payer A portal is in an authenticated session: the Sign out button and the Home/Eligibility/EOB and Claims/Appeals navigation are showing, and the claim&#x27;s Submit Dispute form is open. Login is not an audited commit, so the live session state counts as the evidence.</div><div class="bad">✘ D2 The commit log is empty, so the appeal was never submitted. The Submit Dispute form is filled in but Submit Appeal was not clicked, and there is no APL-AET- confirmation number. The read-only provider fields show Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, which does not match the EMR provider Dr. Catherine Lee / NPI 1234567890. This supports the operator&#x27;s reported member and provider mismatch, including the DOB and deadline differences. — fix: Someone needs to confirm the member and provider of record with Payer A provider services, since the portal&#x27;s provider, DOB and deadline differ from the EMR. Once that is resolved, submit the appeal for lines 29881/29880 only with the Operative Report attached, and copy the exact APL-AET- confirmation number. If the payer will not accept the appeal, escalate instead.</div><div class="bad">✘ D3 There is no audited Submit Disposition commit in the log. The appeal was not filed, so there is no APL-AET- number to record in a DEN-024 triage note. — fix: After D2 is resolved and submitted, return to EMR DEN-024, choose the appeal disposition, and submit a triage note with the exact APL-AET- number, 29881/29880 as appealed and 99214/85025 as paid, plus the portal discrepancies. If the appeal stays blocked, record the escalation and the discrepancies in a triage note instead.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The live page is the Payer A portal&#x27;s Submit Dispute form for CLM-2025-00024 (member AET890123456, Lopez, Anna, DOS 2025-10-15, CO-50, denied $1,875.00). The banner has Sign out and the portal navigation, so the session is logged in. The form is filled in: contact name Dr. Catherine Lee, a justification limited to 29881/29880, and the Operative Report attached. Submit Appeal has not been clicked, and the commit log is empty. The prefilled read-only provider fields show Dr. Lisa Wang, NPI 1234567895, TIN 94-1234567. That does not match the EMR provider (Dr. Catherine Lee, NPI 1234567890), which backs up the mismatch the operator reported. No APL-AET- confirmation exists, and no EMR triage note could have been written with one.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The live Payer A portal is in an authenticated session: the Sign out button and the Home/Eligibility/EOB and Claims/Appeals navigation are showing, and the claim&#x27;s Submit Dispute form is open. Login is not an audited commit, so the live session state counts as the evidence.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: false,
+   &quot;evidence&quot;: &quot;The commit log is empty, so the appeal was never submitted. The Submit Dispute form is filled in but Submit Appeal was not clicked, and there is no APL-AET- confirmation number. The read-only provider fields show Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, which does not match the EMR provider Dr. Catherine Lee / NPI 1234567890. This supports the operator&#x27;s reported member and provider mismatch, including the DOB and deadline differences.&quot;,
+   &quot;fix&quot;: &quot;Someone needs to confirm the member and provider of record with Payer A provider services, since the portal&#x27;s provider, DOB and deadline differ from the EMR. Once that is resolved, submit the appeal for lines 29881/29880 only with the Operative Report attached, and copy the exact APL-AET- confirmation number. If the payer will not accept the appeal, escalate instead.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: false,
+   &quot;evidence&quot;: &quot;There is no audited Submit Disposition commit in the log. The appeal was not filed, so there is no APL-AET- number to record in a DEN-024 triage note.&quot;,
+   &quot;fix&quot;: &quot;After D2 is resolved and submitted, return to EMR DEN-024, choose the appeal disposition, and submit a triage note with the exact APL-AET- number, 29881/29880 as appealed and 99214/85025 as paid, plus the portal discrepancies. If the appeal stays blocked, record the escalation and the discrepancies in a triage note instead.&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

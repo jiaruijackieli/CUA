@@ -30,6 +30,7 @@ from pointer.types import AgentState, ExecutorAction, ExecutorDecision
 from pointer.utils import ToolResult
 
 from .gui import gui_code, scaler
+from .plan_view import PLAN_VIEWS, render, restrict, view_note
 from .vm import run_tool
 
 logger = logging.getLogger("desktopenv.agent")
@@ -168,14 +169,18 @@ def _image(b64: str) -> dict:
 class OpenExecutor:
     def __init__(self, model: str, base_url: str, max_tokens: int = 16384, temperature: float = 0.6,
                  top_p: float = 0.95, images_to_keep: int = 5, inner_budget: int = 20,
-                 context_tokens: int = 131072, request_timeout: float = 1800, screen=(1920, 1080)):
+                 context_tokens: int = 131072, request_timeout: float = 1800, screen=(1920, 1080),
+                 plan_view: str = "full"):
+        if plan_view not in PLAN_VIEWS:
+            raise ValueError(f"plan_view must be one of {PLAN_VIEWS}, got {plan_view!r}")
+        self.plan_view = plan_view  # full: upstream (whole plan); current: the current milestone only
         self.model, self.base_url = model, base_url
         self.max_tokens, self.temperature, self.top_p = max_tokens, temperature, top_p
         self.images_to_keep, self.inner_budget = images_to_keep, inner_budget
         self.context_tokens, self.request_timeout = context_tokens, request_timeout
         self.scale = scaler(SPACE, screen)
         self.functions = tool_functions()
-        self.system = system_prompt(self.functions)
+        self.system = system_prompt(self.functions) + view_note(plan_view)
         self.reset()
 
     def reset(self):
@@ -301,7 +306,7 @@ class OpenExecutor:
         if name == "fail":
             return ExecutorAction(ExecutorDecision.FAIL, inp.get("reason", "")), ToolResult(output="Task failed.")
         if name in PLAN_TOOLS:
-            return None, plan_tool(state.plan, name, inp)
+            return None, plan_tool(state.plan, name, inp, self.plan_view)
         result = run_tool(self.env, name, inp, image_size=(1280, 720), native_pdf=False)
         if result.error and result.error.startswith("Unknown tool:"):
             self.unknown_tools.append(name)
@@ -309,7 +314,7 @@ class OpenExecutor:
 
     def run(self, instruction: str, state: AgentState, screenshot_b64: str):
         """Upstream Executor.run: (ExecutorAction | pyautogui code | None, state)."""
-        parts = [f"Task: {instruction}", f"\nPlan:\n{state.plan.format()}",
+        parts = [f"Task: {instruction}", f"\nPlan:\n{render(state.plan, self.plan_view)}",
                  "Decide what action to take next using your available tools."]
         blocks = []
         if screenshot_b64:
@@ -343,13 +348,16 @@ class OpenExecutor:
         return None, state
 
 
-def plan_tool(plan, name: str, inp: dict) -> ToolResult:
-    """Upstream's milestone tool handlers."""
+def plan_tool(plan, name: str, inp: dict, view: str = "full") -> ToolResult:
+    """Upstream's milestone tool handlers; `view` is what the executor sees of the plan (plan_view.py)."""
     if plan is None:
         return ToolResult(error="No plan exists.")
+    inp, refused = restrict(plan, name, inp, view)
+    if refused:
+        return ToolResult(error=refused)
     if name == "mark_milestone_done":
         done = plan.mark_current_completed()
-        return ToolResult(output=f"Milestone completed: {done.description}\n\n{plan.format()}")
+        return ToolResult(output=f"Milestone completed: {done.description}\n\n{render(plan, view)}")
     if name == "update_milestone":
         if inp.get("milestone_idx") is None:
             return ToolResult(error="milestone_idx is required.")
@@ -357,7 +365,7 @@ def plan_tool(plan, name: str, inp: dict) -> ToolResult:
             return ToolResult(error="new_description cannot be empty.")
         error = plan.update_milestone(inp["milestone_idx"], inp["new_description"])
         return ToolResult(error=error) if error else ToolResult(
-            output=f"Milestone {inp['milestone_idx']} updated.\n\n{plan.format()}")
+            output=f"Milestone {inp['milestone_idx']} updated.\n\n{render(plan, view)}")
     if name == "add_milestone":
         description = str(inp.get("description", ""))
         if not description.strip():
@@ -365,21 +373,21 @@ def plan_tool(plan, name: str, inp: dict) -> ToolResult:
         error = plan.add_milestone(description, inp.get("idx"))
         position = inp.get("idx") if inp.get("idx") is not None else len(plan.milestones)
         return ToolResult(error=error) if error else ToolResult(
-            output=f"Milestone added at position {position}.\n\n{plan.format()}")
+            output=f"Milestone added at position {position}.\n\n{render(plan, view)}")
     if name == "delete_milestone":
         if inp.get("milestone_idx") is None:
             return ToolResult(error="milestone_idx is required.")
         error = plan.delete_milestone(inp["milestone_idx"])
         return ToolResult(error=error) if error else ToolResult(
-            output=f"Milestone {inp['milestone_idx']} deleted.\n\n{plan.format()}")
+            output=f"Milestone {inp['milestone_idx']} deleted.\n\n{render(plan, view)}")
     if name == "set_sub_milestones":
         if not inp.get("sub_milestones"):
             return ToolResult(error="sub_milestones list cannot be empty.")
         error = plan.set_sub_milestones(inp["sub_milestones"])
         return ToolResult(error=error) if error else ToolResult(
-            output=f"Sub-milestones set for current milestone.\n\n{plan.format()}")
+            output=f"Sub-milestones set for current milestone.\n\n{render(plan, view)}")
     if inp.get("sub_milestone_idx") is None:
         return ToolResult(error="sub_milestone_idx is required.")
     error = plan.mark_sub_milestone_done(inp["sub_milestone_idx"])
     return ToolResult(error=error) if error else ToolResult(
-        output=f"Sub-milestone {inp['sub_milestone_idx']} marked done.\n\n{plan.format()}")
+        output=f"Sub-milestone {inp['sub_milestone_idx']} marked done.\n\n{render(plan, view)}")

@@ -5,7 +5,7 @@ import statistics
 import sys
 
 out, model = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "Qwen3.8-27B")
-for policy in ("none", "end", "after_change", "closurefirst"):
+for policy in ("none", "closurefirst", "pointer"):
     files = glob.glob(f"{out}/{policy}/{model}/*/*/status.json")
     if not files:
         continue

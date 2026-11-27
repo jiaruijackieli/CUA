@@ -8,7 +8,7 @@
 #   freeze     package lists of both venvs -> infra/.freeze-HOST-*.txt (hosts from different AMIs must match)
 #   prewarm    read the model, venvs and vLLM cache once: a volume made from a snapshot loads lazily (~8 MB/s)
 #   queue-init (queue host only) the queue of all pilot_multi30 tasks, longest first (task_order.json)
-#   run        7 h hard-stop timer, then run_closure_shard.sh POLICIES=pointer claiming from the queue in tmux
+#   run        7 h hard-stop timer, then run_closure_shard.sh POLICIES=<config policy, default pointer> claiming from the queue in tmux
 #              'pointer' (log ~/pointer-run.log), as experiment EXP-HOST (own desktop tag for cleanup)
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -18,6 +18,7 @@ conf() { python3 -c "import json,sys; c=json.load(open(sys.argv[1])); print(eval
 IP=$(conf "c['hosts']['$HOST']['ip']")
 EXP=$(conf "c['experiment']")
 QHOST=$(conf "c['queue_host']")
+POLICY=$(conf "c.get('policy', 'pointer')")  # the arm the hosts run: pointer or closurefirst
 QDIR="/home/ubuntu/pointer-queue/$EXP"
 SSH=(ssh -i "$HOME/.ssh/osworld-host.pem" -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new "ubuntu@$IP")
 MODEL="Qwen3.8-27B Qwen/Qwen3.8-27B 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0 8"
@@ -54,7 +55,7 @@ d={t: k for k, v in m.items() for t in v}; print(\" \".join(d[t] + \"/\" + t for
     QUEUE=$QDIR
     [ "$HOST" = "$QHOST" ] || QUEUE="ubuntu@$(conf "c['hosts']['$QHOST']['private_ip']"):$QDIR"
     "${SSH[@]}" "sudo systemd-run --unit pointer30-hard-stop --on-active=7h /usr/sbin/shutdown -h now &&
-      tmux new -d -s pointer \"QUEUE='$QUEUE' QUEUE_HOST=$HOST POLICIES=pointer bash ~/research/scripts/run_closure_shard.sh $EXP-$HOST '$MODEL' > ~/pointer-run.log 2>&1\""
+      tmux new -d -s pointer \"QUEUE='$QUEUE' QUEUE_HOST=$HOST POLICIES=$POLICY bash ~/research/scripts/run_closure_shard.sh $EXP-$HOST '$MODEL' > ~/pointer-run.log 2>&1\""
     ;;
   *) echo "unknown command $CMD" >&2; exit 2 ;;
 esac

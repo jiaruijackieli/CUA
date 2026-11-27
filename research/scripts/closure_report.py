@@ -1,7 +1,7 @@
 """Compare OSWorld runs of the Constraint Closure agent under different verification policies.
 
     python research/scripts/closure_report.py RESULT_DIR [RESULT_DIR ...]
-    python research/scripts/closure_report.py BASELINE/Qwen3.8-27B RUN/end/Qwen3.8-27B RUN/closurefirst/Qwen3.8-27B
+    python research/scripts/closure_report.py BASELINE/Qwen3.8-27B RUN/closurefirst/Qwen3.8-27B
 
 Each dir is one run (one policy, or the plain agent). Reads every <task>/result.txt, traj.jsonl and
 closure.json. Prints one row per run with the proposal's metrics where they are observable on OSWorld,

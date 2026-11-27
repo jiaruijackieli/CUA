@@ -16,6 +16,7 @@ from pointer_harness import executor as ex
 from pointer_harness.agent import PointerAgent
 from pointer_harness import claude_agents as ca
 from pointer_harness.gui import gui_code, scaler
+from pointer_harness import plan_view as pv
 
 
 def png(color="white"):
@@ -225,6 +226,119 @@ class TestPointerAgent(unittest.TestCase):
         self.assertEqual(agent.report["decision"], {"by": "executor", "action": "FAIL", "reason": "stuck"})
 
 
+class FakeClaude:
+    """messages.stream returning scripted text replies; records each request."""
+
+    def __init__(self, texts):
+        self.texts, self.sent = list(texts), []
+        self.messages = self
+
+    def stream(self, **kw):
+        self.sent.append(kw)
+        text = self.texts.pop(0)
+        final = types.SimpleNamespace(
+            content=[types.SimpleNamespace(type="text", text=text)], stop_reason="end_turn",
+            usage=types.SimpleNamespace(model_dump=lambda: {"input_tokens": 100, "output_tokens": 10}))
+        cm = mock.MagicMock()
+        cm.__enter__.return_value.get_final_message.return_value = final
+        return cm
+
+
+CLOSURE_PLAN = json.dumps({
+    "constraints": [{"id": "C1", "description": "A1 holds 5", "weight": 3, "check": "read A1", "required_for": ["A3"]},
+                    {"id": "C2", "description": "B1 holds 7", "weight": 2, "check": "read B1", "required_for": ["A3"]}],
+    "actions": [{"id": "A1", "description": "Type 5 in A1", "kind": "edit"},
+                {"id": "A2", "description": "Type 7 in B1", "kind": "edit"},
+                {"id": "A3", "description": "Save as total.xlsx", "kind": "commit"}]})
+CLOSURE_GRAPH = json.dumps({"actions": [{"id": "A1", "requires": [], "affects": ["C1"]},
+                                        {"id": "A2", "requires": [], "affects": ["C2"]},
+                                        {"id": "A3", "requires": ["A1", "A2"], "affects": []}]})
+
+
+class TestClosurePlanner(unittest.TestCase):
+    def test_schedule_becomes_milestones_with_checks_after_closure(self):
+        from pointer_harness.closure_planner import ClosurePlanner
+        fake = FakeClaude([CLOSURE_PLAN, CLOSURE_GRAPH])
+        kb = mock.Mock(format_for_prompt=mock.Mock(return_value="LibreOffice 7.3"))
+        planner = ClosurePlanner(kb, "claude-x", "max", client=fake)
+        plan = planner.run("Put 5 in A1 and 7 in B1, save as total.xlsx", png())
+        texts = [m.description for m in plan.milestones]
+        self.assertEqual(len(texts), 5)
+        # Each check right after the step that closes its constraint, and before the commit
+        self.assertEqual(texts[0], "Type 5 in A1")
+        self.assertTrue(texts[1].startswith("Checkpoint: confirm that") and "A1 holds 5 (check: read A1)" in texts[1])
+        self.assertEqual(texts[2], "Type 7 in B1")
+        self.assertIn("B1 holds 7", texts[3])
+        self.assertTrue(texts[4].endswith("(only once the checkpoints above hold)"))
+        self.assertEqual(planner.info["schedule"]["steps"], ["A1", "V:C1", "A2", "V:C2", "A3"])
+        # Same model / effort / max_tokens settings as Pointer's planner; knowledge and screenshot in stage 1
+        first = fake.sent[0]
+        self.assertEqual((first["model"], first["output_config"], first["max_tokens"]), ("claude-x", {"effort": "max"},
+                                                                                         32000))
+        blocks = first["messages"][0]["content"]
+        self.assertEqual(blocks[0]["type"], "image")
+        self.assertIn("LibreOffice 7.3", blocks[1]["text"])
+        self.assertEqual(planner.usage_totals()["calls"], 2)
+        self.assertEqual(planner.usage_totals()["input_tokens"], 200)
+
+    def test_consecutive_checks_merge_and_planner_extras(self):
+        from pointer_harness.closure_planner import ClosurePlanner
+        plan_json = json.dumps({
+            "constraints": [{"id": "C1", "description": "A1 holds 5", "weight": 3},
+                            {"id": "C2", "description": "B1 holds 7", "weight": 3}],
+            "actions": [{"id": "A1", "description": "A1 and B1 filled in", "kind": "edit"},
+                        {"id": "A2", "description": "Calc shows the saved sheet", "kind": "navigate"}],
+            "infeasible_reason": "needs Excel"})
+        graph_json = json.dumps({"actions": [{"id": "A1", "requires": [], "affects": ["C1", "C2"]},
+                                             {"id": "A2", "requires": ["A1"], "affects": []}], "derived": []})
+        fake = FakeClaude([plan_json, graph_json])
+        plan = ClosurePlanner(None, "claude-x", client=fake).run("t", None)
+        texts = [m.description for m in plan.milestones]
+        self.assertEqual(len(texts), 3)
+        self.assertIn("(1) A1 holds 5; (2) B1 holds 7", texts[1])
+        self.assertEqual(plan.infeasible_reason, "needs Excel")
+        # The milestone planner prompt (with the date) and the derived-constraint graph prompt were used
+        self.assertIn("outcome, not a procedure", fake.sent[0]["system"])
+        self.assertIn("Today is", fake.sent[0]["system"])
+        self.assertIn("DERIVED", fake.sent[1]["system"])
+
+    def test_planning_failure_falls_back_like_pointer(self):
+        from pointer_harness.closure_planner import ClosurePlanner
+        planner = ClosurePlanner(None, "claude-x", client=FakeClaude(["not json"] * 3))
+        plan = planner.run("do it", None)
+        self.assertEqual([m.description for m in plan.milestones], ["Complete the task: do it"])
+        self.assertIn("error", planner.info)
+
+    def test_closurefirst_agent_swaps_the_planner_and_the_plan_view(self):
+        pointer = PointerAgent("Qwen3.8-27B", "http://endpoint/v1")
+        agent = PointerAgent("Qwen3.8-27B", "http://endpoint/v1", planning="closurefirst",
+                             closure_options={"graph_samples": 3})
+        # 11-26: closurefirst's executor sees only the current milestone; the prompt gains just that note
+        self.assertEqual((pointer.plan_view, agent.plan_view), ("full", "current"))
+        self.assertEqual(agent.executor.system, pointer.executor.system + pv.VIEW_NOTE)
+        self.assertEqual(agent.executor.functions, pointer.executor.functions)
+        full = PointerAgent("Qwen3.8-27B", "http://endpoint/v1", planning="closurefirst", plan_view="full")
+        self.assertEqual(full.executor.system, pointer.executor.system)  # the 11-02..11-16 closurefirst arm
+        patches = [mock.patch("pointer_harness.agent.KnowledgeBank"),
+                   mock.patch("pointer_harness.agent.FeasibilityGate"),
+                   mock.patch("pointer_harness.agent.Planner"),
+                   mock.patch("pointer_harness.agent.ClosurePlanner")]
+        kb, gate, planner, closure = (p.start() for p in patches)
+        for p in patches:
+            self.addCleanup(p.stop)
+        gate.return_value.run.return_value = FeasibilityResult(False, "ok")
+        closure.return_value.run.return_value = Plan("t", [Milestone("Done.")])
+        agent.reset(vm_ip="10.0.0.1")
+        agent.executor.run = mock.Mock(return_value=("pyautogui.click(1, 2)", agent.state))
+        agent.predict("task", {"screenshot": png()})
+        planner.assert_not_called()
+        gate.return_value.run.assert_called_once()
+        self.assertEqual(closure.call_args.kwargs, {"graph_samples": 3})
+        self.assertEqual(agent.report["planning"], "closurefirst")
+        with self.assertRaises(ValueError):
+            PointerAgent("m", "http://e/v1", planning="periodic")
+
+
 class TestProxyTasks(unittest.TestCase):
     def test_proxy_tagged_tasks_are_never_run(self):
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -381,6 +495,81 @@ class TestWrapper(unittest.TestCase):
         self.assertIsInstance(agent, PointerAgent)
         self.assertEqual(agent.claude_model, "m")
         self.assertEqual(agent.inference_stats, [])
+        args.planning, args.graph_samples, args.graph_review, args.closure_rule = "closurefirst", 2, True, "gain"
+        agent = osworld_pointer.make_agent(args)
+        self.assertEqual(agent.planning, "closurefirst")
+        self.assertEqual(agent.closure_options, {"graph_samples": 2, "graph_review": True, "rule": "gain",
+                                                 "graph_derived": True})
+
+
+class TestPlanView(unittest.TestCase):
+    """11-26: the closurefirst arm's executor sees only the current milestone (+ the case file)."""
+    INSTRUCTION = ("Before marking this done, use update_milestone to append 'Case file:' to it, listing every "
+                   "value read, exactly as displayed.")
+
+    def plan(self):
+        return Plan("task", [Milestone("Referral read. " + self.INSTRUCTION),
+                             Milestone("Clinical notes downloaded."),
+                             Milestone("Payer B form filled with every code."),
+                             Milestone("Checkpoint: confirm that every code is on the form."),
+                             Milestone("Payer B request submitted.")])
+
+    def test_full_view_is_upstream(self):
+        plan = self.plan()
+        self.assertEqual(pv.render(plan, "full"), plan.format())
+
+    def test_case_file_values_but_not_the_instruction_that_quotes_it(self):
+        self.assertEqual(pv.case_file("Referral read. " + self.INSTRUCTION), "")
+        # real formats from closurefirst-vs-pointer-hab-10task-20261116
+        self.assertEqual(pv.case_file("Read the codes. " + self.INSTRUCTION + " Case file: ICD-10 M17.11 | CPT 27447"),
+                         "ICD-10 M17.11 | CPT 27447")
+        self.assertEqual(pv.case_file("Read the EOB. Case file (Retest tab, page text): CO-18, N657"), "CO-18, N657")
+        self.assertEqual(pv.case_file("Open REF-304. Case file:\nPATIENT: Drake, Emily"), "PATIENT: Drake, Emily")
+
+    def test_current_view_shows_only_the_current_milestone_and_recorded_values(self):
+        plan = self.plan()
+        plan.update_milestone(1, "Referral read. " + self.INSTRUCTION + " Case file: ICD-10 M17.11, M25.561")
+        plan.mark_current_completed()
+        plan.mark_current_completed()
+        plan.set_sub_milestones(["open the form", "type the codes"])
+        text = pv.render(plan, "current")
+        self.assertIn("Current milestone (3 of 5):\n[>] 3. Payer B form filled with every code.", text)
+        self.assertIn("     [ ] 1. open the form", text)
+        self.assertIn("- from milestone 1: ICD-10 M17.11, M25.561", text)
+        for hidden in ("Referral read", "Clinical notes", "Checkpoint", "submitted", "update_milestone"):
+            self.assertNotIn(hidden, text)
+        while plan.current_milestone_idx < 5:
+            plan.mark_current_completed()
+        self.assertIn("All 5 milestones completed.", pv.render(plan, "current"))
+
+    def test_plan_tools_stay_on_the_visible_milestone(self):
+        plan = self.plan()
+        plan.mark_current_completed()  # current = 2
+        self.assertIn("Only the current milestone (2)",
+                      ex.plan_tool(plan, "update_milestone", {"milestone_idx": 4, "new_description": "x"},
+                                   "current").error)
+        self.assertEqual(plan.milestones[3].description, "Checkpoint: confirm that every code is on the form.")
+        self.assertIn("not available", ex.plan_tool(plan, "delete_milestone", {"milestone_idx": 4}, "current").error)
+        self.assertEqual(len(plan.milestones), 5)
+        out = ex.plan_tool(plan, "add_milestone", {"description": "Fax number confirmed.", "idx": 5}, "current")
+        self.assertIsNone(out.error)
+        self.assertEqual(plan.milestones[2].description, "Fax number confirmed.")  # right after the current one
+        done = ex.plan_tool(plan, "mark_milestone_done", {}, "current").output
+        self.assertIn("[>] 3. Fax number confirmed.", done)
+        self.assertNotIn("Checkpoint", done)
+        # the full view keeps upstream's behavior
+        self.assertIsNone(ex.plan_tool(plan, "delete_milestone", {"milestone_idx": 5}, "full").error)
+
+    def test_executor_prompt_shows_the_current_view(self):
+        executor, fake = executor_with([reply(call("click", coordinate="[500, 500]"))], plan_view="current")
+        state = AgentState(plan=self.plan())
+        executor.run("Submit the prior auth", state, "SHOT")
+        text = fake.sent[0]["messages"][-1]["content"][-1]["text"]
+        self.assertIn("Current milestone (1 of 5)", text)
+        self.assertNotIn("Payer B request submitted", text)
+        self.assertIn("Plan view: current milestone only", fake.sent[0]["messages"][0]["content"])
+        with self.assertRaises(ValueError):
+            ex.OpenExecutor("m", "http://endpoint/v1", plan_view="next")
 
 
 if __name__ == "__main__":

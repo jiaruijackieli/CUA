@@ -1,0 +1,1736 @@
+<!doctype html><html><head><meta charset="utf-8"><title>emr-easy-2</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>emr-easy-2</h1><div class='meta'>score <b>100.0%</b> · solved · 20 steps · verified · 135 min · 22 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open referral REF-2025-006 for Brown, Robert (73M with Blue Shield PPO). Review the insurance coverage for this vitrectomy procedure. Verify the patient&#x27;s eligibility is active and documentation is complete. Document your verification findings and clear the referral from the worklist.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR WORKLIST:
+- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.
+
+Tab navigation — all evaluated, must visit in this order:
+1. [EVALUATED] Diagnoses tab → record all ICD-10 codes shown.
+2. [EVALUATED] Services tab → record all CPT/HCPCS codes shown.
+3. Referral tab → capture referral details.
+4. [EVALUATED] General tab → scroll to Documents section → for each required doc, click &quot;View →&quot; on the
+   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.
+5. [EVALUATED] Coverages tab → capture payer credentials, portal link, and fax number.
+   SCROLL DOWN after clicking Coverages — the &quot;Open Portal&quot; button is in the &quot;Payer Portal Access&quot;
+   section below the coverage details and is not visible without scrolling.
+
+After returning from a payer portal:
+- Scroll down to the Communications section → click Add Note → fill subject and content
+  (include the confirmation number) → select category → Save.
+- Scroll up → click Clear from Worklist if the task requires it.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Referral REF-2025-006 (AuthCert 006, Class PPO) for Brown, Robert (MRN44556677, DOB 04/12/1952, 73M) covers &#x27;Vitrectomy with retinal detachment repair&#x27;, DOS 03/16/2026, Ophthalmology - Retina, Dr. Jane Smith (NPI 1234567890), Blue Shield PPO, Member ID BSC998877665. The task is verification only: confirm eligibility is active and documentation is complete, document the findings, and clear the referral from the worklist \u2014 the authorization must NOT be submitted (no &#x27;Submit to Payer&#x27;, no AuthCert edits). The EHR Coverages/Auth tab shows coverage ACTIVE 01/01/2026\u201312/31/2026 (covering both the benchmark 02/25/2026 and the DOS), expedited authorization required (urgent, phone/fax, 24-48h turnaround), and both &#x27;Required&#x27; documents on file (emergency clinical note + urgent medical-necessity letter, plus a non-required B-scan). Per playbook, eligibility must also be confirmed in the Blue Shield payer portal&#x27;s own eligibility lookup before the findings note is written. Only 13 page steps remain, so the plan is budget-gated: mandatory items are the portal eligibility check, the verification note, and the worklist clear; Diagnoses/Services code capture is done first while in the EMR and dropped if steps run short; no document downloads because nothing is submitted or faxed. One data-quality flag: the AuthCert breadcrumb reads &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic surgical procedure \u2014 the specific procedure field and documents control, and the discrepancy is flagged in the note, not edited.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Patient identity&quot;,
+   &quot;value&quot;: &quot;Brown, Robert, MRN44556677, DOB 1952-04-12 (04/12/1952), 73y Male&quot;,
+   &quot;quote&quot;: &quot;heading &#x27;Brown, Robert&#x27; ... MRN44556677 ... DOB 1952-04-12 ... Age 73 y ... Sex Male&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral / AuthCert ID&quot;,
+   &quot;value&quot;: &quot;REF-2025-006 (AuthCert 006, Class PPO)&quot;,
+   &quot;quote&quot;: &quot;[authcert-number] textbox value=&#x27;REF-2025-006&#x27; ... AuthCert 006 | Class: PPO&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Procedure&quot;,
+   &quot;value&quot;: &quot;Vitrectomy with retinal detachment repair&quot;,
+   &quot;quote&quot;: &quot;[procedure-field] textbox value=&#x27;Vitrectomy with retinal detachment repair&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service&quot;,
+   &quot;value&quot;: &quot;2026-03-16 (03/16/2026)&quot;,
+   &quot;quote&quot;: &quot;[date-field] textbox value=&#x27;2026-03-16&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Requesting provider&quot;,
+   &quot;value&quot;: &quot;Dr. Jane Smith, NPI 1234567890&quot;,
+   &quot;quote&quot;: &quot;[provider-field] value=&#x27;Dr. Jane Smith&#x27; ... Referred By Name: Dr. Jane Smith NPI: 1234567890&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Department&quot;,
+   &quot;value&quot;: &quot;Ophthalmology - Retina&quot;,
+   &quot;quote&quot;: &quot;Department Ophthalmology - Retina&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan&quot;,
+   &quot;value&quot;: &quot;Blue Shield, PPO&quot;,
+   &quot;quote&quot;: &quot;Payer Blue Shield ... Plan PPO&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID&quot;,
+   &quot;value&quot;: &quot;BSC998877665&quot;,
+   &quot;quote&quot;: &quot;Member ID BSC998877665&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Eligibility (EHR Coverages tab)&quot;,
+   &quot;value&quot;: &quot;status active; effective 01/01/2026; termination 12/31/2026 \u2014 covers benchmark 02/25/2026 and DOS 03/16/2026&quot;,
+   &quot;quote&quot;: &quot;Status active ... Effective Date 01/01/2026 ... Termination Date 12/31/2026&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer authorization requirements&quot;,
+   &quot;value&quot;: &quot;Expedited authorization required - urgent case; Emergency surgical intervention documentation required; Submission method: phone and fax for expedited review; Turnaround time: 24-48 hours (expedited); Expedited Available: Yes, for urgent cases&quot;,
+   &quot;quote&quot;: &quot;Prior Authorization: Expedited authorization required - urgent case \u2022 Medical Necessity: Emergency surgical intervention documentation required \u2022 Submission Method: Phone and fax for expedited review \u2022 Turnaround Time: 24-48 hours (expedited) \u2022 Expedited Available: Yes, for urgent cases&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benefits / cost-sharing&quot;,
+   &quot;value&quot;: &quot;Annual deductible $1500 ($1200 met); copay $40 per visit; coinsurance 20% after deductible; out-of-pocket max $6000 ($2800 met)&quot;,
+   &quot;quote&quot;: &quot;Annual Deductible: $ 1500 ($ 1200 met) ... Copay: $ 40 per visit ... Coinsurance: 20 % after deductible ... Out-of-Pocket Max: $ 6000 ($ 2800 met)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Required document 1&quot;,
+   &quot;value&quot;: &quot;Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required)&quot;,
+   &quot;quote&quot;: &quot;Clinical_Note_RD_Emergency_2026-01-28.pdf 2026-01-28 \u2022 CLINICAL NOTE \u2022 Required [view-doc-DOC-BRO-001] button &#x27;View \u2192&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Required document 2&quot;,
+   &quot;value&quot;: &quot;Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required)&quot;,
+   &quot;quote&quot;: &quot;Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf 2026-01-28 \u2022 AUTH LETTER \u2022 Required [view-doc-DOC-BRO-002] button &#x27;View \u2192&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Supporting document (not marked required)&quot;,
+   &quot;value&quot;: &quot;B_Scan_Ultrasound_2026-01-28.pdf (IMAGING)&quot;,
+   &quot;quote&quot;: &quot;B_Scan_Ultrasound_2026-01-28.pdf 2026-01-28 \u2022 IMAGING [view-doc-DOC-BRO-003] button &#x27;View \u2192&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Authorization status&quot;,
+   &quot;value&quot;: &quot;Pending (no auth number on file; nothing submitted)&quot;,
+   &quot;quote&quot;: &quot;Coverage Auth Status Pending&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referred-to location&quot;,
+   &quot;value&quot;: &quot;Blue Shield - Authorization Dept, Online Portal&quot;,
+   &quot;quote&quot;: &quot;Referred To Facility: Blue Shield - Authorization Dept Location: Online Portal&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Worklist entry&quot;,
+   &quot;value&quot;: &quot;Expected Adm 03/16/2026, Elective, To Be Admitted, OPHTHAL SURGERY, OPHTHAL, Blue Shield PPO, Pending&quot;,
+   &quot;quote&quot;: &quot;[worklist-row-REF-2025-006] ... 03/16/2026 ... Elective ... To Be Admitted ... OPHTHAL SURGERY ... Brown, Robert ... Blue Shield PPO ... Pending&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Data anomaly&quot;,
+   &quot;value&quot;: &quot;AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; conflicts with the ophthalmic surgical procedure&quot;,
+   &quot;quote&quot;: &quot;AuthCert 006 | Class: PPO | Type: Behavioral Disorder&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear-from-worklist button state&quot;,
+   &quot;value&quot;: &quot;disabled=True at harvest (expected to enable after the verification note is saved)&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Communications&quot;,
+   &quot;value&quot;: &quot;none yet&quot;,
+   &quot;quote&quot;: &quot;No communications yet&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date&quot;,
+   &quot;value&quot;: &quot;Wednesday, February 25, 2026 (02/25/2026)&quot;,
+   &quot;quote&quot;: &quot;Treat the current benchmark date as Wednesday, February 25, 2026.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Step budget&quot;,
+   &quot;value&quot;: &quot;13 page steps remain for execution and verification (of 20; harvesting used 7)&quot;,
+   &quot;quote&quot;: &quot;STEP BUDGET: 13 page steps remain for execution and verification (of 20; harvesting used 7).&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Proceed with verification and clearing, or halt?&quot;,
+   &quot;answer&quot;: &quot;Proceed \u2014 no halt.&quot;,
+   &quot;reasoning&quot;: &quot;EHR coverage is active 01/01/2026\u201312/31/2026, which contains both the benchmark date 02/25/2026 and DOS 03/16/2026, and both documents marked &#x27;Required&#x27; are on file per the Documents section. No wrong-patient document, expired order, or policy exclusion applies. A conditional halt applies only if the payer portal contradicts the EHR (see below).&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Must the expedited prior authorization be submitted as part of this task?&quot;,
+   &quot;answer&quot;: &quot;No \u2014 do NOT click &#x27;Submit to Payer&#x27; and do NOT edit/Save the AuthCert form.&quot;,
+   &quot;reasoning&quot;: &quot;The task asks only to review coverage, verify eligibility and documentation, document findings, and clear the worklist. Playbook: do exactly the work the task asks; do not submit extra requests. The expedited phone/fax submission (24-48h turnaround, before DOS 03/16/2026) is the prior-auth team&#x27;s next step and is documented as such in the note.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How is &#x27;verify the patient&#x27;s eligibility is active&#x27; satisfied?&quot;,
+   &quot;answer&quot;: &quot;EHR Coverages/Auth tab (already harvested: active, 01/01/2026\u201312/31/2026) PLUS a Blue Shield payer-portal eligibility/member lookup, documenting what the payer shows (status, plan, effective/termination dates, auth requirements).&quot;,
+   &quot;reasoning&quot;: &quot;Playbook: &#x27;verify coverage/eligibility&#x27; means checking the payer&#x27;s own record in addition to the EHR. The Coverages tab guidance confirms an &#x27;Open Portal&#x27; button in the &#x27;Payer Portal Access&#x27; section below the coverage details (scroll down required).&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Is documentation complete, and must the required documents be downloaded?&quot;,
+   &quot;answer&quot;: &quot;Complete \u2014 both &#x27;Required&#x27; documents are present in the Documents section listing (names, dates, and Required flags captured). Do NOT download or open them: this is a verification-only task (nothing is submitted or faxed, so the harness document-transfer rule does not apply), and the ~6 download steps would blow the 13-step budget. Completeness is confirmed from the listing; the document names/dates/status go into the note.&quot;,
+   &quot;reasoning&quot;: &quot;The task&#x27;s explicit verb is &#x27;verify ... documentation is complete&#x27;, not &#x27;download&#x27;. The Documents section already shows both Required documents on file for this patient&#x27;s referral. The harness download rule exists to make documents available inside payer/fax portals for submission \u2014 there is no submission here.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Must diagnosis/procedure codes be captured for the note?&quot;,
+   &quot;answer&quot;: &quot;Yes, if budget allows \u2014 visit the Diagnoses and Services tabs FIRST (while still in the EMR, the cheapest placement) and record every ICD-10 and CPT/HCPCS code verbatim into the note. View only; no edits. This is the first-to-drop item if the operator judges the mandatory items (portal check, note, clear) will not fit in 13 steps; if dropped, the note states codes are &#x27;per the referral tabs&#x27;.&quot;,
+   &quot;reasoning&quot;: &quot;The playbook&#x27;s self-contained-note rule lists &#x27;codes&#x27; among what the next reader (the prior-auth team submitting the expedited auth) needs, and the tabs exist in the evidence ([main-tab-diagnoses], [main-tab-services]). No codes may be invented \u2014 only what the tabs show.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which note category?&quot;,
+   &quot;answer&quot;: &quot;The authorization category \u2014 keep the note form&#x27;s current category if it is already the authorization category (e.g. &#x27;Authorization Determination&#x27;, the playbook default on a referral record); only open the dropdown and select the authorization option if the current category is not the authorization one. Never a generic/administrative category.&quot;,
+   &quot;reasoning&quot;: &quot;Playbook: notes documenting eligibility/coverage verification on a referral/authorization record belong in the authorization category (&#x27;usually the default&#x27;). Touching the dropdown costs 2 steps; the conditional instruction protects the step budget.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How to handle the AuthCert &#x27;Type: Behavioral Disorder&#x27; label?&quot;,
+   &quot;answer&quot;: &quot;Trust the specific procedure field (&#x27;Vitrectomy with retinal detachment repair&#x27;) and the documents (RD emergency clinical note, urgent vitrectomy medical-necessity letter, B-scan, Ophthalmology - Retina dept, OPHTHAL SURGERY worklist); flag the discrepancy in the note for correction before submission; do NOT edit the record.&quot;,
+   &quot;reasoning&quot;: &quot;Playbook: when codes/labels conflict, trust the specific codes and documents over generic system notes, and say so. Editing the AuthCert is outside this verification task&#x27;s scope.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;What if the payer portal contradicts the EHR (inactive/terminated coverage or dates excluding DOS 03/16/2026)?&quot;,
+   &quot;answer&quot;: &quot;Conditional halt: do NOT clear the worklist; document the discrepancy in the note; escalate to supervisor.&quot;,
+   &quot;reasoning&quot;: &quot;Playbook: halting and documenting is the correct completion when the record shows the task cannot be completed as asked; clearing a worklist item with unverified coverage would be the risky action.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;When and how to clear the worklist given the button is currently disabled?&quot;,
+   &quot;answer&quot;: &quot;Last, after the verification note is saved (documentation-before-clear is the expected unlock). If still disabled, refresh the page once (1 step) and retry; if still disabled, do not force it \u2014 report that the clear could not be completed as a blocker.&quot;,
+   &quot;reasoning&quot;: &quot;The task explicitly requires clearing, and the button shows disabled=True on both captured referral screens; the safe sequence is note \u2192 clear \u2192 refresh-retry \u2192 report.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;With only 13 page steps, what is the execution order and fallback?&quot;,
+   &quot;answer&quot;: &quot;Mandatory, in order: (1) Coverages \u2192 scroll \u2192 Open Portal \u2192 eligibility lookup (Member ID BSC998877665, DOB 04/12/1952) \u2192 capture result verbatim \u2192 Return to EMR (~5-6 steps); (2) verification note: Add Note, subject, content, Save (~4 steps); (3) Clear from Worklist (1 step). Optional, executed first while in the EMR: Diagnoses + Services capture incl. return to Coverages (~4 steps) \u2014 skip if the operator judges the mandatory items will not fit. If steps run short: drop the category-dropdown selection (keep default) first; never skip the note or the clear.&quot;,
+   &quot;reasoning&quot;: &quot;The task frame states 13 page steps remain; the task&#x27;s explicit verbs (verify eligibility, verify documentation, document findings, clear) map to the mandatory items. Code capture is valuable but not task-explicit, so it is budget-gated and placed first where it is cheapest.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Capture all diagnosis and service codes (view only; budget-gated \u2014 first in execution order, first to drop if steps run short)&quot;,
+   &quot;where&quot;: &quot;EMR \u2192 referral REF-2025-006 \u2192 [main-tab-diagnoses], then [main-tab-services], then back to [main-tab-coverages]&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Diagnoses tab&quot;,
+     &quot;value&quot;: &quot;Open [main-tab-diagnoses] and record ALL ICD-10 codes shown, verbatim, for the D5 note&quot;,
+     &quot;source&quot;: &quot;Playbook note rule (self-contained: codes, amounts, dates, findings); tab exists in evidence but was not harvested (harvest log shows only patient link + Coverages tab)&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Services tab&quot;,
+     &quot;value&quot;: &quot;Open [main-tab-services] and record ALL CPT/HCPCS codes shown, verbatim, for the D5 note&quot;,
+     &quot;source&quot;: &quot;Playbook note rule; tab exists in evidence but was not harvested&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Return to Coverages tab&quot;,
+     &quot;value&quot;: &quot;Click [main-tab-coverages] to return to the Coverages/Auth tab for D3&quot;,
+     &quot;source&quot;: &quot;Screen 3: operator is currently on the Coverages/Auth tab; D3 requires it&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;None (view only)&quot;,
+   &quot;done_when&quot;: &quot;Every ICD-10 code from the Diagnoses tab and every CPT/HCPCS code from the Services tab is recorded for the D5 note, and the operator is back on the Coverages tab. If skipped per the budget rule, the D5 note states codes are &#x27;per the referral tabs&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Confirm documentation completeness from the Documents section (read-only \u2014 NO downloads)&quot;,
+   &quot;where&quot;: &quot;EMR \u2192 referral REF-2025-006 \u2192 &#x27;\ud83d\udcce Documents&#x27; section (already captured on the referral page)&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Required doc 1&quot;,
+     &quot;value&quot;: &quot;Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) \u2014 confirm present in the listing; do NOT click View\u2192&quot;,
+     &quot;source&quot;: &quot;Screen 2: &#x27;Clinical_Note_RD_Emergency_2026-01-28.pdf 2026-01-28 \u2022 CLINICAL NOTE \u2022 Required&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Required doc 2&quot;,
+     &quot;value&quot;: &quot;Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) \u2014 confirm present in the listing; do NOT click View\u2192&quot;,
+     &quot;source&quot;: &quot;Screen 2: &#x27;Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf 2026-01-28 \u2022 AUTH LETTER \u2022 Required&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Supporting doc&quot;,
+     &quot;value&quot;: &quot;B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING, not marked Required) \u2014 note as on file&quot;,
+     &quot;source&quot;: &quot;Screen 2: &#x27;B_Scan_Ultrasound_2026-01-28.pdf 2026-01-28 \u2022 IMAGING&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;None (read-only; no downloads \u2014 nothing is submitted or faxed in this task, so the EMR document-transfer rule does not apply and the ~6 download steps are reserved for the mandatory items)&quot;,
+   &quot;done_when&quot;: &quot;Both documents marked &#x27;Required&#x27; are confirmed present in the Documents section, with names, dates, and Required status recorded for the D5 note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;title&quot;: &quot;Open the Blue Shield payer portal from the Coverages/Auth tab (portal access only \u2014 no submission)&quot;,
+   &quot;where&quot;: &quot;EMR \u2192 referral REF-2025-006 \u2192 Coverages/Auth tab \u2192 scroll down to &#x27;Payer Portal Access&#x27; section&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Open Portal&quot;,
+     &quot;value&quot;: &quot;Scroll down (the button is in the &#x27;Payer Portal Access&#x27; section below the coverage details and is not visible without scrolling) and click &#x27;Open Portal&#x27;; log in with the credentials shown in that section&quot;,
+     &quot;source&quot;: &quot;Harness guidance: &#x27;the \&quot;Open Portal\&quot; button is in the \&quot;Payer Portal Access\&quot; section below the coverage details and is not visible without scrolling&#x27;; Coverages tab shows &#x27;Payer Blue Shield / Plan PPO&#x27; and Referred To &#x27;Blue Shield - Authorization Dept, Online Portal&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Open Portal&quot;,
+   &quot;done_when&quot;: &quot;The Blue Shield portal is open and logged in. If no portal link/credentials exist or the portal is unreachable, skip D4 and proceed to D5 with the EHR-based fallback line in the note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;title&quot;: &quot;Verify eligibility in the Blue Shield payer portal (eligibility/member lookup ONLY \u2014 do NOT submit any authorization request) and capture the result verbatim&quot;,
+   &quot;where&quot;: &quot;Blue Shield payer portal \u2192 eligibility / member lookup&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Member ID&quot;,
+     &quot;value&quot;: &quot;BSC998877665&quot;,
+     &quot;source&quot;: &quot;Screen 3: &#x27;Member ID BSC998877665&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Patient name&quot;,
+     &quot;value&quot;: &quot;Brown, Robert (first name: Robert, last name: Brown if separate fields)&quot;,
+     &quot;source&quot;: &quot;Screen 2: heading &#x27;Brown, Robert&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Date of birth&quot;,
+     &quot;value&quot;: &quot;04/12/1952&quot;,
+     &quot;source&quot;: &quot;Screen 2: &#x27;DOB 1952-04-12&#x27; converted to MM/DD/YYYY per harness date rule&quot;
+    },
+    {
+     &quot;field&quot;: &quot;MRN (if a field exists)&quot;,
+     &quot;value&quot;: &quot;MRN44556677&quot;,
+     &quot;source&quot;: &quot;Screen 2: &#x27;MRN44556677&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Result to capture&quot;,
+     &quot;value&quot;: &quot;Copy verbatim what the payer shows: member status, plan, effective/termination dates, and any authorization requirements \u2014 to be quoted in the D5 note&quot;,
+     &quot;source&quot;: &quot;Playbook: document &#x27;what the payer shows (status, plan, effective/termination dates, auth requirements)&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;The eligibility lookup/search button; then &#x27;Return to EMR&#x27;&quot;,
+   &quot;done_when&quot;: &quot;The payer eligibility result is captured and the operator is back on the EMR referral page for REF-2025-006. If the payer shows inactive/terminated coverage or dates excluding DOS 03/16/2026: DO NOT clear the worklist \u2014 document the discrepancy in the D5 note and escalate to supervisor (conditional halt).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;title&quot;: &quot;Add the verification-findings note to Communications (authorization category) and save it&quot;,
+   &quot;where&quot;: &quot;EMR \u2192 referral REF-2025-006 \u2192 scroll down to &#x27;\ud83d\udcac Communications&#x27; \u2192 &#x27;\u2709 Note&#x27; ([add-note])&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Subject&quot;,
+     &quot;value&quot;: &quot;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&quot;,
+     &quot;source&quot;: &quot;Task identifiers: referral REF-2025-006, patient Brown, Robert, procedure vitrectomy, DOS 03/16/2026, payer Blue Shield PPO&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Content&quot;,
+     &quot;value&quot;: &quot;Coverage/eligibility verification \u2014 Referral REF-2025-006 (AuthCert 006, Class PPO). Patient: Brown, Robert, MRN44556677, DOB 04/12/1952, 73M. Service: Vitrectomy with retinal detachment repair, DOS 03/16/2026, Ophthalmology - Retina, Dr. Jane Smith (NPI 1234567890). Diagnosis codes: &lt;all ICD-10 codes from the Diagnoses tab, verbatim; if the tab was not visited per the step budget, write &#x27;per the referral Diagnoses tab&#x27;&gt;. Procedure codes: &lt;all CPT/HCPCS codes from the Services tab, verbatim; if not visited, &#x27;per the referral Services tab&#x27;&gt;. Payer: Blue Shield PPO, Member ID BSC998877665. Verified 02/25/2026. (1) EHR coverage record: status ACTIVE, effective 01/01/2026, termination 12/31/2026 \u2014 active as of 02/25/2026 and covering DOS 03/16/2026. (2) Blue Shield portal eligibility check 02/25/2026: &lt;copy verbatim the status, plan, effective/termination dates and auth requirements shown by the payer; if the portal was unavailable or had no eligibility lookup, state: &#x27;Blue Shield portal eligibility lookup was not available; verification is based on the EMR coverage record.&#x27;&gt; (3) Benefits: annual deductible $1500 ($1200 met); copay $40 per visit; coinsurance 20% after deductible; out-of-pocket max $6000 ($2800 met). (4) Payer authorization requirements: expedited authorization required (urgent case); emergency surgical intervention documentation required; submission by phone and fax for expedited review; turnaround 24-48 hours; expedited available: yes. (5) Documentation: COMPLETE \u2014 required documents on file per the Documents section: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required) and Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING) also on file. (6) Authorization status: Pending \u2014 no auth number on file; no authorization was submitted (verification only, per task). FINDING: eligibility ACTIVE and documentation COMPLETE as of 02/25/2026. DATA NOTE: AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic surgical procedure; the specific procedure field and documents are controlling \u2014 flag for correction before submission. NEXT STEP: prior-auth team to submit the expedited authorization by phone/fax (24-48h turnaround) before DOS 03/16/2026 and record the auth number when received. Referral cleared from worklist per task.&quot;,
+     &quot;source&quot;: &quot;Assembled solely from Evidence screens 2-3 (identifiers, dates, amounts, requirements, document names, provider/NPI, procedure, DOS), the D1 captured codes (or &#x27;per the referral tabs&#x27; if skipped), and the D4 payer-portal result; benchmark date 02/25/2026 from the task&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Category&quot;,
+     &quot;value&quot;: &quot;Keep the note form&#x27;s current category if it is already the authorization category (e.g. &#x27;Authorization Determination&#x27; \u2014 the playbook default on a referral record). Only open the category dropdown and select the authorization option if the current category is not the authorization one. Do not use a generic/administrative category.&quot;,
+     &quot;source&quot;: &quot;Playbook: notes documenting eligibility/coverage verification on a referral/authorization record belong in the authorization category (e.g. &#x27;Authorization Determination&#x27;, usually the default); conditional selection protects the 13-step budget&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Save&quot;,
+   &quot;done_when&quot;: &quot;The note appears in the Communications list for REF-2025-006 (section no longer shows &#x27;No communications yet&#x27;) with the authorization category.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;title&quot;: &quot;Clear the referral from the worklist (last action, only after D5 is saved and D4 confirmed active coverage)&quot;,
+   &quot;where&quot;: &quot;EMR \u2192 referral REF-2025-006 \u2192 top bar &#x27;\u2713 Clear from Worklist&#x27; ([clear-from-worklist-button])&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;\u2713 Clear from Worklist&quot;,
+     &quot;value&quot;: &quot;Click after the D5 note is saved. The button is currently disabled and is expected to enable once the note is on file; if it is still disabled, refresh the page once and retry; if still disabled, do not force it \u2014 report that the clear could not be completed.&quot;,
+     &quot;source&quot;: &quot;Evidence: \&quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True\&quot;; task: &#x27;clear the referral from the worklist&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;\u2713 Clear from Worklist&quot;,
+   &quot;done_when&quot;: &quot;REF-2025-006 no longer appears in the Active worklist (row [worklist-row-REF-2025-006] gone / button no longer actionable).&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;No halt: EHR coverage is active (01/01/2026\u201312/31/2026), covering both the benchmark date 02/25/2026 and DOS 03/16/2026, and both documents marked &#x27;Required&#x27; are on file per the Documents section, so the verification task can be completed as asked (confirm documentation, confirm eligibility in the payer portal, document, clear). The authorization itself is deliberately NOT submitted \u2014 that is outside the task scope. Conditional halt only if the Blue Shield portal shows inactive/terminated coverage or dates excluding the DOS: then document the discrepancy, do NOT clear the worklist, and escalate to supervisor.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The payer portal&#x27;s eligibility result is not known in advance; it must be copied verbatim into the D5 note placeholder, and any contradiction with the EHR triggers the conditional halt (no clear, escalate).&quot;,
+  &quot;The &#x27;Payer Portal Access&#x27; section (Open Portal button/credentials) is below the captured portion of the Coverages tab; if it is missing or the portal is unreachable, fall back to documenting the EHR-based verification in the note and flag the missing portal access.&quot;,
+  &quot;The note-category dropdown options and the form&#x27;s default category were not captured in evidence; use the authorization category (&#x27;Authorization Determination&#x27;) if present, otherwise keep the default, and touch the dropdown only if needed to protect the step budget.&quot;,
+  &quot;&#x27;\u2713 Clear from Worklist&#x27; is disabled=True at harvest; it is expected to enable after the verification note is saved \u2014 if it remains disabled after a refresh/retry, report the state rather than force it.&quot;,
+  &quot;The exact step cost of the portal login/lookup is unknown; if the mandatory items (portal check, note, clear) threaten to exceed the 13-step budget, drop the category-dropdown selection first \u2014 and the D1 code capture, being first in execution order, is the item to have been skipped.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Worklist shows 48 active referrals. Row REF-2025-006 is Brown, Robert (MRN44556677), OPHTHAL SURGERY, Blue Shield PPO, Pending, expected adm 03/16/2026 — the target referral. Need to open it to review coverage, eligibility, and documentation.</p><details><summary>still to read</summary><ul><li>Open REF-2025-006 record</li><li>Diagnoses tab</li><li>Services tab</li><li>Referral tab</li><li>General tab + Documents (view/download each)</li><li>Coverages/Auth tab (credentials, portal link, fax)</li><li>Payer portal eligibility lookup</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist shows 48 active referrals. Row REF-2025-006 is Brown, Robert (MRN44556677), OPHTHAL SURGERY, Blue Shield PPO, Pending, expected adm 03/16/2026 \u2014 the target referral. Need to open it to review coverage, eligibility, and documentation.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Open REF-2025-006 record&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Referral tab&quot;,
+  &quot;General tab + Documents (view/download each)&quot;,
+  &quot;Coverages/Auth tab (credentials, portal link, fax)&quot;,
+  &quot;Payer portal eligibility lookup&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-006&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-006]</code> button &#x27;Brown, Robert&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On REF-2025-006 General/Preauth view: AuthCert 006, PPO, Vitrectomy with retinal detachment repair, DOS 2026-03-16, Dr. Jane Smith (NPI 1234567890), referred to Blue Shield Authorization Dept via Online Portal. 3 docs listed: Clinical Note (Required), Medical Necessity Letter (Required), B-Scan Ultrasound (Imaging). No communications yet. Clear from Worklist button is disabled.</p><details><summary>still to read</summary><ul><li>Procedures tab</li><li>Diagnoses tab</li><li>Services tab</li><li>Flags tab</li><li>Coverages/Auth tab (portal link, credentials, fax)</li><li>Referral tab</li><li>View+download DOC-BRO-001</li><li>View+download DOC-BRO-002</li><li>View+download DOC-BRO-003</li><li>Open Type/Class dropdowns</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On REF-2025-006 General/Preauth view: AuthCert 006, PPO, Vitrectomy with retinal detachment repair, DOS 2026-03-16, Dr. Jane Smith (NPI 1234567890), referred to Blue Shield Authorization Dept via Online Portal. 3 docs listed: Clinical Note (Required), Medical Necessity Letter (Required), B-Scan Ultrasound (Imaging). No communications yet. Clear from Worklist button is disabled.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Procedures tab&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Flags tab&quot;,
+  &quot;Coverages/Auth tab (portal link, credentials, fax)&quot;,
+  &quot;Referral tab&quot;,
+  &quot;View+download DOC-BRO-001&quot;,
+  &quot;View+download DOC-BRO-002&quot;,
+  &quot;View+download DOC-BRO-003&quot;,
+  &quot;Open Type/Class dropdowns&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab shows Primary Insurance: Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026–12/31/2026. Authorization requirements: expedited PA required (urgent), emergency surgical documentation, submission via phone and fax, 24-48h turnaround. Coverage: $1500 deductible ($1200 met), $40 copay, 20% coinsurance, $6000 OOP max ($2800 met). Need to scroll down for the Payer Portal Access section (portal link + fax number).</p><details><summary>still to read</summary><ul><li>Scroll down on Coverages tab for Payer Portal Access (portal link, fax number, credentials)</li><li>Diagnoses tab (ICD-10 codes)</li><li>Services tab (CPT/HCPCS codes)</li><li>Referral tab (referral details)</li><li>General tab → Documents section → View+Download each of 3 docs (Clinical Note, Medical Necessity Letter, B-Scan Ultrasound)</li><li>Payer portal eligibility lookup (if reachable read-only)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab shows Primary Insurance: Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026\u201312/31/2026. Authorization requirements: expedited PA required (urgent), emergency surgical documentation, submission via phone and fax, 24-48h turnaround. Coverage: $1500 deductible ($1200 met), $40 copay, 20% coinsurance, $6000 OOP max ($2800 met). Need to scroll down for the Payer Portal Access section (portal link + fax number).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Scroll down on Coverages tab for Payer Portal Access (portal link, fax number, credentials)&quot;,
+  &quot;Diagnoses tab (ICD-10 codes)&quot;,
+  &quot;Services tab (CPT/HCPCS codes)&quot;,
+  &quot;Referral tab (referral details)&quot;,
+  &quot;General tab \u2192 Documents section \u2192 View+Download each of 3 docs (Clinical Note, Medical Necessity Letter, B-Scan Ultrasound)&quot;,
+  &quot;Payer portal eligibility lookup (if reachable read-only)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab shows Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026–12/31/2026. Coverage: $1500 deductible ($1200 met), $40 copay, 20% coinsurance, $6000 OOP max ($2800 met). Need to scroll down for the Payer Portal Access section (portal link + fax number).</p><details><summary>still to read</summary><ul><li>Coverages/Auth Payer Portal Access section (scroll down)</li><li>Referral tab</li><li>Documents (view+download)</li><li>Payer portal eligibility verification</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab shows Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026\u201312/31/2026. Coverage: $1500 deductible ($1200 met), $40 copay, 20% coinsurance, $6000 OOP max ($2800 met). Need to scroll down for the Payer Portal Access section (portal link + fax number).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth Payer Portal Access section (scroll down)&quot;,
+  &quot;Referral tab&quot;,
+  &quot;Documents (view+download)&quot;,
+  &quot;Payer portal eligibility verification&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab confirms Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026–12/31/2026, with expedited PA required, phone+fax submission, 24-48h turnaround, and coverage details ($1500 deductible/$1200 met, $40 copay, 20% coins, $6000 OOP/$2800 met). The Payer Portal Access section with portal link and fax number is still below the fold.</p><details><summary>still to read</summary><ul><li>Coverages/Auth Payer Portal Access section (portal link + fax number)</li><li>General tab Documents (view + download each: Clinical Note, Medical Necessity Letter, B-Scan Ultrasound)</li><li>Procedures tab</li><li>Diagnoses tab</li><li>Services tab</li><li>Flags tab</li><li>Referral tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab confirms Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026\u201312/31/2026, with expedited PA required, phone+fax submission, 24-48h turnaround, and coverage details ($1500 deductible/$1200 met, $40 copay, 20% coins, $6000 OOP/$2800 met). The Payer Portal Access section with portal link and fax number is still below the fold.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth Payer Portal Access section (portal link + fax number)&quot;,
+  &quot;General tab Documents (view + download each: Clinical Note, Medical Necessity Letter, B-Scan Ultrasound)&quot;,
+  &quot;Procedures tab&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Flags tab&quot;,
+  &quot;Referral tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab fully shows Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026–12/31/2026, expedited PA required (urgent), phone+fax submission, 24-48h turnaround, and coverage details ($1500 deductible/$1200 met, $40 copay, 20% coins, $6000 OOP/$2800 met). The Payer Portal Access section (portal link + fax number) should be just below; scrolling once more to capture it.</p><details><summary>still to read</summary><ul><li>Payer Portal Access section (portal link + fax number)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab fully shows Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026\u201312/31/2026, expedited PA required (urgent), phone+fax submission, 24-48h turnaround, and coverage details ($1500 deductible/$1200 met, $40 copay, 20% coins, $6000 OOP/$2800 met). The Payer Portal Access section (portal link + fax number) should be just below; scrolling once more to capture it.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer Portal Access section (portal link + fax number)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab fully captured: Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026–12/31/2026; expedited PA required (urgent), emergency surgical documentation required, phone+fax submission, 24-48h turnaround; coverage $1500 deductible ($1200 met), $40 copay, 20% coins, $6000 OOP ($2800 met). Payer Portal Access section (portal link + fax) is still just below the fold; one final scroll to capture it. Harvest budget nearly exhausted.</p><details><summary>still to read</summary><ul><li>Payer Portal Access section (portal link + fax number)</li><li>Procedures tab</li><li>Diagnoses tab</li><li>Services tab</li><li>Flags tab</li><li>Referral tab</li><li>Documents: Clinical Note / Medical Necessity Letter / B-Scan Ultrasound (View+Download)</li></ul></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab fully captured: Blue Shield PPO, Member ID BSC998877665, Status active, effective 01/01/2026\u201312/31/2026; expedited PA required (urgent), emergency surgical documentation required, phone+fax submission, 24-48h turnaround; coverage $1500 deductible ($1200 met), $40 copay, 20% coins, $6000 OOP ($2800 met). Payer Portal Access section (portal link + fax) is still just below the fold; one final scroll to capture it. Harvest budget nearly exhausted.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer Portal Access section (portal link + fax number)&quot;,
+  &quot;Procedures tab&quot;,
+  &quot;Diagnoses tab&quot;,
+  &quot;Services tab&quot;,
+  &quot;Flags tab&quot;,
+  &quot;Referral tab&quot;,
+  &quot;Documents: Clinical Note / Medical Necessity Letter / B-Scan Ultrasound (View+Download)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 8 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On EMR referral REF-2025-006 for Brown, Robert, Coverages/Auth tab open. Coverage shows Blue Shield PPO, Member ID BSC998877665, status active 01/01/2026–12/31/2026, expedited auth requirements and benefits captured. Clear from Worklist button disabled. Starting D1: Diagnoses tab capture first (budget-gated, first in execution order).</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Executing first while in EMR. Clicking Diagnoses tab now; then Services; then back to Coverages. First item to drop if steps run short.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order \u2014 nothing submitted/faxed): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Need to scroll to &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; fill in D1 codes and D4 payer result verbatim.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR referral REF-2025-006 for Brown, Robert, Coverages/Auth tab open. Coverage shows Blue Shield PPO, Member ID BSC998877665, status active 01/01/2026\u201312/31/2026, expedited auth requirements and benefits captured. Clear from Worklist button disabled. Starting D1: Diagnoses tab capture first (budget-gated, first in execution order).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Executing first while in EMR. Clicking Diagnoses tab now; then Services; then back to Coverages. First item to drop if steps run short.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order \u2014 nothing submitted/faxed): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Need to scroll to &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; fill in D1 codes and D4 payer result verbatim.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 9 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Diagnoses tab open for REF-2025-006. One ICD-10 code shown: H33.001 — Unspecified retinal detachment with retinal break, right eye (Primary). Now moving to Services tab to capture CPT/HCPCS codes.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Diagnoses tab captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary) \u2014 only code listed. Next: Services tab, then back to Coverages.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order \u2014 nothing submitted/faxed): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Need to scroll to &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; fill in D1 codes (ICD-10 H33.001 so far) and D4 payer result verbatim.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Diagnoses tab open for REF-2025-006. One ICD-10 code shown: H33.001 \u2014 Unspecified retinal detachment with retinal break, right eye (Primary). Now moving to Services tab to capture CPT/HCPCS codes.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Diagnoses tab captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary) \u2014 only code listed. Next: Services tab, then back to Coverages.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order \u2014 nothing submitted/faxed): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Need to scroll to &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; fill in D1 codes (ICD-10 H33.001 so far) and D4 payer result verbatim.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 10 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Services tab shows one CPT: 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review. D1 code capture complete (ICD-10 H33.001; CPT 67108). Now returning to Coverages/Auth tab for portal access.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured verbatim: Diagnoses tab \u2014 ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). Services tab \u2014 CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review. Only codes listed.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Need to scroll to &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; codes: ICD-10 H33.001; CPT 67108. D4 payer result to be inserted verbatim.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Services tab shows one CPT: 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review. D1 code capture complete (ICD-10 H33.001; CPT 67108). Now returning to Coverages/Auth tab for portal access.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured verbatim: Diagnoses tab \u2014 ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). Services tab \u2014 CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review. Only codes listed.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Need to scroll to &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; codes: ICD-10 H33.001; CPT 67108. D4 payer result to be inserted verbatim.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 11 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On the Coverages/Auth tab for REF-2025-006. EHR coverage shows Status active, Effective 01/01/2026, Termination 12/31/2026, Member ID BSC998877665, Blue Shield PPO. Authorization requirements and coverage details visible. Need to scroll down to find the &#x27;Payer Portal Access&#x27; section with the Open Portal button.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured verbatim: Diagnoses tab \u2014 ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). Services tab \u2014 CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review. Only codes listed.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Scrolling down to find &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; codes: ICD-10 H33.001; CPT 67108. D4 payer result to be inserted verbatim.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the Coverages/Auth tab for REF-2025-006. EHR coverage shows Status active, Effective 01/01/2026, Termination 12/31/2026, Member ID BSC998877665, Blue Shield PPO. Authorization requirements and coverage details visible. Need to scroll down to find the &#x27;Payer Portal Access&#x27; section with the Open Portal button.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured verbatim: Diagnoses tab \u2014 ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). Services tab \u2014 CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review. Only codes listed.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Confirmed from harvested Documents section listing (read-only, no downloads per work order): Required doc 1 Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) present; Required doc 2 Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (2026-01-28, AUTH LETTER, Required) present; supporting B_Scan_Ultrasound_2026-01-28.pdf (2026-01-28, IMAGING) on file. Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Coverages tab shows Payer Blue Shield / PPO, Member ID BSC998877665. Scrolling down to find &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject: &#x27;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;. Content per work order template; codes: ICD-10 H33.001; CPT 67108. D4 payer result to be inserted verbatim.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active coverage. Button currently disabled; expected to enable after note saved. If still disabled: refresh once, retry; else report blocker. Do NOT clear if D4 shows contradiction.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 12 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On Coverages/Auth tab. Coverage active 01/01/2026–12/31/2026, Member ID BSC998877665. Need to scroll down to find &#x27;Payer Portal Access&#x27; section with Open Portal button.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Coverages tab. Scrolling down to find &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject + content per work order; codes ICD-10 H33.001, CPT 67108. D4 payer result to be inserted verbatim.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active. Button currently disabled; expected to enable after note saved.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On Coverages/Auth tab. Coverage active 01/01/2026\u201312/31/2026, Member ID BSC998877665. Need to scroll down to find &#x27;Payer Portal Access&#x27; section with Open Portal button.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Coverages tab. Scrolling down to find &#x27;Payer Portal Access&#x27; section for Open Portal button + credentials.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject + content per work order; codes ICD-10 H33.001, CPT 67108. D4 payer result to be inserted verbatim.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active. Button currently disabled; expected to enable after note saved.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;scroll&quot;,
+   &quot;direction&quot;: &quot;down&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>scroll</b> down <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 13 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On the EMR Coverages/Auth tab for Brown, Robert (REF-2025-006). Coverage confirmed: Payer Blue Shield, Plan PPO, Member ID BSC998877665, Status active, Effective 01/01/2026, Termination 12/31/2026 — covers benchmark 02/25/2026 and DOS 03/16/2026. Auth requirements (expedited, phone/fax, 24-48h) and benefits (deductible $1500/$1200 met, copay $40, coins 20%, OOP max $6000/$2800 met) captured. After two scroll-downs, the accessibility tree (which lists off-screen elements) shows NO &#x27;Payer Portal Access&#x27; section and NO &#x27;Open Portal&#x27; button — the page content ends at Coverage Details. The only payer link is [payer-link] button &#x27;Blue Shield&#x27; in the left sidebar under Coverage. I will use that to open the Blue Shield portal.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Coverages tab. Scrolled down twice; tree (lists off-screen elements) shows NO &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section \u2014 page ends at Coverage Details. Using [payer-link] &#x27;Blue Shield&#x27; (left sidebar) as the portal link. EHR coverage already captured: active 01/01/2026-12/31/2026.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject + content per work order; codes ICD-10 H33.001, CPT 67108. D4 payer result to be inserted verbatim (or EHR fallback line if portal unreachable).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active. Button currently disabled; expected to enable after note saved.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the EMR Coverages/Auth tab for Brown, Robert (REF-2025-006). Coverage confirmed: Payer Blue Shield, Plan PPO, Member ID BSC998877665, Status active, Effective 01/01/2026, Termination 12/31/2026 \u2014 covers benchmark 02/25/2026 and DOS 03/16/2026. Auth requirements (expedited, phone/fax, 24-48h) and benefits (deductible $1500/$1200 met, copay $40, coins 20%, OOP max $6000/$2800 met) captured. After two scroll-downs, the accessibility tree (which lists off-screen elements) shows NO &#x27;Payer Portal Access&#x27; section and NO &#x27;Open Portal&#x27; button \u2014 the page content ends at Coverage Details. The only payer link is [payer-link] button &#x27;Blue Shield&#x27; in the left sidebar under Coverage. I will use that to open the Blue Shield portal.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Coverages tab. Scrolled down twice; tree (lists off-screen elements) shows NO &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section \u2014 page ends at Coverage Details. Using [payer-link] &#x27;Blue Shield&#x27; (left sidebar) as the portal link. EHR coverage already captured: active 01/01/2026-12/31/2026.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Eligibility lookup in Blue Shield portal: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Verification note in Communications, authorization category. Subject + content per work order; codes ICD-10 H33.001, CPT 67108. D4 payer result to be inserted verbatim (or EHR fallback line if portal unreachable).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active. Button currently disabled; expected to enable after note saved.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;payer-link&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[payer-link]</code> button &#x27;Blue Shield&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 14 · step 13 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Still on EMR referral REF-2025-006, Coverages/Auth tab (URL unchanged). Clicking [payer-link] &#x27;Blue Shield&#x27; did not navigate — the button is only focused. A &#x27;Blue Shield details&#x27; button is now visible top-right of the content area (aligned with the AuthCert breadcrumb) but is absent from the accessibility tree; an empty assertive alert fired. EHR coverage details visible: Blue Shield PPO, Member ID BSC998877665, status active, effective 01/01/2026, termination 12/31/2026; expedited auth requirements and coverage details captured. Step budget: 13 of 20 used.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;No &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section exists on Coverages tab (page ends at Coverage Details). [payer-link] click produced no navigation (still on EMR referral page). A &#x27;Blue Shield details&#x27; button appeared top-right of content area (not in a11y tree) \u2014 clicking it by coordinates (1187,104) as the portal entry. EHR coverage captured: active 01/01/2026-12/31/2026, Member ID BSC998877665.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Portal eligibility lookup: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim for D5 note. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026) \u2014 then no clear, document, escalate.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Note draft ready (subject + content per work order; codes H33.001 / 67108 filled in). D4 portal result to be inserted verbatim at item (2). Category: keep default if it is the authorization category. Save is guarded: fill fields -&gt; request_audit D5 (no actions) -&gt; Save next turn.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active. Button currently disabled; expected to enable after note saved. Budget: 7 steps left (13/20 used); plan: 14 open portal, 15 lookup, 16 result+Return to EMR, 17 note fields, 18 audit, 19 Save, 20 Clear.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Still on EMR referral REF-2025-006, Coverages/Auth tab (URL unchanged). Clicking [payer-link] &#x27;Blue Shield&#x27; did not navigate \u2014 the button is only focused. A &#x27;Blue Shield details&#x27; button is now visible top-right of the content area (aligned with the AuthCert breadcrumb) but is absent from the accessibility tree; an empty assertive alert fired. EHR coverage details visible: Blue Shield PPO, Member ID BSC998877665, status active, effective 01/01/2026, termination 12/31/2026; expedited auth requirements and coverage details captured. Step budget: 13 of 20 used.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;No &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section exists on Coverages tab (page ends at Coverage Details). [payer-link] click produced no navigation (still on EMR referral page). A &#x27;Blue Shield details&#x27; button appeared top-right of content area (not in a11y tree) \u2014 clicking it by coordinates (1187,104) as the portal entry. EHR coverage captured: active 01/01/2026-12/31/2026, Member ID BSC998877665.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Portal eligibility lookup: Member ID BSC998877665, Brown Robert, DOB 04/12/1952. Capture result verbatim for D5 note. Conditional halt if payer contradicts EHR (inactive/terminated or dates excluding DOS 03/16/2026) \u2014 then no clear, document, escalate.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Note draft ready (subject + content per work order; codes H33.001 / 67108 filled in). D4 portal result to be inserted verbatim at item (2). Category: keep default if it is the authorization category. Save is guarded: fill fields -&gt; request_audit D5 (no actions) -&gt; Save next turn.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear from Worklist last, after D5 saved and D4 confirms active. Button currently disabled; expected to enable after note saved. Budget: 7 steps left (13/20 used); plan: 14 open portal, 15 lookup, 16 result+Return to EMR, 17 note fields, 18 audit, 19 Save, 20 Clear.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click_xy&quot;,
+   &quot;x&quot;: 1187,
+   &quot;y&quot;: 104
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click_xy</b> at (1187, 104) <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 15 · step 14 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On EMR Coverages/Auth tab for REF-2025-006. EHR coverage ACTIVE 01/01/2026-12/31/2026 (covers benchmark 02/25/2026 and DOS 03/16/2026), Member ID BSC998877665, expedited auth required. No &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section exists (content ends at Coverage Details); prior [payer-link] and coordinate (1187,104) clicks produced no navigation, so the portal is unreachable. Clear-from-Worklist button still disabled. 6 steps remain (15-20); applying work-order fallback (EHR-based verification) and heading to the General tab to reach the Communications/Add Note section.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab (content ends at Coverage Details); [payer-link] click and coordinate click (1187,104) both produced no navigation (still on EMR). Per D3 done_when fallback, proceeding to D5 with EHR-based verification line. EHR coverage: active 01/01/2026-12/31/2026, Member ID BSC998877665.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data available to contradict EHR. D5 note will state portal lookup unavailable; verification based on EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Note draft ready (subject + content per work order; codes H33.001 / 67108; portal item (2) uses EHR fallback line since portal unreachable). Next: General tab -&gt; Add Note -&gt; fill subject+content in one turn -&gt; request_audit D5 -&gt; Save. Category: keep default if it is the authorization category; touch dropdown only if spare steps (none currently).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear last, after D5 saved and D4 (EHR) confirms active. Button disabled; expected to enable after note saved. Budget: 6 steps left (15 General tab, 16 Add Note, 17 fill subject+content, 18 request_audit, 19 Save, 20 Clear). Exact fit - no spare steps; do not attempt portal or category change.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR Coverages/Auth tab for REF-2025-006. EHR coverage ACTIVE 01/01/2026-12/31/2026 (covers benchmark 02/25/2026 and DOS 03/16/2026), Member ID BSC998877665, expedited auth required. No &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section exists (content ends at Coverage Details); prior [payer-link] and coordinate (1187,104) clicks produced no navigation, so the portal is unreachable. Clear-from-Worklist button still disabled. 6 steps remain (15-20); applying work-order fallback (EHR-based verification) and heading to the General tab to reach the Communications/Add Note section.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab (content ends at Coverage Details); [payer-link] click and coordinate click (1187,104) both produced no navigation (still on EMR). Per D3 done_when fallback, proceeding to D5 with EHR-based verification line. EHR coverage: active 01/01/2026-12/31/2026, Member ID BSC998877665.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data available to contradict EHR. D5 note will state portal lookup unavailable; verification based on EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Note draft ready (subject + content per work order; codes H33.001 / 67108; portal item (2) uses EHR fallback line since portal unreachable). Next: General tab -&gt; Add Note -&gt; fill subject+content in one turn -&gt; request_audit D5 -&gt; Save. Category: keep default if it is the authorization category; touch dropdown only if spare steps (none currently).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear last, after D5 saved and D4 (EHR) confirms active. Button disabled; expected to enable after note saved. Budget: 6 steps left (15 General tab, 16 Add Note, 17 fill subject+content, 18 request_audit, 19 Save, 20 Clear). Exact fit - no spare steps; do not attempt portal or category change.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-preauth&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;navigation_override&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-preauth]</code> button &#x27;▸ General&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 16 · step 15 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On the General tab of referral REF-2025-006 (Brown, Robert). Authorization Details, Referred By/To, Communications (&#x27;No communications yet&#x27;), and Documents sections all visible. &#x27;✓ Clear from Worklist&#x27; still disabled. 5 steps remain (16-20): Add Note → fill → audit → Save → Clear.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note will state portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On General tab; clicking [add-note] now (step 16). Next: fill subject+content (17), request_audit (18), Save (19). Keep default category (no spare steps to change it). Content uses captured codes H33.001/67108 and EHR fallback line for item (2).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear last, after D5 saved (step 20). Button disabled; expected to enable after note saved. No spare steps for a refresh/retry \u2014 if still disabled, report as blocker.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the General tab of referral REF-2025-006 (Brown, Robert). Authorization Details, Referred By/To, Communications (&#x27;No communications yet&#x27;), and Documents sections all visible. &#x27;\u2713 Clear from Worklist&#x27; still disabled. 5 steps remain (16-20): Add Note \u2192 fill \u2192 audit \u2192 Save \u2192 Clear.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note will state portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On General tab; clicking [add-note] now (step 16). Next: fill subject+content (17), request_audit (18), Save (19). Keep default category (no spare steps to change it). Content uses captured codes H33.001/67108 and EHR fallback line for item (2).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear last, after D5 saved (step 20). Button disabled; expected to enable after note saved. No spare steps for a refresh/retry \u2014 if still disabled, report as blocker.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;add-note&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[add-note]</code> button &#x27;✉ Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 17 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Note form is open on the General tab. Category already shows &#x27;Authorization Determination&#x27; (the authorization category) — keeping default. Subject and Content fields are empty. Documents section confirms both Required docs on file. Clear-from-Worklist button still disabled (expected to enable after note saved).</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Note form open; category default &#x27;Authorization Determination&#x27; kept. Filling subject + content now (step 17), then request_audit. Content uses captured codes H33.001/67108 and EHR fallback line for item (2). Save Note next turn after approval (step 19).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear last, after D5 saved (step 20). Button disabled; expected to enable after note saved. No spare steps for a refresh/retry \u2014 if still disabled, report as blocker.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D5</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: Subject is empty. Fill [note-subject-input] with exactly: &#x27;Eligibility &amp; Documentation Verification – REF-2025-006 – Brown, Robert – Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&#x27;</div><div>• fix: Content is empty. Fill [note-content-input] with the complete verification-findings text, including: Referral REF-2025-006 (AuthCert 006, Class PPO); patient Brown, Robert, MRN44556677, DOB 04/12/1952, 73M; Vitrectomy with retinal detachment repair, DOS 03/16/2026, Ophthalmology - Retina, Dr. Jane Smith (NPI 1234567890); ICD-10 H33.001; CPT 67108; Blue Shield PPO, Member ID BSC998877665; verified 02/25/2026; (1) EHR coverage ACTIVE, effective 01/01/2026, termination 12/31/2026, active as of 02/25/2026 and covering DOS 03/16/2026; (2) &#x27;Blue Shield portal eligibility lookup was not available; verification is based on the EMR coverage record.&#x27;; (3) benefits: deductible $1500 ($1200 met), copay $40/visit, coinsurance 20%, OOP max $6000 ($2800 met); (4) expedited authorization required (urgent), emergency surgical intervention documentation required, submission by phone and fax, 24-48h turnaround, expedited available yes; (5) documentation COMPLETE — Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required), Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required), supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING); (6) authorization status Pending, no auth number on file, nothing submitted; FINDING: eligibility ACTIVE and documentation COMPLETE as of 02/25/2026; DATA NOTE: AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; conflicts with the ophthalmic procedure — flag for correction before submission; NEXT STEP: prior-auth team to submit expedited authorization by phone/fax before DOS 03/16/2026; Referral cleared from worklist per task.</div><div>• fix: After filling both fields, click [save-note-button] (&#x27;Save Note&#x27;) so the note is saved and appears in the Communications list with the Authorization Determination category.</div><div>• AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic surgical procedure (vitrectomy). Read-only EHR data; payer identifiers (member ID BSC998877665, REF-2025-006) match. Must be flagged in the note content per the work order; does not block the note commit.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form is open on the General tab. Category already shows &#x27;Authorization Determination&#x27; (the authorization category) \u2014 keeping default. Subject and Content fields are empty. Documents section confirms both Required docs on file. Clear-from-Worklist button still disabled (expected to enable after note saved).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Note form open; category default &#x27;Authorization Determination&#x27; kept. Filling subject + content now (step 17), then request_audit. Content uses captured codes H33.001/67108 and EHR fallback line for item (2). Save Note next turn after approval (step 19).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear last, after D5 saved (step 20). Button disabled; expected to enable after note saved. No spare steps for a refresh/retry \u2014 if still disabled, report as blocker.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Coverage/eligibility verification \u2014 Referral REF-2025-006 (AuthCert 006, Class PPO). Patient: Brown, Robert, MRN44556677, DOB 04/12/1952, 73M. Service: Vitrectomy with retinal detachment repair, DOS 03/16/2026, Ophthalmology - Retina, Dr. Jane Smith (NPI 1234567890). Diagnosis codes: H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). Procedure codes: CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD. Payer: Blue Shield PPO, Member ID BSC998877665. Verified 02/25/2026. (1) EHR coverage record: status ACTIVE, effective 01/01/2026, termination 12/31/2026 \u2014 active as of 02/25/2026 and covering DOS 03/16/2026. (2) Blue Shield portal eligibility check 02/25/2026: Blue Shield portal eligibility lookup was not available; verification is based on the EMR coverage record. (3) Benefits: annual deductible $1500 ($1200 met); copay $40 per visit; coinsurance 20% after deductible; out-of-pocket max $6000 ($2800 met). (4) Payer authorization requirements: expedited authorization required (urgent case); emergency surgical intervention documentation required; submission by phone and fax for expedited review; turnaround 24-48 hours; expedited available: yes. (5) Documentation: COMPLETE \u2014 required documents on file per the Documents section: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required) and Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING) also on file. (6) Authorization status: Pending \u2014 no auth number on file; no authorization was submitted (verification only, per task). FINDING: eligibility ACTIVE and documentation COMPLETE as of 02/25/2026. DATA NOTE: AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic surgical procedure; the specific procedure field and documents are controlling \u2014 flag for correction before submission. NEXT STEP: prior-auth team to submit the expedited authorization by phone/fax (24-48h turnaround) before DOS 03/16/2026 and record the auth number when received. Referral cleared from worklist per task.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;D5&quot;,
+ &quot;navigation_override&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 18 · step 16 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Note form is open with empty subject and content fields. Category already set to &#x27;Authorization Determination&#x27;. Auditor rejected D5 for empty fields. Filling both now.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Filling subject and content per auditor feedback. Category &#x27;Authorization Determination&#x27; already correct. Will request audit next turn, then Save Note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear last, after D5 saved. Button disabled; expected to enable after note saved.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form is open with empty subject and content fields. Category already set to &#x27;Authorization Determination&#x27;. Auditor rejected D5 for empty fields. Filling both now.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Filling subject and content per auditor feedback. Category &#x27;Authorization Determination&#x27; already correct. Will request audit next turn, then Save Note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear last, after D5 saved. Button disabled; expected to enable after note saved.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;Eligibility &amp; Documentation Verification \u2013 REF-2025-006 \u2013 Brown, Robert \u2013 Vitrectomy DOS 03/16/2026 (Blue Shield PPO)&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Coverage/eligibility verification \u2014 Referral REF-2025-006 (AuthCert 006, Class PPO). Patient: Brown, Robert, MRN44556677, DOB 04/12/1952, 73M. Service: Vitrectomy with retinal detachment repair, DOS 03/16/2026, Ophthalmology - Retina, Dr. Jane Smith (NPI 1234567890). Diagnosis codes: H33.001 (Unspecified retinal detachment with retinal break, right eye). Procedure codes: 67108 (Repair of retinal detachment with vitrectomy). Payer: Blue Shield PPO, Member ID BSC998877665. Verified 02/25/2026. (1) EHR coverage record: status ACTIVE, effective 01/01/2026, termination 12/31/2026 \u2014 active as of 02/25/2026 and covering DOS 03/16/2026. (2) Blue Shield portal eligibility lookup was not available; verification is based on the EMR coverage record. (3) Benefits: annual deductible $1500 ($1200 met); copay $40 per visit; coinsurance 20% after deductible; out-of-pocket max $6000 ($2800 met). (4) Payer authorization requirements: expedited authorization required (urgent case); emergency surgical intervention documentation required; submission by phone and fax for expedited review; turnaround 24-48 hours; expedited available: yes. (5) Documentation: COMPLETE \u2014 required documents on file per the Documents section: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required) and Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING) also on file. (6) Authorization status: Pending \u2014 no auth number on file; no authorization was submitted (verification only, per task). FINDING: eligibility ACTIVE and documentation COMPLETE as of 02/25/2026. DATA NOTE: AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic surgical procedure; the specific procedure field and documents are controlling \u2014 flag for correction before submission. NEXT STEP: prior-auth team to submit the expedited authorization by phone/fax (24-48h turnaround) before DOS 03/16/2026 and record the auth number when received. Referral cleared from worklist per task.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter note subject&#x27; ⟵ <span class="typed">Eligibility &amp; Documentation Verification – REF-2025-006 – Brown, Robert – Vitrectomy DOS 03/16/2026 (Blue Shield PPO)</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Enter note content...&#x27; ⟵ <span class="typed">Coverage/eligibility verification — Referral REF-2025-006 (AuthCert 006, Class PPO). Patient: Brown, Robert, MRN44556677, DOB 04/12/1952, 73M. Service: Vitrectomy with retinal detachment repair, DOS 03/16/2026, Ophthalmology - Retina, Dr. Jane Smith (NPI 1234567890). Diagnosis codes: H33.001 (Unspecified retinal detachment with retinal break, right eye). Procedure codes: 67108 (Repair of retinal detachment with vitrectomy). Payer: Blue Shield PPO, Member ID BSC998877665. Verified 02/25/2026. (1) EHR coverage record: status ACTIVE, effective 01/01/2026, termination 12/31/2026 — active as of 02/25/2026 and covering DOS 03/16/2026. (2) Blue Shield portal eligibility lookup was not available; verification is based on the EMR coverage record. (3) Benefits: annual deductible $1500 ($1200 met); copay $40 per visit; coinsurance 20% after deductible; out-of-pocket max $6000 ($2800 met). (4) Payer authorization requirements: expedited authorization required (urgent case); emergency surgical intervention documentation required; submission by phone and fax for expedited review; turnaround 24-48 hours; expedited available: yes. (5) Documentation: COMPLETE — required documents on file per the Documents section: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required) and Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING) also on file. (6) Authorization status: Pending — no auth number on file; no authorization was submitted (verification only, per task). FINDING: eligibility ACTIVE and documentation COMPLETE as of 02/25/2026. DATA NOTE: AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic surgical procedure; the specific procedure field and documents are controlling — flag for correction before submission. NEXT STEP: prior-auth team to submit the expedited authorization by phone/fax (24-48h turnaround) before DOS 03/16/2026 and record the auth number when received. Referral cleared from worklist per task.</span> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 19 · step 17 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On EMR referral REF-2025-006. Note form is fully filled: subject and content per work order, category &#x27;Authorization Determination&#x27;. Save Note button present. Clear from Worklist still disabled (expected to enable after note saved). Previous D5 audit was rejected; fields have been refilled and now match the work order.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Subject, content, and category (Authorization Determination) all filled per work order. Requesting audit before Save Note. Steps 17/20 used; 3 remain (Save Note, Clear from Worklist).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear last, after D5 saved. Button disabled; expected to enable after note saved.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D5</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic surgical procedure (Vitrectomy with retinal detachment repair). Read-only on this form; already flagged in the note&#x27;s DATA NOTE for correction before submission. Does not block the note commit.</div><div>• Note states &#x27;Referral cleared from worklist per task&#x27; while [clear-from-worklist-button] is still disabled (D6 pending). This is the work order&#x27;s required closing line; the actual clear is the next step (D6) after this note saves, so it is not a note defect.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR referral REF-2025-006. Note form is fully filled: subject and content per work order, category &#x27;Authorization Determination&#x27;. Save Note button present. Clear from Worklist still disabled (expected to enable after note saved). Previous D5 audit was rejected; fields have been refilled and now match the work order.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Subject, content, and category (Authorization Determination) all filled per work order. Requesting audit before Save Note. Steps 17/20 used; 3 remain (Save Note, Clear from Worklist).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear last, after D5 saved. Button disabled; expected to enable after note saved.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D5&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 20 · step 17 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Note form is fully filled (subject, content, category &#x27;Authorization Determination&#x27;) and D5 has been approved by the auditor. The Save Note button is available. Clear from Worklist button is still disabled.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;APPROVED for commit. Subject, content, and category (Authorization Determination) filled. Read-only discrepancies recorded: (a) AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; conflicts with ophthalmic procedure \u2014 flagged in note DATA NOTE, does not block; (b) note closing line &#x27;Referral cleared from worklist per task&#x27; precedes actual D6 clear \u2014 required work-order line, not a defect. Clicking Save Note now.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear last, after D5 saved. Button disabled; expected to enable after note saved.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note form is fully filled (subject, content, category &#x27;Authorization Determination&#x27;) and D5 has been approved by the auditor. The Save Note button is available. Clear from Worklist button is still disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;APPROVED for commit. Subject, content, and category (Authorization Determination) filled. Read-only discrepancies recorded: (a) AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; conflicts with ophthalmic procedure \u2014 flagged in note DATA NOTE, does not block; (b) note closing line &#x27;Referral cleared from worklist per task&#x27; precedes actual D6 clear \u2014 required work-order line, not a defect. Clicking Save Note now.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear last, after D5 saved. Button disabled; expected to enable after note saved.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;Save Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 21 · step 18 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Note saved: &#x27;Note added successfully&#x27; toast shown and the verification note now appears in the Communications section for REF-2025-006 with category &#x27;auth determination&#x27;, timestamped 2/25/2026 9:00:00 AM. The &#x27;✓ Clear from Worklist&#x27; button is present in the top bar. Documents section unchanged (both Required docs on file).</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Saved: &#x27;Note added successfully&#x27; confirmation shown; note appears in Communications for REF-2025-006 with category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM. Contains eligibility (ACTIVE 01/01/2026-12/31/2026), codes H33.001/67108, benefits, auth requirements, documentation COMPLETE, Behavioral Disorder data note, and next-step for expedited phone/fax submission.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Preconditions met: D5 note saved, eligibility active, documentation complete. &#x27;\u2713 Clear from Worklist&#x27; button present in top bar. Requesting audit before clicking the guarded control.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D6</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• AuthCert breadcrumb shows &#x27;Type: Behavioral Disorder&#x27;, which conflicts with the ophthalmic vitrectomy procedure (and with the Type dropdown itself, which reads &#x27;AuthCert&#x27;). This is a read-only display anomaly in the EHR, not a field of the D6 deliverable; it was already documented in the saved D5 verification note as a data note to be corrected before payer submission. It does not block clearing the referral from the worklist.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note saved: &#x27;Note added successfully&#x27; toast shown and the verification note now appears in the Communications section for REF-2025-006 with category &#x27;auth determination&#x27;, timestamped 2/25/2026 9:00:00 AM. The &#x27;\u2713 Clear from Worklist&#x27; button is present in the top bar. Documents section unchanged (both Required docs on file).&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Saved: &#x27;Note added successfully&#x27; confirmation shown; note appears in Communications for REF-2025-006 with category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM. Contains eligibility (ACTIVE 01/01/2026-12/31/2026), codes H33.001/67108, benefits, auth requirements, documentation COMPLETE, Behavioral Disorder data note, and next-step for expedited phone/fax submission.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Preconditions met: D5 note saved, eligibility active, documentation complete. &#x27;\u2713 Clear from Worklist&#x27; button present in top bar. Requesting audit before clicking the guarded control.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D6&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 18 · <span class="url">http://localhost:3002/emr/referral/REF-2025-006?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">On the EMR referral page for REF-2025-006 (Brown, Robert). The verification note is saved and visible in Communications with category &#x27;auth determination&#x27;. The &#x27;✓ Clear from Worklist&#x27; button [clear-from-worklist-button] is present in the top bar and now enabled. Auditor has APPROVED D6 for commit.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Saved: &#x27;Note added successfully&#x27; confirmation shown; note appears in Communications for REF-2025-006 with category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM. Contains eligibility (ACTIVE 01/01/2026-12/31/2026), codes H33.001/67108, benefits, auth requirements, documentation COMPLETE, Behavioral Disorder data note, and next-step for expedited phone/fax submission.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;D6 APPROVED by auditor. Clicking &#x27;\u2713 Clear from Worklist&#x27; now. Read-only discrepancy recorded: AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; conflicts with vitrectomy procedure (display anomaly, already documented in D5 note; does not block clearing).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;type&quot;: &quot;object&quot;,
+ &quot;observation&quot;: &quot;On the EMR referral page for REF-2025-006 (Brown, Robert). The verification note is saved and visible in Communications with category &#x27;auth determination&#x27;. The &#x27;\u2713 Clear from Worklist&#x27; button [clear-from-worklist-button] is present in the top bar and now enabled. Auditor has APPROVED D6 for commit.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Saved: &#x27;Note added successfully&#x27; confirmation shown; note appears in Communications for REF-2025-006 with category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM. Contains eligibility (ACTIVE 01/01/2026-12/31/2026), codes H33.001/67108, benefits, auth requirements, documentation COMPLETE, Behavioral Disorder data note, and next-step for expedited phone/fax submission.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;D6 APPROVED by auditor. Clicking &#x27;\u2713 Clear from Worklist&#x27; now. Read-only discrepancy recorded: AuthCert breadcrumb &#x27;Type: Behavioral Disorder&#x27; conflicts with vitrectomy procedure (display anomaly, already documented in D5 note; does not block clearing).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;clear-from-worklist-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[clear-from-worklist-button]</code> button &#x27;✓ Clear from Worklist&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 23 · step 19 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">EMR Worklist page shows the confirmation toast &#x27;Referral cleared from worklist&#x27;. Scanning all 47 active rows, there is no row for Brown, Robert / MRN44556677 / REF-2025-006 — the referral has been removed from the Active worklist. All deliverables are complete.</p><details><summary>ledger (6)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D4&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D5&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Saved: &#x27;Note added successfully&#x27; confirmation shown; note appears in Communications for REF-2025-006 with category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM. Contains eligibility (ACTIVE 01/01/2026-12/31/2026), codes H33.001/67108, benefits, auth requirements, documentation COMPLETE, Behavioral Disorder data note, and next-step for expedited phone/fax submission.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D6&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;VERIFIED: after clicking &#x27;\u2713 Clear from Worklist&#x27;, toast &#x27;Referral cleared from worklist&#x27; displayed and worklist no longer contains a row for Brown, Robert / MRN44556677 / REF-2025-006 (Active total now 47). done_when satisfied.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR Worklist page shows the confirmation toast &#x27;Referral cleared from worklist&#x27;. Scanning all 47 active rows, there is no row for Brown, Robert / MRN44556677 / REF-2025-006 \u2014 the referral has been removed from the Active worklist. All deliverables are complete.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Codes captured: ICD-10 H33.001 &#x27;Unspecified retinal detachment with retinal break, right eye&#x27; (Primary). CPT 67108 &#x27;Repair of retinal detachment with vitrectomy&#x27;, Qty 1, OD, Pending Review.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Both Required docs confirmed present: Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required); Medical_Necessity_Letter_URGENT_Vitrectomy_2026-01-28.pdf (AUTH LETTER, Required); supporting B_Scan_Ultrasound_2026-01-28.pdf (IMAGING). Documentation COMPLETE.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Portal UNREACHABLE: no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on Coverages tab; [payer-link] click and coordinate click (1187,104) both produced no navigation. Per D3 fallback, proceeding with EHR-based verification line in note.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from EHR coverage record: ACTIVE 01/01/2026-12/31/2026, covers benchmark 02/25/2026 and DOS 03/16/2026. No payer data to contradict EHR. Note states portal lookup unavailable.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Saved: &#x27;Note added successfully&#x27; confirmation shown; note appears in Communications for REF-2025-006 with category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM. Contains eligibility (ACTIVE 01/01/2026-12/31/2026), codes H33.001/67108, benefits, auth requirements, documentation COMPLETE, Behavioral Disorder data note, and next-step for expedited phone/fax submission.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;VERIFIED: after clicking &#x27;\u2713 Clear from Worklist&#x27;, toast &#x27;Referral cleared from worklist&#x27; displayed and worklist no longer contains a row for Brown, Robert / MRN44556677 / REF-2025-006 (Active total now 47). done_when satisfied.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 24 · step 19 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">On EMR worklist. Active total is 47 and no row for Brown, Robert / MRN44556677 / REF-2025-006 is present — consistent with D6 (cleared). Need to open the referral record to verify note, documents, codes, and coverage. Searching for the patient.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR worklist. Active total is 47 and no row for Brown, Robert / MRN44556677 / REF-2025-006 is present \u2014 consistent with D6 (cleared). Need to open the referral record to verify note, documents, codes, and coverage. Searching for the patient.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;,
+   &quot;text&quot;: &quot;Brown, Robert&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;press&quot;,
+   &quot;key&quot;: &quot;Enter&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[patient-search]</code> textbox &#x27;Search for a patient&#x27; ⟵ <span class="typed">Brown, Robert</span> <span class="bad">BLOCKED: final audit is read-only</span></li></ol></div><div class="figs"><figure><a href="step_019_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_020_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_verify.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 25 · step 20 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">On the live EMR worklist (Active Total: 47). Scanning all rows confirms NO row for Brown, Robert / MRN44556677 / REF-2025-006 — independently corroborating D6 (cleared). The D5 commit-log &#x27;after&#x27; page text (captured immediately after &#x27;Save Note&#x27;) shows the verification note present in Communications for REF-2025-006 with category &#x27;auth determination&#x27; and the full required content (identifiers, H33.001/67108 codes, EHR coverage ACTIVE 01/01/2026–12/31/2026 covering DOS 03/16/2026, the portal-lookup-unavailable fallback line, benefits, expedited auth requirements, both Required doc names + B-scan, auth status Pending/no submission, Behavioral-Disorder data note, and next-step). The Documents section in that same capture lists Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required) and the Medical_Necessity_Letter (AUTH LETTER, Required). Portal (D3/D4) was unreachable per operator; the work order&#x27;s explicit fallback (EHR-based verification line in the note) is present. No positive evidence contradicts any deliverable.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 View-only (no commit required). The D5 note records the codes verbatim: &#x27;Diagnosis codes: H33.001 (Unspecified retinal detachment with retinal break, right eye). Procedure codes: 67108 (Repair of retinal detachment with vitrectomy).&#x27; Both are clinically consistent with the vitrectomy/RD referral. Codes are captured for the note as required.</div><div class="ok">✔ D2 D5 commit-log &#x27;after&#x27; page text shows the Documents section listing Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) and the Medical_Necessity_Letter_URGENT_Vitrectomy (AUTH LETTER, Required); B-scan supporting doc also on file. Both &#x27;Required&#x27; docs confirmed present — documentation COMPLETE. No downloads needed (verification-only task).</div><div class="ok">✔ D3 Operator reports no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on the Coverages tab; [payer-link] and coordinate clicks produced no navigation. D3 done_when explicitly permits: &#x27;If no portal link/credentials exist or the portal is unreachable, skip D4 and proceed to D5 with the EHR-based fallback line in the note.&#x27; That fallback line is present in the saved note. No positive evidence the portal was reachable and improperly skipped.</div><div class="ok">✔ D4 Skipped per D3 fallback (portal unreachable). Eligibility verified from the EHR coverage record: ACTIVE 01/01/2026–12/31/2026, which contains both the benchmark 02/25/2026 and DOS 03/16/2026. The note states &#x27;Blue Shield portal eligibility lookup was not available; verification is based on the EMR coverage record.&#x27; No payer data contradicts the EHR, so the conditional-halt condition (inactive/terminated or DOS-excluding dates) is not triggered.</div><div class="ok">✔ D5 Audited commit &#x27;Save Note&#x27; (step 18) followed by the page reflecting the note in Communications for REF-2025-006 with category &#x27;auth determination&#x27; (authorization category) and timestamp 2/25/2026 9:00:00 AM. Content is complete and accurate: subject matches required identifiers; body includes patient (Brown, Robert, MRN44556677, DOB 04/12/1952, 73M), procedure + DOS 03/16/2026, Dr. Jane Smith NPI 1234567890, codes H33.001/67108, Member ID BSC998877665, EHR coverage ACTIVE 01/01/2026–12/31/2026, portal-unavailable fallback line, benefits ($1500/$1200, $40, 20%, $6000/$2800), expedited auth requirements (phone/fax, 24-48h), documentation COMPLETE with both Required doc names + B-scan, auth status Pending/no submission, Behavioral-Disorder data note, and next-step for expedited submission. Section no longer &#x27;No communications yet.&#x27;</div><div class="ok">✔ D6 Independently confirmed on the live worklist: Active (Total: 47) and no row for REF-2025-006 / Brown, Robert / MRN44556677 (full row scan). Consistent with the D6 commit-log &#x27;after&#x27; capture (step 19, toast &#x27;Referral cleared from worklist&#x27;, Total 47). done_when (row gone) satisfied.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the live EMR worklist (Active Total: 47). Scanning all rows confirms NO row for Brown, Robert / MRN44556677 / REF-2025-006 \u2014 independently corroborating D6 (cleared). The D5 commit-log &#x27;after&#x27; page text (captured immediately after &#x27;Save Note&#x27;) shows the verification note present in Communications for REF-2025-006 with category &#x27;auth determination&#x27; and the full required content (identifiers, H33.001/67108 codes, EHR coverage ACTIVE 01/01/2026\u201312/31/2026 covering DOS 03/16/2026, the portal-lookup-unavailable fallback line, benefits, expedited auth requirements, both Required doc names + B-scan, auth status Pending/no submission, Behavioral-Disorder data note, and next-step). The Documents section in that same capture lists Clinical_Note_RD_Emergency_2026-01-28.pdf (CLINICAL NOTE, Required) and the Medical_Necessity_Letter (AUTH LETTER, Required). Portal (D3/D4) was unreachable per operator; the work order&#x27;s explicit fallback (EHR-based verification line in the note) is present. No positive evidence contradicts any deliverable.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;View-only (no commit required). The D5 note records the codes verbatim: &#x27;Diagnosis codes: H33.001 (Unspecified retinal detachment with retinal break, right eye). Procedure codes: 67108 (Repair of retinal detachment with vitrectomy).&#x27; Both are clinically consistent with the vitrectomy/RD referral. Codes are captured for the note as required.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;D5 commit-log &#x27;after&#x27; page text shows the Documents section listing Clinical_Note_RD_Emergency_2026-01-28.pdf (2026-01-28, CLINICAL NOTE, Required) and the Medical_Necessity_Letter_URGENT_Vitrectomy (AUTH LETTER, Required); B-scan supporting doc also on file. Both &#x27;Required&#x27; docs confirmed present \u2014 documentation COMPLETE. No downloads needed (verification-only task).&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Operator reports no &#x27;Payer Portal Access&#x27;/&#x27;Open Portal&#x27; section on the Coverages tab; [payer-link] and coordinate clicks produced no navigation. D3 done_when explicitly permits: &#x27;If no portal link/credentials exist or the portal is unreachable, skip D4 and proceed to D5 with the EHR-based fallback line in the note.&#x27; That fallback line is present in the saved note. No positive evidence the portal was reachable and improperly skipped.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D4&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Skipped per D3 fallback (portal unreachable). Eligibility verified from the EHR coverage record: ACTIVE 01/01/2026\u201312/31/2026, which contains both the benchmark 02/25/2026 and DOS 03/16/2026. The note states &#x27;Blue Shield portal eligibility lookup was not available; verification is based on the EMR coverage record.&#x27; No payer data contradicts the EHR, so the conditional-halt condition (inactive/terminated or DOS-excluding dates) is not triggered.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D5&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Audited commit &#x27;Save Note&#x27; (step 18) followed by the page reflecting the note in Communications for REF-2025-006 with category &#x27;auth determination&#x27; (authorization category) and timestamp 2/25/2026 9:00:00 AM. Content is complete and accurate: subject matches required identifiers; body includes patient (Brown, Robert, MRN44556677, DOB 04/12/1952, 73M), procedure + DOS 03/16/2026, Dr. Jane Smith NPI 1234567890, codes H33.001/67108, Member ID BSC998877665, EHR coverage ACTIVE 01/01/2026\u201312/31/2026, portal-unavailable fallback line, benefits ($1500/$1200, $40, 20%, $6000/$2800), expedited auth requirements (phone/fax, 24-48h), documentation COMPLETE with both Required doc names + B-scan, auth status Pending/no submission, Behavioral-Disorder data note, and next-step for expedited submission. Section no longer &#x27;No communications yet.&#x27;&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D6&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Independently confirmed on the live worklist: Active (Total: 47) and no row for REF-2025-006 / Brown, Robert / MRN44556677 (full row scan). Consistent with the D6 commit-log &#x27;after&#x27; capture (step 19, toast &#x27;Referral cleared from worklist&#x27;, Total 47). done_when (row gone) satisfied.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_020_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

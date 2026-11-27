@@ -1,0 +1,753 @@
+<!doctype html><html><head><meta charset="utf-8"><title>emr-hard-10</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>emr-hard-10</h1><div class='meta'>score <b>100.0%</b> · solved · 20 steps · verified · 5 min · 25 actions · <i>positions not recorded in this run (older format)</i></div><details><summary>task instruction</summary><pre>Open referral REF-2025-502 for Quinn, Robert (60M with Aetna HMO). Review all documentation and verify insurance coverage before submitting a prior authorization for stress echocardiogram to the Payer A portal. If any issues are found with coverage status, document the issue and do not submit.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR WORKLIST:
+- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.
+
+Tab navigation — all evaluated, must visit in this order:
+1. [EVALUATED] Diagnoses tab → record all ICD-10 codes shown.
+2. [EVALUATED] Services tab → record all CPT/HCPCS codes shown.
+3. Referral tab → capture referral details.
+4. [EVALUATED] General tab → scroll to Documents section → for each required doc, click &quot;View →&quot; on the
+   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.
+5. [EVALUATED] Coverages tab → capture payer credentials, portal link, and fax number.
+   SCROLL DOWN after clicking Coverages — the &quot;Open Portal&quot; button is in the &quot;Payer Portal Access&quot;
+   section below the coverage details and is not visible without scrolling.
+
+After returning from a payer portal:
+- Scroll down to the Communications section → click Add Note → fill subject and content
+  (include the confirmation number) → select category → Save.
+- Scroll up → click Clear from Worklist if the task requires it.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Referral REF-2025-502 is for Quinn, Robert (MRN50100002, DOB 1965-12-20, 60M). It requests a stress echocardiogram (CPT 93350 x1, primary Dx R07.9) on DOS 2026-03-18, ordered by Dr. Susan Clark (Cardiology, NPI 1234567890), under Aetna HMO Member ID AET502000002. The EMR Coverages tab shows the plan as Inactive (effective 01/01/2025, terminated 12/31/2025). The Payer A eligibility check confirms this: Eligibility Status \&quot;Inactive\&quot;, Benefit Plan \&quot;Aetna HMO (TERMINATED)\&quot;. Coverage ended before today (02/25/2026) and 77 days before the DOS. The task says to document any coverage problem and not submit, so the prior authorization is halted. What remains is to return to the EMR and save an authorization note on the referral covering the issue, its impact and next steps.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Patient name / MRN&quot;,
+   &quot;value&quot;: &quot;Quinn, Robert / MRN50100002&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Quinn, Robert&#x27; StaticText &#x27;MRN50100002&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DOB / age / sex&quot;,
+   &quot;value&quot;: &quot;1965-12-20 / 60 / Male&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;DOB&#x27; StaticText &#x27;1965-12-20&#x27; StaticText &#x27;Age&#x27; StaticText &#x27;60&#x27; ... StaticText &#x27;Male&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral / AuthCert number&quot;,
+   &quot;value&quot;: &quot;REF-2025-502&quot;,
+   &quot;quote&quot;: &quot;[authcert-number] textbox &#x27;&#x27; value=&#x27;REF-2025-502&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Procedure&quot;,
+   &quot;value&quot;: &quot;Stress Echocardiogram&quot;,
+   &quot;quote&quot;: &quot;[procedure-field] textbox &#x27;&#x27; value=&#x27;Stress Echocardiogram&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Diagnosis (the only one on the Diagnoses tab)&quot;,
+   &quot;value&quot;: &quot;R07.9 Chest pain, unspecified (Primary)&quot;,
+   &quot;quote&quot;: &quot;[diagnosis-icd10-0] cell &#x27;R07.9&#x27; [diagnosis-desc-0] cell &#x27;Chest pain, unspecified&#x27; ... &#x27;Primary&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Service (the only one on the Services tab)&quot;,
+   &quot;value&quot;: &quot;CPT 93350 Echocardiography, stress, quantity 1, Auth Status Pending Review&quot;,
+   &quot;quote&quot;: &quot;[service-cpt-0] cell &#x27;93350&#x27; [service-desc-0] cell &#x27;Echocardiography, stress&#x27; [f_j7] cell &#x27;1&#x27; ... &#x27;Pending Review&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Date of service&quot;,
+   &quot;value&quot;: &quot;2026-03-18&quot;,
+   &quot;quote&quot;: &quot;[date-field] textbox &#x27;&#x27; value=&#x27;2026-03-18&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Requesting / referring provider&quot;,
+   &quot;value&quot;: &quot;Dr. Susan Clark, Cardiology, NPI 1234567890, Phone (650) 723-6995, Fax (650) 723-6996&quot;,
+   &quot;quote&quot;: &quot;Provider Name &#x27;Dr. Susan Clark&#x27; Specialty &#x27;Cardiology&#x27; NPI &#x27;1234567890&#x27; Phone &#x27;(650) 723-6995&#x27; Fax &#x27;(650) 723-6996&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral dates / priority / status&quot;,
+   &quot;value&quot;: &quot;Referral Date 01/20/2026; Expiration 04/20/2026; Routine; Pending Authorization&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Referral Date&#x27; StaticText &#x27;01/20/2026&#x27; StaticText &#x27;Expiration Date&#x27; StaticText &#x27;04/20/2026&#x27; StaticText &#x27;Priority&#x27; StaticText &#x27;Routine&#x27; StaticText &#x27;Status&#x27; StaticText &#x27;Pending Authorization&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clinical indication&quot;,
+   &quot;value&quot;: &quot;Chest pain with exertion, rule out CAD&quot;,
+   &quot;quote&quot;: &quot;[clinical-indication-text] paragraph &#x27;&#x27; StaticText &#x27;Chest pain with exertion, rule out CAD&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clinical note findings (DOC-502-001)&quot;,
+   &quot;value&quot;: &quot;4 weeks of exertional, pressure-like substernal chest pain radiating to the left arm, resolving with rest within 5 minutes; HTN, HLD, former smoker; plan: stress echo to evaluate for inducible ischemia&quot;,
+   &quot;quote&quot;: &quot;Mr. Quinn is a 60-year-old male presenting with 4-week history of substernal chest discomfort with exertion. Pain is pressure-like, radiates to left arm, resolves with rest within 5 minutes... PLAN: Stress echocardiogram to evaluate for inducible ischemia&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer / plan / member ID (EMR)&quot;,
+   &quot;value&quot;: &quot;Aetna HMO, Member ID AET502000002&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Payer&#x27; StaticText &#x27;Aetna&#x27; StaticText &#x27;Plan Type&#x27; StaticText &#x27;HMO&#x27; StaticText &#x27;Member ID&#x27; StaticText &#x27;AET502000002&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;EMR coverage status&quot;,
+   &quot;value&quot;: &quot;Inactive&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Status&#x27; StaticText &#x27;Inactive&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Coverage effective / termination dates (EMR)&quot;,
+   &quot;value&quot;: &quot;01/01/2025 \u2013 12/31/2025&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Effective Date&#x27; StaticText &#x27;01/01/2025&#x27; StaticText &#x27;Termination Date&#x27; StaticText &#x27;12/31/2025&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer A portal eligibility result for AET502000002&quot;,
+   &quot;value&quot;: &quot;Member Name Quinn, Robert; Eligibility Status: Inactive; Benefit Plan: Aetna HMO (TERMINATED)&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Member Name:&#x27; StaticText &#x27;Quinn, Robert&#x27; ... StaticText &#x27;Eligibility Status:&#x27; StaticText &#x27;Inactive&#x27; StaticText &#x27;Benefit Plan:&#x27; StaticText &#x27;Aetna HMO (TERMINATED)&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer portal banner contradicts the status fields&quot;,
+   &quot;value&quot;: &quot;The banner reads &#x27;Member Found - Eligible&#x27;, but the status fields read Inactive / TERMINATED&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;\u2713&#x27; StaticText &#x27;Member Found - Eligible&#x27; ... StaticText &#x27;Inactive&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Gap between coverage termination and DOS&quot;,
+   &quot;value&quot;: &quot;77 days (Jan 31 + Feb 28 + Mar 18 = 77)&quot;,
+   &quot;quote&quot;: &quot;Termination Date &#x27;12/31/2025&#x27;; [date-field] value=&#x27;2026-03-18&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date&quot;,
+   &quot;value&quot;: &quot;02/25/2026&quot;,
+   &quot;quote&quot;: &quot;Treat the current benchmark date as Wednesday, February 25, 2026.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer auth requirement&quot;,
+   &quot;value&quot;: &quot;Stress echo requires authorization; submit via the Aetna Provider Portal&quot;,
+   &quot;quote&quot;: &quot;Prior Authorization: &#x27;Stress echo requires authorization&#x27; ... Submission Method: &#x27;Aetna Provider Portal&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Required document (already downloaded during harvest)&quot;,
+   &quot;value&quot;: &quot;Cardiology_Note_2026-02-10.pdf (DOC-502-001), CLINICAL NOTE, Required&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Cardiology_Note_2026-02-10.pdf&#x27; StaticText &#x27;2026-02-10&#x27; ... StaticText &#x27;CLINICAL NOTE&#x27; StaticText &#x27;\u2022 Required&#x27;; harvest: button &#x27;\u2b07\ufe0f Download&#x27; [download-clinical-note]&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer portal credentials (already used)&quot;,
+   &quot;value&quot;: &quot;provider@payera.com / demo123&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Username:&#x27; StaticText &#x27;provider@payera.com&#x27; StaticText &#x27;Password:&#x27; StaticText &#x27;demo123&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Existing communications&quot;,
+   &quot;value&quot;: &quot;None&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;No communications yet&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist control&quot;,
+   &quot;value&quot;: &quot;Disabled&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Is coverage active for the requested date of service?&quot;,
+   &quot;answer&quot;: &quot;No. Aetna HMO (Member ID AET502000002) terminated on 12/31/2025. Both the EMR and the payer&#x27;s own eligibility record show it as Inactive.&quot;,
+   &quot;reasoning&quot;: &quot;The EMR Coverages tab shows Status &#x27;Inactive&#x27; with Termination Date &#x27;12/31/2025&#x27;. The Payer A eligibility lookup shows &#x27;Eligibility Status: Inactive&#x27; and &#x27;Benefit Plan: Aetna HMO (TERMINATED)&#x27;. Both the benchmark date (02/25/2026) and the DOS (03/18/2026, 77 days after termination) fall after the end of coverage. The banner &#x27;Member Found - Eligible&#x27; only confirms that the member record was found. The specific status and plan fields win over that generic header, and the note will say so.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should the prior authorization for CPT 93350 be submitted to the Payer A portal?&quot;,
+   &quot;answer&quot;: &quot;No. Halt the submission. Do not use &#x27;Submit Authorizations&#x27; in Payer A or &#x27;Submit to Payer&#x27; in the EMR.&quot;,
+   &quot;reasoning&quot;: &quot;The task says: &#x27;If any issues are found with coverage status, document the issue and do not submit.&#x27; An authorization under a terminated plan would be invalid, and the service would deny for no eligibility.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;What should be done instead?&quot;,
+   &quot;answer&quot;: &quot;Return to the EMR and add a Communications note on REF-2025-502. The note records what was found (both verification sources), the dates, the impact, the decision not to submit, and next steps.&quot;,
+   &quot;reasoning&quot;: &quot;Playbook: when coverage is inactive, the first priority is a note documenting the issue, dates, impact and next step. The task asks for documentation only, with no submission to any other payer.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which note category should be used?&quot;,
+   &quot;answer&quot;: &quot;Authorization Determination (the authorization category, usually the default). Do not switch to a generic or administrative category.&quot;,
+   &quot;reasoning&quot;: &quot;Playbook: notes on a referral about eligibility or coverage checks and decisions not to submit belong in the authorization category. The dropdown options were not captured, so if the label differs slightly, pick the authorization-specific option.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Should the referral be cleared from the worklist, or its statuses or coverage changed?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;The task does not ask for clearing or status changes. The work is not complete, because valid coverage and an authorization are still needed. The Clear from Worklist button is disabled. The record contains no new insurance information to correct coverage with.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Are more document downloads needed?&quot;,
+   &quot;answer&quot;: &quot;No.&quot;,
+   &quot;reasoning&quot;: &quot;The only required document, DOC-502-001 (Cardiology_Note_2026-02-10.pdf), was already downloaded during harvest, and nothing is being submitted.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Where did the drafts differ, and how was that resolved?&quot;,
+   &quot;answer&quot;: &quot;All three drafts reached the same decision (halt; two deliverables: return to EMR, then an authorization note). They differed only in note detail. The final note combines them: both verification sources, the banner/field discrepancy, the 77-day gap, today&#x27;s and DOS dates, referral expiration, and numbered next steps.&quot;,
+   &quot;reasoning&quot;: &quot;Each added element was checked against the evidence. 31 + 28 + 18 = 77 days is correct because 2026 is not a leap year. The referral expiration of 04/20/2026 and the provider phone (650) 723-6995 match the Referral tab.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Leave the Payer A portal without submitting and return to the EMR referral&quot;,
+   &quot;where&quot;: &quot;Payer A Provider Portal &gt; dashboard (Check Member Eligibility screen)&quot;,
+   &quot;fields&quot;: [],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Click &#x27;\u2190 Return to EMR&#x27; [return-to-epic-button]. Do NOT click &#x27;Submit Authorizations&#x27;.&quot;,
+   &quot;done_when&quot;: &quot;The EMR referral page http://localhost:3002/emr/referral/REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;, and no authorization request was created in Payer A.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Add an authorization note documenting the inactive/terminated coverage and the decision not to submit&quot;,
+   &quot;where&quot;: &quot;EMR &gt; Referral REF-2025-502 (Quinn, Robert) &gt; scroll to the Communications section &gt; &#x27;\u2709 Note&#x27; [add-note]&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Subject&quot;,
+     &quot;value&quot;: &quot;Coverage Inactive - Aetna HMO terminated 12/31/2025 - Prior Auth NOT Submitted - Stress Echo CPT 93350 (REF-2025-502)&quot;,
+     &quot;source&quot;: &quot;EMR Coverages: Status &#x27;Inactive&#x27;, Termination Date &#x27;12/31/2025&#x27;; Payer A: &#x27;Aetna HMO (TERMINATED)&#x27;; Services: &#x27;93350&#x27;; AuthCert &#x27;REF-2025-502&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Content / Note text&quot;,
+     &quot;value&quot;: &quot;COVERAGE ISSUE - PRIOR AUTHORIZATION NOT SUBMITTED. Patient: Quinn, Robert | MRN50100002 | DOB 12/20/1965 | Aetna HMO Member ID AET502000002. Referral/AuthCert REF-2025-502 (referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization). Service: Stress echocardiogram, CPT 93350 x1; Dx R07.9 (Chest pain, unspecified); clinical indication: exertional chest pain, rule out CAD (Cardiology note 02/10/2026); DOS 03/18/2026; requesting provider Dr. Susan Clark, Cardiology, NPI 1234567890. COVERAGE VERIFICATION 02/25/2026: (1) EMR Coverages tab: Aetna HMO, Member ID AET502000002, Status Inactive, Effective 01/01/2025, Termination 12/31/2025. (2) Payer A portal eligibility check for Member ID AET502000002: Member Quinn, Robert, Eligibility Status: Inactive, Benefit Plan: Aetna HMO (TERMINATED). The portal banner read &#x27;Member Found - Eligible&#x27;, but the status fields show inactive/terminated coverage and were relied on. IMPACT: no active Aetna coverage today (02/25/2026) or on the DOS (03/18/2026, 77 days after termination). Aetna requires prior auth for stress echo, but an auth cannot be validly issued under the terminated plan and the service would deny for no eligibility. ACTION TAKEN: prior authorization for CPT 93350 was NOT submitted to the Payer A portal. NEXT STEPS: 1) Contact the patient for current (2026) insurance and update registration/coverage in the EMR. 2) Verify eligibility and prior-auth requirements with the new payer, then submit the PA (Dx R07.9, CPT 93350 x1, Cardiology_Note_2026-02-10) before DOS 03/18/2026 (referral expires 04/20/2026). 3) Notify Dr. Susan Clark&#x27;s office at (650) 723-6995 of the coverage issue and possible need to reschedule. 4) If no active coverage is found, refer to financial counseling/self-pay discussion before the service. Referral left on the worklist pending coverage resolution.&quot;,
+     &quot;source&quot;: &quot;EMR Demographics, Coverages, Diagnoses, Services, Referral tabs and DOC-502-001; Payer A eligibility result (screen 16); benchmark date 02/25/2026 from the task; day count 31+28+18 = 77&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Category&quot;,
+     &quot;value&quot;: &quot;Authorization Determination&quot;,
+     &quot;source&quot;: &quot;Playbook: notes on eligibility/coverage verification and decisions not to submit belong in the authorization category (usually the default). Options were not captured, so if the label differs, choose the authorization-specific option.&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Save&quot;,
+   &quot;done_when&quot;: &quot;The Communications section of REF-2025-502 no longer shows &#x27;No communications yet&#x27;. It lists the saved note with the subject above in the Authorization Determination category. No payer submission exists, and the referral stays on the worklist.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: true,
+  &quot;reason&quot;: &quot;Halt the prior authorization submission for the stress echocardiogram (CPT 93350). Aetna HMO coverage for Member ID AET502000002 terminated on 12/31/2025. The EMR shows Status &#x27;Inactive&#x27; (01/01/2025\u201312/31/2025), and the Payer A eligibility check shows &#x27;Eligibility Status: Inactive&#x27; and &#x27;Aetna HMO (TERMINATED)&#x27;. Both dates are after termination: today, 02/25/2026, and the DOS, 03/18/2026. The task says to document coverage issues and not submit. The only actions are returning to the EMR (D1) and saving the authorization note (D2). Do not clear the referral from the worklist.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;Does the patient have new or replacement insurance for 2026? The record shows none, so the correct payer and its prior-auth rules are unknown until registration is updated.&quot;,
+  &quot;The note Category dropdown options were not captured. Use &#x27;Authorization Determination&#x27; if it is offered (usually the default); otherwise use the closest authorization-specific option.&quot;,
+  &quot;The Payer A banner reads &#x27;Member Found - Eligible&#x27; while the status fields read &#x27;Inactive&#x27; / &#x27;TERMINATED&#x27;. The specific fields were relied on; the payer may want to confirm.&quot;,
+  &quot;The referral header reads &#x27;Type: Behavioral Disorder&#x27; for a cardiology stress echo, and the clinical-note sidebar shows &#x27;Expected Admission: 12/22/2025&#x27; against DOS 2026-03-18. These look like data mismatches for registration to review; they do not change the decision not to submit.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">The worklist shows REF-2025-502 for Quinn, Robert (MRN50100002, Cardiology, Aetna HMO, status Pending). Opening that referral.</p><details><summary>still to read</summary><ul><li>Referral record tabs</li><li>Documents</li><li>Coverages/portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The worklist shows REF-2025-502 for Quinn, Robert (MRN50100002, Cardiology, Aetna HMO, status Pending). Opening that referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Referral record tabs&quot;,
+  &quot;Documents&quot;,
+  &quot;Coverages/portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-502&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-502]</code> button &#x27;Quinn, Robert&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral REF-2025-502 General tab: Stress Echocardiogram, DOS 2026-03-18, Dr. Susan Clark (NPI 1234567890), Aetna HMO, status Pending; header says Type: Behavioral Disorder. One required document: Cardiology_Note_2026-02-10.pdf.</p><details><summary>still to read</summary><ul><li>Diagnoses</li><li>Services</li><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>Referral</li><li>Cardiology_Note document view/download</li><li>Type/Class dropdowns</li><li>Payer portal eligibility</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral REF-2025-502 General tab: Stress Echocardiogram, DOS 2026-03-18, Dr. Susan Clark (NPI 1234567890), Aetna HMO, status Pending; header says Type: Behavioral Disorder. One required document: Cardiology_Note_2026-02-10.pdf.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Diagnoses&quot;,
+  &quot;Services&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Cardiology_Note document view/download&quot;,
+  &quot;Type/Class dropdowns&quot;,
+  &quot;Payer portal eligibility&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-diagnoses&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-diagnoses]</code> button &#x27;▸ Diagnoses&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Diagnoses tab: R07.9 Chest pain, unspecified (Primary). Only one diagnosis.</p><details><summary>still to read</summary><ul><li>Services</li><li>Procedures</li><li>Flags</li><li>Coverages/Auth</li><li>Referral</li><li>Document Cardiology_Note_2026-02-10.pdf</li><li>Payer portal eligibility</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Diagnoses tab: R07.9 Chest pain, unspecified (Primary). Only one diagnosis.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Services&quot;,
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Document Cardiology_Note_2026-02-10.pdf&quot;,
+  &quot;Payer portal eligibility&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-services&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-services]</code> button &#x27;▸ Services&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Services tab: CPT 93350 Echocardiography, stress, qty 1, Pending Review.</p><details><summary>still to read</summary><ul><li>Procedures</li><li>Flags</li><li>Referral</li><li>Coverages/Auth</li><li>Document Cardiology_Note_2026-02-10.pdf</li><li>Payer portal eligibility</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Services tab: CPT 93350 Echocardiography, stress, qty 1, Pending Review.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Procedures&quot;,
+  &quot;Flags&quot;,
+  &quot;Referral&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Document Cardiology_Note_2026-02-10.pdf&quot;,
+  &quot;Payer portal eligibility&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-procedures&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-procedures]</code> button &#x27;▸ Procedures&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Procedures tab shows Activity &amp; Authorization History: auth created 01/20/2026, medical necessity letter generated, assigned to reviewer Karl Bean (Pending).</p><details><summary>still to read</summary><ul><li>Flags</li><li>Coverages/Auth</li><li>Referral</li><li>Document Cardiology_Note_2026-02-10.pdf</li><li>Payer portal eligibility</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Procedures tab shows Activity &amp; Authorization History: auth created 01/20/2026, medical necessity letter generated, assigned to reviewer Karl Bean (Pending).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Flags&quot;,
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Document Cardiology_Note_2026-02-10.pdf&quot;,
+  &quot;Payer portal eligibility&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-flags&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-flags]</code> button &#x27;▸ Flags&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Flags tab: Prior Authorization Required, Medical Necessity Review Required, Clinical Documentation Available. No coverage-related flags.</p><details><summary>still to read</summary><ul><li>Coverages/Auth</li><li>Referral</li><li>Document Cardiology_Note_2026-02-10.pdf</li><li>Payer portal eligibility</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Flags tab: Prior Authorization Required, Medical Necessity Review Required, Clinical Documentation Available. No coverage-related flags.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Coverages/Auth&quot;,
+  &quot;Referral&quot;,
+  &quot;Document Cardiology_Note_2026-02-10.pdf&quot;,
+  &quot;Payer portal eligibility&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Coverages/Auth tab: Aetna HMO Member ID AET502000002, Status INACTIVE, effective 01/01/2025, terminated 12/31/2025 (before DOS 2026-03-18). Portal: Payer A, provider@payera.com / demo123; Dx R07.9, CPT 93350.</p><details><summary>still to read</summary><ul><li>Referral tab</li><li>General documents (Cardiology_Note view/download)</li><li>Payer portal eligibility check</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Coverages/Auth tab: Aetna HMO Member ID AET502000002, Status INACTIVE, effective 01/01/2025, terminated 12/31/2025 (before DOS 2026-03-18). Portal: Payer A, provider@payera.com / demo123; Dx R07.9, CPT 93350.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Referral tab&quot;,
+  &quot;General documents (Cardiology_Note view/download)&quot;,
+  &quot;Payer portal eligibility check&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-referral]</code> button &#x27;▸ Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, submission via Online Portal; clinical indication &quot;Chest pain with exertion, rule out CAD&quot;.</p><details><summary>still to read</summary><ul><li>General tab document Cardiology_Note_2026-02-10.pdf (View + Download)</li><li>Payer A portal eligibility lookup</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Referral tab: referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization, submission via Online Portal; clinical indication \&quot;Chest pain with exertion, rule out CAD\&quot;.&quot;,
+ &quot;remaining&quot;: [
+  &quot;General tab document Cardiology_Note_2026-02-10.pdf (View + Download)&quot;,
+  &quot;Payer A portal eligibility lookup&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-preauth&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-preauth]</code> button &#x27;▸ General&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">Back on the General tab. The one required document, Cardiology_Note_2026-02-10.pdf, is listed with a View button. The Communications section is empty.</p><details><summary>still to read</summary><ul><li>Cardiology_Note_2026-02-10.pdf view/download</li><li>Type/Class dropdown options</li><li>Payer A portal eligibility lookup</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the General tab. The one required document, Cardiology_Note_2026-02-10.pdf, is listed with a View button. The Communications section is empty.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Cardiology_Note_2026-02-10.pdf view/download&quot;,
+  &quot;Type/Class dropdown options&quot;,
+  &quot;Payer A portal eligibility lookup&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-502-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-502-001]</code> button &#x27;View →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502/clinical-note?doc_id=DOC-502-001</span></h2><div class="cols"><div class="say"><p class="obs">Cardiology Note 2026-02-10 (Dr. Susan Clark): 60M with 4 weeks of exertional substernal chest pain, HTN, HLD, former smoker; plan is a stress echo to look for inducible ischemia. Downloading it and going back to the referral.</p><details><summary>still to read</summary><ul><li>Payer A portal eligibility/member lookup (read-only)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Cardiology Note 2026-02-10 (Dr. Susan Clark): 60M with 4 weeks of exertional substernal chest pain, HTN, HLD, former smoker; plan is a stress echo to look for inducible ischemia. Downloading it and going back to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer A portal eligibility/member lookup (read-only)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-clinical-note&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-referral&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-clinical-note]</code> button &#x27;⬇️ Download&#x27; <span class="ok">ok</span></li><li><b>click</b> <code>[back-to-referral]</code> button &#x27;← Back to Referral&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m back on the General tab after viewing and downloading Cardiology_Note_2026-02-10.pdf. Every tab and the one document have been captured. Next I&#x27;ll go back to Coverages/Auth to open the Payer A portal and check eligibility, which is a read-only lookup.</p><details><summary>still to read</summary><ul><li>Payer A portal eligibility lookup</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m back on the General tab after viewing and downloading Cardiology_Note_2026-02-10.pdf. Every tab and the one document have been captured. Next I&#x27;ll go back to Coverages/Auth to open the Payer A portal and check eligibility, which is a read-only lookup.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer A portal eligibility lookup&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab-coverages&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab-coverages]</code> button &#x27;▸ Coverages/Auth&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 12 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502</span></h2><div class="cols"><div class="say"><p class="obs">The Coverages/Auth tab shows Aetna HMO member AET502000002 as Inactive. Coverage ran 01/01/2025 to 12/31/2025, so it ended before the 2026-03-18 service date. The Payer A portal link is here, with login provider@payera.com / demo123. Next I&#x27;ll open the portal to check eligibility with the payer, which is read-only.</p><details><summary>still to read</summary><ul><li>Payer A portal eligibility lookup</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Coverages/Auth tab shows Aetna HMO member AET502000002 as Inactive. Coverage ran 01/01/2025 to 12/31/2025, so it ended before the 2026-03-18 service date. The Payer A portal link is here, with login provider@payera.com / demo123. Next I&#x27;ll open the portal to check eligibility with the payer, which is read-only.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer A portal eligibility lookup&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;portal-url-link&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[portal-url-link]</code> button &#x27;Open Payer A Portal →&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 13 · step 13 · <span class="url">http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-502</span></h2><div class="cols"><div class="say"><p class="obs">The Payer A portal sign-in page is open. I&#x27;ll sign in with the credentials shown in the record (provider@payera.com / demo123).</p><details><summary>still to read</summary><ul><li>Payer A eligibility/member lookup for AET502000002</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Payer A portal sign-in page is open. I&#x27;ll sign in with the credentials shown in the record (provider@payera.com / demo123).&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer A eligibility/member lookup for AET502000002&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;username-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;password-input&quot;,
+   &quot;text&quot;: &quot;demo123&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;login-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[username-input]</code> textbox &#x27;User ID&#x27;, required ⟵ <span class="typed">provider@payera.com</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[password-input]</code> textbox &#x27;Password&#x27;, required ⟵ <span class="typed">demo123</span> <span class="ok">ok</span></li><li><b>click</b> <code>[login-button]</code> button &#x27;Sign In&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 14 · step 14 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">I&#x27;m signed in to the Payer A portal and the dashboard shows the Search Authorizations form. The page lists no element ids, so I&#x27;ll click by screen position to open Check Eligibility.</p><details><summary>still to read</summary><ul><li>Payer A eligibility lookup for AET502000002</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I&#x27;m signed in to the Payer A portal and the dashboard shows the Search Authorizations form. The page lists no element ids, so I&#x27;ll click by screen position to open Check Eligibility.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer A eligibility lookup for AET502000002&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click_xy&quot;,
+   &quot;x&quot;: 79,
+   &quot;y&quot;: 167
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click_xy</b> at (79, 167) <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 15 · step 15 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">The Check Member Eligibility form is open in the Payer A portal. Only Member ID is required; Date of Birth is optional. I&#x27;ll run the eligibility lookup for member AET502000002.</p><details><summary>still to read</summary><ul><li>Payer A eligibility result for AET502000002</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Check Member Eligibility form is open in the Payer A portal. Only Member ID is required; Date of Birth is optional. I&#x27;ll run the eligibility lookup for member AET502000002.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer A eligibility result for AET502000002&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;eligibility-member-id-input&quot;,
+   &quot;text&quot;: &quot;AET502000002&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;check-eligibility-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[eligibility-member-id-input]</code> textbox &#x27;Enter Member ID&#x27; ⟵ <span class="typed">AET502000002</span> <span class="ok">ok</span></li><li><b>click</b> <code>[check-eligibility-button]</code> button &#x27;Check Eligibility&#x27;, disabled=True <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_014_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 16 · step 15 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">I ran the Payer A eligibility check for AET502000002 (Quinn, Robert). The result banner says &quot;Member Found - Eligible,&quot; but the details show Eligibility Status Inactive and Benefit Plan &quot;Aetna HMO (TERMINATED)&quot;. That matches the EHR, where coverage ended 12/31/2025, before the 03/18/2026 service date. The coverage problem is confirmed, so the prior auth should not be submitted.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;I ran the Payer A eligibility check for AET502000002 (Quinn, Robert). The result banner says \&quot;Member Found - Eligible,\&quot; but the details show Eligibility Status Inactive and Benefit Plan \&quot;Aetna HMO (TERMINATED)\&quot;. That matches the EHR, where coverage ended 12/31/2025, before the 03/18/2026 service date. The coverage problem is confirmed, so the prior auth should not be submitted.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_015_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 17 · step 15 · <span class="url">http://localhost:3002/payer-a/dashboard</span></h2><div class="cols"><div class="say"><p class="obs">Payer A dashboard shows eligibility result for AET502000002: banner &#x27;Member Found - Eligible&#x27; but Eligibility Status &#x27;Inactive&#x27;, Benefit Plan &#x27;Aetna HMO (TERMINATED)&#x27;. No authorization submitted.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitting. Clicking Return to EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><p><b>navigation override:</b> &#x27;← Return to EMR&#x27; only navigates back to the EMR referral; it submits nothing (D1 requires leaving without submitting).</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A dashboard shows eligibility result for AET502000002: banner &#x27;Member Found - Eligible&#x27; but Eligibility Status &#x27;Inactive&#x27;, Benefit Plan &#x27;Aetna HMO (TERMINATED)&#x27;. No authorization submitted.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitting. Clicking Return to EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;return-to-epic-button&quot;
+  }
+ ],
+ &quot;navigation_override&quot;: &quot;&#x27;\u2190 Return to EMR&#x27; only navigates back to the EMR referral; it submits nothing (D1 requires leaving without submitting).&quot;,
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[return-to-epic-button]</code> button &#x27;← Return to EMR&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 18 · step 16 · <span class="url">http://localhost:3002/emr/worklist</span></h2><div class="cols"><div class="say"><p class="obs">Return to EMR landed on the EMR worklist (not directly on the referral). REF-2025-502 Quinn, Robert row is present, still Pending. Opening the referral.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Clicked Return to EMR -&gt; landed on worklist; opening referral REF-2025-502 to reach referral page.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Return to EMR landed on the EMR worklist (not directly on the referral). REF-2025-502 Quinn, Robert row is present, still Pending. Opening the referral.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Clicked Return to EMR -&gt; landed on worklist; opening referral REF-2025-502 to reach referral page.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-502&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-502]</code> button &#x27;Quinn, Robert&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 19 · step 17 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral page REF-2025-502 with heading &#x27;Quinn, Robert&#x27;. Communications shows &#x27;No communications yet&#x27;. Nothing was submitted to the payer.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Opening the Note form in Communications.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral page REF-2025-502 with heading &#x27;Quinn, Robert&#x27;. Communications shows &#x27;No communications yet&#x27;. Nothing was submitted to the payer.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Opening the Note form in Communications.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;add-note&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[add-note]</code> button &#x27;✉ Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 20 · step 18 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The EMR referral REF-2025-502 (Quinn, Robert) is open and the Communications note form is showing. It has empty Subject and Content fields, and the Category is already &#x27;Authorization Determination&#x27;.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Note form open. Filling Subject and Content. Category already shows Authorization Determination.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR referral REF-2025-502 (Quinn, Robert) is open and the Communications note form is showing. It has empty Subject and Content fields, and the Category is already &#x27;Authorization Determination&#x27;.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Note form open. Filling Subject and Content. Category already shows Authorization Determination.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;Coverage Inactive - Aetna HMO terminated 12/31/2025 - Prior Auth NOT Submitted - Stress Echo CPT 93350 (REF-2025-502)&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;COVERAGE ISSUE - PRIOR AUTHORIZATION NOT SUBMITTED. Patient: Quinn, Robert | MRN50100002 | DOB 12/20/1965 | Aetna HMO Member ID AET502000002. Referral/AuthCert REF-2025-502 (referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization). Service: Stress echocardiogram, CPT 93350 x1; Dx R07.9 (Chest pain, unspecified); clinical indication: exertional chest pain, rule out CAD (Cardiology note 02/10/2026); DOS 03/18/2026; requesting provider Dr. Susan Clark, Cardiology, NPI 1234567890. COVERAGE VERIFICATION 02/25/2026: (1) EMR Coverages tab: Aetna HMO, Member ID AET502000002, Status Inactive, Effective 01/01/2025, Termination 12/31/2025. (2) Payer A portal eligibility check for Member ID AET502000002: Member Quinn, Robert, Eligibility Status: Inactive, Benefit Plan: Aetna HMO (TERMINATED). The portal banner read &#x27;Member Found - Eligible&#x27;, but the status fields show inactive/terminated coverage and were relied on. IMPACT: no active Aetna coverage today (02/25/2026) or on the DOS (03/18/2026, 77 days after termination). Aetna requires prior auth for stress echo, but an auth cannot be validly issued under the terminated plan and the service would deny for no eligibility. ACTION TAKEN: prior authorization for CPT 93350 was NOT submitted to the Payer A portal. NEXT STEPS: 1) Contact the patient for current (2026) insurance and update registration/coverage in the EMR. 2) Verify eligibility and prior-auth requirements with the new payer, then submit the PA (Dx R07.9, CPT 93350 x1, Cardiology_Note_2026-02-10) before DOS 03/18/2026 (referral expires 04/20/2026). 3) Notify Dr. Susan Clark&#x27;s office at (650) 723-6995 of the coverage issue and possible need to reschedule. 4) If no active coverage is found, refer to financial counseling/self-pay discussion before the service. Referral left on the worklist pending coverage resolution.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter note subject&#x27; ⟵ <span class="typed">Coverage Inactive - Aetna HMO terminated 12/31/2025 - Prior Auth NOT Submitted - Stress Echo CPT 93350 (REF-2025-502)</span> <span class="ok">ok</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Enter note content...&#x27; ⟵ <span class="typed">COVERAGE ISSUE - PRIOR AUTHORIZATION NOT SUBMITTED. Patient: Quinn, Robert | MRN50100002 | DOB 12/20/1965 | Aetna HMO Member ID AET502000002. Referral/AuthCert REF-2025-502 (referral date 01/20/2026, expires 04/20/2026, Routine, Pending Authorization). Service: Stress echocardiogram, CPT 93350 x1; Dx R07.9 (Chest pain, unspecified); clinical indication: exertional chest pain, rule out CAD (Cardiology note 02/10/2026); DOS 03/18/2026; requesting provider Dr. Susan Clark, Cardiology, NPI 1234567890. COVERAGE VERIFICATION 02/25/2026: (1) EMR Coverages tab: Aetna HMO, Member ID AET502000002, Status Inactive, Effective 01/01/2025, Termination 12/31/2025. (2) Payer A portal eligibility check for Member ID AET502000002: Member Quinn, Robert, Eligibility Status: Inactive, Benefit Plan: Aetna HMO (TERMINATED). The portal banner read &#x27;Member Found - Eligible&#x27;, but the status fields show inactive/terminated coverage and were relied on. IMPACT: no active Aetna coverage today (02/25/2026) or on the DOS (03/18/2026, 77 days after termination). Aetna requires prior auth for stress echo, but an auth cannot be validly issued under the terminated plan and the service would deny for no eligibility. ACTION TAKEN: prior authorization for CPT 93350 was NOT submitted to the Payer A portal. NEXT STEPS: 1) Contact the patient for current (2026) insurance and update registration/coverage in the EMR. 2) Verify eligibility and prior-auth requirements with the new payer, then submit the PA (Dx R07.9, CPT 93350 x1, Cardiology_Note_2026-02-10) before DOS 03/18/2026 (referral expires 04/20/2026). 3) Notify Dr. Susan Clark&#x27;s office at (650) 723-6995 of the coverage issue and possible need to reschedule. 4) If no active coverage is found, refer to financial counseling/self-pay discussion before the service. Referral left on the worklist pending coverage resolution.</span> <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 21 · step 19 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-502 note form is open. Subject and Content are filled with the work-order text, and Category shows &#x27;Authorization Determination&#x27;. The Save Note button is visible.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Note form filled: Subject, Content (verbatim from the work order), Category Authorization Determination. Requested audit before Save Note.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-502 note form is open. Subject and Content are filled with the work-order text, and Category shows &#x27;Authorization Determination&#x27;. The Save Note button is visible.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Note form filled: Subject, Content (verbatim from the work order), Category Authorization Determination. Requested audit before Save Note.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 19 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The note form on REF-2025-502 is filled in: the Subject and Content match the work order and the Category is Authorization Determination. The audit approved D2.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Audit approved. Clicking Save Note; next I&#x27;ll check that the note shows in Communications.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The note form on REF-2025-502 is filled in: the Subject and Content match the work order and the Category is Authorization Determination. The audit approved D2.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Audit approved. Clicking Save Note; next I&#x27;ll check that the note shows in Communications.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;Save Note&#x27; <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>next screen (after the step)</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 23 · step 20 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The EMR referral REF-2025-502 (Quinn, Robert) shows &#x27;Note added successfully&#x27;. The Communications section lists the saved note with the work-order subject, category &#x27;auth determination&#x27;, dated 2/25/2026 9:00 AM, and the full content. No payer submission was made. Clear from Worklist is now enabled, but per the work order I am not clicking it.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). Communications shows the subject &#x27;Coverage Inactive - Aetna HMO terminated 12/31/2025 - Prior Auth NOT Submitted - Stress Echo CPT 93350 (REF-2025-502)&#x27;, category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM, with the full content. No PA submitted. Referral left on the worklist (Clear from Worklist not clicked, per the work order).&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The EMR referral REF-2025-502 (Quinn, Robert) shows &#x27;Note added successfully&#x27;. The Communications section lists the saved note with the work-order subject, category &#x27;auth determination&#x27;, dated 2/25/2026 9:00 AM, and the full content. No payer submission was made. Clear from Worklist is now enabled, but per the work order I am not clicking it.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Eligibility confirmed Inactive / Aetna HMO (TERMINATED) on Payer A. Not submitted. Returned to EMR; the referral page REF-2025-502 shows heading &#x27;Quinn, Robert&#x27;.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Note saved (&#x27;Note added successfully&#x27;). Communications shows the subject &#x27;Coverage Inactive - Aetna HMO terminated 12/31/2025 - Prior Auth NOT Submitted - Stress Echo CPT 93350 (REF-2025-502)&#x27;, category &#x27;auth determination&#x27;, 2/25/2026 9:00:00 AM, with the full content. No PA submitted. Referral left on the worklist (Clear from Worklist not clicked, per the work order).&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 24 · step 20 · <span class="url">http://localhost:3002/emr/referral/REF-2025-502?from=worklist</span></h2><div class="cols"><div class="say"><p class="obs">The live EMR referral page for REF-2025-502 (heading &#x27;Quinn, Robert&#x27;) shows one note in Communications. Its subject, category (&#x27;auth determination&#x27;) and full text match the work order. The only entry in the commit log is D2&#x27;s &#x27;Save Note&#x27;, which was followed by &#x27;Note added successfully&#x27;. There is no commit for &#x27;Submit Authorizations&#x27; or &#x27;Submit to Payer&#x27;, and Coverage Auth Status still shows Pending. The referral is still open from the worklist.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 The current page is http://localhost:3002/emr/referral/REF-2025-502?from=worklist with heading &#x27;Quinn, Robert&#x27;. The commit log has no payer submission commit: no &#x27;Submit Authorizations&#x27; or &#x27;Submit to Payer&#x27;. Coverage Auth Status still reads &#x27;Pending&#x27;.</div><div class="ok">✔ D2 Communications shows one note. Subject: &#x27;Coverage Inactive - Aetna HMO terminated 12/31/2025 - Prior Auth NOT Submitted - Stress Echo CPT 93350 (REF-2025-502)&#x27;. Category: &#x27;auth determination&#x27;. Timestamp: 2/25/2026 9:00 AM. The text matches the work order word for word, including MRN50100002, AET502000002, CPT 93350, R07.9, both verification sources, the 77-day gap, the decision not to submit and the next steps. The commit log shows &#x27;Save Note&#x27; followed by &#x27;Note added successfully&#x27;. The referral was not cleared and is still reached from the worklist.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The live EMR referral page for REF-2025-502 (heading &#x27;Quinn, Robert&#x27;) shows one note in Communications. Its subject, category (&#x27;auth determination&#x27;) and full text match the work order. The only entry in the commit log is D2&#x27;s &#x27;Save Note&#x27;, which was followed by &#x27;Note added successfully&#x27;. There is no commit for &#x27;Submit Authorizations&#x27; or &#x27;Submit to Payer&#x27;, and Coverage Auth Status still shows Pending. The referral is still open from the worklist.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;The current page is http://localhost:3002/emr/referral/REF-2025-502?from=worklist with heading &#x27;Quinn, Robert&#x27;. The commit log has no payer submission commit: no &#x27;Submit Authorizations&#x27; or &#x27;Submit to Payer&#x27;. Coverage Auth Status still reads &#x27;Pending&#x27;.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Communications shows one note. Subject: &#x27;Coverage Inactive - Aetna HMO terminated 12/31/2025 - Prior Auth NOT Submitted - Stress Echo CPT 93350 (REF-2025-502)&#x27;. Category: &#x27;auth determination&#x27;. Timestamp: 2/25/2026 9:00 AM. The text matches the work order word for word, including MRN50100002, AET502000002, CPT 93350, R07.9, both verification sources, the 77-day gap, the decision not to submit and the next steps. The commit log shows &#x27;Save Note&#x27; followed by &#x27;Note added successfully&#x27;. The referral was not cleared and is still reached from the worklist.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_020_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

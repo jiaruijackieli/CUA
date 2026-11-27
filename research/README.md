@@ -20,7 +20,7 @@ research/
                         closure_report.py (compares OSWorld runs, paired McNemar tests)
                         calibrate.py (estimates simulator parameters from OSWorld runs)
   closure_bench/        ClosureBench results (graphgen.md/json) and cached LLM graphs
-  sim_results/          simulator report, results.json, pareto.png, LLM-timing cache
+  sim_results/          simulator report and results.json (pareto.png, llm_cache: from the removed baseline arms)
 ```
 
 Experiments use open models served by vLLM on the EC2 GPU host (Qwen3.8-27B, Qwen3.5-9B, UI-Mate-9B), through an
@@ -59,7 +59,7 @@ task ─► LLM planner ─► constraints (weighted) + actions          planner
 | `gain_bonus` | The proposal's rule: `gain` plus `w_c` for every constraint that `a` closes (`R_c = 1`) |
 | `ratio` | Sidney-style batching. Repeatedly runs the cheapest set of actions that closes constraints (writers plus their unfinished prerequisites), ranked by closed weight / set size |
 | `ratio_ls` (default) | `ratio`, followed by insertion local search on the objective |
-| `optimal` | Exact DP over prerequisite-closed action sets. Feasible up to about 20 relevant actions; otherwise falls back to ClosureFirst |
+| `optimal` | Exact DP over prerequisite-closed action sets, feasible up to about 20 relevant actions. Only the reference for E1 and the tests, not a policy ordering |
 
 Actions that neither change a constraint nor are prerequisites of one never delay a closure, so every
 ordering runs them last.
@@ -69,15 +69,13 @@ ordering runs them last.
 | policy | order | when it verifies | gates |
 |---|---|---|---|
 | `none` | planner | never (the plain baseline agent: `osworld_baseline.py`, or `AnthropicAgent` for Claude) | – |
-| `end` | planner | every constraint, immediately before the final action | completion |
-| `periodic` | planner | every k actions, the constraints changed since their last check | completion |
-| `after_change` | planner | after every action, each constraint it may affect | completion |
-| `llm` | planner | whenever the executing LLM chooses | – |
-| `closure_detect` | planner | at closure points (no reordering) | commits + completion |
 | `closurefirst` | ClosureFirst | at closure points | commits + completion |
-| `optimal` | exact | at closure points | commits + completion |
 
-Under closure policies the ledger does four things:
+The OSWorld run script also takes `pointer` (Pointer's gate + planner harness, `pointer_harness/`) as a third arm.
+The baseline arms `end`, `periodic`, `after_change`, `llm`, `closure_detect` and `optimal` were removed on
+2026-10-27; their results are still in the git history and in `sim_results/`.
+
+Under closurefirst the ledger does four things:
 - It rejects verification while `R_c > 0`, because the result would go stale.
 - It refuses, unless forced, to start a step that would reopen a VERIFIED constraint.
 - It blocks irreversible actions whose required constraints are unverified.
@@ -104,7 +102,7 @@ gated `finished`, is answered in-process with the same screenshot, as in the Cla
 
 ```bash
 # on the GPU host: serve the model, smoke-test the harness and the planner, then run the policies in turn
-POLICIES="end after_change closurefirst" ~/research/scripts/run_closure_shard.sh closure-multi30-MMDD \
+POLICIES="none closurefirst pointer" ~/research/scripts/run_closure_shard.sh closure-multi30-MMDD \
     "Qwen3.8-27B Qwen/Qwen3.8-27B 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"   # desktops per GPU fixed per model: vms_per_gpu.sh
 #   EXTRA="--graph-samples 3 --graph-review"   recall-biased graph: union of 3 samples + missing-edge review
 #   TASKS="id1 id2"                            subset of pilot_multi30.json (default: task_order.json, longest first)
@@ -113,14 +111,13 @@ POLICIES="end after_change closurefirst" ~/research/scripts/run_closure_shard.sh
 # one policy against a running endpoint
 ~/OSWorld/.venv/bin/python ~/research/scripts/osworld_closure.py --policy closurefirst --model Qwen3.8-27B \
     --base-url http://127.0.0.1:8000/v1 --result-dir ~/OSWorld/results/RUN --num-envs 8
-#   --policy end|periodic|after_change|llm|closure_detect|closurefirst|optimal
-#   --closure-rule ratio_ls  --closure-period 3  --no-closure-reopen  --no-planner-thinking
+#   --closure-rule ratio_ls  --no-closure-reopen  --no-planner-thinking
 #   --smoke (plans a toy task)
-#   planner + graph generator: Claude Opus 5.5 on Bedrock by default (--planner-effort medium);
+#   planner + graph generator: Claude Sonnet 5.5 on Bedrock by default (--planner-effort high);
 #   --planner-provider openai [--planner-model NAME --planner-base-url URL] plans with an open model instead
 
 # policy none is the baseline run of the same model (osworld_baseline.py, same harness and settings)
-python research/scripts/closure_report.py BASELINE_DIR/MODEL RUN/end/MODEL RUN/closurefirst/MODEL ...
+python research/scripts/closure_report.py BASELINE_DIR/MODEL RUN/closurefirst/MODEL ...
 python3 research/scripts/calibrate.py RUN_DIR ...  # p_err, p_miss upper bound, learned edges -> simulator command
 ```
 
@@ -190,12 +187,11 @@ ClosureBench gold graphs as realistic tasks, but it evaluates verification polic
 - **Irreversible actions.** Running one while a required constraint is violated loses that constraint permanently.
 
 Besides the gold scenarios, `sim/synthetic.py` makes random tasks with controllable length, number of constraints
-and number of intermediate irreversible actions. `sim/llm_timing.py` is the LLM-verification-timing baseline.
+and number of intermediate irreversible actions.
 
 ```bash
 cd research
 PYTHONPATH=.:../OSWorld uv run --project ../OSWorld python -m constraint_closure.sim.experiments --out sim_results
-#   --llm-model Qwen3.8-27B --base-url http://127.0.0.1:8000/v1   adds the LLM-verification-timing baseline
 ```
 
 Simulator knobs beyond the above (`SimConfig`):
@@ -203,13 +199,13 @@ Simulator knobs beyond the above (`SimConfig`):
 - `closure_checks`: number of checks at the closure point.
 - `progress_every`: a progress check after every k-th writer of a still-open constraint. A pass doesn't verify it.
 
-Policy names in `experiments.py` take `+`-separated variants: `closurefirst+prog4+checks2`, `periodic+k6`, `closurefirst+noreopen`.
+Policy names in `experiments.py` take `+`-separated variants: `closurefirst+prog4+checks2`, `closurefirst+noreopen`.
 
-The `experiments` run writes `results.json`, `report.md` and `pareto.png` to `sim_results/`:
+The `experiments` run writes `results.json` and `report.md` to `sim_results/`:
 - **E1:** closure optimality of every rule against the exact optimum.
-- **E2:** all policies on the scenarios and on synthetic tasks.
+- **E2:** none vs closurefirst on the scenarios and on synthetic tasks.
 - **E3:** ablations: reopening, missed and spurious D edges, task length, number of constraints, intermediate irreversible actions, and scoring rule.
-- **E4:** success vs. verify calls (a Pareto plot plus `periodic`'s success at the same number of calls), where reordering pays (paired closurefirst − closure_detect), hybrids on long tasks, a p_err × p_miss grid, and correlated verifier misses. `--experiments e4` runs only E4 and merges it into the existing `results.json`.
+- **E4:** hybrids on long tasks, a p_err × p_miss grid, and correlated verifier misses. `--experiments e4` runs only E4 and merges it into the existing `results.json`.
 
 ## Tests
 
@@ -222,16 +218,17 @@ UPDATE_GOLDEN=1 ... python -m unittest tests/test_properties.py   # after an int
 
 - The agent knows which constraint a click affects only through the step it has declared active.
   Mutating actions taken with no active step are counted, but they don't reopen anything.
-- Closure policies verify each constraint once. With a fallible verifier, `after_change`'s repeated
-  checks catch more missed violations, at about 3x the verification calls (see simulator E2).
+- closurefirst verifies each constraint once. With a fallible verifier, the removed `after_change` arm's
+  repeated checks caught more missed violations, at about 3x the verification calls (simulator E2, before 10-27).
 - Missed D edges are the dominant failure mode. A missing edge closes a constraint too early, and a later
   change slips through. LLMs mostly miss indirect effects, such as an edit making an exported PDF stale.
   Union-of-3 plus review targets this. The review prompt was written against the same 8 scenarios it is
   scored on, so its effect on open models has to be measured, ideally on a held-out labeled set.
-- In simulation, reordering (closurefirst vs closure_detect) roughly halves detection delay. Its effect on
-  success is within ±5 points in every length × irreversible-actions cell tested (E4). The simulator's repair
-  cost barely grows with delay, so whether reordering pays depends on how real repair cost scales.
-- `+checks2` beats `periodic` at equal verify calls only when verifier misses are independent. At
+- In simulation, reordering (closurefirst vs the removed closure_detect arm) roughly halved detection delay.
+  Its effect on success was within ±5 points in every length × irreversible-actions cell tested (E4, before
+  10-27). The simulator's repair cost barely grows with delay, so whether reordering pays depends on how real
+  repair cost scales.
+- `+checks2` beat the removed `periodic` arm at equal verify calls only when verifier misses were independent. At
   `miss_corr=0.9` the advantage is gone. How correlated real misses are has to be measured on real runs.
 - `progress_every` assumes a partial check can catch a mistake before the constraint closes. The OSWorld
   agent doesn't implement progress checks yet.

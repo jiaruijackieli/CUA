@@ -3,13 +3,15 @@
 # policies, one after another, against the vLLM server this script starts. Same serving, task set,
 # task order, step limit and wall-time limit as run_baseline_shard.sh; the baseline run is policy none.
 # Usage: run_closure_shard.sh EXP "NAME REPO REVISION [VMS]"
-#   POLICIES="end after_change closurefirst" (default) | EXTRA="--graph-samples 3 --graph-review"
-#   POLICIES may include none (osworld_baseline.py, results in $OUT/none) and pointer (osworld_pointer.py, Pointer's
-#   gate + planner + all-tools executor, results in $OUT/pointer; EXTRA is not passed). PARALLEL=1 runs the policies
+#   POLICIES="none closurefirst pointer" (default) | EXTRA="--graph-samples 3 --graph-review"
+#   POLICIES may include none (osworld_baseline.py, results in $OUT/none), pointer (osworld_pointer.py, Pointer's
+#   gate + planner + all-tools executor, results in $OUT/pointer; EXTRA is not passed) and closurefirst (the same
+#   Pointer harness with constraint closure planning in place of Pointer's planner: osworld_pointer.py
+#   --planning closurefirst, results in $OUT/closurefirst; EXTRA is passed). PARALLEL=1 runs the policies
 #   at the same time against the one server, splitting its desktops between them (2 arms: 4 + 4)
 #   Desktops per GPU are fixed per model in vms_per_gpu.sh (Qwen3.8-27B: 8); VMS, if given, must match it
 #   TASKS="id1 id2" to run a subset (default: ~/research/task_order.json for NAME, longest first)
-#   QUEUE=ubuntu@IP:DIR QUEUE_HOST=B (pointer only): claim tasks from a queue shared with other hosts
+#   QUEUE=ubuntu@IP:DIR QUEUE_HOST=B (one arm: pointer or closurefirst): claim tasks from a queue shared with other hosts
 #   (task_queue.py) whenever a desktop is free, instead of TASKS; infrastructure retries happen in the worker
 # Stop a run with kill -TERM "$(cat $OUT/run.pid)" (or Ctrl-C in its tmux): evaluators, vLLM and desktops
 # are stopped and the host stops 2 min later (its EBS volume, with models and caches, stays). A run that
@@ -31,13 +33,15 @@ VMS_PER_GPU=$(vms_per_gpu "$NAME") || exit 2
 if [ -n "$ENVS" ] && [ "$ENVS" != "$VMS_PER_GPU" ]; then
   echo "Desktops per GPU are fixed at $VMS_PER_GPU for $NAME (got $ENVS)" >&2; exit 2
 fi
-POLICIES=${POLICIES:-"end after_change closurefirst"}
+POLICIES=${POLICIES:-"none closurefirst pointer"}
 EXTRA=${EXTRA:-}
 PARALLEL=${PARALLEL:-0}
 KEEP_WARM=${KEEP_WARM:-0}
 QUEUE=${QUEUE:-}
 QUEUE_HOST=${QUEUE_HOST:-$(hostname)}
-if [ -n "$QUEUE" ] && [ "$POLICIES" != pointer ]; then echo "QUEUE is only for POLICIES=pointer" >&2; exit 2; fi
+if [ -n "$QUEUE" ] && [ "$POLICIES" != pointer ] && [ "$POLICIES" != closurefirst ]; then
+  echo "QUEUE is only for POLICIES=pointer or POLICIES=closurefirst" >&2; exit 2
+fi
 WARM_FILE="$HOME/.vllm-warm"  # "NAME REVISION SEQS MODE PID" of a server left running for the next run
 STOPPED=0
 SEQS=$VMS_PER_GPU
@@ -119,19 +123,18 @@ trap 'STOPPED=1; exit 130' INT
 trap 'STOPPED=1; exit 143' TERM
 trap 'STOPPED=1; exit 129' HUP
 echo $$ > "$OUT/run.pid"
-# One smoke per kind of arm: none = bare-prompt baseline, pointer = Pointer executor + planner, closure policies =
-# the harness-prompt baseline they build on + closure planning
+# One smoke per arm: none = bare-prompt baseline, pointer = Pointer executor + planner, closurefirst = Pointer
+# executor + closure planner
 smoke_tests() {
-  local args=(--model "$NAME" --base-url "http://127.0.0.1:8000/v1" --result-dir "$OUT/smoke") closure=0
+  local args=(--model "$NAME" --base-url "http://127.0.0.1:8000/v1" --result-dir "$OUT/smoke")
   for policy in $POLICIES; do
     case $policy in
       none) "$PY" "$HOME/research/scripts/osworld_baseline.py" --smoke "${args[@]}" || return 1 ;;
       pointer) "$PY" "$HOME/research/scripts/osworld_pointer.py" --smoke "${args[@]}" || return 1 ;;
-      *) [ "$closure" = 1 ] && continue
-         closure=1
-         "$PY" "$HOME/research/scripts/osworld_baseline.py" --smoke --prompt harness "${args[@]}" || return 1
-         # shellcheck disable=SC2086
-         "$PY" "$HOME/research/scripts/osworld_closure.py" --smoke "${args[@]}" $EXTRA || return 1 ;;
+      # shellcheck disable=SC2086
+      closurefirst) "$PY" "$HOME/research/scripts/osworld_pointer.py" --smoke --planning closurefirst "${args[@]}" \
+                      $EXTRA || return 1 ;;
+      *) echo "Unknown policy $policy" >&2; return 1 ;;
     esac
   done
 }
@@ -186,12 +189,11 @@ start_server() {
 # One retry pass for infrastructure errors; failed attempts are archived, evaluated tasks never repeat.
 eval_policy() {
   local policy=$1 envs=$2; shift 2
-  local cmd=("$HOME/research/scripts/osworld_closure.py" --policy "$policy")
+  # osworld_pointer.py adds the pointer/ or closurefirst/ level itself
+  local cmd=("$HOME/research/scripts/osworld_pointer.py" --planning "$policy")
   local dir="$OUT"
   # Baseline = the unmodified harness; same flags except the closure ones
   [ "$policy" = none ] && { cmd=("$HOME/research/scripts/osworld_baseline.py"); dir="$OUT/none"; }
-  # osworld_pointer.py adds the pointer/ level itself
-  [ "$policy" = pointer ] && cmd=("$HOME/research/scripts/osworld_pointer.py")
   local extra=$EXTRA
   [ "$policy" = none ] || [ "$policy" = pointer ] && extra=""
   local which=(--task-ids "$@")

@@ -35,7 +35,8 @@ from agents.ui_mate_agent import UIMateAgent, extract_xml_tool_calls, process_im
 from .closure import POLICIES, ClosureLedger, build_schedule, render_plan
 from .optimizer import DEFAULT_RULE
 from .planner import make_client, plan_task
-from .prompts import CLOSURE_TOOL, CLOSURE_TOOL_NAME, MAX_LEDGER_ONLY_TURNS, NOOP_COMMAND, PLANNER_RETRIES, policy_prompt
+from .prompts import (CLOSURE_SYSTEM_PROMPT, CLOSURE_TOOL, CLOSURE_TOOL_NAME, MAX_LEDGER_ONLY_TURNS, NOOP_COMMAND,
+                      PLANNER_RETRIES)
 
 import logging
 logger = logging.getLogger("desktopenv.agent")
@@ -56,8 +57,8 @@ def adapt_wording(text: str) -> str:
     return text
 
 
-def closure_section(policy: str) -> str:
-    """System prompt section: the ledger function, how to call it, and the policy's rules."""
+def closure_section() -> str:
+    """System prompt section: the ledger function, how to call it, and the closurefirst rules."""
     return (
         "# Constraint closure ledger\n\n"
         "Besides computer_use you can call this function, in the same <tool_call> format:\n\n"
@@ -68,7 +69,7 @@ def closure_section(policy: str) -> str:
         "<parameter=step_id>\nA1\n</parameter>\n</function>\n</tool_call>\n"
         "The ledger's replies appear in the next <tool_response>, before the screenshot. "
         "Use true/false for passed and force_reopen, and a JSON list for affects.\n\n"
-        + adapt_wording(policy_prompt(policy)))
+        + adapt_wording(CLOSURE_SYSTEM_PROMPT))
 
 
 def _ledger_value(name: str, value: str):
@@ -98,7 +99,7 @@ class ClosureMixin:
     """Adds planning, the ledger function and the closure gates to a UIMateAgent (subclass)."""
 
     def setup_closure(self, verification_policy: str = "closurefirst", closure_rule: str = DEFAULT_RULE,
-                      closure_period: int = 3, closure_reopen: bool = True, planner_model: Optional[str] = None,
+                      closure_reopen: bool = True, planner_model: Optional[str] = None,
                       planner_base_url: Optional[str] = None, planner_thinking: bool = True,
                       graph_samples: int = 1, graph_review: bool = False, max_completion_blocks: int = 2,
                       planner_provider: str = "openai", planner_effort: Optional[str] = None):
@@ -107,7 +108,6 @@ class ClosureMixin:
                              "(policy none is the plain baseline agent)")
         self.verification_policy = verification_policy
         self.closure_rule = closure_rule
-        self.closure_period = closure_period
         self.closure_reopen = closure_reopen
         self.planner_model = planner_model or self.model
         self.planner_base_url = planner_base_url or self.base_url
@@ -157,7 +157,7 @@ class ClosureMixin:
             logger.info("Planner found no constraints; running without constraint closure")
             self.plan_info = info | {"error": "no constraints"}
             return
-        schedule = build_schedule(graph, self.verification_policy, self.closure_rule, self.closure_period)
+        schedule = build_schedule(graph, self.verification_policy, self.closure_rule)
         self.ledger = ClosureLedger(graph, schedule, reopen=self.closure_reopen)
         self.plan_text = render_plan(graph, schedule)
         self.plan_info = info | {"graph": graph.to_dict(), "rule": self.closure_rule, "planner_model": self.planner_model,
@@ -191,7 +191,7 @@ class ClosureMixin:
         if not self.ledger:
             return super().predict(instruction, obs)
         instruction = f"{instruction}\n\n{self.plan_text}"
-        obs = {**obs, OBS_SYSTEM_PROMPT: closure_section(self.verification_policy)}
+        obs = {**obs, OBS_SYSTEM_PROMPT: closure_section()}
 
         ledger_turns = 0
         while True:
@@ -241,9 +241,9 @@ class OpenClosureAgent(ClosureMixin, UIMateAgent):
     """UIMateAgent (OpenAI-compatible endpoint) with Constraint Closure Planning."""
 
     def __init__(self, *args, verification_policy: str = "closurefirst", closure_rule: str = DEFAULT_RULE,
-                 closure_period: int = 3, closure_reopen: bool = True, planner_model: Optional[str] = None,
+                 closure_reopen: bool = True, planner_model: Optional[str] = None,
                  planner_base_url: Optional[str] = None, planner_thinking: bool = True, graph_samples: int = 1,
                  graph_review: bool = False, max_completion_blocks: int = 2, **kwargs):
         super().__init__(*args, **kwargs)
-        self.setup_closure(verification_policy, closure_rule, closure_period, closure_reopen, planner_model,
+        self.setup_closure(verification_policy, closure_rule, closure_reopen, planner_model,
                            planner_base_url, planner_thinking, graph_samples, graph_review, max_completion_blocks)
