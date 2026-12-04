@@ -155,15 +155,30 @@ def checkpoint_text(steps, graph: TaskGraph, template: str = CHECKPOINT_TEXT) ->
     return template.format(items="; ".join(f"({i}) {t}" for i, t in enumerate(items, 1)))
 
 
-def milestones(schedule, graph: TaskGraph, checkpoint: str = CHECKPOINT_TEXT, read_suffix: str = "") -> list[str]:
-    """read_suffix is appended to every read milestone (HAB: record the facts read into the plan)."""
+INLINE_RESULT_TEXT = " Then confirm on the page that {items}."
+
+
+def milestones(schedule, graph: TaskGraph, checkpoint: str = CHECKPOINT_TEXT, read_suffix: str = "",
+               inline_results: frozenset = frozenset()) -> list[str]:
+    """read_suffix is appended to every read milestone (HAB: record the facts read into the plan).
+    inline_results: constraint ids whose check, when it is the whole run of VERIFY steps right after a commit, is
+    appended to that commit's milestone ("Then confirm on the page that ...") instead of a checkpoint milestone of
+    its own (HAB: "submitted once, confirmation shown" can only be confirmed after the click, and a separate
+    milestone costs an extra milestone transition per commit)."""
     out, run = [], []
+    cons = {c.id: c for c in graph.constraints}
     for s in schedule.steps + [None]:
         if s is not None and s.kind == VERIFY:
             run.append(s)
             continue
         if run:
-            out.append(checkpoint_text(run, graph, checkpoint))
+            prev = schedule.steps[schedule.steps.index(run[0]) - 1] if schedule.steps.index(run[0]) else None
+            if (inline_results and prev is not None and prev.kind == COMMIT and out
+                    and all(v.verifies in inline_results for v in run)):
+                items = "; ".join(cons[v.verifies].description.rstrip(".") for v in run)
+                out[-1] = out[-1].rstrip() + INLINE_RESULT_TEXT.format(items=items)
+            else:
+                out.append(checkpoint_text(run, graph, checkpoint))
             run = []
         if s is None:
             break
@@ -178,10 +193,11 @@ def milestones(schedule, graph: TaskGraph, checkpoint: str = CHECKPOINT_TEXT, re
 
 def schedule_plan(instruction: str, graph: TaskGraph, rule: str = EXACT_RULE,
                   infeasible_reason: Optional[str] = None, checkpoint: str = CHECKPOINT_TEXT,
-                  read_suffix: str = "") -> tuple[Plan, dict]:
+                  read_suffix: str = "", inline_results: frozenset = frozenset()) -> tuple[Plan, dict]:
     schedule = build_schedule(graph, POLICY, rule, unrelated_in_place=True)
     plan = Plan(task_instruction=instruction,
-                milestones=[Milestone(t) for t in milestones(schedule, graph, checkpoint, read_suffix)],
+                milestones=[Milestone(t) for t in milestones(schedule, graph, checkpoint, read_suffix,
+                                                              inline_results)],
                 infeasible_reason=infeasible_reason)
     info = {"order": schedule.order, "planner_order": schedule.planner_order,
             "closure_point": schedule.closure_point, "required_for": schedule.required_for,
@@ -205,8 +221,17 @@ class ClosurePlanner:
     def planner_system(self) -> str:
         return planner_prompt()
 
-    def adjust_graph(self, graph: TaskGraph) -> tuple[TaskGraph, dict]:
-        """Benchmark-specific graph post-processing before scheduling (none on OSWorld)."""
+    def graph_system(self) -> Optional[str]:
+        """Stage-2 (dependency graph) prompt; None = the shared GRAPH_SYSTEM_PROMPT (OSWorld)."""
+        return None
+
+    def inline_results(self, adjust: dict) -> frozenset:
+        """Constraint ids whose post-commit check goes into the commit milestone (none on OSWorld)."""
+        return frozenset()
+
+    def adjust_graph(self, graph: TaskGraph, graph_raw: str = "") -> tuple[TaskGraph, dict]:
+        """Benchmark-specific graph post-processing before scheduling (none on OSWorld). graph_raw is the stage-2
+        reply (benchmark ports may read extra fields from it)."""
         return graph, {}
 
     def __init__(self, knowledge, model: str = CLAUDE_MODEL, effort: str = "high", graph_samples: int = 1,
@@ -227,7 +252,8 @@ class ClosurePlanner:
             graph, info = plan_task(self.client, self.model, task, shot, retries=PLANNER_RETRIES,
                                     log=lambda m: logger.warning(f"Closure planning: {m}"),
                                     graph_samples=self.graph_samples, graph_review=self.graph_review,
-                                    graph_derived=self.graph_derived, planner_system=self.planner_system())
+                                    graph_derived=self.graph_derived, planner_system=self.planner_system(),
+                                    graph_system=self.graph_system())
         except Exception as e:  # same fallback as Pointer's planner when it never submits a plan
             logger.error(f"Closure planning failed; single-milestone fallback plan: {e}")
             self.info = {"error": str(e)}
@@ -237,8 +263,9 @@ class ClosurePlanner:
         except ValueError:
             infeasible = None
         raw_graph = graph
-        graph, adjust = self.adjust_graph(graph)
-        plan, schedule = schedule_plan(instruction, graph, self.rule, infeasible, self.checkpoint, self.read_suffix)
+        graph, adjust = self.adjust_graph(graph, info.get("graph_raw", ""))
+        plan, schedule = schedule_plan(instruction, graph, self.rule, infeasible, self.checkpoint, self.read_suffix,
+                                       self.inline_results(adjust))
         self.info = info | {"graph": graph.to_dict(), "schedule": schedule, "rule": self.rule,
                             **({"graph_before_adjust": raw_graph.to_dict(), "adjust": adjust} if adjust else {}),
                             "graph_samples": self.graph_samples, "graph_review": self.graph_review,

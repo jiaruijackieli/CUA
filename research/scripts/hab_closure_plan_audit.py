@@ -40,7 +40,8 @@ def audit(path: str, args) -> dict:
     finally:
         env.close()
     instruction = task_instruction(obs, PromptMode.GENERAL, args.benchmark_date)  # the observation the agent gets
-    planner = HABClosurePlanner(_NoKnowledge(), effort=args.effort, graph_samples=args.graph_samples)
+    planner = HABClosurePlanner(_NoKnowledge(), effort=args.effort, graph_samples=args.graph_samples,
+                                graph_mode=args.graph_mode, result_checks=args.result_checks)
     t0 = time.monotonic()
     plan = planner.run(instruction, shot)
     usage = planner.usage_totals()
@@ -60,6 +61,8 @@ def main():
     ap.add_argument("--effort", default="high")
     ap.add_argument("--graph-samples", type=int, default=1)
     ap.add_argument("--benchmark-date", action="store_true")
+    ap.add_argument("--graph-mode", choices=["typed", "base"], default="typed")
+    ap.add_argument("--result-checks", choices=["milestone", "inline"], default="inline")
     ap.add_argument("--show-evals", action="store_true", help="add eval descriptions to the audit (reviewer only)")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()

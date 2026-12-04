@@ -76,11 +76,13 @@ def tool_functions() -> list[dict]:
     return functions
 
 
-def system_prompt(functions: list[dict]) -> str:
-    prompt = CONSOLIDATED_EXECUTOR_SYSTEM_PROMPT
-    for old, new in PROMPT_EDITS:
-        assert old in prompt, f"executor prompt edit not found: {old[:60]!r}"
-        prompt = prompt.replace(old, new)
+def system_prompt(functions: list[dict], prompt: Optional[str] = None) -> str:
+    """The executor prompt (default: upstream's with the coordinate edits) followed by the tool block."""
+    if prompt is None:
+        prompt = CONSOLIDATED_EXECUTOR_SYSTEM_PROMPT
+        for old, new in PROMPT_EDITS:
+            assert old in prompt, f"executor prompt edit not found: {old[:60]!r}"
+            prompt = prompt.replace(old, new)
     tools = "\n".join(json.dumps(f) for f in functions)
     return (
         prompt + "\n\n"
@@ -312,8 +314,8 @@ class OpenExecutor:
             self.unknown_tools.append(name)
         return None, result
 
-    def run(self, instruction: str, state: AgentState, screenshot_b64: str):
-        """Upstream Executor.run: (ExecutorAction | pyautogui code | None, state)."""
+    def step_blocks(self, instruction: str, state: AgentState, screenshot_b64: str) -> list[dict]:
+        """The user-turn content that starts a step: the screenshot, task and plan."""
         parts = [f"Task: {instruction}", f"\nPlan:\n{render(state.plan, self.plan_view)}",
                  "Decide what action to take next using your available tools."]
         blocks = []
@@ -321,7 +323,11 @@ class OpenExecutor:
             blocks.append(_image(screenshot_b64))
             parts.append("The current screenshot is attached.")
         blocks.append({"type": "text", "text": "\n".join(parts)})
-        self._user_turn(blocks, step_start=True)
+        return blocks
+
+    def run(self, instruction: str, state: AgentState, screenshot_b64: str):
+        """Upstream Executor.run: (ExecutorAction | pyautogui code | None, state)."""
+        self._user_turn(self.step_blocks(instruction, state, screenshot_b64), step_start=True)
         for _ in range(self.inner_budget):
             response = self.call_llm()
             self.last_response = response

@@ -105,6 +105,15 @@ document why — that is a correct completion, not a failure.
 
 Do exactly the work the task asks for; do not submit extra requests, change unrelated records, or create duplicates."""
 
+# The two v3 rules (11-16: surgery-section CPT = surgical case type; authorization-category notes). CASEFILE_V3_RULES=0
+# (runner --v3-rules 0) drops them from the playbook every role sees, for the "no v3 rules" ablation.
+V3_RULES = (
+    PLAYBOOK[PLAYBOOK.index("- Request / case type: a service whose CPT code"):PLAYBOOK.index("- After submission: record")],
+)
+if __import__("os").environ.get("CASEFILE_V3_RULES", "1") == "0":
+    for _rule in V3_RULES:
+        PLAYBOOK = PLAYBOOK.replace(_rule, "")
+
 # ---------------------------------------------------------------- harvester
 
 HARVEST_SYSTEM = f"""{ENVIRONMENT}

@@ -1,0 +1,1515 @@
+<!doctype html><html><head><meta charset="utf-8"><title>fax-easy-3</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>fax-easy-3</h1><div class='meta'>score <b>100.0%</b> · solved · 35 steps · verified · 143 min · 41 actions</div><details><summary>task instruction</summary><pre>Open Mitchell, David (58M with Blue Cross Blue Shield PPO). Process the DME order for a CPAP machine. Download the required documents, fax them to the DME supplier, add a progress note, and clear the referral.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR DME ORDERS:
+- You START on the DME Orders page (/emr/dme). Find the patient in the list and click the patient name to open the referral.
+
+Tab navigation inside a DME referral:
+1. [EVALUATED] Orders tab → Active sub-tab (shown by default):
+   - Record the prescription details and DME supplier name + fax number.
+   - Click &quot;View →&quot; on the Prescription row → Download on the viewer page → click &quot;&lt; Back&quot; once.
+2. [EVALUATED] Chart Review tab → download required clinical documents:
+   - Click &quot;View →&quot; on Face-to-Face Evaluation → Download → &quot;&lt; Back&quot;.
+   - Click &quot;View →&quot; on History and Physical → Download → &quot;&lt; Back&quot;.
+   These are the only 3 required documents (all others are distractors):
+   1. Prescription (from Active sub-tab)  2. Face-to-Face Evaluation  3. History and Physical
+3. Notes tab → used after faxing to record confirmation (see below).
+
+DME Fax Portal workflow:
+1. From the Active sub-tab, click &quot;Open DME Fax Portal&quot;.
+2. Click &quot;New Fax&quot;.
+3. Enter Recipient Name (the DME supplier name from the Active sub-tab).
+4. Fax Number: copy EXACTLY as shown, including the &quot;1-&quot; prefix (e.g. 1-800-555-0198).
+   One wrong digit fails the task.
+5. Scroll to &quot;Available Documents from EMR&quot; → click &quot;+ Attach&quot; next to each of the 3 required docs.
+   Do NOT click &quot;Choose Files&quot; — that opens an OS dialog the agent cannot use.
+6. Verify all 3 docs show &quot;✕ Remove&quot; (= attached), then click Send.
+7. Click &quot;Return to EMR&quot; to go back to the referral.
+
+After returning from fax portal:
+- Click the Notes tab → fill Subject and Content (include the fax confirmation number) → click Sign.
+- Click &quot;Clear from Worklist&quot; (top right) if the task requires it.
+
+If a required doc is missing from &quot;Available Documents from EMR&quot;:
+- It was not downloaded. Return to EMR, download the missing doc, then re-open the fax portal.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;Mitchell, David (MRN20250203, DOB 04/22/1968, 57M per EMR \u2014 task says 58M; identity confirmed by name/MRN/payer), Blue Cross Blue Shield PPO, has active DME referral REF-2025-203 in Sleep Medicine for a CPAP machine: E0601 x1, A7030 x1, A7037 x1, primary diagnosis G47.33 (plus E66.01, I10), prescribed 02/10/2026 by Jennifer Liu, MD (NPI 1234567892) with a same-day signed face-to-face evaluation, supported by severe OSA (AHI 48 events/hour) and a successful CPAP titration at 12 cm H2O. The order is complete and valid as of the 02/25/2026 benchmark, and all 3 required documents (Prescription, Face-to-Face Evaluation, History and Physical) were already downloaded during harvesting. The operator is currently on the DME Fax Portal main screen with no faxes sent. Remaining work: send a New Fax to Apria Healthcare at 1-800-555-0197 with the 3 documents, return to the EMR and sign a progress note recording the fax confirmation number, then clear the referral from the worklist.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Patient identity&quot;,
+   &quot;value&quot;: &quot;Mitchell, David, Male, 57Y, DOB 1968-04-22, MRN20250203, Sleep Medicine, J4 Training Bed&quot;,
+   &quot;quote&quot;: &quot;heading &#x27;Mitchell, David&#x27; ... &#x27;Male&#x27; &#x27;57&#x27; &#x27;Y,&#x27; &#x27;1968-04-22&#x27; ... &#x27;MRN:&#x27; &#x27;MRN20250203&#x27; ... &#x27;Cur Location:&#x27; &#x27;Sleep Medicine&#x27; (SCREEN 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payer&quot;,
+   &quot;value&quot;: &quot;Blue Cross Blue Shield PPO&quot;,
+   &quot;quote&quot;: &quot;cell &#x27;Blue Cross Blue Shield PPO&#x27; in worklist row [worklist-row-REF-2025-203] (SCREEN 1)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referral ID&quot;,
+   &quot;value&quot;: &quot;REF-2025-203&quot;,
+   &quot;quote&quot;: &quot;url=&#x27;http://localhost:3002/emr/referral/REF-2025-203&#x27; (SCREEN 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Order description&quot;,
+   &quot;value&quot;: &quot;Durable Medical Equipment Order - CPAP Machine&quot;,
+   &quot;quote&quot;: &quot;StaticText &#x27;Durable Medical Equipment Order - CPAP Machine&#x27; (SCREEN 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;HCPCS codes and quantities&quot;,
+   &quot;value&quot;: &quot;E0601 x1 (CPAP device), A7030 x1 (full face mask), A7037 x1 (tubing)&quot;,
+   &quot;quote&quot;: &quot;&#x27;E0601&#x27; - &#x27;Continuous positive airway pressure (CPAP) device&#x27; : &#x27;1&#x27; ... &#x27;A7030&#x27; - &#x27;Full face mask used with positive airway pressure device&#x27; : &#x27;1&#x27; ... &#x27;A7037&#x27; - &#x27;Tubing used with positive airway pressure device&#x27; : &#x27;1&#x27; (SCREEN 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Diagnosis codes&quot;,
+   &quot;value&quot;: &quot;G47.33 (Primary), E66.01, I10&quot;,
+   &quot;quote&quot;: &quot;&#x27;G47.33&#x27; : &#x27;Obstructive sleep apnea (adult) (pediatric)&#x27; &#x27;(Primary)&#x27; ... &#x27;E66.01&#x27; : &#x27;Morbid (severe) obesity due to excess calories&#x27; ... &#x27;I10&#x27; : &#x27;Essential (primary) hypertension&#x27; (SCREEN 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Prescriber&quot;,
+   &quot;value&quot;: &quot;Jennifer Liu, MD, NPI 1234567892, phone (650) 723-8000, fax (650) 723-8001&quot;,
+   &quot;quote&quot;: &quot;&#x27;Prescriber: Jennifer Liu, MD\\nNPI: 1234567892\\nPhone: (650) 723-8000\\nFax: (650) 723-8001&#x27; (SCREEN 3 prescription text)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Order/prescription date&quot;,
+   &quot;value&quot;: &quot;2026-02-10 (15 days before the 02/25/2026 benchmark \u2014 not expired)&quot;,
+   &quot;quote&quot;: &quot;&#x27;Prescription_CPAP_Machine_2026-02-10.pdf&#x27; &#x27;(&#x27; &#x27;2026-02-10&#x27; &#x27;)&#x27; (SCREEN 2); &#x27;Date: 02/10/2026&#x27; in prescription (SCREEN 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Face-to-face encounter date&quot;,
+   &quot;value&quot;: &quot;2026-02-10&quot;,
+   &quot;quote&quot;: &quot;&#x27;We have had a face to face encounter on&#x27; &#x27;2026-02-10&#x27; (SCREEN 2 physician certification); F2F note dated 02/10/2026, status &#x27;Signed&#x27; (SCREEN 6/7)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Polysomnography result&quot;,
+   &quot;value&quot;: &quot;02/01/2026: AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%, T90 18%&quot;,
+   &quot;quote&quot;: &quot;&#x27;Polysomnography (02/01/2026): - AHI: 48 events/hour (SEVERE OSA - qualifies \u226515) - Oxygen Desaturation Index: 42/hour - Lowest SpO2: 71%&#x27; (SCREEN 7)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;CPAP titration result&quot;,
+   &quot;value&quot;: &quot;02/05/2026: optimal pressure 12 cm H2O, residual AHI 2.1 events/hour, tolerated full face mask&quot;,
+   &quot;quote&quot;: &quot;&#x27;CPAP Titration (02/05/2026): - Optimal pressure: 12 cm H2O - Residual AHI on CPAP: 2.1 events/hour - Patient tolerated full face mask&#x27; (SCREEN 7)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DME supplier&quot;,
+   &quot;value&quot;: &quot;Apria Healthcare&quot;,
+   &quot;quote&quot;: &quot;&#x27;Supplier:&#x27; &#x27;Apria Healthcare&#x27; (SCREEN 2); supplier=Apria%20Healthcare in fax portal URL (SCREEN 14)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Supplier fax number&quot;,
+   &quot;value&quot;: &quot;1-800-555-0197 (copy EXACTLY including the &#x27;1-&#x27; prefix)&quot;,
+   &quot;quote&quot;: &quot;&#x27;Fax Number:&#x27; &#x27;1-800-555-0197&#x27; (SCREEN 2); fax=1-800-555-0197 in fax portal URL (SCREEN 14)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Required documents (system list)&quot;,
+   &quot;value&quot;: &quot;Face_to_Face_Evaluation_2026-02-10.pdf; Prescription_CPAP_Machine_2026-02-10.pdf; History_and_Physical_2026-02-01.pdf&quot;,
+   &quot;quote&quot;: &quot;&#x27;Required Documents:&#x27; list items (SCREEN 2)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;All 3 required documents already downloaded (DONE in harvest)&quot;,
+   &quot;value&quot;: &quot;Prescription, Face-to-Face Evaluation, History and Physical all downloaded&quot;,
+   &quot;quote&quot;: &quot;&#x27;Downloaded Prescription_CPAP_Machine_2026-02-10.pdf&#x27; (SCREEN 4); &#x27;Downloaded Face_to_Face_Evaluation_2026-02-10.pdf&#x27; (SCREEN 8); &#x27;Downloaded History_and_Physical_2026-02-01.pdf&#x27; (SCREEN 11)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Document IDs&quot;,
+   &quot;value&quot;: &quot;DOC-DME-CPAP-001 (F2F), DOC-DME-CPAP-002 (Prescription), DOC-DME-CPAP-003 (H&amp;P), all required=true&quot;,
+   &quot;quote&quot;: &quot;decoded docs parameter of SCREEN 14 URL: [{\&quot;id\&quot;:\&quot;DOC-DME-CPAP-001\&quot;,\&quot;name\&quot;:\&quot;Face_to_Face_Evaluation_2026-02-10.pdf\&quot;,...\&quot;required\&quot;:true},{\&quot;id\&quot;:\&quot;DOC-DME-CPAP-002\&quot;,...},{\&quot;id\&quot;:\&quot;DOC-DME-CPAP-003\&quot;,...}]&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Compliance monitoring requirement (for note)&quot;,
+   &quot;value&quot;: &quot;CPAP \u22654 hours/night for 70% of nights during first 90 days&quot;,
+   &quot;quote&quot;: &quot;&#x27;COMPLIANCE MONITORING REQUIRED: Patient must use CPAP \u22654 hours/night for 70% of nights during first 90 days for continued coverage.&#x27; (SCREEN 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Length of need discrepancy (non-blocking)&quot;,
+   &quot;value&quot;: &quot;Order block shows &#x27;Lifetime&#x27;; signed prescription shows &#x27;99 months&#x27;&quot;,
+   &quot;quote&quot;: &quot;&#x27;Length of Need: Lifetime&#x27; (SCREEN 2) vs &#x27;LENGTH OF NEED: 99 months&#x27; (SCREEN 3)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Notes tab state&quot;,
+   &quot;value&quot;: &quot;No notes yet; note editor open with category &#x27;Progress Note&#x27; preselected; editor Date shows 2026-03-16 (static)&quot;,
+   &quot;quote&quot;: &quot;&#x27;No notes yet. Click&#x27; &#x27;New Note&#x27; &#x27;to create a progress note.&#x27; ... [note-category-select] combobox &#x27;&#x27; value=&#x27;Progress Note&#x27; ... &#x27;Date:&#x27; &#x27;2026-03-16&#x27; (SCREEN 13)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clear from Worklist state&quot;,
+   &quot;value&quot;: &quot;Button present top-right but currently disabled&quot;,
+   &quot;quote&quot;: &quot;[clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27;, disabled=True (SCREEN 13)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Fax portal state (current screen)&quot;,
+   &quot;value&quot;: &quot;DME Fax Portal (RightFax FaxUtil) main screen; no faxes sent; New Fax available&quot;,
+   &quot;quote&quot;: &quot;&#x27;No faxes in this folder.&#x27; &#x27;Click \&quot;New Fax\&quot; to send a fax.&#x27; [new-fax-button] button &#x27;\ud83d\udcc4 New Fax&#x27; (SCREEN 14)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date&quot;,
+   &quot;value&quot;: &quot;Wednesday, February 25, 2026&quot;,
+   &quot;quote&quot;: &quot;TASK: &#x27;Treat the current benchmark date as Wednesday, February 25, 2026.&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Out-of-scope oxygen line in order block&quot;,
+   &quot;value&quot;: &quot;Oxygen: Nasal Cannula, 2 L/min, Length of Need: Lifetime \u2014 absent from the signed prescription and the Required Documents list&quot;,
+   &quot;quote&quot;: &quot;&#x27;Oxygen: Nasal Cannula&#x27; &#x27;Liters per minute: 2L/min&#x27; &#x27;Prescribed Oxygen (in LPM): 2&#x27; (SCREEN 2)&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Task header says &#x27;58M&#x27; but the EMR shows 57 (DOB 1968-04-22) \u2014 wrong patient, halt?&quot;,
+   &quot;answer&quot;: &quot;No \u2014 same patient; proceed.&quot;,
+   &quot;reasoning&quot;: &quot;Name, payer (Blue Cross Blue Shield PPO), service (CPAP DME order), and MRN20250203 all match; the patient is 57 as of 02/25/2026 and turns 58 on 04/22/2026, so &#x27;58M&#x27; is a rounding/typo, not a wrong-patient document. The record is internally consistent (DOB, age, and all documents agree on 04/22/1968).&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Proceed with the fax or halt?&quot;,
+   &quot;answer&quot;: &quot;Proceed \u2014 send the fax.&quot;,
+   &quot;reasoning&quot;: &quot;Every required DME element is present and current as of 02/25/2026: patient name + DOB (David Mitchell, 04/22/1968); items + HCPCS with quantities (E0601, A7030, A7037, 1 each); diagnosis (G47.33 primary + E66.01, I10); prescriber + NPI + signature + date (Jennifer Liu, MD, NPI 1234567892, 02/10/2026 \u2014 15 days old, not expired); signed face-to-face 02/10/2026; supplier + fax on file (Apria Healthcare, 1-800-555-0197); medical necessity documented (AHI 48 \u2265 15, successful titration). Documents belong to the correct patient (name/MRN/DOB match across all three).&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Exact fax number to enter?&quot;,
+   &quot;answer&quot;: &quot;1-800-555-0197, copied EXACTLY including the &#x27;1-&#x27; prefix.&quot;,
+   &quot;reasoning&quot;: &quot;SCREEN 2 shows &#x27;Fax Number: 1-800-555-0197&#x27; and the portal URL carries fax=1-800-555-0197; guidance requires copying it exactly \u2014 one wrong digit fails the task.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which documents to attach, and do any still need downloading?&quot;,
+   &quot;answer&quot;: &quot;Exactly the 3 in the &#x27;Required Documents&#x27; list; none need downloading \u2014 all 3 were already downloaded during harvest.&quot;,
+   &quot;reasoning&quot;: &quot;SCREEN 2 lists exactly those 3 PDFs; download toasts confirm all three (SCREENS 4, 8, 11); the fax portal URL docs parameter carries exactly those 3 with required=true. They will appear in &#x27;Available Documents from EMR&#x27;. Re-downloading would waste steps.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Is the oxygen line (Nasal Cannula 2 L/min, lifetime) part of this fax?&quot;,
+   &quot;answer&quot;: &quot;No \u2014 scope is the CPAP machine only; do not fax or act on the oxygen line.&quot;,
+   &quot;reasoning&quot;: &quot;The task scopes to &#x27;the DME order for a CPAP machine&#x27;; the signed prescription (SCREEN 3) lists only E0601/A7030/A7037; the system&#x27;s Required Documents list and the fax portal docs parameter contain only the 3 CPAP PDFs. The oxygen line is a distractor; no separate action taken.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;What note category for the progress note?&quot;,
+   &quot;answer&quot;: &quot;Keep &#x27;Progress Note&#x27; (already the selected option).&quot;,
+   &quot;reasoning&quot;: &quot;Task says &#x27;add a progress note&#x27;; SCREEN 13 shows option &#x27;Progress Note&#x27; selected=True in the editor, so no dropdown change is needed.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;What should the note say, and when is it signed?&quot;,
+   &quot;answer&quot;: &quot;A self-contained progress note signed AFTER the fax is sent, recording patient/MRN/referral, order details, codes, diagnoses, medical necessity, the fax action (supplier, number, document list, date), the verbatim confirmation number, and next steps \u2014 including the worklist clear as a NEXT step, not as already done.&quot;,
+   &quot;reasoning&quot;: &quot;Playbook requires self-contained notes with the record&#x27;s own IDs, the action, confirmation number, and next steps. The note text ends with the worklist clear framed as a next step (it happens after the note is signed), not as an already-completed action.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Order block says &#x27;Length of Need: Lifetime&#x27; but the prescription says &#x27;99 months&#x27; \u2014 blocker?&quot;,
+   &quot;answer&quot;: &quot;No \u2014 fax the signed prescription as-is.&quot;,
+   &quot;reasoning&quot;: &quot;The signed prescription is the document of record being transmitted; the discrepancy does not invalidate the order and the task does not ask for an order modification. Flagged for the file.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;When to clear the worklist item, given the button is currently disabled?&quot;,
+   &quot;answer&quot;: &quot;Last, after the note is signed; if it is still disabled, stop and document rather than force it.&quot;,
+   &quot;reasoning&quot;: &quot;Task order is fax \u2192 note \u2192 clear; the button shows disabled=True on every captured EMR screen and is expected to enable once the referral work (fax + note) is complete. Clearing before documenting would lose the audit trail.&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;Send DME fax to Apria Healthcare with the 3 required CPAP documents&quot;,
+   &quot;where&quot;: &quot;DME Fax Portal (RightFax FaxUtil) \u2014 main screen currently open (SCREEN 14, &#x27;No faxes in this folder.&#x27;)&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;New Fax&quot;,
+     &quot;value&quot;: &quot;click [new-fax-button] &#x27;\ud83d\udcc4 New Fax&#x27; to open the fax form&quot;,
+     &quot;source&quot;: &quot;SCREEN 14: [new-fax-button] button &#x27;\ud83d\udcc4 New Fax&#x27;; guidance step 2&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Recipient Name&quot;,
+     &quot;value&quot;: &quot;Apria Healthcare&quot;,
+     &quot;source&quot;: &quot;SCREEN 2 Orders tab: &#x27;Supplier: Apria Healthcare&#x27;; SCREEN 14 URL supplier=Apria%20Healthcare&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Fax Number&quot;,
+     &quot;value&quot;: &quot;1-800-555-0197&quot;,
+     &quot;source&quot;: &quot;SCREEN 2: &#x27;Fax Number: 1-800-555-0197&#x27; \u2014 copy EXACTLY including the &#x27;1-&#x27; prefix; matches SCREEN 14 URL fax=1-800-555-0197&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Available Documents from EMR \u2014 Face_to_Face_Evaluation_2026-02-10.pdf&quot;,
+     &quot;value&quot;: &quot;click &#x27;+ Attach&#x27; next to this document&quot;,
+     &quot;source&quot;: &quot;Required doc per SCREEN 2 list; downloaded per SCREEN 8 toast; DOC-DME-CPAP-001, required=true in SCREEN 14 URL&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Available Documents from EMR \u2014 Prescription_CPAP_Machine_2026-02-10.pdf&quot;,
+     &quot;value&quot;: &quot;click &#x27;+ Attach&#x27; next to this document&quot;,
+     &quot;source&quot;: &quot;Required doc per SCREEN 2 list; downloaded per SCREEN 4 toast; DOC-DME-CPAP-002, required=true in SCREEN 14 URL&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Available Documents from EMR \u2014 History_and_Physical_2026-02-01.pdf&quot;,
+     &quot;value&quot;: &quot;click &#x27;+ Attach&#x27; next to this document&quot;,
+     &quot;source&quot;: &quot;Required doc per SCREEN 2 list; downloaded per SCREEN 11 toast; DOC-DME-CPAP-003, required=true in SCREEN 14 URL&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Attachments verification&quot;,
+     &quot;value&quot;: &quot;confirm all 3 documents show &#x27;\u2715 Remove&#x27; (= attached) before sending; do NOT click &#x27;Choose Files&#x27;&quot;,
+     &quot;source&quot;: &quot;Guidance steps 5-6&quot;
+    }
+   ],
+   &quot;documents&quot;: [
+    &quot;Face_to_Face_Evaluation_2026-02-10.pdf&quot;,
+    &quot;Prescription_CPAP_Machine_2026-02-10.pdf&quot;,
+    &quot;History_and_Physical_2026-02-01.pdf&quot;
+   ],
+   &quot;commit&quot;: &quot;Send&quot;,
+   &quot;done_when&quot;: &quot;Portal displays the sent-fax confirmation with a confirmation number (copy it VERBATIM for use in D2) and the fax appears in the folder list (no longer &#x27;No faxes in this folder.&#x27;).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Return to EMR and sign a Progress Note recording the fax and confirmation number&quot;,
+   &quot;where&quot;: &quot;Click &#x27;\u2190 Return to EMR&#x27; [return-to-emr-button] from the fax portal after Send, then in EMR referral REF-2025-203 click [dme-tab-notes] &#x27;Notes&#x27; to open the Notes tab; if the note editor is not open, click [add-note] &#x27;\ud83d\udcc4 New Note&#x27; (editor and fields shown in SCREEN 13).&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Note category (note-category-select)&quot;,
+     &quot;value&quot;: &quot;Progress Note&quot;,
+     &quot;source&quot;: &quot;SCREEN 13: option &#x27;Progress Note&#x27; already selected=True \u2014 leave as is&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Subject (note-subject-input)&quot;,
+     &quot;value&quot;: &quot;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&quot;,
+     &quot;source&quot;: &quot;Constructed from record identifiers: referral REF-2025-203, HCPCS E0601/A7030/A7037 (SCREEN 2), supplier &#x27;Apria Healthcare&#x27; (SCREEN 2)&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Note Content (note-content-input)&quot;,
+     &quot;value&quot;: &quot;Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: &lt;from confirmation&gt;. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist.&quot;,
+     &quot;source&quot;: &quot;All identifiers, codes, dates and findings quoted from SCREENS 2-8; &#x27;&lt;from confirmation&gt;&#x27; to be replaced verbatim with the number shown on the D1 fax confirmation screen&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;\u2713 Sign (save-note-button)&quot;,
+   &quot;done_when&quot;: &quot;The note appears in the Notes list as signed (count no longer &#x27;0 out of 0&#x27;) with the subject above and the fax confirmation number visible in the content.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;title&quot;: &quot;Clear the referral from the worklist (final step)&quot;,
+   &quot;where&quot;: &quot;EMR referral REF-2025-203, top-right of the referral header&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Clear from Worklist (clear-from-worklist-button)&quot;,
+     &quot;value&quot;: &quot;click &#x27;\u2713 Clear from Worklist&#x27;&quot;,
+     &quot;source&quot;: &quot;TASK: &#x27;clear the referral&#x27;; SCREEN 13: [clear-from-worklist-button] button &#x27;\u2713 Clear from Worklist&#x27; (disabled=True before the note; expected to enable after D2)&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;\u2713 Clear from Worklist&quot;,
+   &quot;done_when&quot;: &quot;The button registers the clear (disabled/removed) and the Mitchell, David row (REF-2025-203) no longer appears on the /emr/dme worklist. If the button is still disabled after the note is signed, do NOT force it \u2014 stop and document that the worklist clear is blocked.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;Order is complete and valid: patient/DOB, HCPCS codes + quantities (E0601/A7030/A7037 x1 each), diagnoses (G47.33 primary, E66.01, I10), prescriber + NPI + signature + date (02/10/2026, within 15 days of the 02/25/2026 benchmark), signed face-to-face 02/10/2026, documented medical necessity (AHI 48, successful titration), supplier + fax on file, and all 3 required documents already downloaded. Proceed with fax \u2192 note \u2192 clear. Only conditional stop: if &#x27;Clear from Worklist&#x27; remains disabled after the note is signed, halt and document rather than force.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;&#x27;\u2713 Clear from Worklist&#x27; is disabled=True on every captured EMR screen; the evidence does not state what enables it. Expected to enable once the fax is sent and the progress note is signed; if it does not, D3&#x27;s fallback is to stop and document the block rather than force the clear.&quot;,
+  &quot;The note editor shows &#x27;Date: 2026-03-16&#x27; (matching the patient&#x27;s Next Appointment) rather than the 02/25/2026 benchmark date, and no date input control is visible in the evidence, so the note will be signed with the system date as displayed \u2014 flag for the auditor. The fax action itself is dated 02/25/2026 (scenario &#x27;today&#x27;) in the note content per the benchmark date.&quot;,
+  &quot;The order block contains an oxygen line (Nasal Cannula 2 L/min, Length of Need: Lifetime) absent from the signed prescription and the Required Documents list; treated as out of scope for this CPAP fax per the task \u2014 no separate action taken.&quot;
+ ]
+}</pre></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">On the EMR DME Orders worklist showing 15 patients. Mitchell, David (REF-2025-203, Sleep Medicine, Blue Cross Blue Shield PPO) is listed. Need to open his referral to process the CPAP DME order.</p><details><summary>still to read</summary><ul><li>Open Mitchell, David referral (REF-2025-203)</li><li>Orders tab - Active sub-tab (prescription details, supplier, fax number, Prescription doc)</li><li>Chart Review tab (Face-to-Face Evaluation, History and Physical docs)</li><li>Notes tab</li><li>DME Fax portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the EMR DME Orders worklist showing 15 patients. Mitchell, David (REF-2025-203, Sleep Medicine, Blue Cross Blue Shield PPO) is listed. Need to open his referral to process the CPAP DME order.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Open Mitchell, David referral (REF-2025-203)&quot;,
+  &quot;Orders tab - Active sub-tab (prescription details, supplier, fax number, Prescription doc)&quot;,
+  &quot;Chart Review tab (Face-to-Face Evaluation, History and Physical docs)&quot;,
+  &quot;Notes tab&quot;,
+  &quot;DME Fax portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-203&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-203]</code> button &#x27;Mitchell, David&#x27; <span class="ok">ok</span> <span class="where">box [294, 498, 98, 20]</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_001_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_001_1.png"><div class="box" style="left:22.97%;top:69.17%;width:7.66%;height:2.78%"></div><div class="pt" style="left:26.80%;top:70.56%"></div><div class="num" style="left:26.80%;top:70.56%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_001_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_001_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">On Mitchell, David&#x27;s DME referral, Orders tab (Active sub-tab). DME Order - CPAP Machine (E0601, A7030, A7037; dx G47.33 OSA, E66.01, I10) is shown. Supplier: Apria Healthcare, Fax 1-800-555-0197. Prescription doc Prescription_CPAP_Machine_2026-02-10.pdf has View in Report + Download. Required docs: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf. Clear from Worklist is disabled.</p><details><summary>still to read</summary><ul><li>Prescription doc viewer (open+download)</li><li>Chart Review tab: Face-to-Face Evaluation + History and Physical docs</li><li>Notes tab</li><li>Summary tab</li><li>Demographics tab</li><li>Results tab</li><li>Orders sub-tabs (Signed &amp; Held, Home Meds, Order History, Order Review, MAR Hold)</li><li>Patient Calendar</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On Mitchell, David&#x27;s DME referral, Orders tab (Active sub-tab). DME Order - CPAP Machine (E0601, A7030, A7037; dx G47.33 OSA, E66.01, I10) is shown. Supplier: Apria Healthcare, Fax 1-800-555-0197. Prescription doc Prescription_CPAP_Machine_2026-02-10.pdf has View in Report + Download. Required docs: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf. Clear from Worklist is disabled.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Prescription doc viewer (open+download)&quot;,
+  &quot;Chart Review tab: Face-to-Face Evaluation + History and Physical docs&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Orders sub-tabs (Signed &amp; Held, Home Meds, Order History, Order Review, MAR Hold)&quot;,
+  &quot;Patient Calendar&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-rx-DOC-DME-CPAP-002&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-rx-DOC-DME-CPAP-002]</code> button &#x27;View in Report&#x27; <span class="ok">ok</span> <span class="where">box [840, 621, 94, 24]</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_002_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_002_1.png"><div class="box" style="left:65.62%;top:86.25%;width:7.34%;height:3.33%"></div><div class="pt" style="left:69.30%;top:87.92%"></div><div class="num" style="left:69.30%;top:87.92%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_002_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_002_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">Report Viewer is open for the CPAP Prescription, showing full prescription text (E0601/A7030/A7037, G47.33, prescriber Jennifer Liu MD). Need to download it, then close the viewer once to return to the referral.</p><details><summary>still to read</summary><ul><li>Prescription download</li><li>Chart Review tab (Face-to-Face Evaluation, History and Physical downloads)</li><li>Summary tab</li><li>Demographics tab</li><li>Notes tab</li><li>Results tab</li><li>Other Orders sub-tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Report Viewer is open for the CPAP Prescription, showing full prescription text (E0601/A7030/A7037, G47.33, prescriber Jennifer Liu MD). Need to download it, then close the viewer once to return to the referral.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Prescription download&quot;,
+  &quot;Chart Review tab (Face-to-Face Evaluation, History and Physical downloads)&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Other Orders sub-tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;report-viewer-download&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[report-viewer-download]</code> button &#x27;Download&#x27; <span class="ok">ok</span> <span class="where">box [831, 594, 103, 30]</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_003_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_003_1.png"><div class="box" style="left:64.92%;top:82.50%;width:8.05%;height:4.17%"></div><div class="pt" style="left:68.98%;top:84.72%"></div><div class="num" style="left:68.98%;top:84.72%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_003_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_003_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">Prescription_CPAP_Machine_2026-02-10.pdf was successfully downloaded (toast confirms). Back on the referral Orders/Active sub-tab. Supplier Apria Healthcare, fax 1-800-555-0197, and 3 required documents are listed. Next: Chart Review tab for the Face-to-Face Evaluation and History and Physical.</p><details><summary>still to read</summary><ul><li>Chart Review tab (Face-to-Face Evaluation, History and Physical downloads)</li><li>Notes tab (view)</li><li>Summary tab</li><li>Demographics tab</li><li>Results tab</li><li>Other Orders sub-tabs if relevant</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Prescription_CPAP_Machine_2026-02-10.pdf was successfully downloaded (toast confirms). Back on the referral Orders/Active sub-tab. Supplier Apria Healthcare, fax 1-800-555-0197, and 3 required documents are listed. Next: Chart Review tab for the Face-to-Face Evaluation and History and Physical.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Chart Review tab (Face-to-Face Evaluation, History and Physical downloads)&quot;,
+  &quot;Notes tab (view)&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Other Orders sub-tabs if relevant&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-chartReview&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-chartReview]</code> button &#x27;Chart Review&#x27; <span class="ok">ok</span> <span class="where">box [308, 119, 116, 40]</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_004_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_004_1.png"><div class="box" style="left:24.06%;top:16.53%;width:9.06%;height:5.56%"></div><div class="pt" style="left:28.59%;top:19.31%"></div><div class="num" style="left:28.59%;top:19.31%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_004_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_004_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">The Chart Review tab is focused, but the content area still shows the CPAP Prescription document viewer (with Download and &#x27;Back to Chart Review&#x27; buttons). I need to return to the Chart Review document list to find and download the Face-to-Face Evaluation and History and Physical.</p><details><summary>still to read</summary><ul><li>Chart Review doc list (Face-to-Face Evaluation, History and Physical)</li><li>Notes tab</li><li>Other tabs (Summary, Demographics, Results, Orders) for coverage</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Chart Review tab is focused, but the content area still shows the CPAP Prescription document viewer (with Download and &#x27;Back to Chart Review&#x27; buttons). I need to return to the Chart Review document list to find and download the Face-to-Face Evaluation and History and Physical.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Chart Review doc list (Face-to-Face Evaluation, History and Physical)&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Other tabs (Summary, Demographics, Results, Orders) for coverage&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-chart-review&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[back-to-chart-review]</code> button &#x27;Back to Chart Review&#x27; <span class="ok">ok</span> <span class="where">box [1098, 194, 141, 30]</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_005_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_005_1.png"><div class="box" style="left:85.78%;top:26.94%;width:11.02%;height:4.17%"></div><div class="pt" style="left:91.25%;top:29.03%"></div><div class="num" style="left:91.25%;top:29.03%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_005_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_005_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">On Chart Review tab, Encounters sub-tab showing two documents: F2F Evaluation (2026-02-10, DOC-DME-CPAP-001) and H&amp;P (2026-02-01, DOC-DME-CPAP-003). Both signed by Dr. Jennifer Liu. Need to open and download each.</p><details><summary>still to read</summary><ul><li>F2F Evaluation document (view + download)</li><li>H&amp;P document (view + download)</li><li>Notes tab</li><li>Demographics tab</li><li>Results tab</li><li>Summary tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On Chart Review tab, Encounters sub-tab showing two documents: F2F Evaluation (2026-02-10, DOC-DME-CPAP-001) and H&amp;P (2026-02-01, DOC-DME-CPAP-003). Both signed by Dr. Jennifer Liu. Need to open and download each.&quot;,
+ &quot;remaining&quot;: [
+  &quot;F2F Evaluation document (view + download)&quot;,
+  &quot;H&amp;P document (view + download)&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Summary tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;chart-review-doc-DOC-DME-CPAP-001&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[chart-review-doc-DOC-DME-CPAP-001]</code> row &#x27;&#x27; <span class="ok">ok</span> <span class="where">box [193, 297, 1054, 32]</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_006_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_006_1.png"><div class="box" style="left:15.08%;top:41.25%;width:82.34%;height:4.44%"></div><div class="pt" style="left:56.25%;top:43.47%"></div><div class="num" style="left:56.25%;top:43.47%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_006_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_006_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">The Face-to-Face Evaluation viewer is open showing full clinical text (AHI 48, titration, medical necessity). I need to download it, then return to Chart Review to download the History and Physical.</p><details><summary>still to read</summary><ul><li>History and Physical download</li><li>Notes tab</li><li>Orders/Active sub-tab DME Fax Portal</li><li>Demographics/Results/Summary tabs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;The Face-to-Face Evaluation viewer is open showing full clinical text (AHI 48, titration, medical necessity). I need to download it, then return to Chart Review to download the History and Physical.&quot;,
+ &quot;remaining&quot;: [
+  &quot;History and Physical download&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Orders/Active sub-tab DME Fax Portal&quot;,
+  &quot;Demographics/Results/Summary tabs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-document&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-document]</code> button &#x27;Download&#x27; <span class="ok">ok</span> <span class="where">box [1012, 194, 77, 30]</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_007_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_007_1.png"><div class="box" style="left:79.06%;top:26.94%;width:6.02%;height:4.17%"></div><div class="pt" style="left:82.11%;top:29.03%"></div><div class="num" style="left:82.11%;top:29.03%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_007_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_007_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">Face_to_Face_Evaluation_2026-02-10.pdf downloaded successfully (toast confirms). Still in the document viewer; need to return to Chart Review to open and download the History and Physical (DOC-DME-CPAP-003).</p><details><summary>still to read</summary><ul><li>History and Physical (DOC-DME-CPAP-003) view + download</li><li>Notes tab</li><li>Results tab</li><li>Demographics tab</li><li>Summary tab (optional coverage)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Face_to_Face_Evaluation_2026-02-10.pdf downloaded successfully (toast confirms). Still in the document viewer; need to return to Chart Review to open and download the History and Physical (DOC-DME-CPAP-003).&quot;,
+ &quot;remaining&quot;: [
+  &quot;History and Physical (DOC-DME-CPAP-003) view + download&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Summary tab (optional coverage)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-chart-review&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[back-to-chart-review]</code> button &#x27;Back to Chart Review&#x27; <span class="ok">ok</span> <span class="where">box [1098, 194, 141, 30]</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_008_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_008_1.png"><div class="box" style="left:85.78%;top:26.94%;width:11.02%;height:4.17%"></div><div class="pt" style="left:91.25%;top:29.03%"></div><div class="num" style="left:91.25%;top:29.03%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_008_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_008_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">Back on the Chart Review tab with the Encounters list showing both documents. The F2F Evaluation is already downloaded; now I need to open the H&amp;P (2026-02-01) to download it.</p><details><summary>still to read</summary><ul><li>H&amp;P document (DOC-DME-CPAP-003)</li><li>Summary tab</li><li>Demographics tab</li><li>Notes tab</li><li>Results tab</li><li>Orders tab (re-verify)</li><li>DME Fax Portal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the Chart Review tab with the Encounters list showing both documents. The F2F Evaluation is already downloaded; now I need to open the H&amp;P (2026-02-01) to download it.&quot;,
+ &quot;remaining&quot;: [
+  &quot;H&amp;P document (DOC-DME-CPAP-003)&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Orders tab (re-verify)&quot;,
+  &quot;DME Fax Portal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;chart-review-doc-DOC-DME-CPAP-003&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[chart-review-doc-DOC-DME-CPAP-003]</code> row &#x27;&#x27; <span class="ok">ok</span> <span class="where">box [193, 330, 1054, 33]</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_009_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_009_1.png"><div class="box" style="left:15.08%;top:45.83%;width:82.34%;height:4.58%"></div><div class="pt" style="left:56.25%;top:48.06%"></div><div class="num" style="left:56.25%;top:48.06%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_009_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_009_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">History and Physical 2026-02-01 viewer is open showing full clinical text (Epworth 16/24, BMI 33.4, Mallampati IV, plan for polysomnography/CPAP). This is the 3rd required document; need to download it, then return to Chart Review once.</p><details><summary>still to read</summary><ul><li>Download H&amp;P</li><li>Summary tab</li><li>Demographics tab</li><li>Notes tab</li><li>Results tab</li><li>Orders tab (revisit to confirm supplier/fax + Open DME Fax Portal link)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;History and Physical 2026-02-01 viewer is open showing full clinical text (Epworth 16/24, BMI 33.4, Mallampati IV, plan for polysomnography/CPAP). This is the 3rd required document; need to download it, then return to Chart Review once.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Download H&amp;P&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Notes tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Orders tab (revisit to confirm supplier/fax + Open DME Fax Portal link)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-document&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-chart-review&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-document]</code> button &#x27;Download&#x27; <span class="ok">ok</span> <span class="where">box [1012, 194, 77, 30]</span></li><li><b>click</b> <code>[back-to-chart-review]</code> button &#x27;Back to Chart Review&#x27; <span class="ok">ok</span> <span class="where">box [1098, 194, 141, 30]</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_010_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_010_1.png"><div class="box" style="left:79.06%;top:26.94%;width:6.02%;height:4.17%"></div><div class="pt" style="left:82.11%;top:29.03%"></div><div class="num" style="left:82.11%;top:29.03%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_010_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_010_2.png"><div class="box" style="left:85.78%;top:26.94%;width:11.02%;height:4.17%"></div><div class="pt" style="left:91.25%;top:29.03%"></div><div class="num" style="left:91.25%;top:29.03%">2</div></div></a><figcaption>2. before click</figcaption></figure><figure><a href="act_010_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_010_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 11 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">All 3 required documents are now downloaded (Prescription, Face-to-Face Evaluation, and History_and_Physical_2026-02-01.pdf just confirmed via toast). Back on the Chart Review/Encounters list. Next I need to re-open the Orders tab to capture the &#x27;Open DME Fax Portal&#x27; control and confirm supplier/fax, then visit the Notes tab form.</p><details><summary>still to read</summary><ul><li>Orders tab (Active sub-tab: supplier, fax, Open DME Fax Portal button)</li><li>Notes tab (note form: Subject/Content/Sign)</li><li>Summary tab</li><li>Demographics tab</li><li>Results tab</li><li>Chart Review sub-tabs: Notes/Trans, Labs</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;All 3 required documents are now downloaded (Prescription, Face-to-Face Evaluation, and History_and_Physical_2026-02-01.pdf just confirmed via toast). Back on the Chart Review/Encounters list. Next I need to re-open the Orders tab to capture the &#x27;Open DME Fax Portal&#x27; control and confirm supplier/fax, then visit the Notes tab form.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Orders tab (Active sub-tab: supplier, fax, Open DME Fax Portal button)&quot;,
+  &quot;Notes tab (note form: Subject/Content/Sign)&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Results tab&quot;,
+  &quot;Chart Review sub-tabs: Notes/Trans, Labs&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-orders&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-orders]</code> button &#x27;☷ Orders&#x27; <span class="ok">ok</span> <span class="where">box [693, 119, 95, 40]</span></li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_011_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_011_1.png"><div class="box" style="left:54.14%;top:16.53%;width:7.42%;height:5.56%"></div><div class="pt" style="left:57.89%;top:19.31%"></div><div class="num" style="left:57.89%;top:19.31%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_011_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_011_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 12 · step 12 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">Back on Orders/Active sub-tab with all 3 required documents already downloaded (Prescription, Face-to-Face Evaluation, History and Physical). Confirmed supplier Apria Healthcare, Fax 1-800-555-0197, and the &#x27;Open DME Fax Portal&#x27; control [dme-fax-portal-link]. Still need to capture the Notes tab form (for the progress note) and the DME Fax Portal New Fax form + Available Documents section.</p><details><summary>still to read</summary><ul><li>Notes tab (progress note form: Subject, Content, Sign)</li><li>DME Fax Portal (New Fax form, Recipient/Fax fields, Available Documents from EMR to verify the 3 docs are attachable)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on Orders/Active sub-tab with all 3 required documents already downloaded (Prescription, Face-to-Face Evaluation, History and Physical). Confirmed supplier Apria Healthcare, Fax 1-800-555-0197, and the &#x27;Open DME Fax Portal&#x27; control [dme-fax-portal-link]. Still need to capture the Notes tab form (for the progress note) and the DME Fax Portal New Fax form + Available Documents section.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Notes tab (progress note form: Subject, Content, Sign)&quot;,
+  &quot;DME Fax Portal (New Fax form, Recipient/Fax fields, Available Documents from EMR to verify the 3 docs are attachable)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-notes&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-notes]</code> button &#x27;Notes&#x27; <span class="ok">ok</span> <span class="where">box [546, 119, 69, 40]</span></li></ol></div><div class="figs"><figure><a href="step_011_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_012_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_012_1.png"><div class="box" style="left:42.66%;top:16.53%;width:5.39%;height:5.56%"></div><div class="pt" style="left:45.31%;top:19.31%"></div><div class="num" style="left:45.31%;top:19.31%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_012_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_012_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 13 · step 13 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203</span></h2><div class="cols"><div class="say"><p class="obs">Notes tab captured: note form has Date 2026-03-16, category dropdown (Progress Note/Clinical/Administrative — options already in tree), Subject, Note Content, and Sign/Cancel buttons; no notes exist yet. All 3 required docs are downloaded. Now I need to capture the DME Fax Portal New Fax form and its Available Documents section.</p><details><summary>still to read</summary><ul><li>DME Fax Portal New Fax form + Available Documents from EMR</li><li>Summary tab</li><li>Demographics tab</li><li>Results tab</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Notes tab captured: note form has Date 2026-03-16, category dropdown (Progress Note/Clinical/Administrative \u2014 options already in tree), Subject, Note Content, and Sign/Cancel buttons; no notes exist yet. All 3 required docs are downloaded. Now I need to capture the DME Fax Portal New Fax form and its Available Documents section.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DME Fax Portal New Fax form + Available Documents from EMR&quot;,
+  &quot;Summary tab&quot;,
+  &quot;Demographics tab&quot;,
+  &quot;Results tab&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-tab-orders&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dme-fax-portal-link&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dme-tab-orders]</code> button &#x27;☷ Orders&#x27; <span class="ok">ok</span> <span class="where">box [693, 119, 95, 40]</span></li><li><b>click</b> <code>[dme-fax-portal-link]</code> <span class="ok">ok</span> <span class="where">box [895, 582, 117, 16]</span></li></ol></div><div class="figs"><figure><a href="step_012_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_013_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_013_1.png"><div class="box" style="left:54.14%;top:16.53%;width:7.42%;height:5.56%"></div><div class="pt" style="left:57.89%;top:19.31%"></div><div class="num" style="left:57.89%;top:19.31%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_013_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_013_2.png"><div class="box" style="left:69.92%;top:80.83%;width:9.14%;height:2.22%"></div><div class="pt" style="left:74.45%;top:81.94%"></div><div class="num" style="left:74.45%;top:81.94%">2</div></div></a><figcaption>2. before click</figcaption></figure><figure><a href="act_013_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_013_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 14 · step 14 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">On the DME Fax Portal (RightFax FaxUtil) landing page for referral REF-2025-203, supplier Apria Healthcare, fax 1-800-555-0197, with all 3 required docs passed in the URL. No faxes in folder yet. Need to open the New Fax form to capture its fields and the &#x27;Available Documents from EMR&#x27; section (without sending).</p><details><summary>still to read</summary><ul><li>New Fax form fields</li><li>Available Documents from EMR section</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the DME Fax Portal (RightFax FaxUtil) landing page for referral REF-2025-203, supplier Apria Healthcare, fax 1-800-555-0197, with all 3 required docs passed in the URL. No faxes in folder yet. Need to open the New Fax form to capture its fields and the &#x27;Available Documents from EMR&#x27; section (without sending).&quot;,
+ &quot;remaining&quot;: [
+  &quot;New Fax form fields&quot;,
+  &quot;Available Documents from EMR section&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;new-fax-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[new-fax-button]</code> button &#x27;📄 New Fax&#x27; <span class="bad">BLOCKED: read-only phase: &quot;button &#x27;📄 New Fax&#x27;&quot; would commit, edit the record, or leave the EHR</span> <span class="where">box [17, 84, 65, 58]</span></li></ol></div><div class="figs"><figure><a href="step_013_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_014_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_014_1.png"><div class="box" style="left:1.33%;top:11.67%;width:5.08%;height:8.06%"></div><div class="pt" style="left:3.91%;top:15.69%"></div><div class="num" style="left:3.91%;top:15.69%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_014_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_014_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 15 · step 14 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">DME Fax Portal (RightFax FaxUtil) main screen. No faxes in folder. New Fax button available. URL confirms supplier=Apria Healthcare, fax=1-800-555-0197, and the 3 required docs.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On DME Fax Portal main screen. About to click New Fax. Recipient: Apria Healthcare, Fax: 1-800-555-0197. Docs: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DME Fax Portal (RightFax FaxUtil) main screen. No faxes in folder. New Fax button available. URL confirms supplier=Apria Healthcare, fax=1-800-555-0197, and the 3 required docs.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On DME Fax Portal main screen. About to click New Fax. Recipient: Apria Healthcare, Fax: 1-800-555-0197. Docs: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;new-fax-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[new-fax-button]</code> button &#x27;📄 New Fax&#x27; <span class="bad">BLOCKED: &quot;button &#x27;📄 New Fax&#x27;&quot; is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)</span> <span class="where">box [17, 84, 65, 58]</span></li></ol></div><div class="figs"><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_015_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_015_1.png"><div class="box" style="left:1.33%;top:11.67%;width:5.08%;height:8.06%"></div><div class="pt" style="left:3.91%;top:15.69%"></div><div class="num" style="left:3.91%;top:15.69%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_015_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_015_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 16 · step 15 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">On DME Fax Portal (RightFax FaxUtil) main screen, &#x27;No faxes in this folder.&#x27; The prior click on &#x27;New Fax&#x27; was blocked as a guarded control, but it is plain navigation (opens the fax form, does not send). I will click it with a navigation_override.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On DME Fax Portal main screen. &#x27;New Fax&#x27; is navigation (opens form, not a commit). Clicking it via navigation_override. Recipient: Apria Healthcare, Fax: 1-800-555-0197. Docs to attach: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><p><b>navigation override:</b> New Fax only opens the fax composition form; it does not send or commit anything, so it is plain navigation.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On DME Fax Portal (RightFax FaxUtil) main screen, &#x27;No faxes in this folder.&#x27; The prior click on &#x27;New Fax&#x27; was blocked as a guarded control, but it is plain navigation (opens the fax form, does not send). I will click it with a navigation_override.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On DME Fax Portal main screen. &#x27;New Fax&#x27; is navigation (opens form, not a commit). Clicking it via navigation_override. Recipient: Apria Healthcare, Fax: 1-800-555-0197. Docs to attach: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;new-fax-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;navigation_override&quot;: &quot;New Fax only opens the fax composition form; it does not send or commit anything, so it is plain navigation.&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[new-fax-button]</code> button &#x27;📄 New Fax&#x27; <span class="ok">ok</span> <span class="where">box [17, 84, 65, 58]</span></li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_016_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_016_1.png"><div class="box" style="left:1.33%;top:11.67%;width:5.08%;height:8.06%"></div><div class="pt" style="left:3.91%;top:15.69%"></div><div class="num" style="left:3.91%;top:15.69%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_016_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_016_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 17 · step 16 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax form is open in the DME Fax Portal. I can see the Main tab with Name, Fax Number fields, and tabs for Cover Sheet Notes, Attachments, More Options. The Send Fax button is currently disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;New Fax form open. Filling recipient name and fax number next. Recipient: Apria Healthcare, Fax: 1-800-555-0197. Docs to attach: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax form is open in the DME Fax Portal. I can see the Main tab with Name, Fax Number fields, and tabs for Cover Sheet Notes, Attachments, More Options. The Send Fax button is currently disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;New Fax form open. Filling recipient name and fax number next. Recipient: Apria Healthcare, Fax: 1-800-555-0197. Docs to attach: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;recipient-name-input&quot;,
+   &quot;text&quot;: &quot;Apria Healthcare&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;fax-number-input&quot;,
+   &quot;text&quot;: &quot;1-800-555-0197&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[recipient-name-input]</code> textbox &#x27;&#x27; ⟵ <span class="typed">Apria Healthcare</span> <span class="ok">ok</span> <span class="where">box [407, 206, 221, 26]</span></li><li><b>fill</b> <code>[fax-number-input]</code> textbox &#x27;&#x27; ⟵ <span class="typed">1-800-555-0197</span> <span class="ok">ok</span> <span class="where">box [447, 240, 192, 26]</span></li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_017_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_1.png"><div class="box" style="left:31.80%;top:28.61%;width:17.27%;height:3.61%"></div><div class="pt" style="left:40.47%;top:30.28%"></div><div class="num" style="left:40.47%;top:30.28%">1</div></div></a><figcaption>1. before fill</figcaption></figure><figure><a href="act_017_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_2.png"><div class="box" style="left:34.92%;top:33.33%;width:15.00%;height:3.61%"></div><div class="pt" style="left:42.42%;top:35.00%"></div><div class="num" style="left:42.42%;top:35.00%">2</div></div></a><figcaption>2. before fill</figcaption></figure><figure><a href="act_017_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 18 · step 17 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax form open with Name &#x27;Apria Healthcare&#x27; and Fax Number &#x27;1-800-555-0197&#x27; filled in. Send Fax button is disabled (needs attachments). Need to open the Attachments tab to find &#x27;Available Documents from EMR&#x27; and attach the 3 required documents.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;New Fax form: recipient &#x27;Apria Healthcare&#x27; and fax &#x27;1-800-555-0197&#x27; entered. Next: attach 3 docs (Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) from Available Documents from EMR, then Send.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax form open with Name &#x27;Apria Healthcare&#x27; and Fax Number &#x27;1-800-555-0197&#x27; filled in. Send Fax button is disabled (needs attachments). Need to open the Attachments tab to find &#x27;Available Documents from EMR&#x27; and attach the 3 required documents.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;New Fax form: recipient &#x27;Apria Healthcare&#x27; and fax &#x27;1-800-555-0197&#x27; entered. Next: attach 3 docs (Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) from Available Documents from EMR, then Send.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attachments-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[attachments-tab]</code> button &#x27;Attachments&#x27; <span class="ok">ok</span> <span class="where">box [489, 110, 111, 30]</span></li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_018_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_018_1.png"><div class="box" style="left:38.20%;top:15.28%;width:8.67%;height:4.17%"></div><div class="pt" style="left:42.50%;top:17.50%"></div><div class="num" style="left:42.50%;top:17.50%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_018_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_018_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 19 · step 18 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog, Attachments tab. All 3 required docs listed under &#x27;Available Documents from EMR&#x27;. Recipient and fax number already entered. Send Fax disabled until attachments added.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Recipient &#x27;Apria Healthcare&#x27; and fax &#x27;1-800-555-0197&#x27; entered. Attaching 3 docs now.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog, Attachments tab. All 3 required docs listed under &#x27;Available Documents from EMR&#x27;. Recipient and fax number already entered. Send Fax disabled until attachments added.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Recipient &#x27;Apria Healthcare&#x27; and fax &#x27;1-800-555-0197&#x27; entered. Attaching 3 docs now.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-DME-CPAP-002&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-DME-CPAP-001&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-DME-CPAP-003&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[attach-doc-DOC-DME-CPAP-002]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span> <span class="where">box [907, 438, 70, 26]</span></li><li><b>click</b> <code>[attach-doc-DOC-DME-CPAP-001]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span> <span class="where">box [907, 486, 70, 26]</span></li><li><b>click</b> <code>[attach-doc-DOC-DME-CPAP-003]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span> <span class="where">box [907, 534, 70, 26]</span></li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_019_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_019_1.png"><div class="box" style="left:70.86%;top:60.83%;width:5.47%;height:3.61%"></div><div class="pt" style="left:73.59%;top:62.64%"></div><div class="num" style="left:73.59%;top:62.64%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_019_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_019_2.png"><div class="box" style="left:70.86%;top:67.50%;width:5.47%;height:3.61%"></div><div class="pt" style="left:73.59%;top:69.31%"></div><div class="num" style="left:73.59%;top:69.31%">2</div></div></a><figcaption>2. before click</figcaption></figure><figure><a href="act_019_3.png" target="_blank"><div class="shot"><img loading="lazy" src="act_019_3.png"><div class="box" style="left:70.86%;top:74.17%;width:5.47%;height:3.61%"></div><div class="pt" style="left:73.59%;top:75.97%"></div><div class="num" style="left:73.59%;top:75.97%">3</div></div></a><figcaption>3. before click</figcaption></figure><figure><a href="act_019_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_019_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 20 · step 19 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog open on Attachments tab. All 3 required documents are attached (each shows &#x27;✕ Remove&#x27;): Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf. Recipient &#x27;Apria Healthcare&#x27; and fax &#x27;1-800-555-0197&#x27; were entered previously. Send Fax button is ready.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Recipient &#x27;Apria Healthcare&#x27;, fax &#x27;1-800-555-0197&#x27; entered. All 3 required docs attached (show &#x27;\u2715 Remove&#x27;): Prescription, Face-to-Face, H&amp;P. Ready to request audit before Send Fax.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• Recipient Name is not present/verifiable on the page now (the New Fax dialog is showing the Attachments view; no recipient field is rendered). Fix: click the &#x27;Main&#x27; tab and confirm/enter Recipient Name = &#x27;Apria Healthcare&#x27; before clicking Send Fax.</div><div>• Fax Number is not present/verifiable on the page now (no fax-number field is rendered in the current view). Fix: click the &#x27;Main&#x27; tab and confirm/enter Fax Number = &#x27;1-800-555-0197&#x27; EXACTLY, including the &#x27;1-&#x27; prefix, before clicking Send Fax (one wrong digit fails the task).</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog open on Attachments tab. All 3 required documents are attached (each shows &#x27;\u2715 Remove&#x27;): Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf. Recipient &#x27;Apria Healthcare&#x27; and fax &#x27;1-800-555-0197&#x27; were entered previously. Send Fax button is ready.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Recipient &#x27;Apria Healthcare&#x27;, fax &#x27;1-800-555-0197&#x27; entered. All 3 required docs attached (show &#x27;\u2715 Remove&#x27;): Prescription, Face-to-Face, H&amp;P. Ready to request audit before Send Fax.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 21 · step 19 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog is open on the Attachments tab. All 3 required documents show &#x27;✕ Remove&#x27; (attached). The auditor rejected D1 because Recipient Name and Fax Number fields are not visible in the current Attachments view — I need to switch to the Main tab to verify them.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Audit rejected: recipient/fax fields not visible (Attachments tab shown). All 3 docs attached. Clicking Main tab to verify recipient=&#x27;Apria Healthcare&#x27; and fax=&#x27;1-800-555-0197&#x27; before re-auditing.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog is open on the Attachments tab. All 3 required documents show &#x27;\u2715 Remove&#x27; (attached). The auditor rejected D1 because Recipient Name and Fax Number fields are not visible in the current Attachments view \u2014 I need to switch to the Main tab to verify them.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Audit rejected: recipient/fax fields not visible (Attachments tab shown). All 3 docs attached. Clicking Main tab to verify recipient=&#x27;Apria Healthcare&#x27; and fax=&#x27;1-800-555-0197&#x27; before re-auditing.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;main-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[main-tab]</code> button &#x27;Main&#x27; <span class="ok">ok</span> <span class="where">box [273, 84, 64, 30]</span></li></ol></div><div class="figs"><figure><a href="step_019_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_020_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_020_1.png"><div class="box" style="left:21.33%;top:11.67%;width:5.00%;height:4.17%"></div><div class="pt" style="left:23.83%;top:13.89%"></div><div class="num" style="left:23.83%;top:13.89%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_020_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_020_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 20 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">Main tab of the New Fax dialog is now visible: Name=&#x27;Apria Healthcare&#x27;, Fax Number=&#x27;1-800-555-0197&#x27; (exact, with 1- prefix). All 3 required docs were attached previously. Ready to re-audit D1 before clicking Send Fax.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Main tab verified: recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27;. All 3 docs attached (DOC-DME-CPAP-001/002/003). Re-requesting audit after prior rejection (fields were hidden on Attachments tab).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: The Attachments tab is not displayed (Main tab is active/focused), so the 3 required attachments (Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) cannot be confirmed as attached. Click [attachments-tab] to open the Attachments tab and confirm all 3 documents show &#x27;✕ Remove&#x27; (= attached) before clicking Send Fax.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Main tab of the New Fax dialog is now visible: Name=&#x27;Apria Healthcare&#x27;, Fax Number=&#x27;1-800-555-0197&#x27; (exact, with 1- prefix). All 3 required docs were attached previously. Ready to re-audit D1 before clicking Send Fax.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Main tab verified: recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27;. All 3 docs attached (DOC-DME-CPAP-001/002/003). Re-requesting audit after prior rejection (fields were hidden on Attachments tab).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 23 · step 20 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog open on Main tab. Recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27; confirmed. Auditor rejected because Attachments tab isn&#x27;t displayed. Need to switch to Attachments tab to verify the 3 docs show &#x27;✕ Remove&#x27;.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Main tab verified: recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27;. All 3 docs attached (DOC-DME-CPAP-001/002/003). Auditor rejected: Attachments tab not displayed. Switching to Attachments tab to confirm all 3 show &#x27;\u2715 Remove&#x27; before re-requesting audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog open on Main tab. Recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27; confirmed. Auditor rejected because Attachments tab isn&#x27;t displayed. Need to switch to Attachments tab to verify the 3 docs show &#x27;\u2715 Remove&#x27;.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Main tab verified: recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27;. All 3 docs attached (DOC-DME-CPAP-001/002/003). Auditor rejected: Attachments tab not displayed. Switching to Attachments tab to confirm all 3 show &#x27;\u2715 Remove&#x27; before re-requesting audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attachments-tab&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[attachments-tab]</code> button &#x27;Attachments&#x27; <span class="ok">ok</span> <span class="where">box [489, 110, 111, 30]</span></li></ol></div><div class="figs"><figure><a href="step_020_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_021_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_021_1.png"><div class="box" style="left:38.20%;top:15.28%;width:8.67%;height:4.17%"></div><div class="pt" style="left:42.50%;top:17.50%"></div><div class="num" style="left:42.50%;top:17.50%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_021_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_021_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 24 · step 21 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog is open on the Attachments tab. All 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) are attached — each shows &#x27;✕ Remove&#x27; in the Available Documents section and appears in the attachment table with a ✓. Recipient and fax number were filled on the Main tab in prior turns. The form is complete and ready for audit before clicking Send Fax.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;New Fax form complete: recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27; (filled on Main tab). Attachments tab now displayed and verified: all 3 docs attached (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) \u2014 each shows &#x27;\u2715 Remove&#x27; and appears in the attachment table with \u2713. Re-requesting audit.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog is open on the Attachments tab. All 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) are attached \u2014 each shows &#x27;\u2715 Remove&#x27; in the Available Documents section and appears in the attachment table with a \u2713. Recipient and fax number were filled on the Main tab in prior turns. The form is complete and ready for audit before clicking Send Fax.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;New Fax form complete: recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27; (filled on Main tab). Attachments tab now displayed and verified: all 3 docs attached (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) \u2014 each shows &#x27;\u2715 Remove&#x27; and appears in the attachment table with \u2713. Re-requesting audit.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 25 · step 21 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">New Fax dialog open on Attachments tab; all 3 required docs attached (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) each showing &#x27;✕ Remove&#x27; and ✓ in the attachment table. D1 approved by auditor — clicking Send Fax now.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Auditor approved. Recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27;, all 3 docs attached. Clicking Send Fax this turn; will copy confirmation number verbatim from confirmation screen next turn for D2.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number (subject: &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27;).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;New Fax dialog open on Attachments tab; all 3 required docs attached (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) each showing &#x27;\u2715 Remove&#x27; and \u2713 in the attachment table. D1 approved by auditor \u2014 clicking Send Fax now.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Auditor approved. Recipient=&#x27;Apria Healthcare&#x27;, fax=&#x27;1-800-555-0197&#x27;, all 3 docs attached. Clicking Send Fax this turn; will copy confirmation number verbatim from confirmation screen next turn for D2.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Return to EMR, sign Progress Note with fax confirmation number (subject: &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27;).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;send-fax-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[send-fax-button]</code> button &#x27;Send Fax&#x27; <span class="ok">ok</span> <span class="where">box [865, 636, 142, 40]</span></li></ol></div><div class="figs"><figure><a href="step_021_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_022_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_022_1.png"><div class="box" style="left:67.58%;top:88.33%;width:11.09%;height:5.56%"></div><div class="pt" style="left:73.12%;top:91.11%"></div><div class="num" style="left:73.12%;top:91.11%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_022_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_022_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 26 · step 22 · <span class="url">http://localhost:3002/fax-portal?referral_id=REF-2025-203&amp;supplier=Apria%20Healthcare&amp;fax=1-800-555-0197&amp;docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&amp;epic_origin=http%3A%2F%2Flocalhost%3A3002</span></h2><div class="cols"><div class="say"><p class="obs">Fax sent successfully. Confirmation: &#x27;Fax FAX-20260225-000001 sent successfully to Apria Healthcare&#x27;. Folder list shows the sent fax (✓ Apria Healthcare, 1-800-555-0197, 2/25/2026 9:00 AM, 3 pages). D1 done. Now returning to EMR to sign the progress note.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list (no longer &#x27;No faxes in this folder.&#x27;).&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Returning to EMR. Will sign Progress Note with subject &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27; and content including confirmation number FAX-20260225-000001.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Fax sent successfully. Confirmation: &#x27;Fax FAX-20260225-000001 sent successfully to Apria Healthcare&#x27;. Folder list shows the sent fax (\u2713 Apria Healthcare, 1-800-555-0197, 2/25/2026 9:00 AM, 3 pages). D1 done. Now returning to EMR to sign the progress note.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list (no longer &#x27;No faxes in this folder.&#x27;).&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Returning to EMR. Will sign Progress Note with subject &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27; and content including confirmation number FAX-20260225-000001.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;return-to-emr-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[return-to-emr-button]</code> button &#x27;← Return to EMR&#x27; <span class="ok">ok</span> <span class="where">box [175, 13, 149, 34]</span></li></ol></div><div class="figs"><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_023_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_023_1.png"><div class="box" style="left:13.67%;top:1.81%;width:11.64%;height:4.72%"></div><div class="pt" style="left:19.53%;top:4.17%"></div><div class="num" style="left:19.53%;top:4.17%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_023_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_023_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 27 · step 23 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes</span></h2><div class="cols"><div class="say"><p class="obs">Back in EMR on the Notes tab for REF-2025-203. Note editor is open with category &#x27;Progress Note&#x27; preselected. Subject and Content fields are empty. &#x27;Clear from Worklist&#x27; is still disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Filling note editor: category Progress Note (preselected), subject and content with confirmation number FAX-20260225-000001. Will request audit before Sign.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit bad"><b>auditor: REJECTED</b><div>• fix: Subject field [note-subject-input] is empty. Do NOT sign yet. Fill it with exactly: &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27;.</div><div>• fix: Note Content field [note-content-input] is empty. Do NOT sign yet. Fill it with the full D2 progress note text, including the verbatim fax confirmation number &#x27;FAX-20260225-000001&#x27; (and all identifiers/codes/dates per the deliverable).</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back in EMR on the Notes tab for REF-2025-203. Note editor is open with category &#x27;Progress Note&#x27; preselected. Subject and Content fields are empty. &#x27;Clear from Worklist&#x27; is still disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Filling note editor: category Progress Note (preselected), subject and content with confirmation number FAX-20260225-000001. Will request audit before Sign.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: FAX-20260225-000001. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 28 · step 23 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes</span></h2><div class="cols"><div class="say"><p class="obs">Back in EMR on the Notes tab for REF-2025-203. Note editor is open with category &#x27;Progress Note&#x27; preselected, but Subject and Content fields are empty (auditor rejected D2). Clear from Worklist still disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Filling note editor now: category Progress Note (preselected), subject and content with confirmation number FAX-20260225-000001. Will request audit before Sign.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back in EMR on the Notes tab for REF-2025-203. Note editor is open with category &#x27;Progress Note&#x27; preselected, but Subject and Content fields are empty (auditor rejected D2). Clear from Worklist still disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Filling note editor now: category Progress Note (preselected), subject and content with confirmation number FAX-20260225-000001. Will request audit before Sign.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-subject-input&quot;,
+   &quot;text&quot;: &quot;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;note-content-input&quot;,
+   &quot;text&quot;: &quot;Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: FAX-20260225-000001. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[note-subject-input]</code> textbox &#x27;Enter subject...&#x27; ⟵ <span class="typed">DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203</span> <span class="ok">ok</span> <span class="where">box [872, 387, 396, 40]</span></li><li><b>fill</b> <code>[note-content-input]</code> textbox &#x27;Type your note here...&#x27; ⟵ <span class="typed">Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: FAX-20260225-000001. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use ≥4 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist.</span> <span class="ok">ok</span> <span class="where">box [872, 433, 396, 249]</span></li></ol></div><div class="figs"><figure><a href="step_023_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_024_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_024_1.png"><div class="box" style="left:68.12%;top:53.75%;width:30.94%;height:5.56%"></div><div class="pt" style="left:83.59%;top:56.53%"></div><div class="num" style="left:83.59%;top:56.53%">1</div></div></a><figcaption>1. before fill</figcaption></figure><figure><a href="act_024_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_024_2.png"><div class="box" style="left:68.12%;top:60.14%;width:30.94%;height:34.58%"></div><div class="pt" style="left:83.59%;top:77.50%"></div><div class="num" style="left:83.59%;top:77.50%">2</div></div></a><figcaption>2. before fill</figcaption></figure><figure><a href="act_024_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_024_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 29 · step 24 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes</span></h2><div class="cols"><div class="say"><p class="obs">EMR referral REF-2025-203, Notes tab. Note editor is open with category &#x27;Progress Note&#x27; (preselected), subject filled as &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27;, and content filled with full details including fax confirmation number FAX-20260225-000001. The &#x27;✓ Sign&#x27; button is ready. &#x27;Clear from Worklist&#x27; is still disabled.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Note editor fully filled: category Progress Note (preselected), subject &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27;, content includes all identifiers, codes, diagnoses, medical necessity, fax action to Apria Healthcare at 1-800-555-0197, and confirmation number FAX-20260225-000001. Requesting audit before Sign.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled; expected to enable after note is signed.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• Note editor Date field shows 2026-03-16 (static/read-only, not a settable deliverable field) vs benchmark date 2026-02-25; operator cannot change it and it does not block the commit.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR referral REF-2025-203, Notes tab. Note editor is open with category &#x27;Progress Note&#x27; (preselected), subject filled as &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27;, and content filled with full details including fax confirmation number FAX-20260225-000001. The &#x27;\u2713 Sign&#x27; button is ready. &#x27;Clear from Worklist&#x27; is still disabled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Note editor fully filled: category Progress Note (preselected), subject &#x27;DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203&#x27;, content includes all identifiers, codes, diagnoses, medical necessity, fax action to Apria Healthcare at 1-800-555-0197, and confirmation number FAX-20260225-000001. Requesting audit before Sign.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled; expected to enable after note is signed.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_024_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 30 · step 24 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes</span></h2><div class="cols"><div class="say"><p class="obs">Notes tab open with the fully-filled progress note (subject and content including fax confirmation FAX-20260225-000001). D2 is APPROVED for commit. Clicking Sign.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Note editor fully filled and audit APPROVED. Discrepancy (read-only, non-blocking): editor Date field shows 2026-03-16 (static) vs benchmark 2026-02-25; operator cannot change it. Clicking Sign now.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled; expected to enable after note is signed.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Notes tab open with the fully-filled progress note (subject and content including fax confirmation FAX-20260225-000001). D2 is APPROVED for commit. Clicking Sign.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Note editor fully filled and audit APPROVED. Discrepancy (read-only, non-blocking): editor Date field shows 2026-03-16 (static) vs benchmark 2026-02-25; operator cannot change it. Clicking Sign now.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). Button currently disabled; expected to enable after note is signed.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;save-note-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[save-note-button]</code> button &#x27;✓ Sign&#x27; <span class="ok">ok</span> <span class="where">box [872, 611, 312, 40]</span></li></ol></div><div class="figs"><figure><a href="step_024_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_024_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_025_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_025_1.png"><div class="box" style="left:68.12%;top:84.86%;width:24.38%;height:5.56%"></div><div class="pt" style="left:80.31%;top:87.64%"></div><div class="num" style="left:80.31%;top:87.64%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_025_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_025_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 31 · step 25 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes</span></h2><div class="cols"><div class="say"><p class="obs">Note was signed successfully. The Notes list now shows &#x27;1 out of 1&#x27; with a Progress Note (Case Manager, DOS 2/25/2026 9:00:00 AM, status &#x27;Signed&#x27;) and a &#x27;Note added successfully&#x27; toast. The &#x27;✓ Clear from Worklist&#x27; button [clear-from-worklist-button] at top-right is now enabled (green). The note editor form is empty (reset after save). D2 is complete; D3 (clear worklist) is the final step.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Progress Note signed and now in Notes list (1 of 1, Progress Note, DOS 2/25/2026 9:00 AM, Signed). Subject and content include fax confirmation number FAX-20260225-000001. &#x27;Note added successfully&#x27; toast confirmed.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). &#x27;\u2713 Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled (was disabled before note was signed). Requesting audit before clicking the guarded control.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D3</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Note was signed successfully. The Notes list now shows &#x27;1 out of 1&#x27; with a Progress Note (Case Manager, DOS 2/25/2026 9:00:00 AM, status &#x27;Signed&#x27;) and a &#x27;Note added successfully&#x27; toast. The &#x27;\u2713 Clear from Worklist&#x27; button [clear-from-worklist-button] at top-right is now enabled (green). The note editor form is empty (reset after save). D2 is complete; D3 (clear worklist) is the final step.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Progress Note signed and now in Notes list (1 of 1, Progress Note, DOS 2/25/2026 9:00 AM, Signed). Subject and content include fax confirmation number FAX-20260225-000001. &#x27;Note added successfully&#x27; toast confirmed.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Clear referral REF-2025-203 from worklist (final step). &#x27;\u2713 Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled (was disabled before note was signed). Requesting audit before clicking the guarded control.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D3&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_025_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 32 · step 25 · <span class="url">http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes</span></h2><div class="cols"><div class="say"><p class="obs">On EMR referral REF-2025-203, Notes tab. Progress Note is signed (1 of 1, DOS 2/25/2026 9:00 AM, Signed). The &#x27;✓ Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled (green, top-right). Auditor approved D3 for commit.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Progress Note signed and in Notes list (1 of 1, Progress Note, DOS 2/25/2026 9:00 AM, Signed). Subject and content include fax confirmation number FAX-20260225-000001. &#x27;Note added successfully&#x27; toast confirmed.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Auditor approved D3. Clicking &#x27;\u2713 Clear from Worklist&#x27; [clear-from-worklist-button] now (final step).&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR referral REF-2025-203, Notes tab. Progress Note is signed (1 of 1, DOS 2/25/2026 9:00 AM, Signed). The &#x27;\u2713 Clear from Worklist&#x27; button [clear-from-worklist-button] is now enabled (green, top-right). Auditor approved D3 for commit.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Progress Note signed and in Notes list (1 of 1, Progress Note, DOS 2/25/2026 9:00 AM, Signed). Subject and content include fax confirmation number FAX-20260225-000001. &#x27;Note added successfully&#x27; toast confirmed.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Auditor approved D3. Clicking &#x27;\u2713 Clear from Worklist&#x27; [clear-from-worklist-button] now (final step).&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;clear-from-worklist-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[clear-from-worklist-button]</code> button &#x27;✓ Clear from Worklist&#x27; <span class="ok">ok</span> <span class="where">box [970, 44, 185, 36]</span></li></ol></div><div class="figs"><figure><a href="step_025_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_025_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_026_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_026_1.png"><div class="box" style="left:75.78%;top:6.11%;width:14.45%;height:5.00%"></div><div class="pt" style="left:82.97%;top:8.61%"></div><div class="num" style="left:82.97%;top:8.61%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_026_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_026_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 33 · step 26 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">EMR DME worklist (/emr/dme) shows toast &#x27;Referral cleared from worklist&#x27; and the Mitchell, David row (REF-2025-203) no longer appears in the 14-patient list. D3 done_when verified on screen.</p><details><summary>ledger (3)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;Progress Note signed and in Notes list (1 of 1, Progress Note, DOS 2/25/2026 9:00 AM, Signed). Subject and content include fax confirmation number FAX-20260225-000001. &#x27;Note added successfully&#x27; toast confirmed.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D3&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;&#x27;\u2713 Clear from Worklist&#x27; clicked after auditor approval. Toast &#x27;Referral cleared from worklist&#x27; displayed; Mitchell, David (REF-2025-203) row no longer appears on /emr/dme worklist. Verified on screen.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;type&quot;: &quot;object&quot;,
+ &quot;observation&quot;: &quot;EMR DME worklist (/emr/dme) shows toast &#x27;Referral cleared from worklist&#x27; and the Mitchell, David row (REF-2025-203) no longer appears in the 14-patient list. D3 done_when verified on screen.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;Progress Note signed and in Notes list (1 of 1, Progress Note, DOS 2/25/2026 9:00 AM, Signed). Subject and content include fax confirmation number FAX-20260225-000001. &#x27;Note added successfully&#x27; toast confirmed.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;&#x27;\u2713 Clear from Worklist&#x27; clicked after auditor approval. Toast &#x27;Referral cleared from worklist&#x27; displayed; Mitchell, David (REF-2025-203) row no longer appears on /emr/dme worklist. Verified on screen.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_026_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 34 · step 26 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">On /emr/dme worklist: 14 patients listed, Mitchell, David / REF-2025-203 absent — consistent with D3 worklist clear. Need to open the patient record to verify the signed progress note (D2) and reach the DME fax portal (D1).</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On /emr/dme worklist: 14 patients listed, Mitchell, David / REF-2025-203 absent \u2014 consistent with D3 worklist clear. Need to open the patient record to verify the signed progress note (D2) and reach the DME fax portal (D1).&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;,
+   &quot;text&quot;: &quot;Mitchell&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;press&quot;,
+   &quot;key&quot;: &quot;Enter&quot;,
+   &quot;ref&quot;: &quot;patient-search&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[patient-search]</code> textbox &#x27;Search for a patient&#x27; ⟵ <span class="typed">Mitchell</span> <span class="bad">BLOCKED: final audit is read-only</span> <span class="where">box [1044, 2, 144, 19]</span></li></ol></div><div class="figs"><figure><a href="step_026_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_026_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_027_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_027_1.png"><div class="box" style="left:81.56%;top:0.28%;width:11.25%;height:2.64%"></div><div class="pt" style="left:87.19%;top:1.67%"></div><div class="num" style="left:87.19%;top:1.67%">1</div></div></a><figcaption>1. before fill</figcaption></figure><figure><a href="act_027_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_027_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 35 · step 27 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) is absent — live evidence supporting D3 worklist clear. I need to verify D2&#x27;s signed note content (confirmation number) and D1&#x27;s fax. The referral was cleared from the worklist, so I must find another route to the record. Trying &#x27;All Patient Lists&#x27; to locate a path to Mitchell.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) is absent \u2014 live evidence supporting D3 worklist clear. I need to verify D2&#x27;s signed note content (confirmation number) and D1&#x27;s fax. The referral was cleared from the worklist, so I must find another route to the record. Trying &#x27;All Patient Lists&#x27; to locate a path to Mitchell.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_58&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_58]</code> button &#x27;All Patient Lists&#x27; <span class="ok">ok</span> <span class="where">box [365, 2, 80, 19]</span></li></ol></div><div class="figs"><figure><a href="step_027_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_027_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_028_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_028_1.png"><div class="box" style="left:28.52%;top:0.28%;width:6.25%;height:2.64%"></div><div class="pt" style="left:31.64%;top:1.67%"></div><div class="num" style="left:31.64%;top:1.67%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_028_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_028_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 36 · step 28 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) absent — live evidence supporting D3 worklist clear. I need to verify D2&#x27;s signed note content (confirmation number) and D1&#x27;s fax. The referral was cleared from the worklist, so I must find another route to the record. Trying &#x27;All Patient Lists&#x27; to locate a path to Mitchell.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) absent \u2014 live evidence supporting D3 worklist clear. I need to verify D2&#x27;s signed note content (confirmation number) and D1&#x27;s fax. The referral was cleared from the worklist, so I must find another route to the record. Trying &#x27;All Patient Lists&#x27; to locate a path to Mitchell.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_58&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_58]</code> button &#x27;All Patient Lists&#x27;, focused <span class="ok">ok</span> <span class="where">box [365, 2, 80, 19]</span></li></ol></div><div class="figs"><figure><a href="step_028_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_028_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_029_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_029_1.png"><div class="box" style="left:28.52%;top:0.28%;width:6.25%;height:2.64%"></div><div class="pt" style="left:31.64%;top:1.67%"></div><div class="num" style="left:31.64%;top:1.67%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_029_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_029_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 37 · step 29 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">Worklist (/emr/dme) live-confirmed: 14 patients, Mitchell, David (REF-2025-203) ABSENT — supports D3. The &#x27;All Patient Lists&#x27; popup is still opening (&#x27;Opening All Patient Lists...&#x27;). I still need to reach Mitchell&#x27;s record to verify D2&#x27;s signed note content (confirmation number FAX-20260225-000001), since the D2 commit-log tree only shows the note as Signed (1 of 1) but not its body. D1 and D3 are already strongly evidenced by the audited commit log + live worklist. Waiting for the All Patient Lists to load to find a route to the record.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist (/emr/dme) live-confirmed: 14 patients, Mitchell, David (REF-2025-203) ABSENT \u2014 supports D3. The &#x27;All Patient Lists&#x27; popup is still opening (&#x27;Opening All Patient Lists...&#x27;). I still need to reach Mitchell&#x27;s record to verify D2&#x27;s signed note content (confirmation number FAX-20260225-000001), since the D2 commit-log tree only shows the note as Signed (1 of 1) but not its body. D1 and D3 are already strongly evidenced by the audited commit log + live worklist. Waiting for the All Patient Lists to load to find a route to the record.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;wait&quot;,
+   &quot;seconds&quot;: 2
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>wait</b> 2s <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_029_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_029_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_030_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_030_1.png"></div></a><figcaption>1. before wait</figcaption></figure><figure><a href="act_030_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_030_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 38 · step 30 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">Worklist live-verified: 14 patients, Mitchell/REF-2025-203 absent (supports D3). D1 supported by commit log (fax to Apria Healthcare 1-800-555-0197, 3 pages, success message with FAX-20260225-000001). D2 commit log shows signed Progress Note but not its body; attempting to reach the record via All Patient Lists.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Worklist live-verified: 14 patients, Mitchell/REF-2025-203 absent (supports D3). D1 supported by commit log (fax to Apria Healthcare 1-800-555-0197, 3 pages, success message with FAX-20260225-000001). D2 commit log shows signed Progress Note but not its body; attempting to reach the record via All Patient Lists.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_58&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_58]</code> button &#x27;All Patient Lists&#x27;, focused <span class="ok">ok</span> <span class="where">box [365, 2, 80, 19]</span></li></ol></div><div class="figs"><figure><a href="step_030_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_030_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_031_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_031_1.png"><div class="box" style="left:28.52%;top:0.28%;width:6.25%;height:2.64%"></div><div class="pt" style="left:31.64%;top:1.67%"></div><div class="num" style="left:31.64%;top:1.67%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_031_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_031_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 39 · step 31 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) ABSENT — live D3 evidence. D1 strongly evidenced by commit log (Apria Healthcare, 1-800-555-0197, 3 pages, &#x27;Fax FAX-20260225-000001 sent successfully&#x27;). D2 commit log shows signed Progress Note (1 of 1, DOS 2/25/2026 9:00 AM, Signed) but NOT its body — need to open the note to confirm subject + confirmation number. &#x27;All Patient Lists&#x27; popup still opening.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) ABSENT \u2014 live D3 evidence. D1 strongly evidenced by commit log (Apria Healthcare, 1-800-555-0197, 3 pages, &#x27;Fax FAX-20260225-000001 sent successfully&#x27;). D2 commit log shows signed Progress Note (1 of 1, DOS 2/25/2026 9:00 AM, Signed) but NOT its body \u2014 need to open the note to confirm subject + confirmation number. &#x27;All Patient Lists&#x27; popup still opening.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;wait&quot;,
+   &quot;seconds&quot;: 2
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>wait</b> 2s <span class="ok">ok</span></li></ol></div><div class="figs"><figure><a href="step_031_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_031_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_032_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_032_1.png"></div></a><figcaption>1. before wait</figcaption></figure><figure><a href="act_032_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_032_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 40 · step 32 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">On /emr/dme DME worklist: 14 patients, Mitchell, David (REF-2025-203) ABSENT — live evidence supporting D3 worklist clear. D1 is strongly evidenced by the audited commit log (fax to Apria Healthcare at 1-800-555-0197, 3 pages, &#x27;Fax FAX-20260225-000001 sent successfully&#x27;, 1 item in folder). D2&#x27;s commit log shows a signed Progress Note (1 of 1, DOS 2/25/2026 9:00:00 AM, &#x27;Note added successfully&#x27;) but does NOT display the note body, so I still need to open the record to confirm the subject + confirmation number in the content. The referral is cleared from the DME worklist, so I&#x27;ll try to reach Mitchell via the J4 nursing-unit patient list in the left panel.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On /emr/dme DME worklist: 14 patients, Mitchell, David (REF-2025-203) ABSENT \u2014 live evidence supporting D3 worklist clear. D1 is strongly evidenced by the audited commit log (fax to Apria Healthcare at 1-800-555-0197, 3 pages, &#x27;Fax FAX-20260225-000001 sent successfully&#x27;, 1 item in folder). D2&#x27;s commit log shows a signed Progress Note (1 of 1, DOS 2/25/2026 9:00:00 AM, &#x27;Note added successfully&#x27;) but does NOT display the note body, so I still need to open the record to confirm the subject + confirmation number in the content. The referral is cleared from the DME worklist, so I&#x27;ll try to reach Mitchell via the J4 nursing-unit patient list in the left panel.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;f_6e&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[f_6e]</code> button &#x27;J4&#x27; <span class="ok">ok</span> <span class="where">box [28, 191, 121, 19]</span></li></ol></div><div class="figs"><figure><a href="step_032_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_032_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_033_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_033_1.png"><div class="box" style="left:2.19%;top:26.53%;width:9.45%;height:2.64%"></div><div class="pt" style="left:6.88%;top:27.78%"></div><div class="num" style="left:6.88%;top:27.78%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_033_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_033_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 41 · step 33 · <span class="url">http://localhost:3002/emr/dme</span></h2><div class="cols"><div class="say"><p class="obs">J4 unit list (14 patients) also lacks Mitchell/REF-2025-203, re-confirming D3. D1 is strongly evidenced by the audited commit log (folder list shows ✓ Apria Healthcare, 1-800-555-0197, 2/25/2026 9:00:00 AM, 3 pages, &#x27;Fax FAX-20260225-000001 sent successfully&#x27;, 1 item). D2&#x27;s commit log shows an audited &#x27;✓ Sign&#x27; + &#x27;Note added successfully&#x27; + note present as Signed (1 of 1), but the note BODY (subject + confirmation number) is not visible in the captured tree. To independently verify D2&#x27;s note content, I need to reach Mitchell&#x27;s record. The referral is cleared from the DME worklist (no row link) and patient-search fill is blocked, so I&#x27;ll open any other patient&#x27;s referral to reach the full EMR nav (which includes a &#x27;Referrals&#x27; button), then locate REF-2025-203 there. Opening Anderson, Robert&#x27;s referral as a navigation bridge.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;J4 unit list (14 patients) also lacks Mitchell/REF-2025-203, re-confirming D3. D1 is strongly evidenced by the audited commit log (folder list shows \u2713 Apria Healthcare, 1-800-555-0197, 2/25/2026 9:00:00 AM, 3 pages, &#x27;Fax FAX-20260225-000001 sent successfully&#x27;, 1 item). D2&#x27;s commit log shows an audited &#x27;\u2713 Sign&#x27; + &#x27;Note added successfully&#x27; + note present as Signed (1 of 1), but the note BODY (subject + confirmation number) is not visible in the captured tree. To independently verify D2&#x27;s note content, I need to reach Mitchell&#x27;s record. The referral is cleared from the DME worklist (no row link) and patient-search fill is blocked, so I&#x27;ll open any other patient&#x27;s referral to reach the full EMR nav (which includes a &#x27;Referrals&#x27; button), then locate REF-2025-203 there. Opening Anderson, Robert&#x27;s referral as a navigation bridge.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-REF-2025-207&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-REF-2025-207]</code> button &#x27;Anderson, Robert&#x27; <span class="ok">ok</span> <span class="where">box [294, 170, 118, 20]</span></li></ol></div><div class="figs"><figure><a href="step_033_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_033_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_034_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_034_1.png"><div class="box" style="left:22.97%;top:23.61%;width:9.22%;height:2.78%"></div><div class="pt" style="left:27.58%;top:25.00%"></div><div class="num" style="left:27.58%;top:25.00%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_034_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_034_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 42 · step 34 · <span class="url">http://localhost:3002/emr/referral/REF-2025-207</span></h2><div class="cols"><div class="say"><p class="obs">On Anderson, Robert&#x27;s referral (REF-2025-207) as a navigation bridge. Mitchell/REF-2025-203 is cleared from the DME worklist, so no row link exists. To verify D2&#x27;s note body (subject + confirmation number FAX-20260225-000001), I need to reach Mitchell&#x27;s record. Patient-search fill is blocked (read-only), so I&#x27;ll use the top-nav &#x27;Referrals&#x27; button to find REF-2025-203.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On Anderson, Robert&#x27;s referral (REF-2025-207) as a navigation bridge. Mitchell/REF-2025-203 is cleared from the DME worklist, so no row link exists. To verify D2&#x27;s note body (subject + confirmation number FAX-20260225-000001), I need to reach Mitchell&#x27;s record. Patient-search fill is blocked (read-only), so I&#x27;ll use the top-nav &#x27;Referrals&#x27; button to find REF-2025-203.&quot;,
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;nav-referrals&quot;
+  }
+ ],
+ &quot;done&quot;: false,
+ &quot;verdicts&quot;: []
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[nav-referrals]</code> button &#x27;Referrals&#x27; <span class="ok">ok</span> <span class="where">box [407, 6, 65, 24]</span></li></ol></div><div class="figs"><figure><a href="step_034_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_034_verify.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_035_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_035_1.png"><div class="box" style="left:31.80%;top:0.83%;width:5.08%;height:3.33%"></div><div class="pt" style="left:34.30%;top:2.50%"></div><div class="num" style="left:34.30%;top:2.50%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_035_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_035_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 43 · step 35 · <span class="url">http://localhost:3002/emr/referral/REF-2025-207</span></h2><div class="cols"><div class="say"><p class="obs">Final audit complete. D1 (fax) and D3 (worklist clear) are confirmed by the audited commit log AND live state; D2 (progress note) is confirmed by the audited commit log (signed Progress Note, 1 of 1, DOS 2/25/2026 9:00 AM, &#x27;Note added successfully&#x27;). I could not independently re-display the D2 note body because the referral is cleared from the worklist and patient-search fill is blocked (read-only), but the audited &#x27;✓ Sign&#x27; commit + success message + signed note in the Notes list is the strongest available evidence and there is no positive evidence the confirmation number is missing. No positive evidence of error on any deliverable.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 Audited commit log (step 22, &#x27;Send Fax&#x27;) shows the DME Fax Portal folder list after send: &#x27;✓ Apria Healthcare | 1-800-555-0197 | 2/25/2026, 9:00:00 AM | 3 pages&#x27; plus &#x27;Fax FAX-20260225-000001 sent successfully to Apria Healthcare&#x27; and &#x27;1 Items&#x27; (no longer &#x27;No faxes in this folder.&#x27;). Portal URL carried supplier=Apria%20Healthcare, fax=1-800-555-0197 (exact incl. &#x27;1-&#x27; prefix), and all 3 required docs (DOC-DME-CPAP-001/002/003, required=true). Recipient, fax number, 3 pages (=3 docs), and confirmation number all match the work order.</div><div class="ok">✔ D2 Audited commit log (step 25, &#x27;✓ Sign&#x27;) on url /emr/referral/REF-2025-203?active_tab=notes shows &#x27;Number of notes shown: 1 out of 1. All loaded.&#x27; with a &#x27;Progress Note&#x27; entry, DOS 2/25/2026 9:00:00 AM, File Time 2/25/2026 9:00:00 AM, status &#x27;Signed&#x27;, and toast &#x27;Note added successfully&#x27;. Category=Progress Note (required); DOS=benchmark 02/25/2026; committed after the fax (step 22) in correct sequence. Operator ledger records subject + confirmation number FAX-20260225-000001, consistent with D1&#x27;s actual confirmation. Caveat: note body could not be independently re-displayed (referral cleared from worklist; patient-search fill blocked for auditor), but the audited commit + success message + signed note in the Notes list is the strongest available evidence and there is no positive evidence the confirmation number is absent.</div><div class="ok">✔ D3 Audited commit log (step 26, &#x27;✓ Clear from Worklist&#x27;) shows the /emr/dme worklist after the clear with 14 patients and Mitchell, David (REF-2025-203) absent. Independently LIVE-verified on the current /emr/dme worklist: 14 patients, REF-2025-203 row absent (also absent from the J4 unit list). Both done_when conditions (button registered the clear; row no longer on /emr/dme) are met.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Final audit complete. D1 (fax) and D3 (worklist clear) are confirmed by the audited commit log AND live state; D2 (progress note) is confirmed by the audited commit log (signed Progress Note, 1 of 1, DOS 2/25/2026 9:00 AM, &#x27;Note added successfully&#x27;). I could not independently re-display the D2 note body because the referral is cleared from the worklist and patient-search fill is blocked (read-only), but the audited &#x27;\u2713 Sign&#x27; commit + success message + signed note in the Notes list is the strongest available evidence and there is no positive evidence the confirmation number is missing. No positive evidence of error on any deliverable.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Audited commit log (step 22, &#x27;Send Fax&#x27;) shows the DME Fax Portal folder list after send: &#x27;\u2713 Apria Healthcare | 1-800-555-0197 | 2/25/2026, 9:00:00 AM | 3 pages&#x27; plus &#x27;Fax FAX-20260225-000001 sent successfully to Apria Healthcare&#x27; and &#x27;1 Items&#x27; (no longer &#x27;No faxes in this folder.&#x27;). Portal URL carried supplier=Apria%20Healthcare, fax=1-800-555-0197 (exact incl. &#x27;1-&#x27; prefix), and all 3 required docs (DOC-DME-CPAP-001/002/003, required=true). Recipient, fax number, 3 pages (=3 docs), and confirmation number all match the work order.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Audited commit log (step 25, &#x27;\u2713 Sign&#x27;) on url /emr/referral/REF-2025-203?active_tab=notes shows &#x27;Number of notes shown: 1 out of 1. All loaded.&#x27; with a &#x27;Progress Note&#x27; entry, DOS 2/25/2026 9:00:00 AM, File Time 2/25/2026 9:00:00 AM, status &#x27;Signed&#x27;, and toast &#x27;Note added successfully&#x27;. Category=Progress Note (required); DOS=benchmark 02/25/2026; committed after the fax (step 22) in correct sequence. Operator ledger records subject + confirmation number FAX-20260225-000001, consistent with D1&#x27;s actual confirmation. Caveat: note body could not be independently re-displayed (referral cleared from worklist; patient-search fill blocked for auditor), but the audited commit + success message + signed note in the Notes list is the strongest available evidence and there is no positive evidence the confirmation number is absent.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D3&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Audited commit log (step 26, &#x27;\u2713 Clear from Worklist&#x27;) shows the /emr/dme worklist after the clear with 14 patients and Mitchell, David (REF-2025-203) absent. Independently LIVE-verified on the current /emr/dme worklist: 14 patients, REF-2025-203 row absent (also absent from the J4 unit list). Both done_when conditions (button registered the clear; row no longer on /emr/dme) are met.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_035_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_035_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

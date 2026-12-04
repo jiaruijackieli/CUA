@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prepare / start the GPU host for a Pointer run on HealthAdminBench v3 (research/scripts/run_pointer_hab.sh).
 # Config: infra/.pointer_hab_host.json {"experiment", "ip", "instance_id", "hard_stop_h", optional "policies" (default
-# "pointer"), "benchmark_date" (0/1), "tasks_file" (host path, default ~/research/hab_pointer10.json)}.
+# "pointer"), "benchmark_date" (0/1), "tasks_file" (host path, default ~/research/hab_pointer10.json), "observer_env"
+# (observer arm: env assignments for run_pointer_hab.sh, e.g. "OBSERVER_URL=..." or "OBSERVER_GPU_UTIL=0.24")}.
 # Usage: infra/pointer_hab_host.sh push|setup|run|pull
 #   push   back up the host's ~/research, copy local research/ (no results) and the HealthAdminBench checkout (code
 #          and tasks; no .venv, node_modules, .next, results, .env) over tar+ssh
@@ -49,8 +50,9 @@ case $CMD in
     POL=$(conf policies pointer)
     BD=$(conf benchmark_date 0)
     TF=$(conf tasks_file '$HOME/research/hab_pointer10.json')
+    OBS_ENV=$(conf observer_env '')  # observer arm, e.g. "OBSERVER_URL=http://127.0.0.1:8001/v1" (run_pointer_hab.sh)
     "${SSH[@]}" "sudo systemctl reset-failed pointer-hab-hard-stop.timer pointer-hab-hard-stop.service 2>/dev/null; sudo systemd-run --unit pointer-hab-hard-stop --on-active=${H}h /usr/sbin/shutdown -h now &&
-      tmux new -d -s pointerhab \"POLICIES='$POL' BENCHMARK_DATE=$BD TASKS_FILE=$TF bash ~/research/scripts/run_pointer_hab.sh $EXP '$MODEL' > ~/pointer-hab-run-$EXP.log 2>&1\""
+      tmux new -d -s pointerhab \"POLICIES='$POL' BENCHMARK_DATE=$BD TASKS_FILE=$TF $OBS_ENV bash ~/research/scripts/run_pointer_hab.sh $EXP '$MODEL' > ~/pointer-hab-run-$EXP.log 2>&1\""
     ;;
   pull)
     mkdir -p "$ROOT/research/testing_results/$EXP"

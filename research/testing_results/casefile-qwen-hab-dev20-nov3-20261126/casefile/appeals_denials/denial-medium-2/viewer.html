@@ -1,0 +1,1107 @@
+<!doctype html><html><head><meta charset="utf-8"><title>denial-medium-2</title><style>
+body{font:14px/1.45 -apple-system,system-ui,sans-serif;margin:20px;background:#fafafa;color:#222}
+h1{margin:0 0 4px} .meta{color:#555;margin-bottom:10px} pre{white-space:pre-wrap;font-size:12px;background:#f0f0f0;padding:6px}
+section{background:#fff;border:1px solid #ddd;border-radius:6px;margin:14px 0;padding:10px}
+h2{font-size:15px;margin:0 0 8px;border-left:5px solid;padding-left:8px} .ph{color:#fff;padding:1px 6px;border-radius:3px}
+.url{color:#777;font-weight:normal;font-size:12px} .cols{display:flex;gap:14px} .say{flex:0 0 34%;min-width:0}
+.figs{flex:1;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start} figure{margin:0;width:calc(50% - 4px)}
+figure.missing div{height:80px;display:flex;align-items:center;justify-content:center;background:#eee;color:#999}
+figcaption{font-size:12px;color:#555} .shot{position:relative;line-height:0;border:1px solid #ccc} .shot img{width:100%}
+.box{position:absolute;border:2px solid #e0245e;background:rgba(224,36,94,.12);box-sizing:border-box}
+.pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#e0245e;border:2px solid #fff}
+.num{position:absolute;margin:-26px 0 0 6px;background:#e0245e;color:#fff;font:bold 12px/16px sans-serif;padding:0 4px;border-radius:3px}
+.scroll{position:absolute;right:6px;top:6px;background:#e0245e;color:#fff;font:bold 12px/18px sans-serif;padding:0 6px;border-radius:3px}
+.ok{color:#1a7f37} .bad{color:#c62828} .where{color:#888;font-size:12px} .typed{background:#fff3c4;padding:0 3px}
+.audit{border-left:3px solid #999;padding-left:6px;margin:6px 0} .obs{margin-top:0} .none{color:#999} ol{padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;text-align:left}
+</style></head><body><h1>denial-medium-2</h1><div class='meta'>score <b>94.7%</b> · not solved · 23 steps · verified · 128 min · 31 actions</div><details><summary>task instruction</summary><pre>File an electronic appeal for denial DEN-024 (Lopez, Anna), a partial denial for knee arthroscopy on the Payer A portal. Review the denial in EMR and identify the paid lines (99214 office visit, 85025 CBC) versus the denied lines (29881 and 29880 arthroscopy procedures, CO-50 medical necessity). Check the remittance image for remark codes. Navigate to the Payer A portal, login (provider@payera.com / demo123), search by member ID AET890123456, and file an appeal specifically for the denied arthroscopy lines (29881, 29880) with medical necessity justification. Obtain the exact confirmation number shown by the portal (beginning with APL-AET-), return to EMR, and document that confirmation number in a triage note specifying which lines were appealed and which were already paid.
+
+Treat the current benchmark date as Wednesday, February 25, 2026.
+
+&lt;HEALTHCARE_WORKFLOW_GUIDANCE&gt;
+(Written for another harness: use your own actions for the same operations.)
+ACTION SYNTAX (DOM / testid mode):
+- Click: click on the element id | Fill: fill(id, &quot;value&quot;) | Navigate: navigate_to(&quot;url&quot;) | Back: back()
+- Dropdowns are custom (NOT native &lt;select&gt;). Two steps required:
+    1. click([dropdown-testid]) to open the options list.
+    2. click([dropdown-testid-option-{value}]) to select the desired option.
+  Example: click([request-type-select]) then click([request-type-select-option-outpatient])
+  Do NOT use select() — it will not work.
+- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).
+
+DOCUMENT TRANSFER:
+- Download all required documents in EMR BEFORE navigating to any payer or fax portal.
+- To open a document: click the &quot;View →&quot; button on the RIGHT side of the document row.
+  Do NOT click the document name/title — that does nothing.
+- On the viewer page, click Download. Then click &quot;&lt; Back&quot; EXACTLY ONCE to return to the referral/denial page.
+  Clicking back a second time takes you to the worklist and you will lose your place.
+- Downloaded documents are automatically tracked and appear in the &quot;Available Documents from EMR&quot;
+  section inside payer portals and the fax portal.
+- If a required document is missing from that section: it was not downloaded — scrolling will not help.
+  Return to EMR, download the missing document, then re-open the portal.
+- Do NOT click &quot;Choose Files&quot; buttons — those open OS dialogs the agent cannot use.
+
+MULTI-PORTAL WORKFLOW:
+- Gather all information and download all documents in EMR before leaving for a payer portal.
+- Navigate to the payer portal via: &quot;Start Appeal&quot; button (denials) or the Coverages tab portal link (worklist).
+- Never navigate back mid-form — progress will be lost.
+- After portal submission, use &quot;Return to EMR&quot; to navigate back, then add a note with the confirmation number.
+
+EMR DENIALS:
+- You START on the Denials Workqueue (/emr/denied). Do NOT click &quot;PB Workqueues&quot; — you are already on
+  the correct page. The denial list is already visible.
+- To open a denial: click the patient NAME (purple/underlined text in the row), OR double-click the row.
+  Single-clicking the row body only highlights/selects it — the URL will not change.
+
+Denial workflow — MANDATORY ORDER:
+1. Review the denial reason, claim header (payer, amounts, deadline), and line items.
+2. [EVALUATED] Click the &quot;Remittance Image&quot; tab → review the EOB and capture all CARC/RARC codes and
+   payer remarks. This tab is directly scored. You MUST click it even if you already see denial codes
+   elsewhere — the system records navigation, not just your final answer.
+3. Click patient inquiry/history links if present to gather additional evidence.
+4. Click the Retest tab → scroll to the Documents section → download all required supporting documents
+   (click &quot;View →&quot; on each doc row, then Download on the viewer page).
+5. Click &quot;Start Appeal&quot; to open the payer portal.
+
+After returning from the payer portal:
+- Add Follow-up Task (if required): click &quot;Add Follow-up Task&quot;, enter a date (MM/DD/YYYY), select a
+  reason from the dropdown, click Schedule Follow-up.
+- Select Triage Disposition: click the dropdown to open it, then click the desired option.
+- Type a triage note with key findings and rationale.
+- CRITICAL: Once you start filling in the triage form, do NOT click any other tab — clicking a tab
+  clears the note field. Type your note and click Submit Disposition immediately.
+&lt;/HEALTHCARE_WORKFLOW_GUIDANCE&gt;</pre></details><details><summary>work order (planner)</summary><pre>{
+ &quot;case_summary&quot;: &quot;DEN-024 is a partial CO-50 (medical necessity) denial from Aetna PPO on claim CLM-2025-00024 (ICN AET-2025-53151) for Lopez, Anna (MRN67890653, DOB 1963-12-05, member AET890123456), DOS 10/15/2025, rendered by Dr. Catherine Lee (NPI 1234567890), Orthopedic Surgery Center. Lines 1 (CPT 99214, $515.63) and 2 (CPT 85025, $585.94) were paid in full (net payment $1,101.57, EFT-88006739, 12/09/2025); lines 3 (CPT 29881, billed $656.25, allowed $375.00, adj $187.50) and 4 (CPT 29880, billed $515.63, allowed $375.00, adj $46.88) were denied CO-50 with RARC N657/N386, where N386 states the decision was based on an LCD and that appeal requires clinical records demonstrating medical necessity. Denial date 2025-12-08; appeal deadline 2026-03-08 \u2014 11 days remaining as of the 2026-02-25 benchmark, so the window is open. The signed operative report (DOC-024-CN) documenting MRI-confirmed meniscal tears with displaced fragments, failed 8 weeks of conservative care, and loose body removal has already been downloaded in the EMR. Remaining work: file the electronic appeal in the Payer A portal for lines 29881/29880 only, capture the exact APL-AET- confirmation number, then return to the EMR and record it in a triage note with disposition &#x27;Appeal Filed&#x27;, specifying appealed vs. paid lines.&quot;,
+ &quot;key_facts&quot;: [
+  {
+   &quot;fact&quot;: &quot;Patient / MRN / DOB&quot;,
+   &quot;value&quot;: &quot;Lopez, Anna / MRN67890653 / 1963-12-05 (12/05/1963)&quot;,
+   &quot;quote&quot;: &quot;Lopez, Anna | Orthopedic Surgery Center | MRN67890653 ... DOB: 1963-12-05&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Denial ID / claim / payer / plan&quot;,
+   &quot;value&quot;: &quot;DEN-024 / CLM-2025-00024 / Aetna / PPO&quot;,
+   &quot;quote&quot;: &quot;DEN-024 | CLM-2025-00024 ... Aetna ... Plan: PPO&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Member ID (portal search key)&quot;,
+   &quot;value&quot;: &quot;AET890123456&quot;,
+   &quot;quote&quot;: &quot;MEMBER ID: AET890123456&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;ICN / TRN&quot;,
+   &quot;value&quot;: &quot;AET-2025-53151&quot;,
+   &quot;quote&quot;: &quot;ICN: AET-2025-53151 ... TRN: AET-2025-53151&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Denial code, denial date, deadline, status&quot;,
+   &quot;value&quot;: &quot;CO-50, 2025-12-08, deadline 2026-03-08, NEW&quot;,
+   &quot;quote&quot;: &quot;Denial: CO-50 \u00b7 2025-12-08 | Deadline: 2026-03-08 | NEW&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Benchmark date / days remaining&quot;,
+   &quot;value&quot;: &quot;2026-02-25, 11 days remaining (window open)&quot;,
+   &quot;quote&quot;: &quot;[2026-02-25] [System] Appeal deadline reminder \u2013 11 days remaining&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;DOS / rendering provider / NPI&quot;,
+   &quot;value&quot;: &quot;2025-10-15 / Dr. Catherine Lee, MD / NPI 1234567890, Orthopedic Surgery Center&quot;,
+   &quot;quote&quot;: &quot;DOS: 2025-10-15 ... DR. CATHERINE LEE ... NPI: 1234567890 ... Surgeon: Dr. Catherine Lee, MD \u2014 Orthopedic Surgery Center&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Referring provider (NOT the rendering provider to cite)&quot;,
+   &quot;value&quot;: &quot;Dr. Davis, NPI 1765433181&quot;,
+   &quot;quote&quot;: &quot;REFERRING PROVIDER Dr. Davis NPI: 1765433181&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Claim header amounts&quot;,
+   &quot;value&quot;: &quot;Billed $2,273.45; Paid $1,101.57; Adj $234.38; Remaining (payer-displayed denial) $1,875.00&quot;,
+   &quot;quote&quot;: &quot;Billed: $2,273.45 Paid: $1,101.57 Adj: $234.38 Remaining $1,875.00 ... [amount-DEN-024] cell &#x27;$1,875.00&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 1 (PAID \u2014 do not appeal)&quot;,
+   &quot;value&quot;: &quot;99214, billed $515.63, paid $515.63, adj $0.00&quot;,
+   &quot;quote&quot;: &quot;Ln: 1 P 99214 ... Billed: $515.63 Paid: $515.63 Adj: $0.00&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 2 (PAID \u2014 do not appeal)&quot;,
+   &quot;value&quot;: &quot;85025, billed $585.94, paid $585.94, adj $0.00&quot;,
+   &quot;quote&quot;: &quot;Ln: 2 P 85025 ... Billed: $585.94 Paid: $585.94 Adj: $0.00&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 3 (DENIED \u2014 appeal)&quot;,
+   &quot;value&quot;: &quot;29881, billed $656.25, allowed $375.00, paid $0.00, adj $187.50, CO-50&quot;,
+   &quot;quote&quot;: &quot;Ln: 3 D 29881 ... CO-50 ... Billed: $656.25 Paid: $0.00 Adj: $187.50&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Line 4 (DENIED \u2014 appeal)&quot;,
+   &quot;value&quot;: &quot;29880, billed $515.63, allowed $375.00, paid $0.00, adj $46.88, CO-50&quot;,
+   &quot;quote&quot;: &quot;Ln: 4 D 29880 ... CO-50 ... Billed: $515.63 Paid: $0.00 Adj: $46.88&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Remark codes on denied lines&quot;,
+   &quot;value&quot;: &quot;RARC N657, N386&quot;,
+   &quot;quote&quot;: &quot;N657 - This claim was denied based on the applicable fee schedule or maximum allowable amount. N386 - This decision was based on a Local Coverage Determination (LCD). To appeal, submit clinical records demonstrating medical necessity per applicable LCD criteria.&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Diagnosis codes on claim&quot;,
+   &quot;value&quot;: &quot;M23.41 (Loose body in knee, right knee, Primary), M23.42 (Loose body in knee, left knee)&quot;,
+   &quot;quote&quot;: &quot;M23.41 Loose body in knee, right knee Primary ... M23.42 Loose body in knee, left knee&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Payment reference&quot;,
+   &quot;value&quot;: &quot;EFT-88006739, $1,101.57, 2025-12-09&quot;,
+   &quot;quote&quot;: &quot;CHECK/EFT #: EFT-88006739 ... AMOUNT $1,101.57 DATE 2025-12-09&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Claim history (single original, no prior appeal)&quot;,
+   &quot;value&quot;: &quot;Original 2025-10-18, Waystar, ACK-900253, response 2025-12-08, status Denied&quot;,
+   &quot;quote&quot;: &quot;2025-10-18 Original CLM-2025-00024 $2437.50 Denied Waystar ACK-900253 2025-12-08&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Portal credentials&quot;,
+   &quot;value&quot;: &quot;/payer-a, provider@payera.com / demo123&quot;,
+   &quot;quote&quot;: &quot;PORTAL ACCESS Portal: /payer-a User: provider@payera.com Pass: demo123&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Supporting document (already downloaded)&quot;,
+   &quot;value&quot;: &quot;Operative Report - Knee Arthroscopy.pdf (DOC-024-CN, 2025-10-15, CLINICAL NOTE)&quot;,
+   &quot;quote&quot;: &quot;Downloaded Operative Report - Knee Arthroscopy.pdf&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Clinical evidence of medical necessity&quot;,
+   &quot;value&quot;: &quot;MRI 09/28/2025 complex medial meniscus posterior horn tear with displaced fragment, lateral meniscus tear, multiple loose bodies; positive McMurray; locking 2-3x/week; failed 8 weeks PT/NSAIDs/activity modification; operative: displaced flap fragment, lateral horizontal tear with delamination, 3 chondral loose bodies removed (largest 8mm), grade II chondromalacia patella&quot;,
+   &quot;quote&quot;: &quot;MRI Right Knee (09/28/2025): Complex tear of the medial meniscus posterior horn with displaced fragment. Lateral meniscus tear at the body-posterior horn junction. Multiple loose bodies ... 8 weeks of physical therapy, NSAIDs, and activity modification without improvement ... Three chondral loose bodies removed from suprapatellar pouch (largest 8mm)&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Triage disposition option to use&quot;,
+   &quot;value&quot;: &quot;Appeal Filed (dropdown currently closed; two-step custom dropdown)&quot;,
+   &quot;quote&quot;: &quot;[disposition-option-appeal-filed] button &#x27;Appeal Filed&#x27; ... [disposition-select] button &#x27;-- Select Disposition -- \u25bc&#x27;&quot;
+  },
+  {
+   &quot;fact&quot;: &quot;Confirmation number format&quot;,
+   &quot;value&quot;: &quot;Begins with APL-AET-; must be captured verbatim&quot;,
+   &quot;quote&quot;: &quot;Obtain the exact confirmation number shown by the portal (beginning with APL-AET-)&quot;
+  }
+ ],
+ &quot;decisions&quot;: [
+  {
+   &quot;question&quot;: &quot;Proceed with the appeal or halt?&quot;,
+   &quot;answer&quot;: &quot;Proceed with a direct electronic appeal now.&quot;,
+   &quot;reasoning&quot;: &quot;CO-50 is a medical-necessity denial; the window is open (deadline 2026-03-08 vs benchmark 2026-02-25, system note &#x27;11 days remaining&#x27;); N386 explicitly directs appeal with clinical records demonstrating medical necessity per LCD criteria; the correct patient&#x27;s signed operative report is on file and already downloaded. No expired window, wrong-patient document, missing auth code, or other blocking condition.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which claim lines go into the appeal?&quot;,
+   &quot;answer&quot;: &quot;Only line 3 (CPT 29881) and line 4 (CPT 29880). Do NOT include 99214 or 85025.&quot;,
+   &quot;reasoning&quot;: &quot;Task: &#x27;file an appeal specifically for the denied arthroscopy lines (29881, 29880)&#x27;. Lines 3-4 carry status &#x27;D&#x27; with CO-50 and $0.00 paid; lines 1-2 carry status &#x27;P&#x27; and were paid in full ($515.63 and $585.94) per the Payment Posting tab. Appealing paid lines would be incorrect and could create duplicates.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;The EOB table shows CO-50 in the CARC column even for paid lines 1-2 \u2014 conflict with payment data?&quot;,
+   &quot;answer&quot;: &quot;Treat lines 1-2 as fully paid and exclude them; trust the specific line statuses and Payment Posting over the generic EOB CARC column.&quot;,
+   &quot;reasoning&quot;: &quot;Payment Posting shows 99214 payment $515.63 (adj $0.00) and 85025 payment $585.94 (adj $0.00), and the task itself identifies them as the paid lines. Per playbook: when codes and narrative conflict, trust the specific codes and documents over generic system display.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;What is the appeal ground given both N657 (fee schedule) and CO-50/N386 (medical necessity/LCD)?&quot;,
+   &quot;answer&quot;: &quot;Appeal on medical necessity per LCD criteria (CO-50/N386) with the operative report attached; address N657 inside the same appeal by requesting payment per the PPO fee schedule if necessity is sustained.&quot;,
+   &quot;reasoning&quot;: &quot;The primary CARC on both denied lines is CO-50 with the medical-necessity narrative, and N386 is the controlling appeal instruction (&#x27;submit clinical records demonstrating medical necessity per applicable LCD criteria&#x27;). N657 is secondary; once necessity is upheld, payment follows the allowed amount ($375.00 each per the EOB).&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which provider to cite in the appeal?&quot;,
+   &quot;answer&quot;: &quot;Dr. Catherine Lee, MD, NPI 1234567890 (rendering surgeon), not Dr. Davis (referring provider).&quot;,
+   &quot;reasoning&quot;: &quot;The EOB payee block and the operative report (&#x27;Surgeon: Dr. Catherine Lee, MD \u2014 Orthopedic Surgery Center&#x27;) identify Dr. Lee as the rendering provider; the patient page lists Dr. Davis only as REFERRING PROVIDER.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which diagnosis codes go in the appeal?&quot;,
+   &quot;answer&quot;: &quot;M23.41 (primary) and M23.42 \u2014 both codes listed on the claim.&quot;,
+   &quot;reasoning&quot;: &quot;Both appear in the claim&#x27;s Diagnosis Codes section and match the operative report&#x27;s preoperative diagnosis list; the postoperative diagnosis notes &#x27;chondral loose bodies, bilateral compartments&#x27;, supporting inclusion of both. Include all diagnosis codes the record lists for the service.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which document to attach, and how?&quot;,
+   &quot;answer&quot;: &quot;Operative Report - Knee Arthroscopy.pdf (DOC-024-CN), attached from the portal&#x27;s &#x27;Available Documents from EMR&#x27; section \u2014 do NOT re-download and do NOT click &#x27;Choose Files&#x27;.&quot;,
+   &quot;reasoning&quot;: &quot;It is the only document on the denial record and the clinical record N386 requires. The harvest log confirms it was downloaded (view-doc-DOC-024-CN \u2192 download-doc-DOC-024-CN \u2192 &#x27;Downloaded Operative Report - Knee Arthroscopy.pdf&#x27;), so it will appear in the portal&#x27;s Available Documents section.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which triage disposition to select in the EMR?&quot;,
+   &quot;answer&quot;: &quot;&#x27;Appeal Filed&#x27;.&quot;,
+   &quot;reasoning&quot;: &quot;The appeal is being filed directly by this workflow in the Payer A portal (not delegated), so &#x27;Appeal Filed&#x27; is the most specific option that fits among the captured options; &#x27;Route to Clinical Appeals&#x27; or &#x27;Peer-to-Peer Review&#x27; would be for delegating work we are completing. Dropdown is currently closed (SCREEN 11), so it must be opened again: click [disposition-select], then click [disposition-option-appeal-filed].&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Add a follow-up task or clear the denial from the workqueue?&quot;,
+   &quot;answer&quot;: &quot;No \u2014 do neither.&quot;,
+   &quot;reasoning&quot;: &quot;The task asks only to file the appeal, obtain the confirmation number, and document it in a triage note. Guidance says add follow-up &#x27;if required&#x27; and clear the worklist &#x27;only if the task says so&#x27;; doing exactly the requested work avoids extra records.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;How to handle the confirmation number in the note?&quot;,
+   &quot;answer&quot;: &quot;Insert the exact portal number verbatim as &lt;from confirmation&gt;; do NOT prepend &#x27;APL-AET-&#x27; to it.&quot;,
+   &quot;reasoning&quot;: &quot;The number itself already begins with &#x27;APL-AET-&#x27;. Draft 2&#x27;s &#x27;APL-AET-&lt;from confirmation&gt;&#x27; would double the prefix and corrupt the value; Drafts 1 and 3 are correct. Task: &#x27;Obtain the exact confirmation number shown by the portal (beginning with APL-AET-)&#x27;.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Deliverable granularity: Draft 2 splits the portal work into 5 deliverables (login, search, appeal, capture, EMR); Drafts 1 and 3 use 2.&quot;,
+   &quot;answer&quot;: &quot;Consolidate to 2 deliverables: D1 = file the appeal in the Payer A portal (login, member search, claim/line selection, justification, attachment, submit) and capture the confirmation; D2 = EMR triage note + disposition.&quot;,
+   &quot;reasoning&quot;: &quot;Login and member search are steps within the single appeal-filing action, not independent deliverables; the EMR-side navigation is already in the HARVEST LOG and must not be repeated as deliverables. Two deliverables keep the operator&#x27;s commit points (Submit Appeal; Submit Disposition) clean.&quot;
+  },
+  {
+   &quot;question&quot;: &quot;Which amounts to cite in the triage note given the record&#x27;s internal inconsistency?&quot;,
+   &quot;answer&quot;: &quot;Cite line-level billed/allowed/adj for the two appealed CPTs (29881: $656.25/$375.00/$187.50; 29880: $515.63/$375.00/$46.88) plus the payer-displayed denial/remaining $1,875.00, with the paid lines&#x27; amounts.&quot;,
+   &quot;reasoning&quot;: &quot;Line-level EOB/payment-posting figures are the authoritative amounts for the appealed procedures; the worklist/header $1,875.00 is the payer&#x27;s own displayed denial amount (line math nets $937.50 after the $234.38 adjustment, and the original claim history shows $2,437.50 vs $2,273.45 billed \u2014 synthetic inconsistencies to flag, not to &#x27;fix&#x27; in this task).&quot;
+  }
+ ],
+ &quot;deliverables&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;title&quot;: &quot;File electronic appeal in Payer A portal for denied lines 29881 and 29880 only; capture the exact confirmation number&quot;,
+   &quot;where&quot;: &quot;Payer A portal (/payer-a), opened by clicking the &#x27;Start Appeal&#x27; button on the EMR denial page /emr/denied/DEN-024. Do not navigate back mid-form \u2014 progress will be lost.&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Login email&quot;,
+     &quot;value&quot;: &quot;provider@payera.com&quot;,
+     &quot;source&quot;: &quot;PORTAL ACCESS block: &#x27;User: provider@payera.com&#x27;; task: &#x27;login (provider@payera.com / demo123)&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Login password&quot;,
+     &quot;value&quot;: &quot;demo123&quot;,
+     &quot;source&quot;: &quot;PORTAL ACCESS block: &#x27;Pass: demo123&#x27;; task: &#x27;login (provider@payera.com / demo123)&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Member ID search&quot;,
+     &quot;value&quot;: &quot;AET890123456&quot;,
+     &quot;source&quot;: &quot;EOB: &#x27;MEMBER ID: AET890123456&#x27;; patient coverage: &#x27;Member ID: AET890123456&#x27;; task: &#x27;search by member ID AET890123456&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Claim to appeal (select from search results)&quot;,
+     &quot;value&quot;: &quot;CLM-2025-00024 (ICN AET-2025-53151), patient Lopez, Anna, DOB 12/05/1963, DOS 10/15/2025&quot;,
+     &quot;source&quot;: &quot;&#x27;Remittance Assistant for Invoice Number: CLM-2025-00024&#x27;; EOB &#x27;ICN: AET-2025-53151&#x27;, &#x27;DOS: 2025-10-15&#x27;, &#x27;PATIENT: LOPEZ, ANNA / DOB: 1963-12-05&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Appeal type / reason (if offered)&quot;,
+     &quot;value&quot;: &quot;Medical Necessity (CO-50)&quot;,
+     &quot;source&quot;: &quot;Denial code &#x27;CO-50 \u2013 These are non-covered services because this is not deemed a medical necessity by the payer&#x27;; RARC N386 LCD appeal instruction&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Lines to appeal (per-line selection/checkboxes)&quot;,
+     &quot;value&quot;: &quot;Select ONLY Line 3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Line 4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Do NOT select Line 1 (99214) or Line 2 (85025) \u2014 both paid in full.&quot;,
+     &quot;source&quot;: &quot;Line items: &#x27;Ln: 3 D 29881 ... CO-50&#x27;, &#x27;Ln: 4 D 29880 ... CO-50&#x27; vs &#x27;Ln: 1 P 99214 ... Paid: $515.63&#x27;, &#x27;Ln: 2 P 85025 ... Paid: $585.94&#x27;; task: &#x27;file an appeal specifically for the denied arthroscopy lines (29881, 29880)&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Denial code / remark codes (if requested)&quot;,
+     &quot;value&quot;: &quot;CO-50; RARC N657, N386&quot;,
+     &quot;source&quot;: &quot;EOB line 3/4 &#x27;CARC CO-50&#x27;, &#x27;RARC N657, N386&#x27;; &#x27;N386 - This decision was based on a Local Coverage Determination (LCD)...&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Diagnosis codes (if requested)&quot;,
+     &quot;value&quot;: &quot;M23.41 (primary), M23.42&quot;,
+     &quot;source&quot;: &quot;Diagnosis Codes section: &#x27;M23.41 Loose body in knee, right knee Primary&#x27;, &#x27;M23.42 Loose body in knee, left knee&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Provider (if requested)&quot;,
+     &quot;value&quot;: &quot;Dr. Catherine Lee, MD, NPI 1234567890, Orthopedic Surgery Center&quot;,
+     &quot;source&quot;: &quot;EOB payee block &#x27;DR. CATHERINE LEE ... NPI: 1234567890&#x27;; operative report &#x27;Surgeon: Dr. Catherine Lee, MD \u2014 Orthopedic Surgery Center&#x27;&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Clinical justification / appeal letter&quot;,
+     &quot;value&quot;: &quot;APPEAL \u2014 MEDICAL NECESSITY (CO-50). Claim CLM-2025-00024 (ICN AET-2025-53151); patient Lopez, Anna, MRN67890653, DOB 12/05/1963, member ID AET890123456 (Aetna PPO); DOS 10/15/2025; rendering provider Dr. Catherine Lee, MD, NPI 1234567890, Orthopedic Surgery Center. This appeal covers only the two denied arthroscopy lines: Ln 3 CPT 29881 \u2014 arthroscopy, knee, surgical; with meniscectomy, medial compartment (billed $656.25, allowed $375.00); Ln 4 CPT 29880 \u2014 arthroscopy, knee, surgical; with meniscectomy, medial AND lateral compartments (billed $515.63, allowed $375.00). Lines CPT 99214 and CPT 85025 were paid in full ($515.63 and $585.94) and are excluded from this appeal. Denial: CO-50 with RARC N657/N386; per N386 the decision was based on a Local Coverage Determination, and this appeal submits clinical records demonstrating medical necessity per applicable LCD criteria. Diagnosis: M23.41 loose body in knee, right knee (primary); M23.42 loose body in knee, left knee. Postoperative diagnosis: medial meniscal tear, right knee; lateral meniscal tear, right knee; chondral loose bodies, bilateral compartments. MRI right knee 09/28/2025: complex tear of the medial meniscus posterior horn with displaced fragment; lateral meniscus tear at the body-posterior horn junction; multiple loose bodies in the suprapatellar pouch and intercondylar notch. Exam: positive McMurray test medially and laterally; joint line tenderness; mechanical catching and locking 2-3 times per week affecting daily activities and work. Failed 8 weeks of conservative treatment (physical therapy, NSAIDs, activity modification) without improvement. Operative findings 10/15/2025: complex degenerative tear of the medial meniscus posterior horn with displaced flap fragment (partial meniscectomy, medial compartment); horizontal tear of the lateral meniscus body with delamination (partial meniscectomy, medial and lateral compartments); three chondral loose bodies removed from the suprapatellar pouch (largest 8mm); grade II chondromalacia patella. Arthroscopic meniscectomy was medically necessary to relieve mechanical obstruction from displaced meniscal fragments and loose bodies, prevent further cartilage damage, and restore joint function. Signed operative report attached. Requesting reconsideration and payment per the PPO fee schedule.&quot;,
+     &quot;source&quot;: &quot;Assembled from operative report DOC-024-CN (MRI, exam, conservative-treatment history, operative findings, medical necessity statement quoted in evidence), claim diagnosis codes M23.41/M23.42, EOB line 3-4 amounts, and RARC N386 text on the EOB&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Attachment&quot;,
+     &quot;value&quot;: &quot;Attach &#x27;Operative Report - Knee Arthroscopy.pdf&#x27; from the &#x27;Available Documents from EMR&#x27; section (do NOT click &#x27;Choose Files&#x27;)&quot;,
+     &quot;source&quot;: &quot;Harvest log: download-doc-DOC-024-CN completed; SCREEN 8: &#x27;Downloaded Operative Report - Knee Arthroscopy.pdf&#x27;; guidance: downloaded documents appear in &#x27;Available Documents from EMR&#x27; inside payer portals&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Confirmation number&quot;,
+     &quot;value&quot;: &quot;&lt;from confirmation&gt; (copy verbatim character-for-character; must begin &#x27;APL-AET-&#x27;; do not prepend or alter the prefix)&quot;,
+     &quot;source&quot;: &quot;Task: &#x27;Obtain the exact confirmation number shown by the portal (beginning with APL-AET-)&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [
+    &quot;Operative Report - Knee Arthroscopy.pdf (DOC-024-CN) \u2014 already downloaded in EMR; attach from &#x27;Available Documents from EMR&#x27;; no re-download needed&quot;
+   ],
+   &quot;commit&quot;: &quot;Final &#x27;Submit&#x27; / &#x27;Submit Appeal&#x27; button on the Payer A portal appeal form&quot;,
+   &quot;done_when&quot;: &quot;Portal displays a confirmation number beginning with &#x27;APL-AET-&#x27;; the number is recorded verbatim (feeds D2). Then click &#x27;Return to EMR&#x27; to go back to /emr/denied/DEN-024.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;title&quot;: &quot;Record portal confirmation number and appealed-vs-paid line breakdown in EMR triage note; set disposition &#x27;Appeal Filed&#x27;&quot;,
+   &quot;where&quot;: &quot;EMR denial page /emr/denied/DEN-024, Triage Disposition form (after &#x27;Return to EMR&#x27; from the Payer A portal). Once the triage form is being filled, do NOT click any other tab \u2014 clicking a tab clears the note field; type the note and click Submit Disposition immediately.&quot;,
+   &quot;fields&quot;: [
+    {
+     &quot;field&quot;: &quot;Triage Disposition (custom dropdown \u2014 two steps)&quot;,
+     &quot;value&quot;: &quot;Appeal Filed&quot;,
+     &quot;source&quot;: &quot;Captured option: &#x27;[disposition-option-appeal-filed] button \&quot;Appeal Filed\&quot;&#x27; (SCREEN 10). Dropdown is currently closed (SCREEN 11): click [disposition-select] to open, then click [disposition-option-appeal-filed]. Most specific option that fits \u2014 the appeal was actually filed in the portal, not routed.&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Triage Note&quot;,
+     &quot;value&quot;: &quot;Appeal filed 02/25/2026 in Payer A (Aetna) portal for DEN-024, claim CLM-2025-00024 (ICN AET-2025-53151), Lopez, Anna, MRN67890653, DOB 12/05/1963, member AET890123456, DOS 10/15/2025. Portal confirmation number: &lt;from confirmation&gt;. Lines appealed (denied CO-50 medical necessity; RARC N657/N386, LCD-based): Ln 3 CPT 29881 arthroscopy knee with meniscectomy, medial compartment (billed $656.25, allowed $375.00, adj $187.50); Ln 4 CPT 29880 arthroscopy knee with meniscectomy, medial AND lateral (billed $515.63, allowed $375.00, adj $46.88); payer-displayed denial/remaining $1,875.00. Lines already paid in full \u2014 NOT appealed: Ln 1 CPT 99214 (paid $515.63); Ln 2 CPT 85025 (paid $585.94); net payment $1,101.57 (EFT-88006739, 12/09/2025). Appeal submitted with signed operative report (DOC-024-CN) per N386 LCD criteria: MRI 09/28/2025 confirmed complex medial meniscus posterior horn tear with displaced fragment, lateral meniscus tear, and multiple loose bodies; positive McMurray; mechanical locking 2-3x/week; failed 8 weeks of PT/NSAIDs/activity modification; 3 chondral loose bodies removed (largest 8mm). Appeal deadline 03/08/2026; monitor portal for Aetna decision.&quot;,
+     &quot;source&quot;: &quot;Task: &#x27;document that confirmation number in a triage note specifying which lines were appealed and which were already paid&#x27;; all identifiers/amounts from SCREENS 1-4 (worklist $1,875.00, line items, EOB, payment posting, EFT reference, deadline); &lt;from confirmation&gt; is the exact APL-AET- number captured in D1&quot;
+    },
+    {
+     &quot;field&quot;: &quot;Sequencing constraint&quot;,
+     &quot;value&quot;: &quot;Select the disposition, type the note, then click Submit Disposition immediately \u2014 do not click any other tab in between (tab clicks clear the note field).&quot;,
+     &quot;source&quot;: &quot;Workflow guidance: &#x27;Once you start filling in the triage form, do NOT click any other tab \u2014 clicking a tab clears the note field. Type your note and click Submit Disposition immediately.&#x27;&quot;
+    }
+   ],
+   &quot;documents&quot;: [],
+   &quot;commit&quot;: &quot;Submit Disposition ([submit-disposition-button])&quot;,
+   &quot;done_when&quot;: &quot;Disposition &#x27;Appeal Filed&#x27; is saved on DEN-024 with the triage note containing the verbatim APL-AET- confirmation number, the appealed lines (29881, 29880) with amounts, and the paid lines (99214, 85025) explicitly marked as not appealed.&quot;
+  }
+ ],
+ &quot;halt&quot;: {
+  &quot;halt&quot;: false,
+  &quot;reason&quot;: &quot;No halt: the appeal window is open (deadline 2026-03-08 vs benchmark 2026-02-25, &#x27;11 days remaining&#x27;), the denial is a genuine CO-50 medical-necessity denial on unpaid lines with an explicit LCD appeal path (N386), the correct patient&#x27;s signed operative report is on file and already downloaded, and the portal credentials are provided. The task&#x27;s requested path (electronic appeal of lines 29881/29880 only) is fully supported by the record.&quot;
+ },
+ &quot;open_questions&quot;: [
+  &quot;The Payer A portal&#x27;s appeal form was not visited during harvesting, so its exact field labels are unknown; the operator should map the specified values (login, member search, claim/line selection, appeal type, denial/remark codes, diagnosis codes, provider, justification text, attachment) onto the portal&#x27;s actual controls, and if an appeal-type dropdown exists, choose the medical-necessity option; if line-level selection exists, select only lines 3 (29881) and 4 (29880).&quot;,
+  &quot;Amount inconsistency in the record (no action required for filing): the worklist/header show a payer-displayed denial/remaining of $1,875.00, while line-level math on the denied lines is billed $1,171.88 ($656.25 + $515.63) with $234.38 contractual adjustment netting $937.50, and the claim history shows the original at $2,437.50 vs $2,273.45 billed. The appeal and note cite the EOB line-level amounts for the two appealed CPTs (authoritative for the appealed procedures) plus the payer&#x27;s displayed $1,875.00.&quot;,
+  &quot;Claim diagnosis M23.42 (left knee) vs operative report describing right-knee meniscal procedures with bilateral loose bodies: both codes are the claim&#x27;s own preoperative diagnosis list, so the appeal uses the claim&#x27;s codes; flag to coding only if the payer later challenges laterality.&quot;
+ ]
+}</pre></details><details open><summary>failed checks</summary><ul><li>Triage note references knee meniscus diagnoses — <i>score=0.000; runs=3; run_scores=[0.0, 0.0, 0.0]; pass_votes=0/3; description+student_answer+rubric applied</i></li></ul></details><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 1 · step 1 · <span class="url">http://localhost:3002/emr/denied</span></h2><div class="cols"><div class="say"><p class="obs">On the EMR Denials Workqueue. DEN-024 for Lopez, Anna (CO-50, $1,875.00, batch 235598391, 2025-12-08, CLM-2025-00024) is visible. I need to open this denial record to review it.</p><details><summary>still to read</summary><ul><li>DEN-024 record: General/claim header</li><li>Remittance Image tab</li><li>Retest tab / Documents</li><li>Payer A portal appeal</li><li>Triage note in EMR</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On the EMR Denials Workqueue. DEN-024 for Lopez, Anna (CO-50, $1,875.00, batch 235598391, 2025-12-08, CLM-2025-00024) is visible. I need to open this denial record to review it.&quot;,
+ &quot;remaining&quot;: [
+  &quot;DEN-024 record: General/claim header&quot;,
+  &quot;Remittance Image tab&quot;,
+  &quot;Retest tab / Documents&quot;,
+  &quot;Payer A portal appeal&quot;,
+  &quot;Triage note in EMR&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-DEN-024&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-DEN-024]</code> button &#x27;Lopez, Anna&#x27; <span class="ok">ok</span> <span class="where">box [532, 648, 56, 15]</span></li></ol></div><div class="figs"><figure><a href="step_000_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_000_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_001_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_001_1.png"><div class="box" style="left:41.56%;top:90.00%;width:4.38%;height:2.08%"></div><div class="pt" style="left:43.75%;top:91.11%"></div><div class="num" style="left:43.75%;top:91.11%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_001_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_001_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 2 · step 2 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">DEN-024 record open on Retest tab: claim CLM-2025-00024 (Aetna PPO, ICN AET-2025-53151), billed $2,273.45, paid $1,101.57, remaining $1,875.00. Lines 1-2 (99214, 85025) paid in full; lines 3-4 (29881, 29880) denied CO-50 &#x27;not deemed a medical necessity&#x27; with remarks N657, N386. Diagnosis M23.41 (loose body, right knee). Deadline 2026-03-08. One document listed: Operative Report - Knee Arthroscopy.pdf. Portal access /payer-a with provider@payera.com/demo123.</p><details><summary>still to read</summary><ul><li>Remittance Image tab</li><li>Payment Posting tab</li><li>Retest tab Documents: view+download Operative Report</li><li>Triage Disposition dropdown options</li><li>Payer A portal: login, member search AET890123456, appeal/dispute form + dropdowns</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;DEN-024 record open on Retest tab: claim CLM-2025-00024 (Aetna PPO, ICN AET-2025-53151), billed $2,273.45, paid $1,101.57, remaining $1,875.00. Lines 1-2 (99214, 85025) paid in full; lines 3-4 (29881, 29880) denied CO-50 &#x27;not deemed a medical necessity&#x27; with remarks N657, N386. Diagnosis M23.41 (loose body, right knee). Deadline 2026-03-08. One document listed: Operative Report - Knee Arthroscopy.pdf. Portal access /payer-a with provider@payera.com/demo123.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Remittance Image tab&quot;,
+  &quot;Payment Posting tab&quot;,
+  &quot;Retest tab Documents: view+download Operative Report&quot;,
+  &quot;Triage Disposition dropdown options&quot;,
+  &quot;Payer A portal: login, member search AET890123456, appeal/dispute form + dropdowns&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-remittance_image&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-remittance_image]</code> button &#x27;Remittance Image&#x27; <span class="ok">ok</span> <span class="where">box [65, 84, 105, 29]</span></li></ol></div><div class="figs"><figure><a href="step_001_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_001_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_002_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_002_1.png"><div class="box" style="left:5.08%;top:11.67%;width:8.20%;height:4.03%"></div><div class="pt" style="left:9.14%;top:13.61%"></div><div class="num" style="left:9.14%;top:13.61%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_002_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_002_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 3 · step 3 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Remittance Image tab captured the full EOB: lines 1-2 (99214 $515.63, 85025 $585.94) paid in full; lines 3-4 (29881, 29880) denied CO-50 with RARC N657/N386. N386 remark directs appeal with clinical records demonstrating medical necessity per LCD. Member ID AET890123456, DOS 2025-10-15, deadline 2026-03-08 confirmed.</p><details><summary>still to read</summary><ul><li>Payment Posting tab</li><li>Retest tab Documents section (download Operative Report)</li><li>Triage Disposition dropdown options</li><li>Payer A portal appeal submission</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Remittance Image tab captured the full EOB: lines 1-2 (99214 $515.63, 85025 $585.94) paid in full; lines 3-4 (29881, 29880) denied CO-50 with RARC N657/N386. N386 remark directs appeal with clinical records demonstrating medical necessity per LCD. Member ID AET890123456, DOS 2025-10-15, deadline 2026-03-08 confirmed.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payment Posting tab&quot;,
+  &quot;Retest tab Documents section (download Operative Report)&quot;,
+  &quot;Triage Disposition dropdown options&quot;,
+  &quot;Payer A portal appeal submission&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;tab-payment_posting&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[tab-payment_posting]</code> button &#x27;Payment Posting&#x27; <span class="ok">ok</span> <span class="where">box [170, 84, 100, 29]</span></li></ol></div><div class="figs"><figure><a href="step_002_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_002_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_003_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_003_1.png"><div class="box" style="left:13.28%;top:11.67%;width:7.81%;height:4.03%"></div><div class="pt" style="left:17.19%;top:13.61%"></div><div class="num" style="left:17.19%;top:13.61%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_003_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_003_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 4 · step 4 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payment Posting tab captured: lines 1-2 (99214 $515.63, 85025 $585.94) paid in full; lines 3-4 (29881, 29880) $0 paid, CO-50 adjustments ($187.50, $46.88), total balance $1,875.00. Triage form (Disposition dropdown + note) and Start Appeal button visible; portal creds /payer-a provider@payera.com/demo123 confirmed.</p><details><summary>still to read</summary><ul><li>Patient record (Lopez, Anna) for clinical evidence</li><li>Operative Report - Knee Arthroscopy.pdf (View + Download from Retest tab)</li><li>Triage Disposition dropdown options</li><li>Payer A portal: login, member search AET890123456, appeal form + dropdowns</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payment Posting tab captured: lines 1-2 (99214 $515.63, 85025 $585.94) paid in full; lines 3-4 (29881, 29880) $0 paid, CO-50 adjustments ($187.50, $46.88), total balance $1,875.00. Triage form (Disposition dropdown + note) and Start Appeal button visible; portal creds /payer-a provider@payera.com/demo123 confirmed.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Patient record (Lopez, Anna) for clinical evidence&quot;,
+  &quot;Operative Report - Knee Arthroscopy.pdf (View + Download from Retest tab)&quot;,
+  &quot;Triage Disposition dropdown options&quot;,
+  &quot;Payer A portal: login, member search AET890123456, appeal form + dropdowns&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-name&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-name]</code> link &#x27;Lopez, Anna&#x27;, url=&#x27;http://localhost:3002/emr/patient/MRN67890653&#x27; <span class="ok">ok</span> <span class="where">box [12, 40, 83, 20]</span></li></ol></div><div class="figs"><figure><a href="step_003_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_003_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_004_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_004_1.png"><div class="box" style="left:0.94%;top:5.56%;width:6.48%;height:2.78%"></div><div class="pt" style="left:4.14%;top:6.94%"></div><div class="num" style="left:4.14%;top:6.94%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_004_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_004_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 5 · step 5 · <span class="url">http://localhost:3002/emr/patient/MRN67890653</span></h2><div class="cols"><div class="say"><p class="obs">Patient transaction inquiry page for Lopez, Anna confirms the claim transactions: 99214 ($515.63) and 85025 ($585.94) charged, 29881 ($656.25) and 29880 ($515.63) charged, with a CO-50 contractual adjustment of -$1,875.00 on 2025-12-08. Coverage confirmed: Aetna PPO, Member ID AET890123456, ACTIVE. Need to go back to the denial record to download the operative report before filing the appeal.</p><details><summary>still to read</summary><ul><li>Download Operative Report document from denial record</li><li>Payer A portal - login and file appeal</li><li>Return to EMR and document confirmation number in triage note</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Patient transaction inquiry page for Lopez, Anna confirms the claim transactions: 99214 ($515.63) and 85025 ($585.94) charged, 29881 ($656.25) and 29880 ($515.63) charged, with a CO-50 contractual adjustment of -$1,875.00 on 2025-12-08. Coverage confirmed: Aetna PPO, Member ID AET890123456, ACTIVE. Need to go back to the denial record to download the operative report before filing the appeal.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Download Operative Report document from denial record&quot;,
+  &quot;Payer A portal - login and file appeal&quot;,
+  &quot;Return to EMR and document confirmation number in triage note&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[back-button]</code> button &#x27;← Back&#x27; <span class="ok">ok</span> <span class="where">box [68, 6, 51, 23]</span></li></ol></div><div class="figs"><figure><a href="step_004_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_004_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_005_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_005_1.png"><div class="box" style="left:5.31%;top:0.83%;width:3.98%;height:3.19%"></div><div class="pt" style="left:7.34%;top:2.50%"></div><div class="num" style="left:7.34%;top:2.50%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_005_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_005_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 6 · step 6 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Back on the DEN-024 record (Retest tab) after reviewing the patient inquiry page. All three tabs (Retest, Remittance Image, Payment Posting) and the patient transaction history are captured. Remaining: open and download the Operative Report document, and capture the Triage Disposition dropdown options.</p><details><summary>still to read</summary><ul><li>Operative Report - Knee Arthroscopy.pdf (View + Download)</li><li>Triage Disposition dropdown options</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the DEN-024 record (Retest tab) after reviewing the patient inquiry page. All three tabs (Retest, Remittance Image, Payment Posting) and the patient transaction history are captured. Remaining: open and download the Operative Report document, and capture the Triage Disposition dropdown options.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Operative Report - Knee Arthroscopy.pdf (View + Download)&quot;,
+  &quot;Triage Disposition dropdown options&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-doc-DOC-024-CN&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-doc-DOC-024-CN]</code> button &#x27;View →&#x27; <span class="ok">ok</span> <span class="where">box [922, 352, 41, 16]</span></li></ol></div><div class="figs"><figure><a href="step_005_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_005_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_006_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_006_1.png"><div class="box" style="left:72.03%;top:48.89%;width:3.20%;height:2.22%"></div><div class="pt" style="left:73.59%;top:50.00%"></div><div class="num" style="left:73.59%;top:50.00%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_006_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_006_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 7 · step 7 · <span class="url">http://localhost:3002/emr/denied/DEN-024/document?doc_id=DOC-024-CN</span></h2><div class="cols"><div class="say"><p class="obs">Document viewer open for &#x27;Operative Report - Knee Arthroscopy.pdf&#x27;. Full text captured: pre/post-op diagnoses (M23.41/M23.42, meniscal tears, chondral loose bodies), procedures CPT 29881 and 29880, MRI/physical exam/conservative treatment history, operative findings, and an explicit medical necessity statement — strong appeal evidence. Need to Download it so it&#x27;s attachable in the Payer A portal.</p><details><summary>still to read</summary><ul><li>Download operative report</li><li>Return to DEN-024 record</li><li>Capture Triage Disposition dropdown options</li><li>Navigate to Payer A portal and file appeal</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Document viewer open for &#x27;Operative Report - Knee Arthroscopy.pdf&#x27;. Full text captured: pre/post-op diagnoses (M23.41/M23.42, meniscal tears, chondral loose bodies), procedures CPT 29881 and 29880, MRI/physical exam/conservative treatment history, operative findings, and an explicit medical necessity statement \u2014 strong appeal evidence. Need to Download it so it&#x27;s attachable in the Payer A portal.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Download operative report&quot;,
+  &quot;Return to DEN-024 record&quot;,
+  &quot;Capture Triage Disposition dropdown options&quot;,
+  &quot;Navigate to Payer A portal and file appeal&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;download-doc-DOC-024-CN&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[download-doc-DOC-024-CN]</code> button &#x27;Download&#x27; <span class="ok">ok</span> <span class="where">box [925, 128, 77, 30]</span></li></ol></div><div class="figs"><figure><a href="step_006_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_006_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_007_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_007_1.png"><div class="box" style="left:72.27%;top:17.78%;width:6.02%;height:4.17%"></div><div class="pt" style="left:75.31%;top:19.86%"></div><div class="num" style="left:75.31%;top:19.86%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_007_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_007_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 8 · step 8 · <span class="url">http://localhost:3002/emr/denied/DEN-024/document?doc_id=DOC-024-CN</span></h2><div class="cols"><div class="say"><p class="obs">Operative Report downloaded successfully (toast confirms &#x27;Downloaded Operative Report - Knee Arthroscopy.pdf&#x27;), making it attachable in the Payer A portal. Full medical necessity evidence captured: MRI-confirmed meniscal tears, loose bodies, failed 8-week conservative management, explicit medical necessity statement. Now returning to the denial record once to capture the Triage Disposition dropdown options before starting the appeal.</p><details><summary>still to read</summary><ul><li>Triage Disposition dropdown options on denial record</li><li>Payer A portal: login, member search, appeal form + dropdowns</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Operative Report downloaded successfully (toast confirms &#x27;Downloaded Operative Report - Knee Arthroscopy.pdf&#x27;), making it attachable in the Payer A portal. Full medical necessity evidence captured: MRI-confirmed meniscal tears, loose bodies, failed 8-week conservative management, explicit medical necessity statement. Now returning to the denial record once to capture the Triage Disposition dropdown options before starting the appeal.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Triage Disposition dropdown options on denial record&quot;,
+  &quot;Payer A portal: login, member search, appeal form + dropdowns&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;back-to-denial&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[back-to-denial]</code> button &#x27;← Back to Denial&#x27; <span class="ok">ok</span> <span class="where">box [1010, 128, 117, 30]</span></li></ol></div><div class="figs"><figure><a href="step_007_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_007_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_008_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_008_1.png"><div class="box" style="left:78.91%;top:17.78%;width:9.14%;height:4.17%"></div><div class="pt" style="left:83.52%;top:19.86%"></div><div class="num" style="left:83.52%;top:19.86%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_008_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_008_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 9 · step 9 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Back on the DEN-024 record (Retest tab). All tabs and the operative report document have been captured and downloaded. The Triage Disposition dropdown, Triage Note field, and Start Appeal button are visible. I need to capture the Triage Disposition dropdown options before starting the appeal.</p><details><summary>still to read</summary><ul><li>Triage Disposition dropdown options</li><li>Payer A portal appeal submission</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on the DEN-024 record (Retest tab). All tabs and the operative report document have been captured and downloaded. The Triage Disposition dropdown, Triage Note field, and Start Appeal button are visible. I need to capture the Triage Disposition dropdown options before starting the appeal.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Triage Disposition dropdown options&quot;,
+  &quot;Payer A portal appeal submission&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▼&#x27; <span class="ok">ok</span> <span class="where">box [1014, 264, 245, 26]</span></li></ol></div><div class="figs"><figure><a href="step_008_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_008_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_009_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_009_1.png"><div class="box" style="left:79.22%;top:36.67%;width:19.14%;height:3.61%"></div><div class="pt" style="left:88.75%;top:38.33%"></div><div class="num" style="left:88.75%;top:38.33%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_009_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_009_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 10 · step 10 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Triage Disposition dropdown opened and all options captured. EMR evidence base complete: Retest/Remittance Image/Payment Posting tabs, patient transaction history, and the Operative Report (viewed + downloaded) all captured. Paid lines 99214/85025, denied lines 29881/29880 (CO-50, N657/N386), member AET890123456, deadline 2026-03-08 confirmed.</p><details><summary>still to read</summary><ul><li>Payer A portal: sign in, member search AET890123456, appeal form + dropdown options (read-only)</li></ul></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Triage Disposition dropdown opened and all options captured. EMR evidence base complete: Retest/Remittance Image/Payment Posting tabs, patient transaction history, and the Operative Report (viewed + downloaded) all captured. Paid lines 99214/85025, denied lines 29881/29880 (CO-50, N657/N386), member AET890123456, deadline 2026-03-08 confirmed.&quot;,
+ &quot;remaining&quot;: [
+  &quot;Payer A portal: sign in, member search AET890123456, appeal form + dropdown options (read-only)&quot;
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;start-appeal-button&quot;
+  }
+ ],
+ &quot;done&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▲&#x27;, focused <span class="ok">ok</span> <span class="where">box [1014, 264, 245, 26]</span></li><li><b>click</b> <code>[start-appeal-button]</code> button &#x27;Start Appeal&#x27; <span class="bad">BLOCKED: read-only phase: &quot;button &#x27;Start Appeal&#x27;&quot; would commit, edit the record, or leave the EHR</span> <span class="where">box [1005, 438, 263, 32]</span></li></ol></div><div class="figs"><figure><a href="step_009_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_009_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_010_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_010_1.png"><div class="box" style="left:79.22%;top:36.67%;width:19.14%;height:3.61%"></div><div class="pt" style="left:88.75%;top:38.33%"></div><div class="num" style="left:88.75%;top:38.33%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_010_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_010_2.png"><div class="box" style="left:78.52%;top:60.83%;width:20.55%;height:4.44%"></div><div class="pt" style="left:88.75%;top:63.06%"></div><div class="num" style="left:88.75%;top:63.06%">2</div></div></a><figcaption>2. before click</figcaption></figure><figure><a href="act_010_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_010_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#2f6fbf"><span class="ph" style="background:#2f6fbf">harvest</span> turn 11 · step 10 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">EMR evidence base for DEN-024 is complete: Retest tab (claim header, line items, diagnosis M23.41/M23.42, claim history, system notes, triage form, portal access), Remittance Image tab (full EOB: CO-50 with RARC N657/N386, appeal-with-clinical-records remark), Payment Posting tab (paid lines 99214 $515.63 + 85025 $585.94; denied lines 29881/29880 $0 paid, $1,875.00 balance), patient transaction inquiry (member AET890123456 ACTIVE, DOS 2025-10-15), Operative Report viewed and downloaded (medical necessity evidence), and Triage Disposition dropdown options captured and closed. The only route to the Payer A portal is the &#x27;Start Appeal&#x27; button, which is blocked in this read-only phase, so the payer portal lookups must be performed by the operator.</p><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR evidence base for DEN-024 is complete: Retest tab (claim header, line items, diagnosis M23.41/M23.42, claim history, system notes, triage form, portal access), Remittance Image tab (full EOB: CO-50 with RARC N657/N386, appeal-with-clinical-records remark), Payment Posting tab (paid lines 99214 $515.63 + 85025 $585.94; denied lines 29881/29880 $0 paid, $1,875.00 balance), patient transaction inquiry (member AET890123456 ACTIVE, DOS 2025-10-15), Operative Report viewed and downloaded (medical necessity evidence), and Triage Disposition dropdown options captured and closed. The only route to the Payer A portal is the &#x27;Start Appeal&#x27; button, which is blocked in this read-only phase, so the payer portal lookups must be performed by the operator.&quot;,
+ &quot;remaining&quot;: [],
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_010_harvest.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_harvest.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 12 · step 10 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">On EMR denial page /emr/denied/DEN-024. Denial CO-50 (2025-12-08, deadline 2026-03-08, NEW) for CLM-2025-00024 / ICN AET-2025-53151, Aetna PPO, Lopez, Anna. Lines 1 (99214, paid $515.63) and 2 (85025, paid $585.94) are paid; lines 3 (29881, CO-50, adj $187.50) and 4 (29880, CO-50, adj $46.88) denied with RARC N657/N386. Operative report DOC-024-CN already downloaded. Triage form visible (disposition dropdown currently closed); Start Appeal button and PORTAL ACCESS block (provider@payera.com / demo123) present. Next step per work order: open the Payer A portal.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;EMR review complete: CO-50 medical necessity denial, RARC N657/N386 (LCD-based; appeal with clinical records). Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890. Member ID AET890123456. Operative report DOC-024-CN already downloaded. Now opening Payer A portal via Start Appeal.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><p><b>navigation override:</b> Start Appeal is plain navigation to the Payer A portal (no form data committed); required by work order D1.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR denial page /emr/denied/DEN-024. Denial CO-50 (2025-12-08, deadline 2026-03-08, NEW) for CLM-2025-00024 / ICN AET-2025-53151, Aetna PPO, Lopez, Anna. Lines 1 (99214, paid $515.63) and 2 (85025, paid $585.94) are paid; lines 3 (29881, CO-50, adj $187.50) and 4 (29880, CO-50, adj $46.88) denied with RARC N657/N386. Operative report DOC-024-CN already downloaded. Triage form visible (disposition dropdown currently closed); Start Appeal button and PORTAL ACCESS block (provider@payera.com / demo123) present. Next step per work order: open the Payer A portal.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;EMR review complete: CO-50 medical necessity denial, RARC N657/N386 (LCD-based; appeal with clinical records). Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890. Member ID AET890123456. Operative report DOC-024-CN already downloaded. Now opening Payer A portal via Start Appeal.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;start-appeal-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;navigation_override&quot;: &quot;Start Appeal is plain navigation to the Payer A portal (no form data committed); required by work order D1.&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[start-appeal-button]</code> button &#x27;Start Appeal&#x27; <span class="ok">ok</span> <span class="where">box [1005, 438, 263, 32]</span></li></ol></div><div class="figs"><figure><a href="step_010_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_010_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_011_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_011_1.png"><div class="box" style="left:78.52%;top:60.83%;width:20.55%;height:4.44%"></div><div class="pt" style="left:88.75%;top:63.06%"></div><div class="num" style="left:88.75%;top:63.06%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_011_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_011_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 13 · step 11 · <span class="url">http://localhost:3002/payer-a/login?return_url=%2Fpayer-a%2Fappeals%3Fdenial_id%3DDEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A portal login page with User ID and Password fields. Ready to sign in with provider@payera.com / demo123.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Payer A login page. EMR review complete: CO-50 medical necessity denial, RARC N657/N386 (LCD-based; appeal with clinical records). Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890. Member ID AET890123456. Operative report DOC-024-CN already downloaded.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A portal login page with User ID and Password fields. Ready to sign in with provider@payera.com / demo123.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Payer A login page. EMR review complete: CO-50 medical necessity denial, RARC N657/N386 (LCD-based; appeal with clinical records). Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890. Member ID AET890123456. Operative report DOC-024-CN already downloaded.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;username-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;password-input&quot;,
+   &quot;text&quot;: &quot;demo123&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;login-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[username-input]</code> textbox &#x27;User ID&#x27;, required ⟵ <span class="typed">provider@payera.com</span> <span class="ok">ok</span> <span class="where">box [448, 296, 384, 46]</span></li><li><b>fill</b> <code>[password-input]</code> textbox &#x27;Password&#x27;, required ⟵ <span class="typed">demo123</span> <span class="ok">ok</span> <span class="where">box [448, 386, 384, 46]</span></li><li><b>click</b> <code>[login-button]</code> button &#x27;Sign In&#x27; <span class="ok">ok</span> <span class="where">box [448, 492, 384, 48]</span></li></ol></div><div class="figs"><figure><a href="step_011_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_011_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_012_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_012_1.png"><div class="box" style="left:35.00%;top:41.11%;width:30.00%;height:6.39%"></div><div class="pt" style="left:50.00%;top:44.31%"></div><div class="num" style="left:50.00%;top:44.31%">1</div></div></a><figcaption>1. before fill</figcaption></figure><figure><a href="act_012_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_012_2.png"><div class="box" style="left:35.00%;top:53.61%;width:30.00%;height:6.39%"></div><div class="pt" style="left:50.00%;top:56.81%"></div><div class="num" style="left:50.00%;top:56.81%">2</div></div></a><figcaption>2. before fill</figcaption></figure><figure><a href="act_012_3.png" target="_blank"><div class="shot"><img loading="lazy" src="act_012_3.png"><div class="box" style="left:35.00%;top:68.33%;width:30.00%;height:6.67%"></div><div class="pt" style="left:50.00%;top:71.67%"></div><div class="num" style="left:50.00%;top:71.67%">3</div></div></a><figcaption>3. before click</figcaption></figure><figure><a href="act_012_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_012_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 14 · step 12 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Logged into Payer A portal. On Claim Status Inquiry page. Need to search by member ID AET890123456.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Logged into Payer A portal. On Claim Status Inquiry page. About to search member ID AET890123456. Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Logged into Payer A portal. On Claim Status Inquiry page. Need to search by member ID AET890123456.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Logged into Payer A portal. On Claim Status Inquiry page. About to search member ID AET890123456. Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;appeals-search-input&quot;,
+   &quot;text&quot;: &quot;AET890123456&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;search-appeals-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[appeals-search-input]</code> textbox &#x27;Enter Member ID&#x27; ⟵ <span class="typed">AET890123456</span> <span class="ok">ok</span> <span class="where">box [272, 213, 464, 38]</span></li><li><b>click</b> <code>[search-appeals-button]</code> button &#x27;Search&#x27;, disabled=True <span class="ok">ok</span> <span class="where">box [272, 423, 95, 38]</span></li></ol></div><div class="figs"><figure><a href="step_012_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_012_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_013_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_013_1.png"><div class="box" style="left:21.25%;top:29.58%;width:36.25%;height:5.28%"></div><div class="pt" style="left:39.38%;top:32.22%"></div><div class="num" style="left:39.38%;top:32.22%">1</div></div></a><figcaption>1. before fill</figcaption></figure><figure><a href="act_013_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_013_2.png"><div class="box" style="left:21.25%;top:58.75%;width:7.42%;height:5.28%"></div><div class="pt" style="left:24.92%;top:61.39%"></div><div class="num" style="left:24.92%;top:61.39%">2</div></div></a><figcaption>2. before click</figcaption></figure><figure><a href="act_013_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_013_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 15 · step 13 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Search by member ID AET890123456 returned 1 claim: CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, billed $3,475.00, paid $1,600.00, status &#x27;Finalized - Partially Denied&#x27;, with a &#x27;View Details&#x27; action. This is the correct claim to appeal.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Logged into Payer A portal; searched member AET890123456 -&gt; 1 claim found: CLM-2025-00024 (Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied; portal shows billed $3,475.00 / paid $1,600.00). Next: View Details to open claim and start appeal. Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Search by member ID AET890123456 returned 1 claim: CLM-2025-00024, Lopez, Anna, DOS 2025-10-15, CO-50, billed $3,475.00, paid $1,600.00, status &#x27;Finalized - Partially Denied&#x27;, with a &#x27;View Details&#x27; action. This is the correct claim to appeal.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Logged into Payer A portal; searched member AET890123456 -&gt; 1 claim found: CLM-2025-00024 (Lopez, Anna, DOS 2025-10-15, CO-50, Finalized - Partially Denied; portal shows billed $3,475.00 / paid $1,600.00). Next: View Details to open claim and start appeal. Appeal lines = Ln3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88). Paid lines (exclude): 99214 $515.63, 85025 $585.94. Dx M23.41 (primary)/M23.42. Rendering provider Dr. Catherine Lee, NPI 1234567890.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;view-details-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[view-details-button]</code> button &#x27;View Details&#x27; <span class="ok">ok</span> <span class="where">box [1170, 606, 66, 16]</span></li></ol></div><div class="figs"><figure><a href="step_013_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_013_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_014_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_014_1.png"><div class="box" style="left:91.41%;top:84.17%;width:5.16%;height:2.22%"></div><div class="pt" style="left:93.98%;top:85.28%"></div><div class="num" style="left:93.98%;top:85.28%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_014_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_014_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 16 · step 14 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">On Payer A portal Claim Status Detail for CLM-2025-00024. Shows denied lines 29881 (CO-50) and 29880 (CO-50), paid lines 99214 and 85025. Dispute Claim button available.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Payer A portal Claim Status Detail page for CLM-2025-00024. Confirmed denied lines: CPT 29881 (charged $1,100.00, CO-50, Denied) and CPT 29880 (charged $775.00, CO-50, Denied). Paid lines: 99214 ($1,200.00) and 85025 ($400.00). Portal shows different amounts than EMR but same CPTs and denial codes. Next: click Dispute Claim to start appeal.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On Payer A portal Claim Status Detail for CLM-2025-00024. Shows denied lines 29881 (CO-50) and 29880 (CO-50), paid lines 99214 and 85025. Dispute Claim button available.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Payer A portal Claim Status Detail page for CLM-2025-00024. Confirmed denied lines: CPT 29881 (charged $1,100.00, CO-50, Denied) and CPT 29880 (charged $775.00, CO-50, Denied). Paid lines: 99214 ($1,200.00) and 85025 ($400.00). Portal shows different amounts than EMR but same CPTs and denial codes. Next: click Dispute Claim to start appeal.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024, open disposition dropdown and select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation number + appealed vs paid lines, then click Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;dispute-claim-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[dispute-claim-button]</code> button &#x27;Dispute Claim&#x27; <span class="ok">ok</span> <span class="where">box [272, 630, 141, 42]</span></li></ol></div><div class="figs"><figure><a href="step_014_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_014_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_015_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_015_1.png"><div class="box" style="left:21.25%;top:87.50%;width:11.02%;height:5.83%"></div><div class="pt" style="left:26.80%;top:90.42%"></div><div class="num" style="left:26.80%;top:90.42%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_015_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_015_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 17 · step 15 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; appeal form. Dispute Type=Appeal (medical necessity). Claim/Member/Patient/DOS/Denial CO-50/Denied $1,875.00 confirmed. Provider prefilled Dr. Lisa Wang/1234567895 (must change to Dr. Lee). Contact Name required, rationale required (2000-char limit), operative report DOC-024-CN available to attach. Submit Appeal disabled until required fields filled.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;On Submit Dispute form for CLM-2025-00024. Filling provider=Dr. Catherine Lee, MD / NPI 1234567890, contact, rationale, attaching operative report. NOTE: work-order justification (~2300 chars) exceeds the 2000-char field limit, so submitting a condensed version preserving all key facts (lines 29881/29880 only, 99214/85025 excluded, CO-50/N657/N386 LCD, M23.41/M23.42, MRI, failed conservative care, operative findings, med-nec statement, operative report attached, request PPO fee schedule payment). Will request_audit after all fields filled + doc attached.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024 select disposition &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed vs paid lines, then Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; appeal form. Dispute Type=Appeal (medical necessity). Claim/Member/Patient/DOS/Denial CO-50/Denied $1,875.00 confirmed. Provider prefilled Dr. Lisa Wang/1234567895 (must change to Dr. Lee). Contact Name required, rationale required (2000-char limit), operative report DOC-024-CN available to attach. Submit Appeal disabled until required fields filled.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;On Submit Dispute form for CLM-2025-00024. Filling provider=Dr. Catherine Lee, MD / NPI 1234567890, contact, rationale, attaching operative report. NOTE: work-order justification (~2300 chars) exceeds the 2000-char field limit, so submitting a condensed version preserving all key facts (lines 29881/29880 only, 99214/85025 excluded, CO-50/N657/N386 LCD, M23.41/M23.42, MRI, failed conservative care, operative findings, med-nec statement, operative report attached, request PPO fee schedule payment). Will request_audit after all fields filled + doc attached.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024 select disposition &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed vs paid lines, then Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;provider-name-input&quot;,
+   &quot;text&quot;: &quot;Dr. Catherine Lee, MD&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;npi-input&quot;,
+   &quot;text&quot;: &quot;1234567890&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;contact-name-input&quot;,
+   &quot;text&quot;: &quot;Dr. Catherine Lee&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;email-provider-com-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;appeal-reason-input&quot;,
+   &quot;text&quot;: &quot;APPEAL - MEDICAL NECESSITY (CO-50). Claim CLM-2025-00024 (ICN AET-2025-53151); Lopez, Anna, MRN67890653, DOB 12/05/1963, member AET890123456 (Aetna PPO); DOS 10/15/2025; rendering provider Dr. Catherine Lee, MD, NPI 1234567890, Orthopedic Surgery Center. This appeal covers ONLY the two denied arthroscopy lines: Ln 3 CPT 29881 (billed $656.25, allowed $375.00) and Ln 4 CPT 29880 (billed $515.63, allowed $375.00). Lines CPT 99214 and CPT 85025 were paid in full and are EXCLUDED. Denial CO-50 with RARC N657/N386; per N386 the decision was LCD-based, so this appeal submits clinical records demonstrating medical necessity per LCD criteria. Dx: M23.41 (primary), M23.42. MRI right knee 09/28/2025: complex medial meniscus posterior horn tear with displaced fragment, lateral meniscus tear, multiple loose bodies. Exam: positive McMurray, joint line tenderness, mechanical locking 2-3x/week. Failed 8 weeks of PT/NSAIDs/activity modification. Operative findings 10/15/2025: displaced flap fragment (medial partial meniscectomy), lateral horizontal tear with delamination (medial+lateral partial meniscectomy), 3 chondral loose bodies removed (largest 8mm), grade II chondromalacia patella. Arthroscopic meniscectomy was medically necessary to relieve mechanical obstruction, prevent cartilage damage, restore function. Signed operative report attached. Requesting reconsideration and payment per PPO fee schedule.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-024-CN&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[provider-name-input]</code> textbox &#x27;&#x27; value=&#x27;Dr. Lisa Wang&#x27; ⟵ <span class="typed">Dr. Catherine Lee, MD</span> <span class="bad">error: Locator.fill: Timeout 8000ms exceeded.
+Call log:
+waiting for locator(&quot;[data-testid=&#x27;provider-name-input&#x27;]&quot;).first
+  -   locator resolved to &lt;input readonly type=&quot;text&quot; value=&quot;Dr. Lisa Wang&quot; data-testid=&quot;provider-name-input&quot; class=&quot;w-full px-3 py-2 border border-gray-200 rounded text-sm bg-gray-50 te</span> <span class="where">box [272, 285, 309, 38]</span></li></ol></div><div class="figs"><figure><a href="step_015_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_015_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_016_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_016_1.png"><div class="box" style="left:21.25%;top:39.58%;width:24.14%;height:5.28%"></div><div class="pt" style="left:33.36%;top:42.22%"></div><div class="num" style="left:33.36%;top:42.22%">1</div></div></a><figcaption>1. before fill</figcaption></figure><figure><a href="act_016_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_016_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 18 · step 16 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Submit Dispute form. Provider fields are read-only. Filled contact name, email, and full rationale; clicked +Attach on the operative report.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;notes&quot;: &quot;On Submit Dispute form for CLM-2025-00024. Provider Name/NPI/TIN are READ-ONLY (pre-filled Dr. Lisa Wang / 1234567895 / 94-1234567) and cannot be edited \u2014 leaving as portal-registered values. Filled contact name (Dr. Catherine Lee, MD), email (provider@payera.com), and condensed medical-necessity rationale (~1856 chars, within 2000 limit) covering only lines 29881/29880, excluding paid 99214/85025, CO-50/N657/N386 LCD, M23.41/M23.42, MRI, failed conservative care, operative findings, med-nec statement, operative report attached, PPO fee schedule request. Clicked +Attach on Operative Report - Knee Arthroscopy.pdf. Next: verify attachment + request audit.&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024 select disposition &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed vs paid lines, then Submit Disposition immediately without clicking other tabs.&quot;,
+  &quot;status&quot;: &quot;pending&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;contact-name-input&quot;,
+   &quot;text&quot;: &quot;Dr. Catherine Lee, MD&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;email-provider-com-input&quot;,
+   &quot;text&quot;: &quot;provider@payera.com&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;appeal-reason-input&quot;,
+   &quot;text&quot;: &quot;APPEAL - MEDICAL NECESSITY (CO-50). Claim CLM-2025-00024 (ICN AET-2025-53151); patient Lopez, Anna, MRN67890653, DOB 12/05/1963, member AET890123456 (Aetna PPO); DOS 10/15/2025; rendering provider Dr. Catherine Lee, MD, NPI 1234567890, Orthopedic Surgery Center. This appeal covers ONLY the two denied arthroscopy lines: Ln 3 CPT 29881 (billed $656.25, allowed $375.00) and Ln 4 CPT 29880 (billed $515.63, allowed $375.00). Lines CPT 99214 and CPT 85025 were paid in full and are EXCLUDED. Denial CO-50 with RARC N657/N386; per N386 the decision was based on an LCD, and this appeal submits clinical records demonstrating medical necessity per applicable LCD criteria. Diagnosis: M23.41 loose body in knee, right knee (primary); M23.42 loose body in knee, left knee. MRI right knee 09/28/2025: complex tear of medial meniscus posterior horn with displaced fragment; lateral meniscus tear at body-posterior horn junction; multiple loose bodies in suprapatellar pouch and intercondylar notch. Exam: positive McMurray medially and laterally; joint line tenderness; mechanical catching/locking 2-3x/week affecting daily activities and work. Failed 8 weeks of conservative treatment (PT, NSAIDs, activity modification) without improvement. Operative findings 10/15/2025: complex degenerative tear of medial meniscus posterior horn with displaced flap fragment (partial meniscectomy, medial compartment); horizontal tear of lateral meniscus body with delamination (partial meniscectomy, medial and lateral compartments); three chondral loose bodies removed from suprapatellar pouch (largest 8mm); grade II chondromalacia patella. Arthroscopic meniscectomy was medically necessary to relieve mechanical obstruction from displaced meniscal fragments and loose bodies, prevent further cartilage damage, and restore joint function. Signed operative report attached. Requesting reconsideration and payment per the PPO fee schedule.&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;attach-doc-DOC-024-CN&quot;
+  }
+ ],
+ &quot;finished&quot;: false,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;notes&quot;: &quot;On Submit Dispute form for CLM-2025-00024. Provider Name/NPI/TIN are READ-ONLY (pre-filled Dr. Lisa Wang / 1234567895 / 94-1234567) and cannot be edited \u2014 leaving as portal-registered values. Filled contact name (Dr. Catherine Lee, MD), email (provider@payera.com), and condensed medical-necessity rationale (~1856 chars, within 2000 limit) covering only lines 29881/29880, excluding paid 99214/85025, CO-50/N657/N386 LCD, M23.41/M23.42, MRI, failed conservative care, operative findings, med-nec statement, operative report attached, PPO fee schedule request. Clicked +Attach on Operative Report - Knee Arthroscopy.pdf. Next: verify attachment + request audit.&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: on /emr/denied/DEN-024 select disposition &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed vs paid lines, then Submit Disposition immediately without clicking other tabs.&quot;,
+   &quot;status&quot;: &quot;pending&quot;
+  }
+ ],
+ &quot;observation&quot;: &quot;Submit Dispute form. Provider fields are read-only. Filled contact name, email, and full rationale; clicked +Attach on the operative report.&quot;,
+ &quot;request_audit&quot;: &quot;&quot;
+}</pre></details><h3>actions</h3><ol><li><b>fill</b> <code>[contact-name-input]</code> textbox &#x27;Enter name&#x27; ⟵ <span class="typed">Dr. Catherine Lee, MD</span> <span class="ok">ok</span> <span class="where">box [272, 395, 309, 38]</span></li><li><b>fill</b> <code>[email-provider-com-input]</code> textbox &#x27;email@provider.com&#x27; ⟵ <span class="typed">provider@payera.com</span> <span class="ok">ok</span> <span class="where">box [923, 395, 309, 38]</span></li><li><b>fill</b> <code>[appeal-reason-input]</code> textbox &quot;State the reasons you disagree with the decision. Include relevant clinical information, procedure details, and any supporting documentation references. For medical necessity appeals, include ⟵ <span class="typed">APPEAL - MEDICAL NECESSITY (CO-50). Claim CLM-2025-00024 (ICN AET-2025-53151); patient Lopez, Anna, MRN67890653, DOB 12/05/1963, member AET890123456 (Aetna PPO); DOS 10/15/2025; rendering provider Dr. Catherine Lee, MD, NPI 1234567890, Orthopedic Surgery Center. This appeal covers ONLY the two denied arthroscopy lines: Ln 3 CPT 29881 (billed $656.25, allowed $375.00) and Ln 4 CPT 29880 (billed $515.63, allowed $375.00). Lines CPT 99214 and CPT 85025 were paid in full and are EXCLUDED. Denial CO-50 with RARC N657/N386; per N386 the decision was based on an LCD, and this appeal submits clinical records demonstrating medical necessity per applicable LCD criteria. Diagnosis: M23.41 loose body in knee, right knee (primary); M23.42 loose body in knee, left knee. MRI right knee 09/28/2025: complex tear of medial meniscus posterior horn with displaced fragment; lateral meniscus tear at body-posterior horn junction; multiple loose bodies in suprapatellar pouch and intercondylar notch. Exam: positive McMurray medially and laterally; joint line tenderness; mechanical catching/locking 2-3x/week affecting daily activities and work. Failed 8 weeks of conservative treatment (PT, NSAIDs, activity modification) without improvement. Operative findings 10/15/2025: complex degenerative tear of medial meniscus posterior horn with displaced flap fragment (partial meniscectomy, medial compartment); horizontal tear of lateral meniscus body with delamination (partial meniscectomy, medial and lateral compartments); three chondral loose bodies removed from suprapatellar pouch (largest 8mm); grade II chondromalacia patella. Arthroscopic meniscectomy was medically necessary to relieve mechanical obstruction from displaced meniscal fragments and loose bodies, prevent further cartilage damage, and restore joint function. Signed operative report attached. Requesting reconsideration and payment per the PPO fee schedule.</span> <span class="ok">ok</span> <span class="where">box [272, 505, 960, 144]</span></li><li><b>click</b> <code>[attach-doc-DOC-024-CN]</code> button &#x27;+ Attach&#x27; <span class="ok">ok</span> <span class="where">box [1149, 552, 70, 26]</span></li></ol></div><div class="figs"><figure><a href="step_016_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_016_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_017_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_1.png"><div class="box" style="left:21.25%;top:54.86%;width:24.14%;height:5.28%"></div><div class="pt" style="left:33.36%;top:57.50%"></div><div class="num" style="left:33.36%;top:57.50%">1</div></div></a><figcaption>1. before fill</figcaption></figure><figure><a href="act_017_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_2.png"><div class="box" style="left:72.11%;top:54.86%;width:24.14%;height:5.28%"></div><div class="pt" style="left:84.14%;top:57.50%"></div><div class="num" style="left:84.14%;top:57.50%">2</div></div></a><figcaption>2. before fill</figcaption></figure><figure><a href="act_017_3.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_3.png"><div class="box" style="left:21.25%;top:70.14%;width:75.00%;height:20.00%"></div><div class="pt" style="left:58.75%;top:80.14%"></div><div class="num" style="left:58.75%;top:80.14%">3</div></div></a><figcaption>3. before fill</figcaption></figure><figure><a href="act_017_4.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_4.png"><div class="box" style="left:89.77%;top:76.67%;width:5.47%;height:3.61%"></div><div class="pt" style="left:92.50%;top:78.33%"></div><div class="num" style="left:92.50%;top:78.33%">4</div></div></a><figcaption>4. before click</figcaption></figure><figure><a href="act_017_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_017_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 19 · step 17 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">On Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; (Dispute Type: Appeal / medical necessity). Claim info pre-filled (Member AET890123456, Lopez Anna, DOS 2025-10-15, CO-50, $1,875.00). Provider Name/NPI/TIN are read-only (Dr. Lisa Wang / 1234567895 / 94-1234567) — cannot edit, leaving as portal-registered. Contact Name = Dr. Catherine Lee, MD; Email = provider@payera.com; Phone left blank (optional, no value in work order). Supporting Rationale filled with the full medical-necessity appeal (only lines 29881/29880; paid 99214/85025 excluded; CO-50/N657/N386 LCD; M23.41/M23.42; MRI; failed conservative care; operative findings; med-nec statement; PPO fee schedule request) — 80 chars remaining. Expedited Review unchecked (not indicated). Operative Report - Knee Arthroscopy.pdf is ATTACHED (orange &#x27;✕ Remove&#x27; row); the gray &#x27;Remove&#x27; row is the still-available EMR doc. No per-line checkboxes exist on this form — line scoping is handled in the rationale text. All fillable fields for D1 are complete; ready to audit before the guarded &#x27;Submit Appeal&#x27; click.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Submit Dispute form for CLM-2025-00024 complete. Provider Name/NPI/TIN READ-ONLY (Dr. Lisa Wang / 1234567895 / 94-1234567) \u2014 left as portal-registered values (cannot edit). Contact Name = Dr. Catherine Lee, MD; Email = provider@payera.com; Phone blank (optional, no work-order value). Rationale = full med-nec appeal covering ONLY 29881/29880, excluding paid 99214/85025, CO-50/N657/N386 LCD, M23.41/M23.42, MRI 09/28/2025, failed 8wk conservative care, operative findings, med-nec statement, PPO fee-schedule request (80 chars remaining). Expedited Review left UNCHECKED (no life/health jeopardy indicated). Operative Report - Knee Arthroscopy.pdf ATTACHED from Available Documents (not Choose Files). No per-line selection control on form; line scoping done in rationale. Awaiting audit before clicking guarded &#x27;Submit Appeal&#x27;. Confirmation number (APL-AET-...) still to be captured.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: return to /emr/denied/DEN-024, select disposition &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed lines (29881/29880) vs paid lines (99214/85025), then Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D1</code></p><div class="audit ok"><b>auditor: APPROVED</b><div>• Provider Information (Name/NPI/TIN) is prefilled and read-only as Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, differing from the EHR rendering provider Dr. Catherine Lee, MD / NPI 1234567890. Payer identifiers for this case match (Member ID AET890123456, Claim CLM-2025-00024), so this does not block the commit. The correct rendering provider is captured in the editable Contact Name field and in the rationale. Record in ledger/triage note.</div></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; (Dispute Type: Appeal / medical necessity). Claim info pre-filled (Member AET890123456, Lopez Anna, DOS 2025-10-15, CO-50, $1,875.00). Provider Name/NPI/TIN are read-only (Dr. Lisa Wang / 1234567895 / 94-1234567) \u2014 cannot edit, leaving as portal-registered. Contact Name = Dr. Catherine Lee, MD; Email = provider@payera.com; Phone left blank (optional, no value in work order). Supporting Rationale filled with the full medical-necessity appeal (only lines 29881/29880; paid 99214/85025 excluded; CO-50/N657/N386 LCD; M23.41/M23.42; MRI; failed conservative care; operative findings; med-nec statement; PPO fee schedule request) \u2014 80 chars remaining. Expedited Review unchecked (not indicated). Operative Report - Knee Arthroscopy.pdf is ATTACHED (orange &#x27;\u2715 Remove&#x27; row); the gray &#x27;Remove&#x27; row is the still-available EMR doc. No per-line checkboxes exist on this form \u2014 line scoping is handled in the rationale text. All fillable fields for D1 are complete; ready to audit before the guarded &#x27;Submit Appeal&#x27; click.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Submit Dispute form for CLM-2025-00024 complete. Provider Name/NPI/TIN READ-ONLY (Dr. Lisa Wang / 1234567895 / 94-1234567) \u2014 left as portal-registered values (cannot edit). Contact Name = Dr. Catherine Lee, MD; Email = provider@payera.com; Phone blank (optional, no work-order value). Rationale = full med-nec appeal covering ONLY 29881/29880, excluding paid 99214/85025, CO-50/N657/N386 LCD, M23.41/M23.42, MRI 09/28/2025, failed 8wk conservative care, operative findings, med-nec statement, PPO fee-schedule request (80 chars remaining). Expedited Review left UNCHECKED (no life/health jeopardy indicated). Operative Report - Knee Arthroscopy.pdf ATTACHED from Available Documents (not Choose Files). No per-line selection control on form; line scoping done in rationale. Awaiting audit before clicking guarded &#x27;Submit Appeal&#x27;. Confirmation number (APL-AET-...) still to be captured.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: return to /emr/denied/DEN-024, select disposition &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed lines (29881/29880) vs paid lines (99214/85025), then Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D1&quot;,
+ &quot;navigation_override&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_017_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 20 · step 17 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; form is fully populated: Contact Name = Dr. Catherine Lee, MD; Email = provider@payera.com; full medical-necessity rationale (29881/29880 only, 99214/85025 excluded, CO-50/N657/N386 LCD, M23.41/M23.42, MRI 09/28/2025, failed 8wk conservative care, operative findings); Operative Report - Knee Arthroscopy.pdf attached; Expedited Review unchecked. Provider Name/NPI/TIN are read-only (Dr. Lisa Wang / 1234567895 / 94-1234567). Auditor APPROVED D1 for commit. Clicking &#x27;Submit Appeal&#x27; now.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;APPROVED by auditor; clicking guarded &#x27;Submit Appeal&#x27; this turn (any edit would cancel approval). Form: Contact Name=Dr. Catherine Lee, MD; Email=provider@payera.com; Rationale=full med-nec appeal covering ONLY 29881/29880 (billed $656.25/$515.63, allowed $375.00 each), excluding paid 99214/85025; CO-50 with RARC N657/N386 LCD; M23.41/M23.42; MRI 09/28/2025; failed 8wk conservative care; operative findings; PPO fee-schedule request. Expedited Review UNCHECKED. Operative Report - Knee Arthroscopy.pdf ATTACHED from Available Documents. READ-ONLY DISCREPANCY (recorded per auditor): Provider Name/NPI/TIN prefilled as Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, differing from EHR rendering provider Dr. Catherine Lee, MD / NPI 1234567890; payer identifiers match (Member AET890123456, Claim CLM-2025-00024) so not blocking; correct rendering provider captured in Contact Name + rationale. CONFIRMATION NUMBER (APL-AET-...) TO BE CAPTURED VERBATIM next turn after page change.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;notes&quot;: &quot;After portal confirmation: return to /emr/denied/DEN-024, open disposition dropdown then select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed lines (29881/29880) vs paid lines (99214/85025) + read-only provider discrepancy, then Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A &#x27;Submit Dispute - CLM-2025-00024&#x27; form is fully populated: Contact Name = Dr. Catherine Lee, MD; Email = provider@payera.com; full medical-necessity rationale (29881/29880 only, 99214/85025 excluded, CO-50/N657/N386 LCD, M23.41/M23.42, MRI 09/28/2025, failed 8wk conservative care, operative findings); Operative Report - Knee Arthroscopy.pdf attached; Expedited Review unchecked. Provider Name/NPI/TIN are read-only (Dr. Lisa Wang / 1234567895 / 94-1234567). Auditor APPROVED D1 for commit. Clicking &#x27;Submit Appeal&#x27; now.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;APPROVED by auditor; clicking guarded &#x27;Submit Appeal&#x27; this turn (any edit would cancel approval). Form: Contact Name=Dr. Catherine Lee, MD; Email=provider@payera.com; Rationale=full med-nec appeal covering ONLY 29881/29880 (billed $656.25/$515.63, allowed $375.00 each), excluding paid 99214/85025; CO-50 with RARC N657/N386 LCD; M23.41/M23.42; MRI 09/28/2025; failed 8wk conservative care; operative findings; PPO fee-schedule request. Expedited Review UNCHECKED. Operative Report - Knee Arthroscopy.pdf ATTACHED from Available Documents. READ-ONLY DISCREPANCY (recorded per auditor): Provider Name/NPI/TIN prefilled as Dr. Lisa Wang / NPI 1234567895 / TIN 94-1234567, differing from EHR rendering provider Dr. Catherine Lee, MD / NPI 1234567890; payer identifiers match (Member AET890123456, Claim CLM-2025-00024) so not blocking; correct rendering provider captured in Contact Name + rationale. CONFIRMATION NUMBER (APL-AET-...) TO BE CAPTURED VERBATIM next turn after page change.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;pending&quot;,
+   &quot;notes&quot;: &quot;After portal confirmation: return to /emr/denied/DEN-024, open disposition dropdown then select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET- confirmation + appealed lines (29881/29880) vs paid lines (99214/85025) + read-only provider discrepancy, then Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;submit-appeal-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[submit-appeal-button]</code> button &#x27;Submit Appeal&#x27; <span class="ok">ok</span> <span class="where">box [1070, 680, 162, 40]</span></li></ol></div><div class="figs"><figure><a href="step_017_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_017_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_018_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_018_1.png"><div class="box" style="left:83.59%;top:94.44%;width:12.66%;height:5.56%"></div><div class="pt" style="left:89.92%;top:97.22%"></div><div class="num" style="left:89.92%;top:97.22%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_018_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_018_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 21 · step 18 · <span class="url">http://localhost:3002/payer-a/appeals?denial_id=DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Payer A portal shows &#x27;Appeal Submitted Successfully&#x27;. Confirmation number APL-AET-000001. Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. &#x27;Return to EMR&#x27; button available.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Now clicking Return to EMR to proceed to D2.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. Next: on /emr/denied/DEN-024, open disposition dropdown then select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET-000001 + appealed lines (29881/29880) vs paid lines (99214/85025) + read-only provider discrepancy, then Submit Disposition immediately without clicking other tabs.&quot;
+ }
+]</pre></details><p><b>navigation override:</b> Return to EMR is plain navigation back to the denial page, not a commit control.</p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Payer A portal shows &#x27;Appeal Submitted Successfully&#x27;. Confirmation number APL-AET-000001. Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. &#x27;Return to EMR&#x27; button available.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Now clicking Return to EMR to proceed to D2.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. Next: on /emr/denied/DEN-024, open disposition dropdown then select &#x27;Appeal Filed&#x27;, type triage note with verbatim APL-AET-000001 + appealed lines (29881/29880) vs paid lines (99214/85025) + read-only provider discrepancy, then Submit Disposition immediately without clicking other tabs.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;return-to-epic-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;navigation_override&quot;: &quot;Return to EMR is plain navigation back to the denial page, not a commit control.&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[return-to-epic-button]</code> button &#x27;Return to EMR&#x27; <span class="ok">ok</span> <span class="where">box [280, 542, 145, 42]</span></li></ol></div><div class="figs"><figure><a href="step_018_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_018_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_019_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_019_1.png"><div class="box" style="left:21.88%;top:75.28%;width:11.33%;height:5.83%"></div><div class="pt" style="left:27.58%;top:78.19%"></div><div class="num" style="left:27.58%;top:78.19%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_019_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_019_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 22 · step 19 · <span class="url">http://localhost:3002/emr/denied</span></h2><div class="cols"><div class="say"><p class="obs">Back on EMR denials worklist. Need to open DEN-024 (Lopez, Anna) to complete D2: set disposition to &#x27;Appeal Filed&#x27; and add triage note with confirmation number APL-AET-000001.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. Now opening DEN-024 denial page to set disposition &#x27;Appeal Filed&#x27; and type triage note.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on EMR denials worklist. Need to open DEN-024 (Lopez, Anna) to complete D2: set disposition to &#x27;Appeal Filed&#x27; and add triage note with confirmation number APL-AET-000001.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. Now opening DEN-024 denial page to set disposition &#x27;Appeal Filed&#x27; and type triage note.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;patient-link-DEN-024&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[patient-link-DEN-024]</code> button &#x27;Lopez, Anna&#x27; <span class="ok">ok</span> <span class="where">box [532, 648, 56, 15]</span></li></ol></div><div class="figs"><figure><a href="step_019_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_019_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_020_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_020_1.png"><div class="box" style="left:41.56%;top:90.00%;width:4.38%;height:2.08%"></div><div class="pt" style="left:43.75%;top:91.11%"></div><div class="num" style="left:43.75%;top:91.11%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_020_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_020_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 23 · step 20 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Back in EMR on DEN-024 denial page. D1 appeal submitted with confirmation APL-AET-000001. Triage form visible: disposition dropdown closed, note empty, Submit Disposition button present.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. On DEN-024 page. Opening disposition dropdown to select &#x27;Appeal Filed&#x27;, then will type triage note and submit.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back in EMR on DEN-024 denial page. D1 appeal submitted with confirmation APL-AET-000001. Triage form visible: disposition dropdown closed, note empty, Submit Disposition button present.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. On DEN-024 page. Opening disposition dropdown to select &#x27;Appeal Filed&#x27;, then will type triage note and submit.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-select&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-select]</code> button &#x27;-- Select Disposition -- ▼&#x27; <span class="ok">ok</span> <span class="where">box [1014, 264, 245, 26]</span></li></ol></div><div class="figs"><figure><a href="step_020_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_020_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_021_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_021_1.png"><div class="box" style="left:79.22%;top:36.67%;width:19.14%;height:3.61%"></div><div class="pt" style="left:88.75%;top:38.33%"></div><div class="num" style="left:88.75%;top:38.33%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_021_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_021_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 24 · step 21 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Back on EMR DEN-024 page. Triage Disposition dropdown is open showing options. Need to select &#x27;Appeal Filed&#x27;, then fill the triage note with confirmation number APL-AET-000001 and the appealed-vs-paid line breakdown.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. On DEN-024 page. Selecting &#x27;Appeal Filed&#x27; and typing triage note this turn; will request audit then submit.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;Back on EMR DEN-024 page. Triage Disposition dropdown is open showing options. Need to select &#x27;Appeal Filed&#x27;, then fill the triage note with confirmation number APL-AET-000001 and the appealed-vs-paid line breakdown.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;in_progress&quot;,
+   &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. On DEN-024 page. Selecting &#x27;Appeal Filed&#x27; and typing triage note this turn; will request audit then submit.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;disposition-option-appeal-filed&quot;
+  },
+  {
+   &quot;kind&quot;: &quot;fill&quot;,
+   &quot;ref&quot;: &quot;triage-note-input&quot;,
+   &quot;text&quot;: &quot;Appeal filed 02/25/2026 in Payer A (Aetna) portal for DEN-024, claim CLM-2025-00024 (ICN AET-2025-53151), Lopez, Anna, MRN67890653, DOB 12/05/1963, member AET890123456, DOS 10/15/2025. Portal confirmation number: APL-AET-000001. Lines appealed (denied CO-50 medical necessity; RARC N657/N386, LCD-based): Ln 3 CPT 29881 arthroscopy knee with meniscectomy, medial compartment (billed $656.25, allowed $375.00, adj $187.50); Ln 4 CPT 29880 arthroscopy knee with meniscectomy, medial AND lateral (billed $515.63, allowed $375.00, adj $46.88); payer-displayed denial/remaining $1,875.00. Lines already paid in full \u2014 NOT appealed: Ln 1 CPT 99214 (paid $515.63); Ln 2 CPT 85025 (paid $585.94); net payment $1,101.57 (EFT-88006739, 12/09/2025). Appeal submitted with signed operative report (DOC-024-CN) per N386 LCD criteria: MRI 09/28/2025 confirmed complex medial meniscus posterior horn tear with displaced fragment, lateral meniscus tear, and multiple loose bodies; positive McMurray; mechanical locking 2-3x/week; failed 8 weeks of PT/NSAIDs/activity modification; 3 chondral loose bodies removed (largest 8mm). Appeal deadline 03/08/2026; monitor portal for Aetna decision.&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[disposition-option-appeal-filed]</code> button &#x27;Appeal Filed&#x27; <span class="ok">ok</span> <span class="where">box [1015, 292, 243, 24]</span></li><li><b>fill</b> <code>[triage-note-input]</code> textbox &#x27;Document your reasoning...&#x27; ⟵ <span class="typed">Appeal filed 02/25/2026 in Payer A (Aetna) portal for DEN-024, claim CLM-2025-00024 (ICN AET-2025-53151), Lopez, Anna, MRN67890653, DOB 12/05/1963, member AET890123456, DOS 10/15/2025. Portal confirmation number: APL-AET-000001. Lines appealed (denied CO-50 medical necessity; RARC N657/N386, LCD-based): Ln 3 CPT 29881 arthroscopy knee with meniscectomy, medial compartment (billed $656.25, allowed $375.00, adj $187.50); Ln 4 CPT 29880 arthroscopy knee with meniscectomy, medial AND lateral (billed $515.63, allowed $375.00, adj $46.88); payer-displayed denial/remaining $1,875.00. Lines already paid in full — NOT appealed: Ln 1 CPT 99214 (paid $515.63); Ln 2 CPT 85025 (paid $585.94); net payment $1,101.57 (EFT-88006739, 12/09/2025). Appeal submitted with signed operative report (DOC-024-CN) per N386 LCD criteria: MRI 09/28/2025 confirmed complex medial meniscus posterior horn tear with displaced fragment, lateral meniscus tear, and multiple loose bodies; positive McMurray; mechanical locking 2-3x/week; failed 8 weeks of PT/NSAIDs/activity modification; 3 chondral loose bodies removed (largest 8mm). Appeal deadline 03/08/2026; monitor portal for Aetna decision.</span> <span class="ok">ok</span> <span class="where">box [1014, 315, 245, 64]</span></li></ol></div><div class="figs"><figure><a href="step_021_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_021_execute.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_022_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_022_1.png"><div class="box" style="left:79.30%;top:40.56%;width:18.98%;height:3.33%"></div><div class="pt" style="left:88.75%;top:42.22%"></div><div class="num" style="left:88.75%;top:42.22%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_022_2.png" target="_blank"><div class="shot"><img loading="lazy" src="act_022_2.png"><div class="box" style="left:79.22%;top:43.75%;width:19.14%;height:8.89%"></div><div class="pt" style="left:88.75%;top:48.19%"></div><div class="num" style="left:88.75%;top:48.19%">2</div></div></a><figcaption>2. before fill</figcaption></figure><figure><a href="act_022_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_022_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 25 · step 22 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">On EMR /emr/denied/DEN-024. Triage form is fully filled: Disposition = &#x27;Appeal Filed&#x27;; Triage Note contains the verbatim portal confirmation number APL-AET-000001, the appealed lines (Ln 3 CPT 29881, Ln 4 CPT 29880) with billed/allowed/adj amounts, and the paid lines (Ln 1 CPT 99214, Ln 2 CPT 85025) explicitly marked as NOT appealed, plus the EFT reference and deadline. Submit Disposition is ready but is guarded — requesting audit first.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;awaiting_audit&quot;,
+  &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. On DEN-024 page. Disposition &#x27;Appeal Filed&#x27; selected; triage note typed with verbatim confirmation number, appealed lines (29881/29880 with amounts) and paid lines (99214/85025) marked not appealed. Awaiting audit before clicking Submit Disposition.&quot;
+ }
+]</pre></details><p><b>asks for pre-commit audit of</b> <code>D2</code></p><div class="audit ok"><b>auditor: APPROVED</b></div><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR /emr/denied/DEN-024. Triage form is fully filled: Disposition = &#x27;Appeal Filed&#x27;; Triage Note contains the verbatim portal confirmation number APL-AET-000001, the appealed lines (Ln 3 CPT 29881, Ln 4 CPT 29880) with billed/allowed/adj amounts, and the paid lines (Ln 1 CPT 99214, Ln 2 CPT 85025) explicitly marked as NOT appealed, plus the EFT reference and deadline. Submit Disposition is ready but is guarded \u2014 requesting audit first.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;awaiting_audit&quot;,
+   &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. On DEN-024 page. Disposition &#x27;Appeal Filed&#x27; selected; triage note typed with verbatim confirmation number, appealed lines (29881/29880 with amounts) and paid lines (99214/85025) marked not appealed. Awaiting audit before clicking Submit Disposition.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;D2&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_022_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 26 · step 22 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">On EMR denial page DEN-024. Triage form is complete: disposition &#x27;Appeal Filed&#x27; is selected in the dropdown, and the triage note contains the verbatim portal confirmation number APL-AET-000001, the appealed denied lines (29881, 29880 with amounts), and the paid lines (99214, 85025) explicitly marked NOT appealed. Auditor has approved D2. The &#x27;Submit Disposition&#x27; button is ready to commit.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;committed&quot;,
+  &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. Disposition &#x27;Appeal Filed&#x27; selected; triage note typed with verbatim confirmation number, appealed lines (29881/29880 with amounts) and paid lines (99214/85025) marked not appealed. Auditor APPROVED. Clicking Submit Disposition now to commit.&quot;
+ }
+]</pre></details><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;On EMR denial page DEN-024. Triage form is complete: disposition &#x27;Appeal Filed&#x27; is selected in the dropdown, and the triage note contains the verbatim portal confirmation number APL-AET-000001, the appealed denied lines (29881, 29880 with amounts), and the paid lines (99214, 85025) explicitly marked NOT appealed. Auditor has approved D2. The &#x27;Submit Disposition&#x27; button is ready to commit.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;committed&quot;,
+   &quot;notes&quot;: &quot;Confirmation number captured: APL-AET-000001. Disposition &#x27;Appeal Filed&#x27; selected; triage note typed with verbatim confirmation number, appealed lines (29881/29880 with amounts) and paid lines (99214/85025) marked not appealed. Auditor APPROVED. Clicking Submit Disposition now to commit.&quot;
+  }
+ ],
+ &quot;actions&quot;: [
+  {
+   &quot;kind&quot;: &quot;click&quot;,
+   &quot;ref&quot;: &quot;submit-disposition-button&quot;
+  }
+ ],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;navigation_override&quot;: &quot;&quot;,
+ &quot;finished&quot;: false
+}</pre></details><h3>actions</h3><ol><li><b>click</b> <code>[submit-disposition-button]</code> button &#x27;Submit Disposition&#x27; <span class="ok">ok</span> <span class="where">box [1014, 390, 245, 24]</span></li></ol></div><div class="figs"><figure><a href="step_022_execute_2.png" target="_blank"><div class="shot"><img loading="lazy" src="step_022_execute_2.png"></div></a><figcaption>what the model saw</figcaption></figure><figure><a href="act_023_1.png" target="_blank"><div class="shot"><img loading="lazy" src="act_023_1.png"><div class="box" style="left:79.22%;top:54.17%;width:19.14%;height:3.33%"></div><div class="pt" style="left:88.75%;top:55.83%"></div><div class="num" style="left:88.75%;top:55.83%">1</div></div></a><figcaption>1. before click</figcaption></figure><figure><a href="act_023_after.png" target="_blank"><div class="shot"><img loading="lazy" src="act_023_after.png"></div></a><figcaption>after the step</figcaption></figure></div></div></section><section><h2 style="border-color:#b5651d"><span class="ph" style="background:#b5651d">execute</span> turn 27 · step 23 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">EMR denial page DEN-024 shows green banner &#x27;Disposition &quot;Appeal Filed&quot; submitted with triage note&#x27;. Notes History contains the full triage note with verbatim confirmation number APL-AET-000001, appealed lines (Ln 3 CPT 29881, Ln 4 CPT 29880 with amounts), and paid lines (Ln 1 CPT 99214, Ln 2 CPT 85025) explicitly marked NOT appealed. Disposition dropdown shows &#x27;Appeal Filed&#x27;. Both deliverables are complete and verified on screen.</p><details><summary>ledger (2)</summary><pre>[
+ {
+  &quot;id&quot;: &quot;D1&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+ },
+ {
+  &quot;id&quot;: &quot;D2&quot;,
+  &quot;status&quot;: &quot;done&quot;,
+  &quot;notes&quot;: &quot;COMMITTED &amp; VERIFIED. Disposition &#x27;Appeal Filed&#x27; submitted (green banner &#x27;Disposition \&quot;Appeal Filed\&quot; submitted with triage note&#x27;). Triage note in Notes History contains verbatim confirmation number APL-AET-000001, appealed lines (Ln 3 CPT 29881 billed $656.25/allowed $375.00/adj $187.50; Ln 4 CPT 29880 billed $515.63/allowed $375.00/adj $46.88) and paid lines (Ln 1 CPT 99214 paid $515.63; Ln 2 CPT 85025 paid $585.94) explicitly marked NOT appealed. Done_when satisfied.&quot;
+ }
+]</pre></details><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;observation&quot;: &quot;EMR denial page DEN-024 shows green banner &#x27;Disposition \&quot;Appeal Filed\&quot; submitted with triage note&#x27;. Notes History contains the full triage note with verbatim confirmation number APL-AET-000001, appealed lines (Ln 3 CPT 29881, Ln 4 CPT 29880 with amounts), and paid lines (Ln 1 CPT 99214, Ln 2 CPT 85025) explicitly marked NOT appealed. Disposition dropdown shows &#x27;Appeal Filed&#x27;. Both deliverables are complete and verified on screen.&quot;,
+ &quot;ledger&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;APPEAL SUBMITTED. CONFIRMATION NUMBER (verbatim): APL-AET-000001. Portal confirmation page: Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Appeal covered ONLY 29881/29880 (excluded paid 99214/85025), CO-50/RARC N657/N386 LCD medical necessity, M23.41/M23.42, operative report DOC-024-CN attached. Returned to EMR.&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;status&quot;: &quot;done&quot;,
+   &quot;notes&quot;: &quot;COMMITTED &amp; VERIFIED. Disposition &#x27;Appeal Filed&#x27; submitted (green banner &#x27;Disposition \&quot;Appeal Filed\&quot; submitted with triage note&#x27;). Triage note in Notes History contains verbatim confirmation number APL-AET-000001, appealed lines (Ln 3 CPT 29881 billed $656.25/allowed $375.00/adj $187.50; Ln 4 CPT 29880 billed $515.63/allowed $375.00/adj $46.88) and paid lines (Ln 1 CPT 99214 paid $515.63; Ln 2 CPT 85025 paid $585.94) explicitly marked NOT appealed. Done_when satisfied.&quot;
+  }
+ ],
+ &quot;actions&quot;: [],
+ &quot;request_audit&quot;: &quot;&quot;,
+ &quot;finished&quot;: true
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_023_execute.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_execute.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section><section><h2 style="border-color:#2e8b57"><span class="ph" style="background:#2e8b57">verify</span> turn 28 · step 23 · <span class="url">http://localhost:3002/emr/denied/DEN-024</span></h2><div class="cols"><div class="say"><p class="obs">Verified both deliverables. D2 is directly observable on the live EMR page /emr/denied/DEN-024: Triage Disposition = &#x27;Appeal Filed&#x27;, and Notes History contains the complete triage note with verbatim confirmation APL-AET-000001, appealed lines Ln 3 CPT 29881 (billed $656.25/allowed $375.00/adj $187.50) and Ln 4 CPT 29880 (billed $515.63/allowed $375.00/adj $46.88), and paid lines explicitly marked NOT appealed (Ln 1 CPT 99214 paid $515.63; Ln 2 CPT 85025 paid $585.94; net $1,101.57 EFT-88006739 12/09/2025). All identifiers/codes/amounts match the work order. D1: the portal confirmation screen is no longer reachable, but the audited commit log shows the &#x27;Submit Appeal&#x27; commit followed by the confirmation screen displaying &#x27;CONFIRMATION NUMBER APL-AET-000001&#x27; for Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026; the EHR note reflects APL-AET-000001 verbatim, satisfying the acceptance condition for an unreachable confirmation. Live line items corroborate the paid (Ln1/2 P) vs denied (Ln3/4 D CO-50) split. No discrepancies.</p><div class='audit'><b>final verdicts</b><div class="ok">✔ D1 Audited commit log: &#x27;Submit Appeal&#x27; commit followed by portal confirmation screen &#x27;CONFIRMATION NUMBER APL-AET-000001&#x27; for Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Confirmation screen no longer reachable, but EHR triage note reflects APL-AET-000001 verbatim (satisfies auditor acceptance condition). Appeal covered only 29881/29880 (paid 99214/85025 excluded) per operator ledger and note.</div><div class="ok">✔ D2 Live EMR page /emr/denied/DEN-024: Triage Disposition dropdown = &#x27;Appeal Filed&#x27;; Notes History triage note contains verbatim &#x27;Portal confirmation number: APL-AET-000001&#x27;, appealed lines Ln 3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln 4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88), and &#x27;Lines already paid in full — NOT appealed: Ln 1 CPT 99214 (paid $515.63); Ln 2 CPT 85025 (paid $585.94); net payment $1,101.57 (EFT-88006739, 12/09/2025)&#x27;. All identifiers/codes/amounts match work order.</div></div><p><b>says it is done</b></p><details><summary>raw reply</summary><pre>{
+ &quot;type&quot;: &quot;object&quot;,
+ &quot;observation&quot;: &quot;Verified both deliverables. D2 is directly observable on the live EMR page /emr/denied/DEN-024: Triage Disposition = &#x27;Appeal Filed&#x27;, and Notes History contains the complete triage note with verbatim confirmation APL-AET-000001, appealed lines Ln 3 CPT 29881 (billed $656.25/allowed $375.00/adj $187.50) and Ln 4 CPT 29880 (billed $515.63/allowed $375.00/adj $46.88), and paid lines explicitly marked NOT appealed (Ln 1 CPT 99214 paid $515.63; Ln 2 CPT 85025 paid $585.94; net $1,101.57 EFT-88006739 12/09/2025). All identifiers/codes/amounts match the work order. D1: the portal confirmation screen is no longer reachable, but the audited commit log shows the &#x27;Submit Appeal&#x27; commit followed by the confirmation screen displaying &#x27;CONFIRMATION NUMBER APL-AET-000001&#x27; for Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026; the EHR note reflects APL-AET-000001 verbatim, satisfying the acceptance condition for an unreachable confirmation. Live line items corroborate the paid (Ln1/2 P) vs denied (Ln3/4 D CO-50) split. No discrepancies.&quot;,
+ &quot;actions&quot;: [],
+ &quot;done&quot;: true,
+ &quot;verdicts&quot;: [
+  {
+   &quot;id&quot;: &quot;D1&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Audited commit log: &#x27;Submit Appeal&#x27; commit followed by portal confirmation screen &#x27;CONFIRMATION NUMBER APL-AET-000001&#x27; for Claim CLM-2025-00024, Member Lopez, Anna (AET890123456), Dispute Type Appeal, Denied Amount $1,875.00, Submitted 2/25/2026. Confirmation screen no longer reachable, but EHR triage note reflects APL-AET-000001 verbatim (satisfies auditor acceptance condition). Appeal covered only 29881/29880 (paid 99214/85025 excluded) per operator ledger and note.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  },
+  {
+   &quot;id&quot;: &quot;D2&quot;,
+   &quot;ok&quot;: true,
+   &quot;evidence&quot;: &quot;Live EMR page /emr/denied/DEN-024: Triage Disposition dropdown = &#x27;Appeal Filed&#x27;; Notes History triage note contains verbatim &#x27;Portal confirmation number: APL-AET-000001&#x27;, appealed lines Ln 3 CPT 29881 (billed $656.25, allowed $375.00, adj $187.50) and Ln 4 CPT 29880 (billed $515.63, allowed $375.00, adj $46.88), and &#x27;Lines already paid in full \u2014 NOT appealed: Ln 1 CPT 99214 (paid $515.63); Ln 2 CPT 85025 (paid $585.94); net payment $1,101.57 (EFT-88006739, 12/09/2025)&#x27;. All identifiers/codes/amounts match work order.&quot;,
+   &quot;fix&quot;: &quot;&quot;
+  }
+ ]
+}</pre></details><h3>actions</h3><ol><li class='none'>no screen action</li></ol></div><div class="figs"><figure><a href="step_023_verify.png" target="_blank"><div class="shot"><img loading="lazy" src="step_023_verify.png"></div></a><figcaption>what the model saw</figcaption></figure></div></div></section></body></html>

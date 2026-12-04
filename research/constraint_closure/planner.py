@@ -435,12 +435,13 @@ def review_graph(client, model_id: str, graph: TaskGraph, retries: int = 3,
 
 def generate_graph(client, model_id: str, task: str, constraints: list[Constraint], actions: list[Action],
                    retries: int = 3, log=None, samples: int = 1, min_votes: int = 1,
-                   review: bool = False, derived: bool = False) -> tuple[TaskGraph, list[str], str]:
+                   review: bool = False, derived: bool = False,
+                   graph_system: Optional[str] = None) -> tuple[TaskGraph, list[str], str]:
     """Stage 2: the LLM dependency graph generator. samples > 1 draws several graphs and merges them
     (union of D edges by default); review adds a pass that looks for missing D edges; derived also asks for
     copy/summary relations between constraints and gives derived constraints their sources' writers."""
     request = build_graph_request(task, constraints, actions)
-    system = GRAPH_SYSTEM_PROMPT + (GRAPH_DERIVED_ADDENDUM if derived else "")
+    system = (graph_system or GRAPH_SYSTEM_PROMPT) + (GRAPH_DERIVED_ADDENDUM if derived else "")
     graphs, notes, raws = [], [], []
     for _ in range(max(1, samples)):
         holder = {}
@@ -478,7 +479,9 @@ def generate_graph(client, model_id: str, task: str, constraints: list[Constrain
 
 def plan_task(client, model_id: str, task: str, screenshot_block: Optional[dict] = None, retries: int = 3,
               log=None, graph_samples: int = 1, graph_review: bool = False, graph_derived: bool = False,
-              planner_system: str = PLANNER_SYSTEM_PROMPT) -> tuple[TaskGraph, dict]:
+              planner_system: str = PLANNER_SYSTEM_PROMPT,
+              graph_system: Optional[str] = None) -> tuple[TaskGraph, dict]:
+    """graph_system replaces the stage-2 prompt (benchmark ports; None = GRAPH_SYSTEM_PROMPT)."""
     """Stage 1 + stage 2. Returns the dependency graph and a record of raw outputs/notes/timing."""
     t0 = time.time()
     content = ([screenshot_block] if screenshot_block else []) + [{"type": "text", "text": build_planner_request(task)}]
@@ -492,7 +495,7 @@ def plan_task(client, model_id: str, task: str, screenshot_block: Optional[dict]
     t1 = time.time()
     graph, graph_notes, graph_raw = generate_graph(client, model_id, task, constraints, actions, retries, log,
                                                    samples=graph_samples, review=graph_review,
-                                                   derived=graph_derived)
+                                                   derived=graph_derived, graph_system=graph_system)
     info = {"planner_raw": holder["raw"], "graph_raw": graph_raw, "notes": notes + graph_notes,
             "planner_seconds": round(t1 - t0, 1), "graph_seconds": round(time.time() - t1, 1)}
     return graph, info

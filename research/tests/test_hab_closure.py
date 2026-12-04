@@ -93,6 +93,91 @@ def test_hab_run_script_passes_the_plan_view():
     spec.loader.exec_module(mod)
     args = argparse.Namespace(model="Qwen3.8-27B", planning="closurefirst", plan_view="current", base_url="u",
                               gate_effort="high", planner_effort="high", task_timeout_min=180, benchmark_date=True,
-                              max_retries=1, url="http://localhost:3002", max_steps=None)
+                              max_retries=1, url="http://localhost:3002", max_steps=None, closure_graph="typed",
+                              result_checks="inline")
     cmd = mod.command(args, "t.json", Path("/tmp/run"))
-    assert 'plan_view="current"' in cmd
+    assert 'plan_view="current"' in cmd and 'closure_graph="typed"' in cmd and 'result_checks="inline"' in cmd
+
+
+def typed_graph():
+    """Plan as the generator tends to write it: reads 'affect' the note, the decision is gated on the last commit
+    only, Submit 'affects' the note it finalizes."""
+    return TaskGraph(task="t", constraints=[
+        Constraint("C1", "remittance tab opened", 1, "", ["A6"]),
+        Constraint("C2", "appeal is within the deadline", 3, "", ["A6"]),
+        Constraint("C3", "appeal form fields match the denial", 3, "", ["A4"]),
+        Constraint("C4", "appeal submitted once", 3, "", []),
+        Constraint("C5", "note names the patient and codes", 3, "", ["A6"]),
+        Constraint("C6", "disposition submitted once", 3, "", []),
+    ], actions=[
+        Action("A1", "open remittance tab", "read", [], ["C1", "C2", "C5"]),
+        Action("A2", "decide", "read", ["A1"], ["C2"]),
+        Action("A3", "fill the appeal form", "edit", ["A2"], ["C3"]),
+        Action("A4", "submit the appeal", "commit", ["A3"], ["C4"]),
+        Action("A5", "type the note", "edit", ["A4"], ["C5"]),
+        Action("A6", "submit disposition", "commit", ["A5"], ["C5", "C6"]),
+    ])
+
+
+TYPES = {"C1": "review", "C2": "decision", "C3": "data", "C4": "result", "C5": "data", "C6": "result"}
+
+
+def test_adjust_typed_rules():
+    g, info = closure.adjust_typed(typed_graph(), TYPES)
+    assert [c.id for c in g.constraints] == ["C2", "C3", "C4", "C5", "C6"]  # review dropped
+    by = g.by_id()
+    assert by["A1"].affects == [] and by["A2"].affects == []  # reads keep no data edges; decision has no writer
+    assert by["A6"].affects == ["C6"]  # Submit does not change the note it finalizes
+    assert next(c for c in g.constraints if c.id == "C2").required_for == ["A4"]  # decision gated on first commit
+    assert ("A6", "C5") in info["edges_removed"] and info["review_constraints_dropped"] == ["C1"]
+
+
+def test_typed_schedule_checks_decision_before_first_commit_and_note_before_submit():
+    g, _ = closure.adjust_typed(typed_graph(), TYPES)
+    plan, info = schedule_plan("t", g, checkpoint=closure.HAB_CHECKPOINT_TEXT)
+    steps = info["steps"]
+    assert steps.index("V:C2") < steps.index("A4")
+    assert steps.index("V:C3") < steps.index("A4")
+    assert steps.index("A5") < steps.index("V:C5") < steps.index("A6")
+    assert "V:C1" not in steps
+
+
+def test_constraint_types_parses_samples_and_ignores_junk():
+    raw = ('{"actions": [], "constraints": [{"id": "C1", "type": "Review"}, {"id": "C2", "type": "bogus"}]}'
+           '\n\n---\n\n{"actions": [], "constraints": [{"id": "C1", "type": "data"}, {"id": "C2", "type": "result"}]}')
+    assert closure.constraint_types(raw) == {"C1": "review", "C2": "result"}
+    assert closure.constraint_types("not json") == {}
+
+
+def test_untyped_constraints_are_left_alone():
+    g, _ = closure.adjust_typed(typed_graph(), {})
+    assert [a.affects for a in g.actions] == [a.affects for a in typed_graph().actions]
+
+
+def test_graph_mode_selects_prompt():
+    from constraint_closure.planner import GRAPH_SYSTEM_PROMPT  # noqa: F401
+    typed = closure.HABClosurePlanner(None, graph_mode="typed", client=object())
+    base = closure.HABClosurePlanner(None, graph_mode="base", client=object())
+    assert typed.graph_system() == closure.HAB_GRAPH_PROMPT and base.graph_system() is None
+    with pytest.raises(ValueError):
+        closure.HABClosurePlanner(None, graph_mode="nope", client=object())
+
+
+def test_inline_result_checks_fold_into_commit_milestone():
+    g, _ = closure.adjust_typed(typed_graph(), TYPES)
+    results = frozenset(c for c, t in TYPES.items() if t == "result")
+    full, _ = schedule_plan("t", g, checkpoint=closure.HAB_CHECKPOINT_TEXT)
+    inline, _ = schedule_plan("t", g, checkpoint=closure.HAB_CHECKPOINT_TEXT, inline_results=results)
+    n_ck = lambda p: sum(m.description.startswith("Checkpoint:") for m in p.milestones)  # noqa: E731
+    assert n_ck(inline) == n_ck(full) - 2  # C4 after the appeal submit, C6 after the disposition submit
+    texts = [m.description for m in inline.milestones]
+    assert any(t.startswith("submit the appeal") and "confirm on the page that appeal submitted once" in t
+               for t in texts)
+    assert any("note names the patient" in t and t.startswith("Checkpoint:") for t in texts)  # pre-commit kept
+
+
+def test_result_checks_option():
+    p = closure.HABClosurePlanner(None, graph_mode="typed", result_checks="inline", client=object())
+    assert p.inline_results({"types": TYPES}) == {"C4", "C6"}
+    assert closure.HABClosurePlanner(None, graph_mode="typed", client=object()).inline_results({"types": TYPES}) \
+        == frozenset()

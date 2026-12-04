@@ -21,7 +21,10 @@ audits (scripts/hab_closure_plan_audit.py) and a dev run. The agent never sees t
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from constraint_closure.graph import COMMIT, EDIT, NAVIGATE, READ, TaskGraph
+from constraint_closure.planner import _extract_json
 from harness.benchmark_clock import BENCHMARK_DATE_LONG
 from pointer_harness.closure_planner import ClosurePlanner
 
@@ -145,15 +148,153 @@ def hab_planner_prompt() -> str:
     return HAB_PLANNER_PROMPT.format(date=BENCHMARK_DATE_LONG) + f"\n\nToday is {BENCHMARK_DATE_LONG}"
 
 
+HAB_GRAPH_PROMPT = """You build dependency graphs for healthcare-administration plans carried out in web portals (EHR, payer
+portals, fax portal). Given a task, its constraints and its actions (milestones), output the graphs below. The work is
+judged on the portals' RECORDED state: which records, tabs and documents were opened (navigation is recorded),
+downloads, form fields, attachments, selections, submissions, notes, dispositions, cleared referrals.
+
+type (one per constraint):
+  review    only says a record, tab, sub-tab or document was opened or reviewed, or that its facts were read,
+            collected, recorded or noted (what the executor reads is kept in its own notes, not in the portals)
+  data      the content of something the executor enters in a portal: form fields, attachments, downloads, note
+            text, selected options, follow-up tasks, the chosen disposition
+  decision  the case facts justify an outcome (valid before submitting, the request is supported, coverage active):
+            a fact of the records, not something an action enters
+  result    the outcome of a finalizing action itself: submitted or sent exactly once, a confirmation shown, the note
+            signed or saved, the referral cleared
+  A constraint that mixes types: anything entered or downloaded makes it data ("the tab was opened and the documents
+  downloaded" is data; "the note names the patient and codes and is saved" is data); otherwise review + result is
+  result.
+
+requires (action prerequisite graph): the actions that MUST be finished before this one can be done correctly (a
+  document must be downloaded before it is attached; the form must be filled before it is submitted). Only real
+  necessities, not the order the plan happens to use. No cycles.
+
+affects (action-constraint graph): the constraints whose truth this action CAN change in the recorded state if done,
+  or done wrongly:
+  - opening a record, tab or document affects the review constraints about it, and nothing else; reading or deciding
+    changes nothing else, even when what is read later goes into a form or note
+  - downloading documents affects the download constraints, whatever the action's kind
+  - filling or typing affects the data constraints about what it enters (fields, attachments, note text, selections)
+  - a finalizing action (submit, send, sign, save, clear) affects only the result constraints about itself, not the
+    content it finalizes, unless the same milestone also types or selects that content
+  - decision constraints are affected by nothing
+  When one milestone does several of these (opens a tab and downloads; types the note and submits), it affects each.
+
+Output ONLY a JSON object, no prose, with one entry per action and one per constraint:
+{"actions": [{"id": "A1", "requires": [], "affects": ["C1"]}], "constraints": [{"id": "C1", "type": "review"}]}
+
+Example (task: open the denial, review its remittance image, decide the disposition and document it in a triage note;
+C1 the Remittance Image tab was opened, C2 the disposition chosen matches the evidence, C3 the note names the patient,
+the CARC codes and the decision, C4 the disposition is submitted once, C5 the denial is still within the appeal
+deadline; A1 [read] open the denial and read the header, A2 [read] open the Remittance Image tab and read the codes,
+A3 [read] decide the disposition, A4 [edit] select the disposition and type the note, A5 [commit] Submit Disposition):
+{"actions": [
+  {"id": "A1", "requires": [], "affects": []},
+  {"id": "A2", "requires": ["A1"], "affects": ["C1"]},
+  {"id": "A3", "requires": ["A2"], "affects": []},
+  {"id": "A4", "requires": ["A3"], "affects": ["C2", "C3"]},
+  {"id": "A5", "requires": ["A4"], "affects": ["C4"]}
+],
+ "constraints": [{"id": "C1", "type": "review"}, {"id": "C2", "type": "data"}, {"id": "C3", "type": "data"},
+                 {"id": "C4", "type": "result"}, {"id": "C5", "type": "decision"}]}"""
+
+GRAPH_MODES = ("base", "typed")
+# where a result constraint's check goes ("submitted once, confirmation shown"): its own checkpoint milestone after
+# the commit, or appended to the commit milestone (typed graphs only: needs the constraint types)
+RESULT_CHECKS = ("milestone", "inline")
+
+
+def constraint_types(graph_raw: str) -> dict[str, str]:
+    """Constraint id -> type from the typed stage-2 reply(s) (several samples: the first type given wins)."""
+    types: dict[str, str] = {}
+    for part in (graph_raw or "").split("\n\n---\n\n"):
+        try:
+            data = _extract_json(part)
+        except ValueError:
+            continue
+        for e in data.get("constraints") or []:
+            if isinstance(e, dict) and str(e.get("type", "")).lower() in ("review", "data", "decision", "result"):
+                types.setdefault(str(e.get("id")), str(e["type"]).lower())
+    return types
+
+
 class HABClosurePlanner(ClosurePlanner):
     checkpoint = HAB_CHECKPOINT_TEXT
     read_suffix = CASE_FILE_SUFFIX
 
+    def __init__(self, *args, graph_mode: str = "base", result_checks: str = "milestone", **kw):
+        if graph_mode not in GRAPH_MODES:
+            raise ValueError(f"graph_mode {graph_mode!r} not in {GRAPH_MODES}")
+        if result_checks not in RESULT_CHECKS:
+            raise ValueError(f"result_checks {result_checks!r} not in {RESULT_CHECKS}")
+        super().__init__(*args, **kw)
+        self.graph_mode, self.result_checks = graph_mode, result_checks
+
+    def inline_results(self, adjust: dict) -> frozenset:
+        if self.result_checks != "inline":
+            return frozenset()
+        return frozenset(c for c, t in (adjust.get("types") or {}).items() if t == "result")
+
     def planner_system(self) -> str:
         return hab_planner_prompt()
 
-    def adjust_graph(self, graph: TaskGraph) -> tuple[TaskGraph, dict]:
+    def run(self, instruction: str, screenshot_png):
+        plan = super().run(instruction, screenshot_png)
+        self.info["graph_mode"], self.info["result_checks"] = self.graph_mode, self.result_checks
+        return plan
+
+    def graph_system(self) -> Optional[str]:
+        return HAB_GRAPH_PROMPT if self.graph_mode == "typed" else None
+
+    def adjust_graph(self, graph: TaskGraph, graph_raw: str = "") -> tuple[TaskGraph, dict]:
+        if self.graph_mode == "typed":
+            return adjust_typed(graph, constraint_types(graph_raw))
         return adjust_graph(graph)
+
+
+def adjust_typed(graph: TaskGraph, types: dict[str, str], commit_rule: bool = True) -> tuple[TaskGraph, dict]:
+    """Rules on the typed graph (graph_mode "typed", 2026-12-01):
+    - review constraints are dropped (as in adjust_graph: the read milestone is the review, recorded navigation
+      cannot be undone, so a checkpoint only spends steps);
+    - read/navigate actions keep no edges to data constraints (reading what later goes into the note does not change
+      the note) -- they matter only when the graph generator also misses the edit, and then the check would land
+      before the edit;
+    - a commit keeps no edge to a data constraint that an edit action writes (Submit/Sign finalizes what the
+      edit typed; the check belongs before it);
+    - decision constraints lose all writers and are gated on the plan's first commit: they are facts of the record
+      and must hold before anything is finalized (the planner often gates them on the last commit only, so the check
+      came after the appeal or fax had already gone out; dev graphs 12-01);
+    Untyped constraints are left as they are."""
+    g = graph.copy()
+    kinds = {a.id: a.kind for a in g.actions}
+    info: dict = {"types": {c.id: types.get(c.id, "?") for c in g.constraints}}
+    removed = []
+    for a in g.actions:
+        keep = []
+        for cid in a.affects:
+            t = types.get(cid)
+            writers = [b for b in g.actions if cid in b.affects]
+            drop = (t == "decision"
+                    or (t == "data" and a.kind in (READ, NAVIGATE)
+                        and any(kinds[b.id] in (EDIT, COMMIT) for b in writers))
+                    or (commit_rule and t == "data" and a.kind == COMMIT
+                        and any(kinds[b.id] == EDIT for b in writers)))
+            (removed if drop else keep).append((a.id, cid) if drop else cid)
+        a.affects = keep
+    first_commit = next((a.id for a in g.actions if a.kind == COMMIT), None)
+    for c in g.constraints:
+        if types.get(c.id) == "decision" and first_commit:
+            c.required_for = [first_commit]
+    dropped = [c.id for c in g.constraints if types.get(c.id) == "review"]
+    g.constraints = [c for c in g.constraints if c.id not in dropped]
+    for a in g.actions:
+        a.affects = [c for c in a.affects if c not in dropped]
+    if removed:
+        info["edges_removed"] = removed
+    if dropped:
+        info["review_constraints_dropped"] = dropped
+    return g, info
 
 
 def adjust_graph(graph: TaskGraph) -> tuple[TaskGraph, dict]:

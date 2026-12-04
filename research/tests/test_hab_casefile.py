@@ -478,3 +478,18 @@ def test_observe_names_every_screen_uniquely(tmp_path):
     names = [A.Episode.observe(ep, "execute")["shot"] for _ in range(3)]
     assert names == ["step_004_execute.png", "step_004_execute_2.png", "step_004_execute_3.png"]
     assert all((tmp_path / n).exists() for n in names)
+
+
+def test_v3_rules_ablation_drops_only_the_two_rules():
+    import json, os, subprocess, sys
+    from pathlib import Path
+    code = ("from hab_casefile import prompts as P; import json; "
+            "print(json.dumps([P.PLAYBOOK, P.PLANNER_SYSTEM, P.DECIDE_SYSTEM]))")
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1]))
+    on, off = (json.loads(subprocess.run([sys.executable, "-c", code], env=dict(env, CASEFILE_V3_RULES=v),
+                                         capture_output=True, text=True, check=True).stdout) for v in ("1", "0"))
+    assert on[0] == P.PLAYBOOK
+    for a, b in zip(on, off):
+        assert "10021-69990" in a and "Authorization Determination" in a
+        assert "10021-69990" not in b and "Authorization Determination" not in b
+        assert a.replace(P.V3_RULES[0], "") == b

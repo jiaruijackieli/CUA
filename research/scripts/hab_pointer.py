@@ -1,8 +1,16 @@
-"""Run the Pointer or closurefirst arm on HealthAdminBench tasks, N at a time (one HAB process + Chromium per task).
+"""Run the Pointer, closurefirst or observer arm on HealthAdminBench tasks, N at a time (one HAB process + Chromium
+per task).
 
     python research/scripts/hab_pointer.py --model Qwen3.8-27B --base-url http://127.0.0.1:8000/v1 \
-        --result-dir RUN --num-envs 8 [--planning pointer|closurefirst] [--benchmark-date] \
+        --result-dir RUN --num-envs 8 [--planning pointer|closurefirst|observer|observer-both|observer-lead] [--benchmark-date] \
+        [--observer-url http://127.0.0.1:8001/v1 --observer-model UI-Mate-9B] \
         [--tasks-file research/hab_pointer10.json] [--check]
+
+--planning observer = the pointer arm with observing split from thinking (hab_pointer/observer_agent.py): the
+executor model gets only text, from a GUI observer model (UI-Mate-9B on --observer-url) that reports the screen,
+answers questions about it and grounds the executor's element descriptions to coordinates. Planner effort max and
+plan view full, as pointer. --check with observer also screenshots a portal page and runs one observer report and
+one grounding call.
 
 --planning closurefirst = the same agent with constraint closure planning (hab_pointer/closure.py) as the planner,
 planner effort high by default (as on OSWorld). --benchmark-date adds HAB's benchmark-date line to the instruction
@@ -26,6 +34,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HAB = Path(os.environ.get("HAB_ROOT") or ROOT / "HealthAdminBench")
 TYPES = {"emr": "prior_auth", "denial": "appeals_denials", "fax": "dme"}
+# arm -> (agent module, agent name, planning); observer = pointer with a text-only thinker + GUI observer model
+ARMS = {"pointer": ("hab_pointer.agent", "pointer", "pointer"),
+        "closurefirst": ("hab_pointer.agent", "pointer", "closurefirst"),
+        "observer": ("hab_pointer.observer_agent", "pointer-observer", "pointer"),
+        # observer-both: the pointer executor (screenshot, own coordinates, page JS) + the observer's report (11-29)
+        "observer-both": ("hab_pointer.observer_agent", "pointer-observer", "pointer"),
+        # observer-lead: as observer-both, but the executor reads the page from the observer's report and uses the
+        # screenshot only to aim; newest screenshot only, no page JS (11-29)
+        "observer-lead": ("hab_pointer.observer_agent", "pointer-observer", "pointer")}
+EXECUTOR_VIEW = {"observer": "text", "observer-both": "both", "observer-lead": "lead"}
 
 
 def hab_env(args, out: Path) -> dict:
@@ -44,11 +62,14 @@ def arm_dir(args, out: Path) -> Path:
 
 
 def command(args, task: str, out: Path) -> list:
+    module, agent, planning = ARMS[args.planning]
     cmd = [str(HAB / ".venv/bin/python"), str(ROOT / "research/hab_pointer/run_task.py"),
-           "--agent-module", "hab_pointer.agent", "--agent", "pointer", "--model", args.model,
+           "--agent-module", module, "--agent", agent, "--model", args.model,
            "--run-label", f"{args.planning}-{args.model}",
-           "--agent-setting", f'planning="{args.planning}"',
+           "--agent-setting", f'planning="{planning}"',
            "--agent-setting", f'plan_view="{args.plan_view}"',
+           "--agent-setting", f'closure_graph="{args.closure_graph}"',
+           "--agent-setting", f'result_checks="{args.result_checks}"',
            "--agent-setting", f"base_url={args.base_url}",
            "--agent-setting", f'gate_effort="{args.gate_effort}"',
            "--agent-setting", f'planner_effort="{args.planner_effort}"',
@@ -56,6 +77,12 @@ def command(args, task: str, out: Path) -> list:
            "--agent-setting", f"benchmark_date={'true' if args.benchmark_date else 'false'}",
            "-p", "general", "-o", "screenshot_only", "-a", "coordinate", "--max-retries", str(args.max_retries),
            "--url", args.url, "--tasks", task, "--output", str(out / "hab")]
+    if args.planning in EXECUTOR_VIEW:
+        cmd += ["--agent-setting", f"observer_url={args.observer_url}",
+                "--agent-setting", f'observer_model="{args.observer_model}"',
+                "--agent-setting", f'executor_view="{EXECUTOR_VIEW[args.planning]}"']
+    if getattr(args, "context_tokens", None):
+        cmd += ["--agent-setting", f"context_tokens={args.context_tokens}"]
     if args.max_steps:
         cmd += ["--max-steps", str(args.max_steps)]
     return cmd
@@ -83,7 +110,30 @@ def collect(args, task: str, out: Path) -> dict:
     return record
 
 
-def check(args, closure: bool = False) -> int:
+def check_observer(args) -> int:
+    """The GUI observer on a real portal page: one report and one grounding call (Playwright screenshot)."""
+    from agents.ui_mate_agent import process_image
+    from hab_pointer.observer import GUIObserver, check_describe
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 720})
+        page.goto(args.url.rstrip("/") + "/emr/dme", wait_until="networkidle")
+        shot = process_image(page.screenshot(type="png"))
+        browser.close()
+    obs = GUIObserver(args.observer_model, args.observer_url)
+    report = obs.describe(shot)
+    missing = check_describe(report, False)
+    print(f"observer report ({len(report)} chars, missing {missing}):\n{report[:1500]}")
+    controls = [ln for ln in report.split("CONTROLS:", 1)[-1].splitlines() if ln.strip().startswith("[")]
+    target = controls[0].strip() if controls else "the first link on the page"
+    loc = obs.locate(shot, target)
+    print(f"observer locate {target!r} -> {loc.coordinate} ({loc.note[:200]})")
+    print("observer usage", obs.usage_totals())
+    return 0 if report and not missing and loc.coordinate else 1
+
+
+def check(args, closure: bool = False, observer: bool = False) -> int:
     sys.path[:0] = [str(HAB), str(ROOT / "research"), str(ROOT / "research/vendor")]
     os.chdir(HAB)
     import requests
@@ -91,6 +141,13 @@ def check(args, closure: bool = False) -> int:
     from harness.prompts import PromptMode
     print("portal", args.url, requests.get(args.url, timeout=10).status_code)
     print("executor tools", len(a.executor_functions()))
+    if observer:
+        from hab_pointer import observer_agent as oa
+        print("thinker tools", len(oa.thinker_functions()), "prompt chars",
+              len(oa.thinker_system_prompt(oa.thinker_functions()) + oa.THINKER_NOTE))
+        if check_observer(args):
+            print("observer check FAILED")
+            return 1
     for task in tasks_of(args):
         t = json.loads((HAB / task).read_text())
         obs = {"goal": t["goal"], "task_portal": t["website"]["id"], "task_challenge_type": t.get("challengeType"),
@@ -98,7 +155,8 @@ def check(args, closure: bool = False) -> int:
         if closure:  # one real closure plan (Bedrock, ~$0.06), without the start screenshot
             from hab_pointer.closure import HABClosurePlanner
             closure = False
-            planner = HABClosurePlanner(a._NoKnowledge(), effort="high")
+            planner = HABClosurePlanner(a._NoKnowledge(), effort="high", graph_mode=args.closure_graph,
+                                        result_checks=args.result_checks)
             plan = planner.run(a.task_instruction(obs, PromptMode.GENERAL, args.benchmark_date), None)
             ok = len(plan.milestones) > 1 and "error" not in planner.info
             print(f"closure planner on {Path(task).stem}: {len(plan.milestones)} milestones, "
@@ -128,11 +186,24 @@ def main():
     ap.add_argument("--url", default="http://localhost:3002")
     ap.add_argument("--gate-effort", default="high")
     ap.add_argument("--planner-effort", default=None, help="default max for pointer, high for closurefirst")
-    ap.add_argument("--planning", nargs="+", default=["pointer"], choices=["pointer", "closurefirst"],
-                    help="one or more arms; with several, their tasks are interleaved under one --num-envs")
+    ap.add_argument("--planning", nargs="+", default=["pointer"], choices=list(ARMS),
+                    help="one or more arms; with several, their tasks are interleaved under one --num-envs. "
+                         "observer = pointer with a text-only executor and a GUI observer model (observer_agent.py)")
+    ap.add_argument("--observer-url", default="http://127.0.0.1:8001/v1", help="observer arm: GUI model endpoint")
+    ap.add_argument("--observer-model", default="UI-Mate-9B", help="observer arm: served GUI model name")
+    ap.add_argument("--context-tokens", type=int, default=None,
+                    help="executor context window (compaction at 0.75 of it); default the executor's 131072. Set it "
+                         "when the server runs a shorter --max-model-len (co-located observer)")
     ap.add_argument("--plan-view", choices=["full", "current"], default=None,
                     help="what the executor sees of the plan: full (every milestone) or current (the current one + "
                          "case file); default full for pointer, current for closurefirst (11-26)")
+    ap.add_argument("--closure-graph", choices=["typed", "base"], default="typed",
+                    help="closurefirst stage-2 graph: typed (constraint types + rules, 12-01 default) or base (the "
+                         "shared prompt + adjust_graph, every closurefirst run before 12-01)")
+    ap.add_argument("--result-checks", choices=["milestone", "inline"], default="inline",
+                    help="closurefirst, typed graph: a post-commit check of a result constraint (submitted once, "
+                         "confirmation shown) appended to the commit milestone (inline, 12-01 default) or as its own "
+                         "checkpoint milestone")
     ap.add_argument("--benchmark-date", action="store_true", help="add HAB's benchmark-date line to the instruction")
     ap.add_argument("--task-timeout-min", type=float, default=180)
     ap.add_argument("--max-steps", type=int, default=None, help="default: HAB's per-task cap")
@@ -147,7 +218,8 @@ def main():
         a.plan_view = args.plan_view or ("current" if planning == "closurefirst" else "full")
         arms.append(a)
     if args.check:
-        return check(arms[0], closure="closurefirst" in args.planning)
+        return check(arms[0], closure="closurefirst" in args.planning,
+                     observer=any(p in EXECUTOR_VIEW for p in args.planning))
     out = Path(args.result_dir)
     (out / "logs").mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(HAB))

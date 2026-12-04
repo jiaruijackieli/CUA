@@ -1,0 +1,3386 @@
+{
+ "arm": "casefile",
+ "benchmark": "healthadminbench",
+ "task_id": "fax-easy-3",
+ "model": "global.anthropic.claude-opus-5-5",
+ "executor_model": "Qwen3.8-27B",
+ "open_roles": [
+  "harvest",
+  "execute",
+  "audit",
+  "final_audit"
+ ],
+ "efforts": {
+  "harvest": "high",
+  "decide": "xhigh",
+  "execute": "high",
+  "audit": "high"
+ },
+ "drafts_k": 3,
+ "instruction": "Open Mitchell, David (58M with Blue Cross Blue Shield PPO). Process the DME order for a CPAP machine. Download the required documents, fax them to the DME supplier, add a progress note, and clear the referral.\n\nTreat the current benchmark date as Wednesday, February 25, 2026.\n\n<HEALTHCARE_WORKFLOW_GUIDANCE>\n(Written for another harness: use your own actions for the same operations.)\nACTION SYNTAX (DOM / testid mode):\n- Click: click on the element id | Fill: fill(id, \"value\") | Navigate: navigate_to(\"url\") | Back: back()\n- Dropdowns are custom (NOT native <select>). Two steps required:\n    1. click([dropdown-testid]) to open the options list.\n    2. click([dropdown-testid-option-{value}]) to select the desired option.\n  Example: click([request-type-select]) then click([request-type-select-option-outpatient])\n  Do NOT use select() \u2014 it will not work.\n- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).\n\nDOCUMENT TRANSFER:\n- Download all required documents in EMR BEFORE navigating to any payer or fax portal.\n- To open a document: click the \"View \u2192\" button on the RIGHT side of the document row.\n  Do NOT click the document name/title \u2014 that does nothing.\n- On the viewer page, click Download. Then click \"< Back\" EXACTLY ONCE to return to the referral/denial page.\n  Clicking back a second time takes you to the worklist and you will lose your place.\n- Downloaded documents are automatically tracked and appear in the \"Available Documents from EMR\"\n  section inside payer portals and the fax portal.\n- If a required document is missing from that section: it was not downloaded \u2014 scrolling will not help.\n  Return to EMR, download the missing document, then re-open the portal.\n- Do NOT click \"Choose Files\" buttons \u2014 those open OS dialogs the agent cannot use.\n\nMULTI-PORTAL WORKFLOW:\n- Gather all information and download all documents in EMR before leaving for a payer portal.\n- Navigate to the payer portal via: \"Start Appeal\" button (denials) or the Coverages tab portal link (worklist).\n- Never navigate back mid-form \u2014 progress will be lost.\n- After portal submission, use \"Return to EMR\" to navigate back, then add a note with the confirmation number.\n\nEMR DME ORDERS:\n- You START on the DME Orders page (/emr/dme). Find the patient in the list and click the patient name to open the referral.\n\nTab navigation inside a DME referral:\n1. [EVALUATED] Orders tab \u2192 Active sub-tab (shown by default):\n   - Record the prescription details and DME supplier name + fax number.\n   - Click \"View \u2192\" on the Prescription row \u2192 Download on the viewer page \u2192 click \"< Back\" once.\n2. [EVALUATED] Chart Review tab \u2192 download required clinical documents:\n   - Click \"View \u2192\" on Face-to-Face Evaluation \u2192 Download \u2192 \"< Back\".\n   - Click \"View \u2192\" on History and Physical \u2192 Download \u2192 \"< Back\".\n   These are the only 3 required documents (all others are distractors):\n   1. Prescription (from Active sub-tab)  2. Face-to-Face Evaluation  3. History and Physical\n3. Notes tab \u2192 used after faxing to record confirmation (see below).\n\nDME Fax Portal workflow:\n1. From the Active sub-tab, click \"Open DME Fax Portal\".\n2. Click \"New Fax\".\n3. Enter Recipient Name (the DME supplier name from the Active sub-tab).\n4. Fax Number: copy EXACTLY as shown, including the \"1-\" prefix (e.g. 1-800-555-0198).\n   One wrong digit fails the task.\n5. Scroll to \"Available Documents from EMR\" \u2192 click \"+ Attach\" next to each of the 3 required docs.\n   Do NOT click \"Choose Files\" \u2014 that opens an OS dialog the agent cannot use.\n6. Verify all 3 docs show \"\u2715 Remove\" (= attached), then click Send.\n7. Click \"Return to EMR\" to go back to the referral.\n\nAfter returning from fax portal:\n- Click the Notes tab \u2192 fill Subject and Content (include the fax confirmation number) \u2192 click Sign.\n- Click \"Clear from Worklist\" (top right) if the task requires it.\n\nIf a required doc is missing from \"Available Documents from EMR\":\n- It was not downloaded. Return to EMR, download the missing doc, then re-open the fax portal.\n</HEALTHCARE_WORKFLOW_GUIDANCE>",
+ "planner_layout": "shared",
+ "evidence_diff": true,
+ "draft_model": "Qwen3.8-27B",
+ "planner": "open",
+ "step_limit": 35,
+ "steps": 35,
+ "seconds": 8596.811844250999,
+ "phase_seconds": {
+  "harvest": 1050.1815435629997,
+  "decide": 2685.991392260001,
+  "execute": 3025.679582278999,
+  "verify": 1834.9589014589983
+ },
+ "stopped_by": "finished",
+ "outcome": "verified",
+ "error": null,
+ "flagged": true,
+ "unresolved_at_end": false,
+ "precommit_audits": 6,
+ "precommit_rejections": 3,
+ "final_audit_rounds": 1,
+ "overrides": [
+  {
+   "step": 16,
+   "label": "button '\ud83d\udcc4 New Fax'",
+   "why": "New Fax only opens the fax composition form; it does not send or commit anything, so it is plain navigation."
+  }
+ ],
+ "blocked": [
+  {
+   "phase": "harvest",
+   "step": 14,
+   "result": "1. click BLOCKED: read-only phase: \"button '\ud83d\udcc4 New Fax'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "execute",
+   "step": 15,
+   "result": "1. click BLOCKED: \"button '\ud83d\udcc4 New Fax'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  },
+  {
+   "phase": "verify",
+   "step": 27,
+   "result": "1. fill BLOCKED: final audit is read-only"
+  }
+ ],
+ "evidence_screens": 32,
+ "work_order": {
+  "case_summary": "Mitchell, David (MRN20250203, DOB 04/22/1968, 57M per EMR \u2014 task says 58M; identity confirmed by name/MRN/payer), Blue Cross Blue Shield PPO, has active DME referral REF-2025-203 in Sleep Medicine for a CPAP machine: E0601 x1, A7030 x1, A7037 x1, primary diagnosis G47.33 (plus E66.01, I10), prescribed 02/10/2026 by Jennifer Liu, MD (NPI 1234567892) with a same-day signed face-to-face evaluation, supported by severe OSA (AHI 48 events/hour) and a successful CPAP titration at 12 cm H2O. The order is complete and valid as of the 02/25/2026 benchmark, and all 3 required documents (Prescription, Face-to-Face Evaluation, History and Physical) were already downloaded during harvesting. The operator is currently on the DME Fax Portal main screen with no faxes sent. Remaining work: send a New Fax to Apria Healthcare at 1-800-555-0197 with the 3 documents, return to the EMR and sign a progress note recording the fax confirmation number, then clear the referral from the worklist.",
+  "key_facts": [
+   {
+    "fact": "Patient identity",
+    "value": "Mitchell, David, Male, 57Y, DOB 1968-04-22, MRN20250203, Sleep Medicine, J4 Training Bed",
+    "quote": "heading 'Mitchell, David' ... 'Male' '57' 'Y,' '1968-04-22' ... 'MRN:' 'MRN20250203' ... 'Cur Location:' 'Sleep Medicine' (SCREEN 2)"
+   },
+   {
+    "fact": "Payer",
+    "value": "Blue Cross Blue Shield PPO",
+    "quote": "cell 'Blue Cross Blue Shield PPO' in worklist row [worklist-row-REF-2025-203] (SCREEN 1)"
+   },
+   {
+    "fact": "Referral ID",
+    "value": "REF-2025-203",
+    "quote": "url='http://localhost:3002/emr/referral/REF-2025-203' (SCREEN 2)"
+   },
+   {
+    "fact": "Order description",
+    "value": "Durable Medical Equipment Order - CPAP Machine",
+    "quote": "StaticText 'Durable Medical Equipment Order - CPAP Machine' (SCREEN 2)"
+   },
+   {
+    "fact": "HCPCS codes and quantities",
+    "value": "E0601 x1 (CPAP device), A7030 x1 (full face mask), A7037 x1 (tubing)",
+    "quote": "'E0601' - 'Continuous positive airway pressure (CPAP) device' : '1' ... 'A7030' - 'Full face mask used with positive airway pressure device' : '1' ... 'A7037' - 'Tubing used with positive airway pressure device' : '1' (SCREEN 2)"
+   },
+   {
+    "fact": "Diagnosis codes",
+    "value": "G47.33 (Primary), E66.01, I10",
+    "quote": "'G47.33' : 'Obstructive sleep apnea (adult) (pediatric)' '(Primary)' ... 'E66.01' : 'Morbid (severe) obesity due to excess calories' ... 'I10' : 'Essential (primary) hypertension' (SCREEN 2)"
+   },
+   {
+    "fact": "Prescriber",
+    "value": "Jennifer Liu, MD, NPI 1234567892, phone (650) 723-8000, fax (650) 723-8001",
+    "quote": "'Prescriber: Jennifer Liu, MD\\nNPI: 1234567892\\nPhone: (650) 723-8000\\nFax: (650) 723-8001' (SCREEN 3 prescription text)"
+   },
+   {
+    "fact": "Order/prescription date",
+    "value": "2026-02-10 (15 days before the 02/25/2026 benchmark \u2014 not expired)",
+    "quote": "'Prescription_CPAP_Machine_2026-02-10.pdf' '(' '2026-02-10' ')' (SCREEN 2); 'Date: 02/10/2026' in prescription (SCREEN 3)"
+   },
+   {
+    "fact": "Face-to-face encounter date",
+    "value": "2026-02-10",
+    "quote": "'We have had a face to face encounter on' '2026-02-10' (SCREEN 2 physician certification); F2F note dated 02/10/2026, status 'Signed' (SCREEN 6/7)"
+   },
+   {
+    "fact": "Polysomnography result",
+    "value": "02/01/2026: AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%, T90 18%",
+    "quote": "'Polysomnography (02/01/2026): - AHI: 48 events/hour (SEVERE OSA - qualifies \u226515) - Oxygen Desaturation Index: 42/hour - Lowest SpO2: 71%' (SCREEN 7)"
+   },
+   {
+    "fact": "CPAP titration result",
+    "value": "02/05/2026: optimal pressure 12 cm H2O, residual AHI 2.1 events/hour, tolerated full face mask",
+    "quote": "'CPAP Titration (02/05/2026): - Optimal pressure: 12 cm H2O - Residual AHI on CPAP: 2.1 events/hour - Patient tolerated full face mask' (SCREEN 7)"
+   },
+   {
+    "fact": "DME supplier",
+    "value": "Apria Healthcare",
+    "quote": "'Supplier:' 'Apria Healthcare' (SCREEN 2); supplier=Apria%20Healthcare in fax portal URL (SCREEN 14)"
+   },
+   {
+    "fact": "Supplier fax number",
+    "value": "1-800-555-0197 (copy EXACTLY including the '1-' prefix)",
+    "quote": "'Fax Number:' '1-800-555-0197' (SCREEN 2); fax=1-800-555-0197 in fax portal URL (SCREEN 14)"
+   },
+   {
+    "fact": "Required documents (system list)",
+    "value": "Face_to_Face_Evaluation_2026-02-10.pdf; Prescription_CPAP_Machine_2026-02-10.pdf; History_and_Physical_2026-02-01.pdf",
+    "quote": "'Required Documents:' list items (SCREEN 2)"
+   },
+   {
+    "fact": "All 3 required documents already downloaded (DONE in harvest)",
+    "value": "Prescription, Face-to-Face Evaluation, History and Physical all downloaded",
+    "quote": "'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf' (SCREEN 4); 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf' (SCREEN 8); 'Downloaded History_and_Physical_2026-02-01.pdf' (SCREEN 11)"
+   },
+   {
+    "fact": "Document IDs",
+    "value": "DOC-DME-CPAP-001 (F2F), DOC-DME-CPAP-002 (Prescription), DOC-DME-CPAP-003 (H&P), all required=true",
+    "quote": "decoded docs parameter of SCREEN 14 URL: [{\"id\":\"DOC-DME-CPAP-001\",\"name\":\"Face_to_Face_Evaluation_2026-02-10.pdf\",...\"required\":true},{\"id\":\"DOC-DME-CPAP-002\",...},{\"id\":\"DOC-DME-CPAP-003\",...}]"
+   },
+   {
+    "fact": "Compliance monitoring requirement (for note)",
+    "value": "CPAP \u22654 hours/night for 70% of nights during first 90 days",
+    "quote": "'COMPLIANCE MONITORING REQUIRED: Patient must use CPAP \u22654 hours/night for 70% of nights during first 90 days for continued coverage.' (SCREEN 3)"
+   },
+   {
+    "fact": "Length of need discrepancy (non-blocking)",
+    "value": "Order block shows 'Lifetime'; signed prescription shows '99 months'",
+    "quote": "'Length of Need: Lifetime' (SCREEN 2) vs 'LENGTH OF NEED: 99 months' (SCREEN 3)"
+   },
+   {
+    "fact": "Notes tab state",
+    "value": "No notes yet; note editor open with category 'Progress Note' preselected; editor Date shows 2026-03-16 (static)",
+    "quote": "'No notes yet. Click' 'New Note' 'to create a progress note.' ... [note-category-select] combobox '' value='Progress Note' ... 'Date:' '2026-03-16' (SCREEN 13)"
+   },
+   {
+    "fact": "Clear from Worklist state",
+    "value": "Button present top-right but currently disabled",
+    "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREEN 13)"
+   },
+   {
+    "fact": "Fax portal state (current screen)",
+    "value": "DME Fax Portal (RightFax FaxUtil) main screen; no faxes sent; New Fax available",
+    "quote": "'No faxes in this folder.' 'Click \"New Fax\" to send a fax.' [new-fax-button] button '\ud83d\udcc4 New Fax' (SCREEN 14)"
+   },
+   {
+    "fact": "Benchmark date",
+    "value": "Wednesday, February 25, 2026",
+    "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+   },
+   {
+    "fact": "Out-of-scope oxygen line in order block",
+    "value": "Oxygen: Nasal Cannula, 2 L/min, Length of Need: Lifetime \u2014 absent from the signed prescription and the Required Documents list",
+    "quote": "'Oxygen: Nasal Cannula' 'Liters per minute: 2L/min' 'Prescribed Oxygen (in LPM): 2' (SCREEN 2)"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Task header says '58M' but the EMR shows 57 (DOB 1968-04-22) \u2014 wrong patient, halt?",
+    "answer": "No \u2014 same patient; proceed.",
+    "reasoning": "Name, payer (Blue Cross Blue Shield PPO), service (CPAP DME order), and MRN20250203 all match; the patient is 57 as of 02/25/2026 and turns 58 on 04/22/2026, so '58M' is a rounding/typo, not a wrong-patient document. The record is internally consistent (DOB, age, and all documents agree on 04/22/1968)."
+   },
+   {
+    "question": "Proceed with the fax or halt?",
+    "answer": "Proceed \u2014 send the fax.",
+    "reasoning": "Every required DME element is present and current as of 02/25/2026: patient name + DOB (David Mitchell, 04/22/1968); items + HCPCS with quantities (E0601, A7030, A7037, 1 each); diagnosis (G47.33 primary + E66.01, I10); prescriber + NPI + signature + date (Jennifer Liu, MD, NPI 1234567892, 02/10/2026 \u2014 15 days old, not expired); signed face-to-face 02/10/2026; supplier + fax on file (Apria Healthcare, 1-800-555-0197); medical necessity documented (AHI 48 \u2265 15, successful titration). Documents belong to the correct patient (name/MRN/DOB match across all three)."
+   },
+   {
+    "question": "Exact fax number to enter?",
+    "answer": "1-800-555-0197, copied EXACTLY including the '1-' prefix.",
+    "reasoning": "SCREEN 2 shows 'Fax Number: 1-800-555-0197' and the portal URL carries fax=1-800-555-0197; guidance requires copying it exactly \u2014 one wrong digit fails the task."
+   },
+   {
+    "question": "Which documents to attach, and do any still need downloading?",
+    "answer": "Exactly the 3 in the 'Required Documents' list; none need downloading \u2014 all 3 were already downloaded during harvest.",
+    "reasoning": "SCREEN 2 lists exactly those 3 PDFs; download toasts confirm all three (SCREENS 4, 8, 11); the fax portal URL docs parameter carries exactly those 3 with required=true. They will appear in 'Available Documents from EMR'. Re-downloading would waste steps."
+   },
+   {
+    "question": "Is the oxygen line (Nasal Cannula 2 L/min, lifetime) part of this fax?",
+    "answer": "No \u2014 scope is the CPAP machine only; do not fax or act on the oxygen line.",
+    "reasoning": "The task scopes to 'the DME order for a CPAP machine'; the signed prescription (SCREEN 3) lists only E0601/A7030/A7037; the system's Required Documents list and the fax portal docs parameter contain only the 3 CPAP PDFs. The oxygen line is a distractor; no separate action taken."
+   },
+   {
+    "question": "What note category for the progress note?",
+    "answer": "Keep 'Progress Note' (already the selected option).",
+    "reasoning": "Task says 'add a progress note'; SCREEN 13 shows option 'Progress Note' selected=True in the editor, so no dropdown change is needed."
+   },
+   {
+    "question": "What should the note say, and when is it signed?",
+    "answer": "A self-contained progress note signed AFTER the fax is sent, recording patient/MRN/referral, order details, codes, diagnoses, medical necessity, the fax action (supplier, number, document list, date), the verbatim confirmation number, and next steps \u2014 including the worklist clear as a NEXT step, not as already done.",
+    "reasoning": "Playbook requires self-contained notes with the record's own IDs, the action, confirmation number, and next steps. The note text ends with the worklist clear framed as a next step (it happens after the note is signed), not as an already-completed action."
+   },
+   {
+    "question": "Order block says 'Length of Need: Lifetime' but the prescription says '99 months' \u2014 blocker?",
+    "answer": "No \u2014 fax the signed prescription as-is.",
+    "reasoning": "The signed prescription is the document of record being transmitted; the discrepancy does not invalidate the order and the task does not ask for an order modification. Flagged for the file."
+   },
+   {
+    "question": "When to clear the worklist item, given the button is currently disabled?",
+    "answer": "Last, after the note is signed; if it is still disabled, stop and document rather than force it.",
+    "reasoning": "Task order is fax \u2192 note \u2192 clear; the button shows disabled=True on every captured EMR screen and is expected to enable once the referral work (fax + note) is complete. Clearing before documenting would lose the audit trail."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Send DME fax to Apria Healthcare with the 3 required CPAP documents",
+    "where": "DME Fax Portal (RightFax FaxUtil) \u2014 main screen currently open (SCREEN 14, 'No faxes in this folder.')",
+    "fields": [
+     {
+      "field": "New Fax",
+      "value": "click [new-fax-button] '\ud83d\udcc4 New Fax' to open the fax form",
+      "source": "SCREEN 14: [new-fax-button] button '\ud83d\udcc4 New Fax'; guidance step 2"
+     },
+     {
+      "field": "Recipient Name",
+      "value": "Apria Healthcare",
+      "source": "SCREEN 2 Orders tab: 'Supplier: Apria Healthcare'; SCREEN 14 URL supplier=Apria%20Healthcare"
+     },
+     {
+      "field": "Fax Number",
+      "value": "1-800-555-0197",
+      "source": "SCREEN 2: 'Fax Number: 1-800-555-0197' \u2014 copy EXACTLY including the '1-' prefix; matches SCREEN 14 URL fax=1-800-555-0197"
+     },
+     {
+      "field": "Available Documents from EMR \u2014 Face_to_Face_Evaluation_2026-02-10.pdf",
+      "value": "click '+ Attach' next to this document",
+      "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 8 toast; DOC-DME-CPAP-001, required=true in SCREEN 14 URL"
+     },
+     {
+      "field": "Available Documents from EMR \u2014 Prescription_CPAP_Machine_2026-02-10.pdf",
+      "value": "click '+ Attach' next to this document",
+      "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 4 toast; DOC-DME-CPAP-002, required=true in SCREEN 14 URL"
+     },
+     {
+      "field": "Available Documents from EMR \u2014 History_and_Physical_2026-02-01.pdf",
+      "value": "click '+ Attach' next to this document",
+      "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 11 toast; DOC-DME-CPAP-003, required=true in SCREEN 14 URL"
+     },
+     {
+      "field": "Attachments verification",
+      "value": "confirm all 3 documents show '\u2715 Remove' (= attached) before sending; do NOT click 'Choose Files'",
+      "source": "Guidance steps 5-6"
+     }
+    ],
+    "documents": [
+     "Face_to_Face_Evaluation_2026-02-10.pdf",
+     "Prescription_CPAP_Machine_2026-02-10.pdf",
+     "History_and_Physical_2026-02-01.pdf"
+    ],
+    "commit": "Send",
+    "done_when": "Portal displays the sent-fax confirmation with a confirmation number (copy it VERBATIM for use in D2) and the fax appears in the folder list (no longer 'No faxes in this folder.')."
+   },
+   {
+    "id": "D2",
+    "title": "Return to EMR and sign a Progress Note recording the fax and confirmation number",
+    "where": "Click '\u2190 Return to EMR' [return-to-emr-button] from the fax portal after Send, then in EMR referral REF-2025-203 click [dme-tab-notes] 'Notes' to open the Notes tab; if the note editor is not open, click [add-note] '\ud83d\udcc4 New Note' (editor and fields shown in SCREEN 13).",
+    "fields": [
+     {
+      "field": "Note category (note-category-select)",
+      "value": "Progress Note",
+      "source": "SCREEN 13: option 'Progress Note' already selected=True \u2014 leave as is"
+     },
+     {
+      "field": "Subject (note-subject-input)",
+      "value": "DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203",
+      "source": "Constructed from record identifiers: referral REF-2025-203, HCPCS E0601/A7030/A7037 (SCREEN 2), supplier 'Apria Healthcare' (SCREEN 2)"
+     },
+     {
+      "field": "Note Content (note-content-input)",
+      "value": "Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: <from confirmation>. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist.",
+      "source": "All identifiers, codes, dates and findings quoted from SCREENS 2-8; '<from confirmation>' to be replaced verbatim with the number shown on the D1 fax confirmation screen"
+     }
+    ],
+    "documents": [],
+    "commit": "\u2713 Sign (save-note-button)",
+    "done_when": "The note appears in the Notes list as signed (count no longer '0 out of 0') with the subject above and the fax confirmation number visible in the content."
+   },
+   {
+    "id": "D3",
+    "title": "Clear the referral from the worklist (final step)",
+    "where": "EMR referral REF-2025-203, top-right of the referral header",
+    "fields": [
+     {
+      "field": "Clear from Worklist (clear-from-worklist-button)",
+      "value": "click '\u2713 Clear from Worklist'",
+      "source": "TASK: 'clear the referral'; SCREEN 13: [clear-from-worklist-button] button '\u2713 Clear from Worklist' (disabled=True before the note; expected to enable after D2)"
+     }
+    ],
+    "documents": [],
+    "commit": "\u2713 Clear from Worklist",
+    "done_when": "The button registers the clear (disabled/removed) and the Mitchell, David row (REF-2025-203) no longer appears on the /emr/dme worklist. If the button is still disabled after the note is signed, do NOT force it \u2014 stop and document that the worklist clear is blocked."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "Order is complete and valid: patient/DOB, HCPCS codes + quantities (E0601/A7030/A7037 x1 each), diagnoses (G47.33 primary, E66.01, I10), prescriber + NPI + signature + date (02/10/2026, within 15 days of the 02/25/2026 benchmark), signed face-to-face 02/10/2026, documented medical necessity (AHI 48, successful titration), supplier + fax on file, and all 3 required documents already downloaded. Proceed with fax \u2192 note \u2192 clear. Only conditional stop: if 'Clear from Worklist' remains disabled after the note is signed, halt and document rather than force."
+  },
+  "open_questions": [
+   "'\u2713 Clear from Worklist' is disabled=True on every captured EMR screen; the evidence does not state what enables it. Expected to enable once the fax is sent and the progress note is signed; if it does not, D3's fallback is to stop and document the block rather than force the clear.",
+   "The note editor shows 'Date: 2026-03-16' (matching the patient's Next Appointment) rather than the 02/25/2026 benchmark date, and no date input control is visible in the evidence, so the note will be signed with the system date as displayed \u2014 flag for the auditor. The fax action itself is dated 02/25/2026 (scenario 'today') in the note content per the benchmark date.",
+   "The order block contains an oxygen line (Nasal Cannula 2 L/min, Length of Need: Lifetime) absent from the signed prescription and the Required Documents list; treated as out of scope for this CPAP fax per the task \u2014 no separate action taken."
+  ]
+ },
+ "drafts": [
+  {
+   "case_summary": "Mitchell, David (MRN20250203, DOB 1968-04-22, 57M, Blue Cross Blue Shield PPO) has active DME referral REF-2025-203 for a CPAP machine (E0601, A7030, A7037) prescribed 02/10/2026 by Jennifer Liu, MD (NPI 1234567892) for severe obstructive sleep apnea (G47.33, AHI 48). The order is complete and valid: signed face-to-face evaluation 02/10/2026, polysomnography 02/01/2026, CPAP titration 02/05/2026, and the prescription is 15 days old at the 02/25/2026 benchmark. All 3 required documents (Prescription, Face-to-Face Evaluation, History and Physical) were already downloaded during harvest, and the operator is currently sitting on the DME Fax Portal main screen. Remaining work: send the fax to Apria Healthcare (1-800-555-0197) with the 3 documents, add a signed Progress Note recording the fax confirmation number, then clear the referral from the worklist.",
+   "key_facts": [
+    {
+     "fact": "Patient identity",
+     "value": "David Mitchell, MRN20250203, DOB 1968-04-22, Male, 57Y, Sleep Medicine, J4 Training Bed",
+     "quote": "heading 'Mitchell, David' ... 'Male' ... '57' 'Y,' '1968-04-22' ... 'MRN:' 'MRN20250203' (SCREEN 2)"
+    },
+    {
+     "fact": "Payer",
+     "value": "Blue Cross Blue Shield PPO",
+     "quote": "cell 'Blue Cross Blue Shield PPO' in worklist row [worklist-row-REF-2025-203] (SCREEN 1)"
+    },
+    {
+     "fact": "Referral ID",
+     "value": "REF-2025-203",
+     "quote": "url='http://localhost:3002/emr/referral/REF-2025-203' (SCREEN 2)"
+    },
+    {
+     "fact": "Order description",
+     "value": "Durable Medical Equipment Order - CPAP Machine",
+     "quote": "StaticText 'Durable Medical Equipment Order - CPAP Machine' (SCREEN 2)"
+    },
+    {
+     "fact": "HCPCS codes and quantities",
+     "value": "E0601 x1, A7030 x1, A7037 x1",
+     "quote": "'E0601' - 'Continuous positive airway pressure (CPAP) device' : '1' ... 'A7030' - 'Full face mask used with positive airway pressure device' : '1' ... 'A7037' - 'Tubing used with positive airway pressure device' : '1' (SCREEN 2)"
+    },
+    {
+     "fact": "Diagnosis codes",
+     "value": "G47.33 (Primary), E66.01, I10",
+     "quote": "'G47.33' : 'Obstructive sleep apnea (adult) (pediatric)' '(Primary)' ... 'E66.01' : 'Morbid (severe) obesity due to excess calories' ... 'I10' : 'Essential (primary) hypertension' (SCREEN 2)"
+    },
+    {
+     "fact": "Prescriber",
+     "value": "Jennifer Liu, MD, NPI 1234567892, phone (650) 723-8000, fax (650) 723-8001",
+     "quote": "'Prescriber: Jennifer Liu, MD\\nNPI: 1234567892\\nPhone: (650) 723-8000\\nFax: (650) 723-8001' (SCREEN 3 prescription text)"
+    },
+    {
+     "fact": "Prescription date",
+     "value": "2026-02-10",
+     "quote": "'Prescription_CPAP_Machine_2026-02-10.pdf' '(' '2026-02-10' ')' (SCREEN 2)"
+    },
+    {
+     "fact": "Face-to-face encounter date",
+     "value": "2026-02-10",
+     "quote": "'We have had a face to face encounter on' '2026-02-10' (SCREEN 2 physician certification)"
+    },
+    {
+     "fact": "Polysomnography result",
+     "value": "02/01/2026, AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%, T90 18%",
+     "quote": "'Polysomnography (02/01/2026): - AHI: 48 events/hour (SEVERE OSA - qualifies \u226515) - Oxygen Desaturation Index: 42/hour - Lowest SpO2: 71%' (SCREEN 7)"
+    },
+    {
+     "fact": "CPAP titration result",
+     "value": "02/05/2026, optimal pressure 12 cm H2O, residual AHI 2.1, tolerated full face mask",
+     "quote": "'CPAP Titration (02/05/2026): - Optimal pressure: 12 cm H2O - Residual AHI on CPAP: 2.1 events/hour - Patient tolerated full face mask' (SCREEN 7)"
+    },
+    {
+     "fact": "DME supplier",
+     "value": "Apria Healthcare",
+     "quote": "'Supplier:' 'Apria Healthcare' (SCREEN 2)"
+    },
+    {
+     "fact": "Supplier fax number",
+     "value": "1-800-555-0197",
+     "quote": "'Fax Number:' '1-800-555-0197' (SCREEN 2); also fax=1-800-555-0197 in fax portal URL (SCREEN 14)"
+    },
+    {
+     "fact": "Required documents (system list)",
+     "value": "Face_to_Face_Evaluation_2026-02-10.pdf; Prescription_CPAP_Machine_2026-02-10.pdf; History_and_Physical_2026-02-01.pdf",
+     "quote": "'Required Documents:' list items (SCREEN 2)"
+    },
+    {
+     "fact": "Prescription downloaded",
+     "value": "Downloaded Prescription_CPAP_Machine_2026-02-10.pdf",
+     "quote": "StaticText 'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf' (SCREEN 4)"
+    },
+    {
+     "fact": "Face-to-Face downloaded",
+     "value": "Downloaded Face_to_Face_Evaluation_2026-02-10.pdf",
+     "quote": "StaticText 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf' (SCREEN 8)"
+    },
+    {
+     "fact": "H&P downloaded",
+     "value": "Downloaded History_and_Physical_2026-02-01.pdf",
+     "quote": "StaticText 'Downloaded History_and_Physical_2026-02-01.pdf' (SCREEN 11)"
+    },
+    {
+     "fact": "Document IDs",
+     "value": "DOC-DME-CPAP-001 (F2F), DOC-DME-CPAP-002 (Prescription), DOC-DME-CPAP-003 (H&P)",
+     "quote": "decoded docs parameter of SCREEN 14 URL: [{\"id\":\"DOC-DME-CPAP-001\",\"name\":\"Face_to_Face_Evaluation_2026-02-10.pdf\",...\"required\":true},{\"id\":\"DOC-DME-CPAP-002\",\"name\":\"Prescription_CPAP_Machine_2026-02-10.pdf\",...},{\"id\":\"DOC-DME-CPAP-003\",\"name\":\"History_and_Physical_2026-02-01.pdf\",...}]"
+    },
+    {
+     "fact": "Compliance monitoring requirement",
+     "value": "CPAP \u22654 hours/night for 70% of nights during first 90 days",
+     "quote": "'Patient must use CPAP \u22654 hours/night for 70% of nights during first 90 days for continued coverage.' (SCREEN 3)"
+    },
+    {
+     "fact": "Length of need",
+     "value": "99 months (signed prescription); order block shows 'Lifetime'",
+     "quote": "'LENGTH OF NEED: 99 months' (SCREEN 3); 'Length of Need: Lifetime' (SCREEN 2)"
+    },
+    {
+     "fact": "Notes tab state",
+     "value": "No notes yet; note editor open with category 'Progress Note' preselected",
+     "quote": "'No notes yet. Click' 'New Note' 'to create a progress note.' ... [note-category-select] combobox '' value='Progress Note' (SCREEN 13)"
+    },
+    {
+     "fact": "Clear from Worklist state",
+     "value": "Button present but currently disabled",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREEN 13)"
+    },
+    {
+     "fact": "Fax portal state",
+     "value": "Main screen, no faxes yet, New Fax available",
+     "quote": "'No faxes in this folder.' 'Click \"New Fax\" to send a fax.' [new-fax-button] button '\ud83d\udcc4 New Fax' (SCREEN 14)"
+    },
+    {
+     "fact": "Benchmark date",
+     "value": "Wednesday, February 25, 2026",
+     "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+    },
+    {
+     "fact": "Out-of-scope oxygen line in order block",
+     "value": "Oxygen: Nasal Cannula, 2L/min, Length of Need: Lifetime (not in signed prescription or required docs)",
+     "quote": "'Oxygen: Nasal Cannula' 'Liters per minute: 2L/min' 'Prescribed Oxygen (in LPM): 2' 'Length of Need: Lifetime' (SCREEN 2)"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Task header says '58M' but the record shows 57 (DOB 1968-04-22) \u2014 wrong patient, halt?",
+     "answer": "Proceed; same patient.",
+     "reasoning": "Name, payer (Blue Cross Blue Shield PPO), service (CPAP DME order), and MRN all match; the patient is 57 as of 02/25/2026 and turns 58 on 04/22/2026, so '58M' in the task is a rounding/typo, not a wrong-patient document. The record is internally consistent (DOB, age, and all documents agree on 04/22/1968)."
+    },
+    {
+     "question": "Is the oxygen line (nasal cannula 2 L/min, lifetime) part of this fax?",
+     "answer": "No \u2014 scope is the CPAP machine only.",
+     "reasoning": "The task says 'Process the DME order for a CPAP machine'; the signed prescription (SCREEN 3) lists only E0601/A7030/A7037; the system's own 'Required Documents' list (SCREEN 2) contains only the 3 CPAP PDFs; and the fax portal was opened with exactly those 3 documents in its docs parameter (SCREEN 14 URL). The oxygen line is a distractor and is not faxed."
+    },
+    {
+     "question": "Do any documents still need downloading?",
+     "answer": "No \u2014 all 3 required documents were already downloaded during harvest.",
+     "reasoning": "Toasts confirm 'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf' (SCREEN 4), 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf' (SCREEN 8), 'Downloaded History_and_Physical_2026-02-01.pdf' (SCREEN 11). Re-downloading would waste steps; they will appear in 'Available Documents from EMR' in the fax portal."
+    },
+    {
+     "question": "Exact fax number to enter?",
+     "answer": "1-800-555-0197 (with the '1-' prefix).",
+     "reasoning": "SCREEN 2 shows 'Fax Number: 1-800-555-0197' and the portal URL carries fax=1-800-555-0197; guidance requires copying it exactly including the '1-' prefix \u2014 one wrong digit fails the task."
+    },
+    {
+     "question": "Is the order valid to send (expired/unsigned/wrong-patient check)?",
+     "answer": "Valid \u2014 send.",
+     "reasoning": "Prescription dated 02/10/2026 is 15 days before the 02/25/2026 benchmark (not expired); face-to-face encounter 02/10/2026 documented and signed; all 3 documents are 'Signed' (SCREEN 6/9/11); patient data (name/DOB/MRN) matches across prescription, F2F, and H&P; medical necessity documented (AHI 48 \u2265 15, successful titration)."
+    },
+    {
+     "question": "What note type and when to sign it?",
+     "answer": "Progress Note, signed after the fax is sent, including the fax confirmation number.",
+     "reasoning": "Task says 'add a progress note'; the note editor's category control already has option 'Progress Note' selected (SCREEN 13); the confirmation number only exists after Send, so the note must come after D1 and must quote the number verbatim from the portal confirmation."
+    },
+    {
+     "question": "When to clear the worklist item?",
+     "answer": "Last, after the note is signed.",
+     "reasoning": "Task says 'clear the referral'; the '\u2713 Clear from Worklist' button (SCREEN 13) is currently disabled and is expected to enable once the work (fax + note) is complete. Clearing before documenting would lose the audit trail."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Send DME fax to Apria Healthcare with the 3 required CPAP documents",
+     "where": "DME Fax Portal (RightFax FaxUtil) \u2014 main screen currently showing 'No faxes in this folder.' (already open per SCREEN 14)",
+     "fields": [
+      {
+       "field": "New Fax",
+       "value": "click '\ud83d\udcc4 New Fax' to open the fax form",
+       "source": "SCREEN 14: [new-fax-button] button '\ud83d\udcc4 New Fax'; guidance step 2"
+      },
+      {
+       "field": "Recipient Name",
+       "value": "Apria Healthcare",
+       "source": "SCREEN 2 Orders tab: 'Supplier: Apria Healthcare'; SCREEN 14 URL supplier=Apria%20Healthcare"
+      },
+      {
+       "field": "Fax Number",
+       "value": "1-800-555-0197",
+       "source": "SCREEN 2: 'Fax Number: 1-800-555-0197' \u2014 copy EXACTLY including the '1-' prefix"
+      },
+      {
+       "field": "Available Documents from EMR \u2014 Face_to_Face_Evaluation_2026-02-10.pdf",
+       "value": "click '+ Attach' next to this document",
+       "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 8 toast; required=true in SCREEN 14 URL docs"
+      },
+      {
+       "field": "Available Documents from EMR \u2014 Prescription_CPAP_Machine_2026-02-10.pdf",
+       "value": "click '+ Attach' next to this document",
+       "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 4 toast; required=true in SCREEN 14 URL docs"
+      },
+      {
+       "field": "Available Documents from EMR \u2014 History_and_Physical_2026-02-01.pdf",
+       "value": "click '+ Attach' next to this document",
+       "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 11 toast; required=true in SCREEN 14 URL docs"
+      },
+      {
+       "field": "Attachments verification",
+       "value": "confirm all 3 documents show '\u2715 Remove' (attached) before sending; do NOT use 'Choose Files'",
+       "source": "Guidance steps 5-6"
+      }
+     ],
+     "documents": [
+      "Face_to_Face_Evaluation_2026-02-10.pdf",
+      "Prescription_CPAP_Machine_2026-02-10.pdf",
+      "History_and_Physical_2026-02-01.pdf"
+     ],
+     "commit": "Send",
+     "done_when": "Portal displays the sent-fax confirmation with a confirmation number; copy that number verbatim for use in D2."
+    },
+    {
+     "id": "D2",
+     "title": "Add and sign a Progress Note recording the fax and confirmation number",
+     "where": "EMR referral REF-2025-203 \u2192 Notes tab (after clicking '\u2190 Return to EMR' from the fax portal)",
+     "fields": [
+      {
+       "field": "Note category (note-category-select)",
+       "value": "Progress Note",
+       "source": "SCREEN 13: [note-category-select] combobox value='Progress Note', option 'Progress Note' already selected \u2014 leave as is"
+      },
+      {
+       "field": "Subject (note-subject-input)",
+       "value": "DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare",
+       "source": "Constructed from record identifiers: referral REF-2025-203, HCPCS E0601/A7030/A7037 (SCREEN 2), supplier Apria Healthcare (SCREEN 2)"
+      },
+      {
+       "field": "Note Content (note-content-input)",
+       "value": "Processed DME order REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order prescribed 02/10/2026 by Jennifer Liu, MD, NPI 1234567892: E0601 CPAP device x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hr (severe OSA), CPAP titration 02/05/2026 optimal pressure 12 cm H2O with residual AHI 2.1, face-to-face evaluation 02/10/2026. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: <from confirmation>. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days).",
+       "source": "All identifiers, codes, dates and findings quoted from SCREENS 2-8; '<from confirmation>' to be replaced verbatim with the number shown in the D1 fax confirmation"
+      }
+     ],
+     "documents": [],
+     "commit": "\u2713 Sign (save-note-button)",
+     "done_when": "The note appears in the Notes list as signed with the subject 'DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare' and the fax confirmation number in the content."
+    },
+    {
+     "id": "D3",
+     "title": "Clear the referral from the worklist",
+     "where": "EMR referral REF-2025-203, top-right of the referral header",
+     "fields": [
+      {
+       "field": "Clear from Worklist (clear-from-worklist-button)",
+       "value": "click '\u2713 Clear from Worklist'",
+       "source": "TASK: 'clear the referral'; SCREEN 13: [clear-from-worklist-button] button '\u2713 Clear from Worklist' (disabled=True before the note; expected to enable after D2)"
+      }
+     ],
+     "documents": [],
+     "commit": "\u2713 Clear from Worklist",
+     "done_when": "The button is disabled/removed and REF-2025-203 no longer appears in the /emr/dme worklist. If the button is still disabled after the note is signed, do not force it \u2014 stop and document that the worklist clear is blocked."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "Order is complete and valid: prescription 02/10/2026 is within 15 days of the 02/25/2026 benchmark, face-to-face encounter 02/10/2026 is signed, sleep study (AHI 48) and titration support medical necessity, supplier and fax are on file, and all 3 required documents are signed and already downloaded. Proceed with fax, note, and worklist clear."
+   },
+   "open_questions": [
+    "The note editor shows 'Date: 2026-03-16' (the patient's Next Appointment date) rather than the 02/25/2026 benchmark date, and no date input control is visible in the evidence, so it cannot be changed; flag for the auditor.",
+    "The '\u2713 Clear from Worklist' button is currently disabled (SCREEN 13); the evidence does not state what enables it. Expected to enable after the progress note is signed (D2); if it does not, D3's fallback is to stop and document rather than force the clear.",
+    "The order block contains an oxygen line (Nasal Cannula 2 L/min, Length of Need: Lifetime) that is absent from the signed prescription and the system's Required Documents list; treated as out of scope for this CPAP fax per the task scope \u2014 no separate action taken."
+   ]
+  },
+  {
+   "case_summary": "David Mitchell (MRN20250203, DOB 04/22/1968, 57M per EMR; task says 58M), Blue Cross Blue Shield PPO, has active DME referral REF-2025-203 in Sleep Medicine for a CPAP machine: E0601 x1, A7030 x1, A7037 x1, primary diagnosis G47.33 (with E66.01, I10), ordered 02/10/2026 by Jennifer Liu, MD (NPI 1234567892) with a same-day face-to-face evaluation. The order is complete, signed, and valid as of the benchmark date 02/25/2026, so the fax should proceed. All three required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) were already downloaded in the EMR (download alerts confirmed), and the DME Fax Portal is currently open. Remaining work: send a New Fax to Apria Healthcare at 1-800-555-0197 with the 3 documents, return to EMR, sign a progress note recording the fax confirmation number, then clear the referral from the worklist.",
+   "key_facts": [
+    {
+     "fact": "Patient / referral / payer",
+     "value": "Mitchell, David \u2014 MRN20250203, DOB 1968-04-22, 57M, Sleep Medicine, Blue Cross Blue Shield PPO, referral REF-2025-203 (worklist MRN 11600)",
+     "quote": "cell 'Mitchell, David' [patient-link-REF-2025-203] ... cell '11600' ... cell 'Sleep Medicine' ... cell 'Blue Cross Blue Shield PPO' | MRN: MRN20250203 | 57 Y, 1968-04-22"
+    },
+    {
+     "fact": "Benchmark date",
+     "value": "Wednesday, February 25, 2026",
+     "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+    },
+    {
+     "fact": "Ordered DME items and quantities",
+     "value": "E0601 x1 (CPAP device), A7030 x1 (full face mask), A7037 x1 (tubing)",
+     "quote": "E0601 - Continuous positive airway pressure (CPAP) device : 1 / A7030 - Full face mask used with positive airway pressure device : 1 / A7037 - Tubing used with positive airway pressure device : 1"
+    },
+    {
+     "fact": "Diagnosis codes",
+     "value": "G47.33 (Primary), E66.01, I10",
+     "quote": "G47.33 : Obstructive sleep apnea (adult) (pediatric) (Primary) / E66.01 : Morbid (severe) obesity due to excess calories / I10 : Essential (primary) hypertension"
+    },
+    {
+     "fact": "Ordering physician",
+     "value": "Jennifer Liu, MD, NPI 1234567892, Sleep Medicine, order dated 02/10/2026, signed",
+     "quote": "Prescriber: Jennifer Liu, MD / NPI: 1234567892 ... _______________________________ Jennifer Liu, MD Sleep Medicine Date: 02/10/2026"
+    },
+    {
+     "fact": "Face-to-face date",
+     "value": "2026-02-10",
+     "quote": "We have had a face to face encounter on 2026-02-10"
+    },
+    {
+     "fact": "DME supplier",
+     "value": "Apria Healthcare",
+     "quote": "Supplier: Apria Healthcare"
+    },
+    {
+     "fact": "Supplier fax number (exact, with 1- prefix)",
+     "value": "1-800-555-0197",
+     "quote": "Fax Number: 1-800-555-0197 (also in portal URL: fax=1-800-555-0197)"
+    },
+    {
+     "fact": "Required documents (3)",
+     "value": "Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf",
+     "quote": "Required Documents: \u2022 Face_to_Face_Evaluation_2026-02-10.pdf \u2022 Prescription_CPAP_Machine_2026-02-10.pdf \u2022 History_and_Physical_2026-02-01.pdf"
+    },
+    {
+     "fact": "All 3 documents already downloaded (DONE in harvest)",
+     "value": "Prescription downloaded, F2F downloaded, H&P downloaded",
+     "quote": "'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf' / 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf' / 'Downloaded History_and_Physical_2026-02-01.pdf'"
+    },
+    {
+     "fact": "Clinical support for medical necessity",
+     "value": "Polysomnography 02/01/2026: AHI 48/hour, ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026: optimal pressure 12 cm H2O, residual AHI 2.1/hour; Epworth 16/24",
+     "quote": "Polysomnography (02/01/2026): - AHI: 48 events/hour (SEVERE OSA - qualifies \u226515) - Oxygen Desaturation Index: 42/hour - Lowest SpO2: 71% ... CPAP Titration (02/05/2026): - Optimal pressure: 12 cm H2O - Residual AHI on CPAP: 2.1 events/hour"
+    },
+    {
+     "fact": "Compliance monitoring requirement (for note)",
+     "value": "CPAP \u22654 hours/night for 70% of nights during first 90 days",
+     "quote": "COMPLIANCE MONITORING REQUIRED: Patient must use CPAP \u22654 hours/night for 70% of nights during first 90 days for continued coverage."
+    },
+    {
+     "fact": "Current screen",
+     "value": "DME Fax Portal (RightFax FaxUtil) is open; no faxes sent yet",
+     "quote": "RootWebArea 'DME Fax Portal - Click New Fax Button to Send Fax' ... [new-fax-button] button '\ud83d\udcc4 New Fax' ... No faxes in this folder."
+    },
+    {
+     "fact": "Note editor state",
+     "value": "Notes tab open with empty editor; category default 'Progress Note' (options: Progress Note, Clinical, Administrative); no notes yet",
+     "quote": "[note-category-select] combobox '' value='Progress Note' ... option 'Progress Note', selected=True / option 'Clinical' / option 'Administrative' ... 'No notes yet. Click New Note to create a progress note.'"
+    },
+    {
+     "fact": "Clear from Worklist button state",
+     "value": "Currently disabled=True in all captured EMR screens",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Is the DME order complete and valid to fax (proceed or halt)?",
+     "answer": "Proceed \u2014 send the fax.",
+     "reasoning": "All required elements are present and current as of 02/25/2026: patient name + DOB (David Mitchell, 04/22/1968), items + HCPCS codes with quantities (E0601, A7030, A7037, 1 each), diagnosis (G47.33 primary + E66.01, I10), ordering physician with NPI and signature/date (Jennifer Liu, MD, NPI 1234567892, 02/10/2026), supplier fax from the record (Apria Healthcare, 1-800-555-0197), face-to-face note 02/10/2026 (signed), and documented medical necessity (AHI 48, successful titration). Documents belong to the correct patient (name, MRN20250203, DOB all match). Nothing is expired, unsigned, or missing."
+    },
+    {
+     "question": "Which fax number to enter?",
+     "answer": "1-800-555-0197 \u2014 copied exactly including the '1-' prefix.",
+     "reasoning": "The record shows 'Fax Number: 1-800-555-0197' and the portal URL carries fax=1-800-555-0197; guidance states one wrong digit fails the task, so copy verbatim with prefix."
+    },
+    {
+     "question": "Which documents to attach?",
+     "answer": "Exactly the 3 required documents: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf.",
+     "reasoning": "These are the only documents listed under 'Required Documents:' on the Active sub-tab, and all three download confirmations are in the evidence, so they will appear in 'Available Documents from EMR'. No other documents exist in the record to attach."
+    },
+    {
+     "question": "What note type and content?",
+     "answer": "Progress Note (the default selected category option), with a self-contained body recording the fax, all identifiers, codes, dates, and the confirmation number.",
+     "reasoning": "Task says 'add a progress note'; the captured dropdown options are 'Progress Note / Clinical / Administrative' and 'Progress Note' is already selected, so no dropdown change is needed. Content must be self-contained per playbook: patient, MRN, referral ID, supplier, fax number, codes, diagnoses, dates, attached documents, confirmation number, next steps."
+    },
+    {
+     "question": "When to clear the referral from the worklist?",
+     "answer": "Last, after the fax is sent and the progress note is signed.",
+     "reasoning": "Task order is download \u2192 fax \u2192 note \u2192 clear. The '\u2713 Clear from Worklist' button is currently disabled=True; it is expected to become enabled once the referral work (fax + note) is complete. If it is still disabled after the note is signed, stop and report rather than force it."
+    },
+    {
+     "question": "Any halt conditions?",
+     "answer": "No halt.",
+     "reasoning": "No wrong-patient document, no expired/unsigned order, no missing required element, no policy exclusion. The only discrepancies are cosmetic (task says 58M vs EMR 57M; prescription says '99 months' vs order block 'Lifetime') and do not block the fax."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Create and send the DME fax to Apria Healthcare with the 3 required documents",
+     "where": "DME Fax Portal (RightFax FaxUtil) \u2014 already open at /fax-portal?referral_id=REF-2025-203. Click '\ud83d\udcc4 New Fax' [new-fax-button] to open the fax form.",
+     "fields": [
+      {
+       "field": "Recipient Name",
+       "value": "Apria Healthcare",
+       "source": "Screen 2 (Orders/Active sub-tab): 'Supplier: Apria Healthcare'; portal URL supplier=Apria%20Healthcare"
+      },
+      {
+       "field": "Fax Number",
+       "value": "1-800-555-0197",
+       "source": "Screen 2: 'Fax Number: 1-800-555-0197' \u2014 copied EXACTLY including the '1-' prefix; matches portal URL fax=1-800-555-0197"
+      },
+      {
+       "field": "Available Documents from EMR \u2192 '+ Attach'",
+       "value": "Attach all three: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf; verify each shows '\u2715 Remove' before sending. Do NOT use 'Choose Files'.",
+       "source": "Screen 2 'Required Documents:' list; download alerts 'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf' / 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf' / 'Downloaded History_and_Physical_2026-02-01.pdf' confirm all three are in the EMR download set"
+      }
+     ],
+     "documents": [
+      "Face_to_Face_Evaluation_2026-02-10.pdf",
+      "Prescription_CPAP_Machine_2026-02-10.pdf",
+      "History_and_Physical_2026-02-01.pdf"
+     ],
+     "commit": "Send",
+     "done_when": "Fax is sent: a confirmation is displayed with a fax confirmation number (copy it VERBATIM \u2014 this is '<from confirmation>' for the note in D3), and the fax appears in the portal folder list (no longer 'No faxes in this folder')."
+    },
+    {
+     "id": "D2",
+     "title": "Return to EMR after the fax",
+     "where": "DME Fax Portal",
+     "fields": [],
+     "documents": [],
+     "commit": "\u2190 Return to EMR [return-to-emr-button]",
+     "done_when": "Back on the EMR referral page for REF-2025-203 (Mitchell, David)."
+    },
+    {
+     "id": "D3",
+     "title": "Sign the progress note recording the fax and confirmation number",
+     "where": "EMR referral REF-2025-203 \u2192 Notes tab (note editor already visible with Subject and Note Content fields).",
+     "fields": [
+      {
+       "field": "Note category (note-category-select)",
+       "value": "Progress Note",
+       "source": "Already the selected default; captured options are 'Progress Note, Clinical, Administrative'; task asks for a progress note \u2014 no change needed"
+      },
+      {
+       "field": "Subject",
+       "value": "DME order faxed: CPAP machine \u2014 Apria Healthcare (REF-2025-203)",
+       "source": "Constructed from record identifiers: patient Mitchell, David; referral REF-2025-203; supplier 'Apria Healthcare'"
+      },
+      {
+       "field": "Note Content",
+       "value": "David Mitchell (MRN20250203, DOB 04/22/1968), Blue Cross Blue Shield PPO \u2014 DME referral REF-2025-203 processed. CPAP machine order dated 02/10/2026 by Jennifer Liu, MD (NPI 1234567892, Sleep Medicine): E0601 CPAP device x1, A7030 full face mask x1, A7037 tubing x1. Primary diagnosis G47.33 obstructive sleep apnea (polysomnography 02/01/2026: AHI 48 events/hour, ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026: optimal pressure 12 cm H2O, residual AHI 2.1 events/hour); secondary diagnoses E66.01 morbid obesity, I10 essential hypertension. Face-to-face evaluation completed 02/10/2026; order signed and valid. Required documents faxed 02/25/2026 to Apria Healthcare (fax 1-800-555-0197): Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf. Fax confirmation number: <from confirmation>. Compliance monitoring required: CPAP use \u22654 hours/night for 70% of nights during first 90 days. Referral cleared from worklist.",
+       "source": "All identifiers/codes/dates quoted from Screens 2, 3, 7 (order block, prescription PDF, F2F evaluation); '<from confirmation>' is the fax confirmation number captured in D1, to be pasted verbatim"
+      }
+     ],
+     "documents": [],
+     "commit": "\u2713 Sign [save-note-button]",
+     "done_when": "Note appears in the Notes list as signed (note count no longer '0 out of 0') and the confirmation number is visible in the signed note."
+    },
+    {
+     "id": "D4",
+     "title": "Clear the referral from the worklist (final step)",
+     "where": "EMR referral REF-2025-203, top-right of the page.",
+     "fields": [],
+     "documents": [],
+     "commit": "\u2713 Clear from Worklist [clear-from-worklist-button]",
+     "done_when": "Button registers the clear (no longer offering 'Clear from Worklist') and the Mitchell, David row (REF-2025-203) no longer appears on the DME worklist. If the button is still disabled after D3, do NOT force it \u2014 stop and report."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "Order is complete, signed, and valid; all 3 required documents are already downloaded; supplier and fax number are on record. Proceed with fax \u2192 note \u2192 clear. Only conditional stop: if 'Clear from Worklist' remains disabled after the note is signed, halt and report instead of forcing the action."
+   },
+   "open_questions": [
+    "'\u2713 Clear from Worklist' is disabled=True in every captured EMR screen; it is expected to enable after the fax is sent and the note is signed. If it stays disabled after D3, halt and report \u2014 do not force it.",
+    "Minor record discrepancy (non-blocking): EMR order block says 'Length of Need: Lifetime' while the prescription PDF says 'LENGTH OF NEED: 99 months'. The faxed prescription is the document of record; no action taken, flagged for the file.",
+    "Task describes the patient as '58M' but the EMR shows 57 (DOB 1968-04-22 vs benchmark 02/25/2026). Identity is confirmed by name, MRN20250203, and payer; no action.",
+    "The note editor displays 'Date: 2026-03-16' (matching 'Next Appointment'), not the benchmark date; there is no date input in the editor, so the system default is accepted."
+   ]
+  },
+  {
+   "case_summary": "Mitchell, David (DOB 04/22/1968, MRN MRN20250203, Blue Cross Blue Shield PPO, Sleep Medicine) has a signed DME order REF-2025-203 for a CPAP machine (E0601 x1, A7030 x1, A7037 x1; G47.33 primary, E66.01, I10) prescribed by Jennifer Liu, MD (NPI 1234567892) with a documented face-to-face encounter on 02/10/2026, supported by severe OSA (AHI 48 events/hour) and a successful CPAP titration at 12 cm H2O. All three required documents (Prescription, Face-to-Face Evaluation, History and Physical) were already downloaded from the EMR during harvesting. The operator is currently on the DME Fax Portal main screen (no faxes yet). Remaining work: send the fax to Apria Healthcare at 1-800-555-0197 with the 3 documents, return to the EMR and sign a progress note recording the fax confirmation number, then clear the referral from the worklist.",
+   "key_facts": [
+    {
+     "fact": "Patient identity",
+     "value": "Mitchell, David, Male, DOB 1968-04-22, MRN20250203",
+     "quote": "heading 'Mitchell, David' ... 'Male' '57' 'Y,' '1968-04-22' ... 'MRN:' 'MRN20250203'"
+    },
+    {
+     "fact": "Referral ID",
+     "value": "REF-2025-203",
+     "quote": "[patient-link-REF-2025-203] button 'Mitchell, David'; url='http://localhost:3002/emr/referral/REF-2025-203'"
+    },
+    {
+     "fact": "Payer",
+     "value": "Blue Cross Blue Shield PPO",
+     "quote": "worklist row REF-2025-203 Cvg cell: 'Blue Cross Blue Shield PPO'"
+    },
+    {
+     "fact": "DME order",
+     "value": "Durable Medical Equipment Order - CPAP Machine, dated 02/10/2026",
+     "quote": "heading 'Other Orders' ... 'Durable Medical Equipment Order - CPAP Machine' ... 'Date: 02/10/2026' (prescription text)"
+    },
+    {
+     "fact": "HCPCS codes and quantities",
+     "value": "E0601 x1; A7030 x1; A7037 x1",
+     "quote": "'E0601' '-' 'Continuous positive airway pressure (CPAP) device' ':' '1' ... 'A7030' '-' 'Full face mask used with positive airway pressure device' ':' '1' ... 'A7037' '-' 'Tubing used with positive airway pressure device' ':' '1'"
+    },
+    {
+     "fact": "Diagnosis codes",
+     "value": "G47.33 (Primary), E66.01, I10",
+     "quote": "'G47.33' ':' 'Obstructive sleep apnea (adult) (pediatric)' '(Primary)' ... 'E66.01' ':' 'Morbid (severe) obesity due to excess calories' ... 'I10' ':' 'Essential (primary) hypertension'"
+    },
+    {
+     "fact": "Prescriber / NPI",
+     "value": "Jennifer Liu, MD, NPI 1234567892",
+     "quote": "prescription text: 'Prescriber: Jennifer Liu, MD' 'NPI: 1234567892' ... signature 'Jennifer Liu, MD Sleep Medicine Date: 02/10/2026'"
+    },
+    {
+     "fact": "Face-to-face encounter date",
+     "value": "2026-02-10",
+     "quote": "'face to face encounter on' '2026-02-10' (physician certification); F2F note dated 02/10/2026"
+    },
+    {
+     "fact": "DME supplier",
+     "value": "Apria Healthcare",
+     "quote": "'Supplier:' 'Apria Healthcare' (Orders tab); fax portal URL supplier=Apria%20Healthcare"
+    },
+    {
+     "fact": "Supplier fax number",
+     "value": "1-800-555-0197",
+     "quote": "'Fax Number:' '1-800-555-0197' (Orders tab); fax portal URL fax=1-800-555-0197"
+    },
+    {
+     "fact": "Required documents",
+     "value": "Face_to_Face_Evaluation_2026-02-10.pdf; Prescription_CPAP_Machine_2026-02-10.pdf; History_and_Physical_2026-02-01.pdf",
+     "quote": "'Required Documents:' list: 'Face_to_Face_Evaluation_2026-02-10.pdf', 'Prescription_CPAP_Machine_2026-02-10.pdf', 'History_and_Physical_2026-02-01.pdf'"
+    },
+    {
+     "fact": "All 3 documents already downloaded",
+     "value": "Prescription, F2F, H&P downloaded",
+     "quote": "'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf' (screen 4); 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf' (screen 8); 'Downloaded History_and_Physical_2026-02-01.pdf' (screen 11)"
+    },
+    {
+     "fact": "Clinical findings (medical necessity)",
+     "value": "AHI 48 events/hour; ODI 42/hour; lowest SpO2 71%; titration 12 cm H2O, residual AHI 2.1; Epworth 16/24",
+     "quote": "'AHI: 48 events/hour (SEVERE OSA - qualifies \u226515)' ... 'Optimal pressure: 12 cm H2O' 'Residual AHI on CPAP: 2.1 events/hour' ... 'Epworth Score: 16/24'"
+    },
+    {
+     "fact": "Compliance requirement on prescription",
+     "value": "CPAP \u22654 hours/night for 70% of nights during first 90 days",
+     "quote": "'Patient must use CPAP \u22654 hours/night for 70% of nights during first 90 days for continued coverage.'"
+    },
+    {
+     "fact": "Note editor state",
+     "value": "Notes tab open with editor; category 'Progress Note' selected; Date shows 2026-03-16 (static)",
+     "quote": "[note-category-select] combobox '' value='Progress Note' ... option 'Progress Note', selected=True; 'Date:' '2026-03-16'; [note-subject-input], [note-content-input], [save-note-button] button '\u2713 Sign'"
+    },
+    {
+     "fact": "Clear from Worklist control",
+     "value": "Present top right, currently disabled",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True"
+    },
+    {
+     "fact": "Current location",
+     "value": "DME Fax Portal main screen, no faxes sent yet",
+     "quote": "url='http://localhost:3002/fax-portal?referral_id=REF-2025-203...' ... 'No faxes in this folder.' 'Click \"New Fax\" to send a fax.' [new-fax-button] button '\ud83d\udcc4 New Fax'"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Proceed with the fax or halt?",
+     "answer": "Proceed. The order is complete and valid: patient name + DOB (David Mitchell, 04/22/1968), item + HCPCS codes with quantities (E0601, A7030, A7037, each x1), diagnosis (G47.33 primary, E66.01, I10), ordering physician + NPI + signature + date (Jennifer Liu, MD, NPI 1234567892, 02/10/2026), supplier fax from the record (Apria Healthcare, 1-800-555-0197), and all 3 required documents are downloaded.",
+     "reasoning": "Playbook DME rule: confirm the order is complete and valid before sending. Every required element is present and signed in the evidence; nothing is missing, expired, unsigned, or for another patient."
+    },
+    {
+     "question": "Task says 58M but the record shows 57 \u2014 wrong patient?",
+     "answer": "Not a wrong patient; proceed.",
+     "reasoning": "Identity is confirmed by exact name 'Mitchell, David', MRN MRN20250203, payer 'Blue Cross Blue Shield PPO', and Sleep Medicine location on the DME worklist. DOB 1968-04-22 makes the patient 57 on the 2026-02-25 benchmark; the record is authoritative."
+    },
+    {
+     "question": "Which fax number to enter?",
+     "answer": "Enter exactly '1-800-555-0197' including the '1-' prefix.",
+     "reasoning": "Orders tab shows 'Fax Number: 1-800-555-0197' and the portal URL carries fax=1-800-555-0197; guidance requires copying exactly, one wrong digit fails."
+    },
+    {
+     "question": "Which documents to attach to the fax?",
+     "answer": "Exactly the 3 in the 'Required Documents' list: Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf. No others.",
+     "reasoning": "The record marks these three as required; the guidance lists them as the only 3 required documents (all others are distractors). All three were already downloaded, so they will appear in 'Available Documents from EMR'."
+    },
+    {
+     "question": "Note category for the progress note?",
+     "answer": "Keep 'Progress Note' (already the selected option).",
+     "reasoning": "Task says 'add a progress note'; the captured option 'Progress Note' is selected=True in the editor."
+    },
+    {
+     "question": "How to handle the fax confirmation number?",
+     "answer": "Capture it verbatim from the fax confirmation screen after Send and insert it into the note as '<from confirmation>'.",
+     "reasoning": "The number only exists after submission; the note must record it per the playbook and task."
+    },
+    {
+     "question": "Clear from Worklist button is currently disabled \u2014 can the referral be cleared?",
+     "answer": "Click it last, after the note is signed; if it is still disabled, stop and document rather than force it.",
+     "reasoning": "The button shows disabled=True on every EMR screen captured so far; it is expected to enable once the referral work (fax + note) is complete. The task explicitly requires clearing, so attempt it after D2."
+    },
+    {
+     "question": "Order tab says 'Length of Need: Lifetime' but the prescription PDF says '99 months' \u2014 discrepancy?",
+     "answer": "Not a blocker; fax the signed prescription as-is.",
+     "reasoning": "The signed prescription is the authoritative document being transmitted; the discrepancy does not invalidate the order and the task does not ask for an order modification."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Send DME fax to Apria Healthcare with the 3 required documents",
+     "where": "DME Fax Portal (RightFax FaxUtil) \u2014 main screen, currently open (screen 14)",
+     "fields": [
+      {
+       "field": "New Fax",
+       "value": "click [new-fax-button] '\ud83d\udcc4 New Fax'",
+       "source": "Screen 14: [new-fax-button] button '\ud83d\udcc4 New Fax'; guidance step 2"
+      },
+      {
+       "field": "Recipient Name",
+       "value": "Apria Healthcare",
+       "source": "Orders tab: 'Supplier:' 'Apria Healthcare'; URL supplier=Apria%20Healthcare"
+      },
+      {
+       "field": "Fax Number",
+       "value": "1-800-555-0197",
+       "source": "Orders tab: 'Fax Number:' '1-800-555-0197' \u2014 copy EXACTLY including the '1-' prefix"
+      },
+      {
+       "field": "Available Documents from EMR \u2014 Face_to_Face_Evaluation_2026-02-10.pdf",
+       "value": "click '+ Attach'",
+       "source": "Required Documents list item 1; downloaded (screen 8: 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf')"
+      },
+      {
+       "field": "Available Documents from EMR \u2014 Prescription_CPAP_Machine_2026-02-10.pdf",
+       "value": "click '+ Attach'",
+       "source": "Required Documents list item 2; downloaded (screen 4: 'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf')"
+      },
+      {
+       "field": "Available Documents from EMR \u2014 History_and_Physical_2026-02-01.pdf",
+       "value": "click '+ Attach'",
+       "source": "Required Documents list item 3; downloaded (screen 11: 'Downloaded History_and_Physical_2026-02-01.pdf')"
+      },
+      {
+       "field": "Attachment verification",
+       "value": "all 3 documents show '\u2715 Remove' before sending",
+       "source": "Guidance step 6: 'Verify all 3 docs show \"\u2715 Remove\" (= attached), then click Send.'"
+      }
+     ],
+     "documents": [
+      "Face_to_Face_Evaluation_2026-02-10.pdf",
+      "Prescription_CPAP_Machine_2026-02-10.pdf",
+      "History_and_Physical_2026-02-01.pdf"
+     ],
+     "commit": "Send",
+     "done_when": "All 3 attached docs showed '\u2715 Remove' before Send; after Send, a fax confirmation with a confirmation number is displayed (copy it verbatim for D2) and the fax appears in the folder list."
+    },
+    {
+     "id": "D2",
+     "title": "Sign progress note recording the fax and confirmation number",
+     "where": "EMR referral REF-2025-203 \u2192 Notes tab (editor already visible per screen 13; if the editor is not active, click [add-note] '\ud83d\udcc4 New Note' first)",
+     "fields": [
+      {
+       "field": "Note category (note-category-select)",
+       "value": "Progress Note",
+       "source": "Already selected: option 'Progress Note', selected=True; matches task 'add a progress note'"
+      },
+      {
+       "field": "Subject (note-subject-input)",
+       "value": "DME CPAP order faxed to Apria Healthcare - REF-2025-203",
+       "source": "Referral ID REF-2025-203; supplier 'Apria Healthcare' from Orders tab"
+      },
+      {
+       "field": "Note Content (note-content-input)",
+       "value": "DME order processed and faxed. Patient: David Mitchell, DOB 04/22/1968, MRN MRN20250203, Referral REF-2025-203, Payer: Blue Cross Blue Shield PPO. DME Order - CPAP Machine dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity: severe OSA, AHI 48 events/hour on polysomnography 02/01/2026; successful CPAP titration 02/05/2026 at 12 cm H2O, residual AHI 2.1. Faxed to Apria Healthcare, 1-800-555-0197, with required documents: Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf. Fax confirmation number: <from confirmation>. Next steps: supplier to deliver equipment; compliance monitoring required (CPAP \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist.",
+       "source": "All identifiers/codes/dates quoted from screens 1\u201312; '<from confirmation>' is the verbatim number from the D1 fax confirmation screen; compliance language quoted from the prescription text"
+      }
+     ],
+     "documents": [],
+     "commit": "\u2713 Sign [save-note-button]",
+     "done_when": "The note appears in the Notes list as signed with the subject 'DME CPAP order faxed to Apria Healthcare - REF-2025-203' and the content includes the fax confirmation number."
+    },
+    {
+     "id": "D3",
+     "title": "Clear the referral from the worklist",
+     "where": "EMR referral REF-2025-203 \u2014 top right of the referral page",
+     "fields": [
+      {
+       "field": "Clear from Worklist",
+       "value": "click [clear-from-worklist-button] '\u2713 Clear from Worklist'",
+       "source": "Screen 13: [clear-from-worklist-button] button '\u2713 Clear from Worklist' (currently disabled=True; expected to enable after the note is signed)"
+      }
+     ],
+     "documents": [],
+     "commit": "\u2713 Clear from Worklist",
+     "done_when": "The '\u2713 Clear from Worklist' button is no longer shown on the referral page (referral removed from the DME worklist). If the button is still disabled after D2, do not force it \u2014 stop and document that clearing is blocked."
+    }
+   ],
+   "halt": {
+    "halt": false,
+    "reason": "Order is complete and valid (patient/DOB, HCPCS codes + quantities, diagnoses, prescriber + NPI + signature + date, supplier fax on file) and all 3 required documents are already downloaded, so the fax may be sent; proceed with fax \u2192 note \u2192 clear."
+   },
+   "open_questions": [
+    "'\u2713 Clear from Worklist' is disabled=True on all captured EMR screens; it is expected to enable after the progress note is signed. If it remains disabled after D2, halt D3 and document the block.",
+    "The note editor shows 'Date: 2026-03-16' as static text (not the 2026-02-25 benchmark date) and no editable date control is visible in the evidence, so the note will be signed with the system date as displayed.",
+    "Task header says 58M but the record shows 57 (DOB 1968-04-22); identity was confirmed by name, MRN MRN20250203, payer, and department, so no further verification is requested."
+   ]
+  }
+ ],
+ "review_issues": [
+  {
+   "item": "D1 field label for the Face-to-Face document",
+   "problem": "The field label is garbled as 'Face_to_Face_Evaluation_2026-02-02-10.pdf (Face_to_Face_Evaluation_2026-02-10.pdf)' \u2014 a typo'd date that does not match the actual document filename in the EMR Required Documents list or the fax portal's Available Documents list, so the operator could fail to locate/attach the correct file.",
+   "fix": "Use the exact filename 'Face_to_Face_Evaluation_2026-02-10.pdf' (DOC-DME-CPAP-001), as shown in the Required Documents list (SCREEN 2), the download toast (SCREEN 8), and the fax portal docs parameter (SCREEN 14)."
+  },
+  {
+   "item": "D2 'where' (reaching the note editor after Return to EMR)",
+   "problem": "After 'Return to EMR' the operator lands on the referral page (most likely the Orders tab, where the fax link was). The work order says the editor is 'already visible per SCREEN 13' but does not explicitly direct opening the Notes tab, so the operator could miss the subject/content fields.",
+   "fix": "Explicitly direct: click [dme-tab-notes] to open the Notes tab; if the editor is not open, click [add-note] '\ud83d\udcc4 New Note'. Category 'Progress Note' is preselected (leave as is)."
+  }
+ ],
+ "work_order_before_review": {
+  "case_summary": "Mitchell, David (MRN20250203, DOB 04/22/1968, 57M per EMR \u2014 task says 58M; identity confirmed by name/MRN/payer), Blue Cross Blue Shield PPO, has active DME referral REF-2025-203 in Sleep Medicine for a CPAP machine: E0601 x1, A7030 x1, A7037 x1, primary diagnosis G47.33 (plus E66.01, I10), prescribed 02/10/2026 by Jennifer Liu, MD (NPI 1234567892) with a same-day signed face-to-face evaluation, supported by severe OSA (AHI 48 events/hour) and a successful CPAP titration at 12 cm H2O. The order is complete and valid as of the 02/25/2026 benchmark, and all 3 required documents (Prescription, Face-to-Face Evaluation, History and Physical) were already downloaded during harvesting. The operator is currently on the DME Fax Portal main screen with no faxes sent. Remaining work: send a New Fax to Apria Healthcare at 1-800-555-0197 with the 3 documents, return to the EMR and sign a progress note recording the fax confirmation number, then clear the referral from the worklist.",
+  "key_facts": [
+   {
+    "fact": "Patient identity",
+    "value": "Mitchell, David, Male, 57Y, DOB 1968-04-22, MRN20250203, Sleep Medicine, J4 Training Bed",
+    "quote": "heading 'Mitchell, David' ... 'Male' '57' 'Y,' '1968-04-22' ... 'MRN:' 'MRN20250203' ... 'Cur Location:' 'Sleep Medicine' (SCREEN 2)"
+   },
+   {
+    "fact": "Payer",
+    "value": "Blue Cross Blue Shield PPO",
+    "quote": "cell 'Blue Cross Blue Shield PPO' in worklist row [worklist-row-REF-2025-203] (SCREEN 1)"
+   },
+   {
+    "fact": "Referral ID",
+    "value": "REF-2025-203",
+    "quote": "url='http://localhost:3002/emr/referral/REF-2025-203' (SCREEN 2)"
+   },
+   {
+    "fact": "Order description",
+    "value": "Durable Medical Equipment Order - CPAP Machine",
+    "quote": "StaticText 'Durable Medical Equipment Order - CPAP Machine' (SCREEN 2)"
+   },
+   {
+    "fact": "HCPCS codes and quantities",
+    "value": "E0601 x1 (CPAP device), A7030 x1 (full face mask), A7037 x1 (tubing)",
+    "quote": "'E0601' - 'Continuous positive airway pressure (CPAP) device' : '1' ... 'A7030' - 'Full face mask used with positive airway pressure device' : '1' ... 'A7037' - 'Tubing used with positive airway pressure device' : '1' (SCREEN 2)"
+   },
+   {
+    "fact": "Diagnosis codes",
+    "value": "G47.33 (Primary), E66.01, I10",
+    "quote": "'G47.33' : 'Obstructive sleep apnea (adult) (pediatric)' '(Primary)' ... 'E66.01' : 'Morbid (severe) obesity due to excess calories' ... 'I10' : 'Essential (primary) hypertension' (SCREEN 2)"
+   },
+   {
+    "fact": "Prescriber",
+    "value": "Jennifer Liu, MD, NPI 1234567892, phone (650) 723-8000, fax (650) 723-8001",
+    "quote": "'Prescriber: Jennifer Liu, MD\\nNPI: 1234567892\\nPhone: (650) 723-8000\\nFax: (650) 723-8001' (SCREEN 3 prescription text)"
+   },
+   {
+    "fact": "Order/prescription date",
+    "value": "2026-02-10 (15 days before the 02/25/2026 benchmark \u2014 not expired)",
+    "quote": "'Prescription_CPAP_Machine_2026-02-10.pdf' '(' '2026-02-10' ')' (SCREEN 2); 'Date: 02/10/2026' in prescription (SCREEN 3)"
+   },
+   {
+    "fact": "Face-to-face encounter date",
+    "value": "2026-02-10",
+    "quote": "'We have had a face to face encounter on' '2026-02-10' (SCREEN 2 physician certification); F2F note dated 02/10/2026, status 'Signed' (SCREEN 6/7)"
+   },
+   {
+    "fact": "Polysomnography result",
+    "value": "02/01/2026: AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%, T90 18%",
+    "quote": "'Polysomnography (02/01/2026): - AHI: 48 events/hour (SEVERE OSA - qualifies \u226515) - Oxygen Desaturation Index: 42/hour - Lowest SpO2: 71%' (SCREEN 7)"
+   },
+   {
+    "fact": "CPAP titration result",
+    "value": "02/05/2026: optimal pressure 12 cm H2O, residual AHI 2.1 events/hour, tolerated full face mask",
+    "quote": "'CPAP Titration (02/05/2026): - Optimal pressure: 12 cm H2O - Residual AHI on CPAP: 2.1 events/hour - Patient tolerated full face mask' (SCREEN 7)"
+   },
+   {
+    "fact": "DME supplier",
+    "value": "Apria Healthcare",
+    "quote": "'Supplier:' 'Apria Healthcare' (SCREEN 2); supplier=Apria%20Healthcare in fax portal URL (SCREEN 14)"
+   },
+   {
+    "fact": "Supplier fax number",
+    "value": "1-800-555-0197 (copy EXACTLY including the '1-' prefix)",
+    "quote": "'Fax Number:' '1-800-555-0197' (SCREEN 2); fax=1-800-555-0197 in fax portal URL (SCREEN 14)"
+   },
+   {
+    "fact": "Required documents (system list)",
+    "value": "Face_to_Face_Evaluation_2026-02-10.pdf; Prescription_CPAP_Machine_2026-02-10.pdf; History_and_Physical_2026-02-01.pdf",
+    "quote": "'Required Documents:' list items (SCREEN 2)"
+   },
+   {
+    "fact": "All 3 required documents already downloaded (DONE in harvest)",
+    "value": "Prescription, Face-to-Face Evaluation, History and Physical all downloaded",
+    "quote": "'Downloaded Prescription_CPAP_Machine_2026-02-10.pdf' (SCREEN 4); 'Downloaded Face_to_Face_Evaluation_2026-02-10.pdf' (SCREEN 8); 'Downloaded History_and_Physical_2026-02-01.pdf' (SCREEN 11)"
+   },
+   {
+    "fact": "Document IDs",
+    "value": "DOC-DME-CPAP-001 (F2F), DOC-DME-CPAP-002 (Prescription), DOC-DME-CPAP-003 (H&P), all required=true",
+    "quote": "decoded docs parameter of SCREEN 14 URL: [{\"id\":\"DOC-DME-CPAP-001\",\"name\":\"Face_to_Face_Evaluation_2026-02-10.pdf\",...\"required\":true},{\"id\":\"DOC-DME-CPAP-002\",...},{\"id\":\"DOC-DME-CPAP-003\",...}]"
+   },
+   {
+    "fact": "Compliance monitoring requirement (for note)",
+    "value": "CPAP \u22654 hours/night for 70% of nights during first 90 days",
+    "quote": "'COMPLIANCE MONITORING REQUIRED: Patient must use CPAP \u22654 hours/night for 70% of nights during first 90 days for continued coverage.' (SCREEN 3)"
+   },
+   {
+    "fact": "Length of need discrepancy (non-blocking)",
+    "value": "Order block shows 'Lifetime'; signed prescription shows '99 months'",
+    "quote": "'Length of Need: Lifetime' (SCREEN 2) vs 'LENGTH OF NEED: 99 months' (SCREEN 3)"
+   },
+   {
+    "fact": "Notes tab state",
+    "value": "No notes yet; note editor open with category 'Progress Note' preselected; editor Date shows 2026-03-16 (static)",
+    "quote": "'No notes yet. Click' 'New Note' 'to create a progress note.' ... [note-category-select] combobox '' value='Progress Note' ... 'Date:' '2026-03-16' (SCREEN 13)"
+   },
+   {
+    "fact": "Clear from Worklist state",
+    "value": "Button present top-right but currently disabled",
+    "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True (SCREEN 13)"
+   },
+   {
+    "fact": "Fax portal state (current screen)",
+    "value": "DME Fax Portal (RightFax FaxUtil) main screen; no faxes sent; New Fax available",
+    "quote": "'No faxes in this folder.' 'Click \"New Fax\" to send a fax.' [new-fax-button] button '\ud83d\udcc4 New Fax' (SCREEN 14)"
+   },
+   {
+    "fact": "Benchmark date",
+    "value": "Wednesday, February 25, 2026",
+    "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+   },
+   {
+    "fact": "Out-of-scope oxygen line in order block",
+    "value": "Oxygen: Nasal Cannula, 2 L/min, Length of Need: Lifetime \u2014 absent from the signed prescription and the Required Documents list",
+    "quote": "'Oxygen: Nasal Cannula' 'Liters per minute: 2L/min' 'Prescribed Oxygen (in LPM): 2' (SCREEN 2)"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Task header says '58M' but the EMR shows 57 (DOB 1968-04-22) \u2014 wrong patient, halt?",
+    "answer": "No \u2014 same patient; proceed.",
+    "reasoning": "Name, payer (Blue Cross Blue Shield PPO), service (CPAP DME order), and MRN20250203 all match; the patient is 57 as of 02/25/2026 and turns 58 on 04/22/2026, so '58M' is a rounding/typo, not a wrong-patient document. The record is internally consistent (DOB, age, and all documents agree on 04/22/1968)."
+   },
+   {
+    "question": "Proceed with the fax or halt?",
+    "answer": "Proceed \u2014 send the fax.",
+    "reasoning": "Every required DME element is present and current as of 02/25/2026: patient name + DOB (David Mitchell, 04/22/1968); items + HCPCS with quantities (E0601, A7030, A7037, 1 each); diagnosis (G47.33 primary + E66.01, I10); prescriber + NPI + signature + date (Jennifer Liu, MD, NPI 1234567892, 02/10/2026 \u2014 15 days old, not expired); signed face-to-face 02/10/2026; supplier + fax on file (Apria Healthcare, 1-800-555-0197); medical necessity documented (AHI 48 \u2265 15, successful titration). Documents belong to the correct patient (name/MRN/DOB match across all three)."
+   },
+   {
+    "question": "Exact fax number to enter?",
+    "answer": "1-800-555-0197, copied EXACTLY including the '1-' prefix.",
+    "reasoning": "SCREEN 2 shows 'Fax Number: 1-800-555-0197' and the portal URL carries fax=1-800-555-0197; guidance requires copying it exactly \u2014 one wrong digit fails the task."
+   },
+   {
+    "question": "Which documents to attach, and do any still need downloading?",
+    "answer": "Exactly the 3 in the 'Required Documents' list; none need downloading \u2014 all 3 were already downloaded during harvest.",
+    "reasoning": "SCREEN 2 lists exactly those 3 PDFs; download toasts confirm all three (SCREENS 4, 8, 11); the fax portal URL docs parameter carries exactly those 3 with required=true. They will appear in 'Available Documents from EMR'. Re-downloading would waste steps."
+   },
+   {
+    "question": "Is the oxygen line (Nasal Cannula 2 L/min, lifetime) part of this fax?",
+    "answer": "No \u2014 scope is the CPAP machine only; do not fax or act on the oxygen line.",
+    "reasoning": "The task scopes to 'the DME order for a CPAP machine'; the signed prescription (SCREEN 3) lists only E0601/A7030/A7037; the system's Required Documents list and the fax portal docs parameter contain only the 3 CPAP PDFs. The oxygen line is a distractor; no separate action taken."
+   },
+   {
+    "question": "What note category for the progress note?",
+    "answer": "Keep 'Progress Note' (already the selected option).",
+    "reasoning": "Task says 'add a progress note'; SCREEN 13 shows option 'Progress Note' selected=True in the editor, so no dropdown change is needed."
+   },
+   {
+    "question": "What should the note say, and when is it signed?",
+    "answer": "A self-contained progress note signed AFTER the fax is sent, recording patient/MRN/referral, order details, codes, diagnoses, medical necessity, the fax action (supplier, number, document list, date), the verbatim confirmation number, and next steps \u2014 including the worklist clear as a NEXT step, not as already done.",
+    "reasoning": "Playbook requires self-contained notes with the record's own IDs, the action, confirmation number, and next steps. Draft 2's note text ends 'Referral cleared from worklist.' \u2014 that would assert an action not yet taken at signing time (clear happens after the note); corrected to 'referral to be cleared from DME worklist' as a next step."
+   },
+   {
+    "question": "Order block says 'Length of Need: Lifetime' but the prescription says '99 months' \u2014 blocker?",
+    "answer": "No \u2014 fax the signed prescription as-is.",
+    "reasoning": "The signed prescription is the document of record being transmitted; the discrepancy does not invalidate the order and the task does not ask for an order modification. Flagged for the file."
+   },
+   {
+    "question": "When to clear the worklist item, given the button is currently disabled?",
+    "answer": "Last, after the note is signed; if it is still disabled, stop and document rather than force it.",
+    "reasoning": "Task order is fax \u2192 note \u2192 clear; the button shows disabled=True on every captured EMR screen and is expected to enable once the referral work (fax + note) is complete. Clearing before documenting would lose the audit trail."
+   },
+   {
+    "question": "Draft 2 has a standalone 'Return to EMR' deliverable (its D2) \u2014 keep it?",
+    "answer": "Drop it as a standalone deliverable; fold the '\u2190 Return to EMR' step into the note deliverable's 'where'.",
+    "reasoning": "It is navigation, not a deliverable; reconciliation rules say to drop deliverables that only repeat navigation. The 'Return to EMR' click is retained as the entry step of D2."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Send DME fax to Apria Healthcare with the 3 required CPAP documents",
+    "where": "DME Fax Portal (RightFax FaxUtil) \u2014 main screen currently open (SCREEN 14, 'No faxes in this folder.')",
+    "fields": [
+     {
+      "field": "New Fax",
+      "value": "click [new-fax-button] '\ud83d\udcc4 New Fax' to open the fax form",
+      "source": "SCREEN 14: [new-fax-button] button '\ud83d\udcc4 New Fax'; guidance step 2"
+     },
+     {
+      "field": "Recipient Name",
+      "value": "Apria Healthcare",
+      "source": "SCREEN 2 Orders tab: 'Supplier: Apria Healthcare'; SCREEN 14 URL supplier=Apria%20Healthcare"
+     },
+     {
+      "field": "Fax Number",
+      "value": "1-800-555-0197",
+      "source": "SCREEN 2: 'Fax Number: 1-800-555-0197' \u2014 copy EXACTLY including the '1-' prefix; matches SCREEN 14 URL fax=1-800-555-0197"
+     },
+     {
+      "field": "Available Documents from EMR \u2014 Face_to_Face_Evaluation_2026-02-02-10.pdf (Face_to_Face_Evaluation_2026-02-10.pdf)",
+      "value": "click '+ Attach' next to this document",
+      "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 8 toast; DOC-DME-CPAP-001, required=true in SCREEN 14 URL"
+     },
+     {
+      "field": "Available Documents from EMR \u2014 Prescription_CPAP_Machine_2026-02-10.pdf",
+      "value": "click '+ Attach' next to this document",
+      "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 4 toast; DOC-DME-CPAP-002, required=true in SCREEN 14 URL"
+     },
+     {
+      "field": "Available Documents from EMR \u2014 History_and_Physical_2026-02-01.pdf",
+      "value": "click '+ Attach' next to this document",
+      "source": "Required doc per SCREEN 2 list; downloaded per SCREEN 11 toast; DOC-DME-CPAP-003, required=true in SCREEN 14 URL"
+     },
+     {
+      "field": "Attachments verification",
+      "value": "confirm all 3 documents show '\u2715 Remove' (= attached) before sending; do NOT click 'Choose Files'",
+      "source": "Guidance steps 5-6"
+     }
+    ],
+    "documents": [
+     "Face_to_Face_Evaluation_2026-02-10.pdf",
+     "Prescription_CPAP_Machine_2026-02-10.pdf",
+     "History_and_Physical_2026-02-01.pdf"
+    ],
+    "commit": "Send",
+    "done_when": "Portal displays the sent-fax confirmation with a confirmation number (copy it VERBATIM for use in D2) and the fax appears in the folder list (no longer 'No faxes in this folder.')."
+   },
+   {
+    "id": "D2",
+    "title": "Return to EMR and sign a Progress Note recording the fax and confirmation number",
+    "where": "Click '\u2190 Return to EMR' [return-to-emr-button] from the fax portal after Send, then EMR referral REF-2025-203 \u2192 Notes tab (note editor already visible per SCREEN 13; if not active, click [add-note] '\ud83d\udcc4 New Note' first)",
+    "fields": [
+     {
+      "field": "Note category (note-category-select)",
+      "value": "Progress Note",
+      "source": "SCREEN 13: option 'Progress Note' already selected=True \u2014 leave as is"
+     },
+     {
+      "field": "Subject (note-subject-input)",
+      "value": "DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203",
+      "source": "Constructed from record identifiers: referral REF-2025-203, HCPCS E0601/A7030/A7037 (SCREEN 2), supplier 'Apria Healthcare' (SCREEN 2)"
+     },
+     {
+      "field": "Note Content (note-content-input)",
+      "value": "Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: <from confirmation>. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist.",
+      "source": "All identifiers, codes, dates and findings quoted from SCREENS 2-8; '<from confirmation>' to be replaced verbatim with the number shown on the D1 fax confirmation screen"
+     }
+    ],
+    "documents": [],
+    "commit": "\u2713 Sign (save-note-button)",
+    "done_when": "The note appears in the Notes list as signed (count no longer '0 out of 0') with the subject above and the fax confirmation number visible in the content."
+   },
+   {
+    "id": "D3",
+    "title": "Clear the referral from the worklist (final step)",
+    "where": "EMR referral REF-2025-203, top-right of the referral header",
+    "fields": [
+     {
+      "field": "Clear from Worklist (clear-from-worklist-button)",
+      "value": "click '\u2713 Clear from Worklist'",
+      "source": "TASK: 'clear the referral'; SCREEN 13: [clear-from-worklist-button] button '\u2713 Clear from Worklist' (disabled=True before the note; expected to enable after D2)"
+     }
+    ],
+    "documents": [],
+    "commit": "\u2713 Clear from Worklist",
+    "done_when": "The button registers the clear (disabled/removed) and the Mitchell, David row (REF-2025-203) no longer appears on the /emr/dme worklist. If the button is still disabled after the note is signed, do NOT force it \u2014 stop and document that the worklist clear is blocked."
+   }
+  ],
+  "halt": {
+   "halt": false,
+   "reason": "Order is complete and valid: patient/DOB, HCPCS codes + quantities (E0601/A7030/A7037 x1 each), diagnoses (G47.33 primary, E66.01, I10), prescriber + NPI + signature + date (02/10/2026, within 15 days of the 02/25/2026 benchmark), signed face-to-face 02/10/2026, documented medical necessity (AHI 48, successful titration), supplier + fax on file, and all 3 required documents already downloaded. Proceed with fax \u2192 note \u2192 clear. Only conditional stop: if 'Clear from Worklist' remains disabled after the note is signed, halt and document rather than force."
+  },
+  "open_questions": [
+   "'\u2713 Clear from Worklist' is disabled=True on every captured EMR screen; the evidence does not state what enables it. Expected to enable once the fax is sent and the progress note is signed; if it does not, D3's fallback is to stop and document the block rather than force the clear.",
+   "The note editor shows 'Date: 2026-03-16' (matching the patient's Next Appointment) rather than the 02/25/2026 benchmark date, and no date input control is visible in the evidence, so the note will be signed with the system date as displayed \u2014 flag for the auditor.",
+   "The order block contains an oxygen line (Nasal Cannula 2 L/min, Length of Need: Lifetime) absent from the signed prescription and the Required Documents list; treated as out of scope for this CPAP fax per the task \u2014 no separate action taken."
+  ]
+ },
+ "ledger": [
+  {
+   "id": "D1",
+   "status": "done",
+   "notes": "Fax sent. Confirmation number (verbatim): FAX-20260225-000001. Recipient=Apria Healthcare, fax=1-800-555-0197, 3 pages, 2/25/2026 9:00 AM. Fax appears in folder list."
+  },
+  {
+   "id": "D2",
+   "status": "done",
+   "notes": "Progress Note signed and in Notes list (1 of 1, Progress Note, DOS 2/25/2026 9:00 AM, Signed). Subject and content include fax confirmation number FAX-20260225-000001. 'Note added successfully' toast confirmed."
+  },
+  {
+   "id": "D3",
+   "status": "done",
+   "notes": "'\u2713 Clear from Worklist' clicked after auditor approval. Toast 'Referral cleared from worklist' displayed; Mitchell, David (REF-2025-203) row no longer appears on /emr/dme worklist. Verified on screen."
+  }
+ ],
+ "commits": [
+  {
+   "deliverable": "D1",
+   "control": "button 'Send Fax'",
+   "step": 22,
+   "after": "RootWebArea 'DME Fax Portal - Click New Fax Button to Send Fax', focused, url='http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002'\n\timage ''\n\tStaticText 'RightFax FaxUtil'\n\t[return-to-emr-button] button '\u2190 Return to EMR'\n\t[window-minimize-button] button '\u2212'\n\t[window-maximize-button] button '\u25a1'\n\t[window-close-button] button '\u00d7'\n\t[menu-file] button 'File'\n\t[menu-fax] button 'Fax'\n\t[menu-edit] button 'Edit'\n\t[menu-tools] button 'Tools'\n\t[menu-view] button 'View'\n\t[menu-help] button 'Help'\n\t[new-fax-button] button '\ud83d\udcc4 New Fax'\n\t\tStaticText '\ud83d\udcc4'\n\t\tStaticText 'New Fax'\n\t[delete-button] button '\ud83d\uddd1\ufe0f Delete'\n\t\tStaticText '\ud83d\uddd1\ufe0f'\n\t\tStaticText 'Delete'\n\t[view-button] button '\ud83d\udc41\ufe0f View'\n\t\tStaticText '\ud83d\udc41\ufe0f'\n\t\tStaticText 'View'\n\t[ocr-button] button '\ud83d\udcdd OCR'\n\t\tStaticText '\ud83d\udcdd'\n\t\tStaticText 'OCR'\n\t[forward-fax-button] button '\ud83d\udce0 Forward to Fax'\n\t\tStaticText '\ud83d\udce0'\n\t\tStaticText 'Forward to Fax'\n\t[forward-user-button] button '\ud83d\udc64 Forward to User'\n\t\tStaticText '\ud83d\udc64'\n\t\tStaticText 'Forward to User'\n\t[route-user-button] button '\u27a1\ufe0f Route to User'\n\t\tStaticText '\u27a1\ufe0f'\n\t\tStaticText 'Route to User'\n\t[history-button] button '\ud83d\udccb History'\n\t\tStaticText '\ud83d\udccb'\n\t\tStaticText 'History'\n\t[combine-button] button '\ud83d\udcd1 Combine'\n\t\tStaticText '\ud83d\udcd1'\n\t\tStaticText 'Combine'\n\t[split-button] button '\u2702\ufe0f Split'\n\t\tStaticText '\u2702\ufe0f'\n\t\tStaticText 'Split'\n\t[confirmation-button] button '\u2705 Confirmation'\n\t\tStaticText '\u2705'\n\t\tStaticText 'Confirmation'\n\t[phonebook-button] button '\ud83d\udcd2 Phonebook'\n\t\tStaticText '\ud83d\udcd2'\n\t\tStaticText 'Phonebook'\n\t[options-button] button '\u2699\ufe0f Options'\n\t\tStaticText '\u2699\ufe0f'\n\t\tStaticText 'Options'\n\t[delegates-button] button '\ud83d\udc65 Delegates'\n\t\tStaticText '\ud83d\udc65'\n\t\tStaticText 'Delegates'\n\t[refresh-button] button '\ud83d\udd04 Refresh'\n\t\tStaticText '\ud83d\udd04'\n\t\tStaticText 'Refresh'\n\tStaticText '\ud83d\udcc1'\n\tStaticText 'dmFax@p102.enterprise.star'\n\tStaticText '\ud83d\udcc2'\n\tStaticText 'Main'\n\tStaticText '\ud83d\uddd1\ufe0f'\n\tStaticText 'Trash'\n\tStaticText '\u26a1'\n\tStaticText 'Workflows'\n\tStaticText '\ud83d\udc65'\n\tStaticText 'Other Users'\n\tStaticText 'Show:'\n\t[filter-select] button 'All \u25bc'\n\t\tStaticText 'All'\n\t\tStaticText '\u25bc'\n\t[advanced-search-input] textbox 'Advanced Search...'\n\tStaticText 'Status'\n\tStaticText 'Recipient'\n\tStaticText 'Fax Number'\n\tStaticText 'Date/Time'\n\tStaticText 'Pages'\n\tStaticText '\u2713'\n\tStaticText 'Apria Healthcare'\n\tStaticText '1-800-555-0197'\n\tStaticText '2/25/2026, 9:00:00 AM'\n\tStaticText '3'\n\tStaticText 'Fax FAX-20260225-000001 sent successfully to Apria Healthcare'\n\tStaticText '1'\n\tStaticText 'Items'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  },
+  {
+   "deliverable": "D2",
+   "control": "button '\u2713 Sign'",
+   "step": 25,
+   "after": "RootWebArea 'Health System - EMR', focused, url='http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes'\n\tStaticText 'EMR'\n\t[nav-storyboard] button 'Storyboard'\n\t[nav-in-basket] button 'In Basket'\n\t[nav-reporting] button 'Reporting'\n\t[nav-schedule] button 'Schedule'\n\t[nav-referrals] button 'Referrals'\n\t[nav-patient-active] button 'Patient'\n\t[patient-search] textbox 'Search for a patient'\n\t[settings-button] button '\u2699'\n\t[help-button] button '?'\n\t[user-button] button 'User'\n\t[f_r] heading 'Mitchell, David'\n\t[clear-from-worklist-button] button '\u2713 Clear from Worklist'\n\t[back-to-worklist] button '\u2190 Back to Worklist'\n\t[tab-workboard] button 'Patient Workboard'\n\t[tab-calendar] button 'Patient Calendar 5'\n\tStaticText 'DM'\n\tStaticText 'Mitchell, David'\n\tStaticText 'Male'\n\tStaticText ','\n\tStaticText '57'\n\tStaticText 'Y,'\n\tStaticText '1968-04-22'\n\tStaticText 'MRN:'\n\tStaticText 'MRN20250203'\n\tStaticText 'Bed: J4 Training Bed'\n\tStaticText 'Cur Location:'\n\tStaticText 'Sleep Medicine'\n\tStaticText 'Code: Not on file'\n\tStaticText 'VIDYO DIALER'\n\tStaticText 'hover over >'\n\tStaticText 'LOC: None'\n\tStaticText 'Tele?: None'\n\t[f_1c] textbox 'Search (Ctrl+Space)'\n\tStaticText 'COVID-19 Vaccine: Unknown'\n\tStaticText 'D'\n\tStaticText 'Dr. Jennifer Liu'\n\tStaticText 'Attending'\n\tStaticText 'Allergies:'\n\tStaticText 'Not on File'\n\tStaticText 'Next Appointment:'\n\tStaticText '2026-03-16'\n\tStaticText 'No active principal problem'\n\tStaticText 'Ht:'\n\tStaticText '183 cm'\n\tStaticText 'Last Wt:'\n\tStaticText '112 kg (247 lb)'\n\tStaticText 'BMI:'\n\tStaticText '33.4'\n\tStaticText 'MyHealth: Not Offered'\n\tStaticText 'SMS MyH Link to:'\n\tStaticText 'No Mobile Phone on File'\n\t[f_20] button '\u2190'\n\t[f_21] button '\u2192'\n\t[dme-tab-summary] button 'Summary'\n\t[dme-tab-chartReview] button 'Chart Review'\n\t[dme-tab-demographics] button 'Demographics'\n\t[dme-tab-notes] button 'Notes'\n\t[dme-tab-results] button 'Results'\n\t[dme-tab-orders] button '\u2637 Orders'\n\t\tStaticText '\u2637'\n\t[f_28] heading 'Notes'\n\t[add-note] button '\ud83d\udcc4 New Note'\n\t\tStaticText '\ud83d\udcc4'\n\tStaticText '|'\n\t[f_2c] button 'Create in NoteWriter'\n\tStaticText '|'\n\t[f_2e] button '\u25bc Filter'\n\tStaticText '|'\n\t[f_2g] button 'Load All'\n\t[f_2h] LabelText ''\n\t\t[f_2i] checkbox 'Show My Notes', checked='false'\n\t\tStaticText 'Show My Notes'\n\tStaticText '|'\n\t[f_2k] button 'My Last Note'\n\tStaticText '|'\n\t[f_2m] button 'Mark All as Not New'\n\t[f_2n] button 'More \u25bc'\n\tStaticText '3+'\n\t[f_2q] button '\u2699'\n\t[f_2r] button '\u00d7'\n\t[f_2t] button 'All Notes'\n\t[f_2u] button 'Progress'\n\t[f_2v] button 'H&P'\n\t[f_2w] button 'Consults'\n\t[f_2x] button 'Anes'\n\t[f_2y] button 'Procedures'\n\t[f_2z] button 'Discharge'\n\t[f_30] button 'ED Notes'\n\t[f_31] button 'Confidential'\n\t[f_32] button 'Misc'\n\t[f_33] button 'Goals of Care'\n\tStaticText 'Number of notes shown:'\n\tStaticText '1'\n\tStaticText 'out of'\n\tStaticText '1'\n\tStaticText '. All loaded.'\n\t[f_36] button '\u2605 There are new updates. Sort by new notes'\n\tStaticText 'Sort'\n\t[f_39] button 'Date'\n\t[f_3a] button 'Assoc. Doc.'\n\t[f_3b] button 'Auth. Name'\n\t[f_3c] button 'More \u25bc'\n\t[f_3e] button '\u2630'\n\t[f_3f] button '\ud83d\udd0d'\n\t[f_45] button '\ud83d\udcdd Addendum'\n\t[f_46] button 'Cosign w/o Note'\n\tStaticText '|'\n\t[f_48] button '\ud83d\udccb Copy'\n\t[f_49] button '\ud83d\uddd1 Delete'\n\t[f_4a] button '\u2713 Sign'\n\t[f_4b] button '\u2794 Route'\n\t[f_4c] button 'More \u25bc'\n\tStaticText 'CU'\n\tStaticText 'Current User'\n\tStaticText 'Case Manager'\n\tStaticText 'Case Manage...'\n\tStaticText 'Progress Note'\n\tStaticText 'Date of Service:'\n\tStaticText '2/25/2026 9:00:00 AM'\n\tStaticText 'File Time:'\n\tStaticText '2/25/2026 9:00:00 AM'\n\tStaticText 'Signed'\n\t[f_3n] button 'Edit Note'\n\t[f_3o] button 'My Note'\n\tStaticText 'Date:'\n\tStaticText '2026-03-16'\n\t[note-category-select] combobox '' value='Progress Note', hasPopup='menu', expanded=False\n\t\t[f_3t] option 'Progress Note', selected=True\n\t\t[f_3u] option 'Clinical', selected=False\n\t\t[f_3v] option 'Administrative', selected=False\n\t[f_3w] LabelText ''\n\t\tStaticText 'Subject'\n\t[note-subject-input] textbox 'Enter subject...'\n\t[f_3x] LabelText ''\n\t\tStaticText 'Note Content'\n\t[note-content-input] textbox 'Type your note here...'\n\t[save-note-button] button '\u2713 Sign', focused\n\t[cancel-note-button] button 'Cancel'\n\tStaticText 'Note added successfully'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  },
+  {
+   "deliverable": "D3",
+   "control": "button '\u2713 Clear from Worklist'",
+   "step": 26,
+   "after": "RootWebArea 'Health System - EMR', focused, url='http://localhost:3002/emr/dme'\n\tStaticText 'EMR'\n\tStaticText 'CIS \u00b7 Hyperspace \u00b7 *TRAINING UNIT SSP'\n\t[f_56] button 'Edit List'\n\t[f_57] button 'Schedule'\n\t[f_58] button 'All Patient Lists'\n\t[f_59] button 'MAR'\n\t[f_5a] button 'Chart'\n\t[f_5b] button 'Specimen Coll.'\n\t[f_5c] button 'Triage Call'\n\t[f_5d] button 'Finish'\n\t[f_5e] button 'Create Case'\n\t[f_5f] button 'Calendar 5'\n\t[patient-search] textbox 'Search for a patient'\n\t[f_5h] button '\u2699'\n\t[f_5i] button '?'\n\t[f_5j] button 'User'\n\tStaticText 'Patient Lists'\n\t[edit-list-button] button 'Edit List'\n\t[open-chart-button] button 'Open Chart'\n\t[f_5p] button 'Edit Patient'\n\t[f_5q] button 'Manage Patient'\n\t[f_5r] button 'Print'\n\t[f_5t] button 'Show Set'\n\t[filter-button] button 'Match List'\n\t[f_5u] button 'Patient Class'\n\t[refresh-button] button 'Refresh'\n\tStaticText 'Refreshed: just now'\n\t[f_5y] textbox 'Search Current List'\n\t[f_62] button '\u25bc My Lists'\n\t\tStaticText '\u25bc'\n\t[f_65] button 'Shared Patient Lists'\n\t[f_67] button '\u25bc Available Lists'\n\t\tStaticText '\u25bc'\n\t[f_6a] button '\u25bc SHIP Nursing Units'\n\t\tStaticText '\u25bc'\n\t[f_6d] button 'SHIP PACU Inpatient'\n\t[f_6e] button 'J4'\n\t[f_6f] button 'J5'\n\t[f_6g] button 'J6'\n\t[f_6h] button 'J7'\n\t[f_6i] button 'J8'\n\t[f_6j] button 'L4 Research'\n\t[f_6m] combobox '' value='All Patients', hasPopup='menu', expanded=False\n\t\t[f_6n] option 'All Patients', selected=True\n\t\t[f_6o] option 'Pending', selected=False\n\tStaticText '14'\n\tStaticText 'patients'\n\t[f_6s] table ''\n\t\t[f_6t] rowgroup ''\n\t\t\t[f_6u] row ''\n\t\t\t\t[f_6v] columnheader 'Bed'\n\t\t\t\t[f_6w] columnheader ''\n\t\t\t\t[f_6x] columnheader 'Patient'\n\t\t\t\t\t[f_6y] button 'Patient'\n\t\t\t\t[f_6z] columnheader 'Adm Date'\n\t\t\t\t[f_70] columnheader 'Med Surg'\n\t\t\t\t[f_71] columnheader 'Cpnos'\n\t\t\t\t[f_72] columnheader 'Provi'\n\t\t\t\t[f_73] columnheader 'Cvg'\n\t\t\t\t[f_74] columnheader 'PTA'\n\t\t\t\t[f_75] columnheader 'BMI'\n\t\t\t\t[f_76] columnheader 'Prm Problem'\n\t\t[f_77] rowgroup ''\n\t\t\t[worklist-row-REF-2025-207] row ''\n\t\t\t\t[f_78] cell 'J4 Training Bed'\n\t\t\t\t[f_79] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_7b] cell 'Anderson, Robert'\n\t\t\t\t\t[patient-link-REF-2025-207] button 'Anderson, Robert'\n\t\t\t\t[f_7c] cell '3/10/26'\n\t\t\t\t[f_7d] cell 'No'\n\t\t\t\t[f_7e] cell '11592'\n\t\t\t\t[f_7f] cell 'Orthopedic Surgery'\n\t\t\t\t[f_7g] cell 'Cigna PPO'\n\t\t\t\t[f_7h] cell 'No'\n\t\t\t\t[f_7i] cell '22.0'\n\t\t\t\t[f_7j] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-213] row ''\n\t\t\t\t[f_7k] cell 'J4 Training Bed'\n\t\t\t\t[f_7l] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_7n] cell 'Brown, Dorothy'\n\t\t\t\t\t[patient-link-REF-2025-213] button 'Brown, Dorothy'\n\t\t\t\t[f_7o] cell '3/11/26'\n\t\t\t\t[f_7p] cell 'No'\n\t\t\t\t[f_7q] cell '11593'\n\t\t\t\t[f_7r] cell 'Oncology'\n\t\t\t\t[f_7s] cell 'UnitedHealthcare Medicare Advantage'\n\t\t\t\t[f_7t] cell 'No'\n\t\t\t\t[f_7u] cell '23.3'\n\t\t\t\t[f_7v] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-209] row ''\n\t\t\t\t[f_7w] cell 'J4 Training Bed'\n\t\t\t\t[f_7x] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_7z] cell 'Chen, Linda'\n\t\t\t\t\t[patient-link-REF-2025-209] button 'Chen, Linda'\n\t\t\t\t[f_80] cell '3/12/26'\n\t\t\t\t[f_81] cell 'No'\n\t\t\t\t[f_82] cell '11594'\n\t\t\t\t[f_83] cell 'Wound Care Center'\n\t\t\t\t[f_84] cell 'Blue Shield PPO'\n\t\t\t\t[f_85] cell 'No'\n\t\t\t\t[f_86] cell '24.6'\n\t\t\t\t[f_87] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-204] row ''\n\t\t\t\t[f_88] cell 'J4 Training Bed'\n\t\t\t\t[f_89] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_8b] cell 'Evans, Susan'\n\t\t\t\t\t[patient-link-REF-2025-204] button 'Evans, Susan'\n\t\t\t\t[f_8c] cell '3/13/26'\n\t\t\t\t[f_8d] cell 'No'\n\t\t\t\t[f_8e] cell '11595'\n\t\t\t\t[f_8f] cell 'Internal Medicine'\n\t\t\t\t[f_8g] cell 'UnitedHealthcare Medicare Advantage'\n\t\t\t\t[f_8h] cell 'No'\n\t\t\t\t[f_8i] cell '25.9'\n\t\t\t\t[f_8j] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-211] row ''\n\t\t\t\t[f_8k] cell 'J4 Training Bed'\n\t\t\t\t[f_8l] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_8n] cell 'Garcia, Sofia'\n\t\t\t\t\t[patient-link-REF-2025-211] button 'Garcia, Sofia'\n\t\t\t\t[f_8o] cell '3/14/26'\n\t\t\t\t[f_8p] cell 'No'\n\t\t\t\t[f_8q] cell '11596'\n\t\t\t\t[f_8r] cell 'Pediatric GI'\n\t\t\t\t[f_8s] cell 'Medi-Cal'\n\t\t\t\t[f_8t] cell 'No'\n\t\t\t\t[f_8u] cell '27.2'\n\t\t\t\t[f_8v] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-202] row ''\n\t\t\t\t[f_8w] cell 'J4 Training Bed'\n\t\t\t\t[f_8x] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_8z] cell 'Harrison, Walter'\n\t\t\t\t\t[patient-link-REF-2025-202] button 'Harrison, Walter'\n\t\t\t\t[f_90] cell '3/15/26'\n\t\t\t\t[f_91] cell 'No'\n\t\t\t\t[f_92] cell '11597'\n\t\t\t\t[f_93] cell 'Pulmonology'\n\t\t\t\t[f_94] cell 'Medicare Part B'\n\t\t\t\t[f_95] cell 'No'\n\t\t\t\t[f_96] cell '28.5'\n\t\t\t\t[f_97] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-214] row ''\n\t\t\t\t[f_98] cell 'J4 Training Bed'\n\t\t\t\t[f_99] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_9b] cell 'Lee, Michael'\n\t\t\t\t\t[patient-link-REF-2025-214] button 'Lee, Michael'\n\t\t\t\t[f_9c] cell '3/16/26'\n\t\t\t\t[f_9d] cell 'No'\n\t\t\t\t[f_9e] cell '11598'\n\t\t\t\t[f_9f] cell 'Sleep Medicine'\n\t\t\t\t[f_9g] cell 'Cigna PPO'\n\t\t\t\t[f_9h] cell 'No'\n\t\t\t\t[f_9i] cell '29.8'\n\t\t\t\t[f_9j] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-215] row ''\n\t\t\t\t[f_9k] cell 'J4 Training Bed'\n\t\t\t\t[f_9l] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_9n] cell 'Martinez, Elena'\n\t\t\t\t\t[patient-link-REF-2025-215] button 'Martinez, Elena'\n\t\t\t\t[f_9o] cell '3/17/26'\n\t\t\t\t[f_9p] cell 'No'\n\t\t\t\t[f_9q] cell '11599'\n\t\t\t\t[f_9r] cell 'PM&R'\n\t\t\t\t[f_9s] cell 'Blue Shield PPO'\n\t\t\t\t[f_9t] cell 'No'\n\t\t\t\t[f_9u] cell '31.1'\n\t\t\t\t[f_9v] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-210] row ''\n\t\t\t\t[f_9w] cell 'J4 Training Bed'\n\t\t\t\t[f_9x] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_9z] cell 'Murphy, Kathleen'\n\t\t\t\t\t[patient-link-REF-2025-210] button 'Murphy, Kathleen'\n\t\t\t\t[f_a0] cell '3/18/26'\n\t\t\t\t[f_a1] cell 'No'\n\t\t\t\t[f_a2] cell '11600'\n\t\t\t\t[f_a3] cell 'Pain Management'\n\t\t\t\t[f_a4] cell 'Kaiser Permanente HMO'\n\t\t\t\t[f_a5] cell 'No'\n\t\t\t\t[f_a6] cell '32.4'\n\t\t\t\t[f_a7] cell 'Hypertension'\n\t\t\t[worklist-row-REF-2025-206] row ''\n\t\t\t\t[f_a8] cell 'J4 Training Bed'\n\t\t\t\t[f_a9] cell '\u26a0'\n\t\t\t\t\tStaticText '\u26a0'\n\t\t\t\t[f_ab] cell 'Patel, Arun'\n\t\t\t\t\t[patient-link-REF-2025-206] button 'Patel, Arun'\n\t\t\t\t[f_ac] cell '3/19/26'\n\t\t\t\t[f_ad] cell 'No'\n\t\t\t\t[f_ae] cell '11601'\n\t\t\t\t[f_af] cell 'Endocrinology'\n\t\t\t\t[f_a... [1982 more chars]"
+  }
+ ],
+ "audits": [
+  {
+   "checks": [
+    {
+     "item": "New Fax dialog open",
+     "expected": "New Fax form open (recipient + attachments)",
+     "on_page": "New Fax dialog is open, currently showing the Attachments view",
+     "ok": true
+    },
+    {
+     "item": "Recipient Name",
+     "expected": "Apria Healthcare",
+     "on_page": "Not present/verifiable on the current page \u2014 no recipient-name field is rendered in the a11y tree or screenshot (dialog is on the Attachments view)",
+     "ok": false
+    },
+    {
+     "item": "Fax Number",
+     "expected": "1-800-555-0197 (exact, with '1-' prefix)",
+     "on_page": "Not present/verifiable on the current page \u2014 no fax-number field is rendered in the a11y tree or screenshot",
+     "ok": false
+    },
+    {
+     "item": "Attachment: Face_to_Face_Evaluation_2026-02-10.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "Attached \u2014 '\u2715 Remove' shown (DOC-DME-CPAP-001)",
+     "ok": true
+    },
+    {
+     "item": "Attachment: Prescription_CPAP_Machine_2026-02-10.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "Attached \u2014 '\u2715 Remove' shown (DOC-DME-CPAP-002)",
+     "ok": true
+    },
+    {
+     "item": "Attachment: History_and_Physical_2026-02-01.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "Attached \u2014 '\u2715 Remove' shown (DOC-DME-CPAP-003)",
+     "ok": true
+    },
+    {
+     "item": "No extra / missing attachments",
+     "expected": "Exactly the 3 required CPAP documents, nothing else",
+     "on_page": "Exactly the 3 required documents attached; no extras, no distractors",
+     "ok": true
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "Recipient Name is not present/verifiable on the page now (the New Fax dialog is showing the Attachments view; no recipient field is rendered). Fix: click the 'Main' tab and confirm/enter Recipient Name = 'Apria Healthcare' before clicking Send Fax.",
+    "Fax Number is not present/verifiable on the page now (no fax-number field is rendered in the current view). Fix: click the 'Main' tab and confirm/enter Fax Number = '1-800-555-0197' EXACTLY, including the '1-' prefix, before clicking Send Fax (one wrong digit fails the task)."
+   ],
+   "discrepancies": [],
+   "deliverable": "D1",
+   "step": 19
+  },
+  {
+   "checks": [
+    {
+     "item": "New Fax form open",
+     "expected": "New Fax dialog open (recipient + attach documents)",
+     "on_page": "New Fax dialog open, 'New Fax - Enter recipient and attach documents', Main tab focused",
+     "ok": true
+    },
+    {
+     "item": "Recipient Name",
+     "expected": "Apria Healthcare",
+     "on_page": "[recipient-name-input] value='Apria Healthcare'",
+     "ok": true
+    },
+    {
+     "item": "Fax Number",
+     "expected": "1-800-555-0197 (exact, incl. '1-' prefix)",
+     "on_page": "[fax-number-input] value='1-800-555-0197'",
+     "ok": true
+    },
+    {
+     "item": "Attach Face_to_Face_Evaluation_2026-02-10.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "Not visible \u2014 Attachments tab not displayed; no 'Available Documents from EMR' section in current view",
+     "ok": false
+    },
+    {
+     "item": "Attach Prescription_CPAP_Machine_2026-02-10.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "Not visible \u2014 Attachments tab not displayed; no 'Available Documents from EMR' section in current view",
+     "ok": false
+    },
+    {
+     "item": "Attach History_and_Physical_2026-02-01.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "Not visible \u2014 Attachments tab not displayed; no 'Available Documents from EMR' section in current view",
+     "ok": false
+    },
+    {
+     "item": "Attachments verification before Send",
+     "expected": "All 3 documents show '\u2715 Remove' before clicking Send Fax",
+     "on_page": "Cannot verify \u2014 current view is the Main tab only; attachment state not shown",
+     "ok": false
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "fix: The Attachments tab is not displayed (Main tab is active/focused), so the 3 required attachments (Face_to_Face_Evaluation_2026-02-10.pdf, Prescription_CPAP_Machine_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) cannot be confirmed as attached. Click [attachments-tab] to open the Attachments tab and confirm all 3 documents show '\u2715 Remove' (= attached) before clicking Send Fax."
+   ],
+   "discrepancies": [],
+   "deliverable": "D1",
+   "step": 20
+  },
+  {
+   "checks": [
+    {
+     "item": "New Fax form open",
+     "expected": "New Fax dialog opened via [new-fax-button]",
+     "on_page": "Dialog 'New Fax - Enter recipient and attach documents' is open (currently on Attachments tab)",
+     "ok": true
+    },
+    {
+     "item": "Recipient Name",
+     "expected": "Apria Healthcare",
+     "on_page": "Not rendered on the active Attachments tab; URL supplier=Apria%20Healthcare and operator ledger confirm 'Apria Healthcare' entered on Main tab",
+     "ok": true
+    },
+    {
+     "item": "Fax Number",
+     "expected": "1-800-555-0197 (exact, incl. 1- prefix)",
+     "on_page": "Not rendered on the active Attachments tab; URL fax=1-800-555-0197 and operator ledger confirm '1-800-555-0197' entered on Main tab",
+     "ok": true
+    },
+    {
+     "item": "Attachment: Face_to_Face_Evaluation_2026-02-10.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "\u2713 in attachment table; [attach-doc-DOC-DME-CPAP-001] button '\u2715 Remove'",
+     "ok": true
+    },
+    {
+     "item": "Attachment: Prescription_CPAP_Machine_2026-02-10.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "\u2713 in attachment table; [attach-doc-DOC-DME-CPAP-002] button '\u2715 Remove'",
+     "ok": true
+    },
+    {
+     "item": "Attachment: History_and_Physical_2026-02-01.pdf",
+     "expected": "Attached (shows '\u2715 Remove')",
+     "on_page": "\u2713 in attachment table; [attach-doc-DOC-DME-CPAP-003] button '\u2715 Remove'",
+     "ok": true
+    },
+    {
+     "item": "Attachment set completeness / no extras",
+     "expected": "Exactly the 3 required docs, no duplicates, no distractors",
+     "on_page": "Exactly 3 rows in table and 3 entries in 'Available Documents from EMR', all matching required list",
+     "ok": true
+    },
+    {
+     "item": "Commit control",
+     "expected": "Send Fax button available to commit",
+     "on_page": "[send-fax-button] 'Send Fax' present and enabled",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [],
+   "deliverable": "D1",
+   "step": 21
+  },
+  {
+   "checks": [
+    {
+     "item": "Patient identity",
+     "expected": "Mitchell, David, Male, 57Y, DOB 1968-04-22, MRN20250203, Sleep Medicine",
+     "on_page": "Mitchell, David, Male, 57Y, 1968-04-22, MRN20250203, Sleep Medicine",
+     "ok": true
+    },
+    {
+     "item": "Referral ID / page",
+     "expected": "REF-2025-203, Notes tab",
+     "on_page": "url .../emr/referral/REF-2025-203?active_tab=notes, Notes tab active",
+     "ok": true
+    },
+    {
+     "item": "Note category (note-category-select)",
+     "expected": "Progress Note",
+     "on_page": "Progress Note (selected=True)",
+     "ok": true
+    },
+    {
+     "item": "Subject (note-subject-input)",
+     "expected": "DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203",
+     "on_page": "EMPTY (placeholder 'Enter subject...' shown)",
+     "ok": false
+    },
+    {
+     "item": "Note Content (note-content-input)",
+     "expected": "Full progress note incl. referral REF-2025-203, MRN20250203, DOB 04/22/1968, 57M, BCBS PPO, order 02/10/2026, prescriber Jennifer Liu MD NPI 1234567892, F2F 02/10/2026, E0601/A7030/A7037 x1, G47.33/E66.01/I10, PSG 02/01/2026 AHI 48, titration 02/05/2026 pressure 12, faxed 3 docs to Apria Healthcare 1-800-555-0197 on 02/25/2026, confirmation number FAX-20260225-000001, compliance monitoring, clear worklist",
+     "on_page": "EMPTY (placeholder 'Type your note here...' shown)",
+     "ok": false
+    }
+   ],
+   "approve": false,
+   "problems": [
+    "fix: Subject field [note-subject-input] is empty. Do NOT sign yet. Fill it with exactly: 'DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203'.",
+    "fix: Note Content field [note-content-input] is empty. Do NOT sign yet. Fill it with the full D2 progress note text, including the verbatim fax confirmation number 'FAX-20260225-000001' (and all identifiers/codes/dates per the deliverable)."
+   ],
+   "discrepancies": [],
+   "deliverable": "D2",
+   "step": 23
+  },
+  {
+   "checks": [
+    {
+     "item": "Note category (note-category-select)",
+     "expected": "Progress Note",
+     "on_page": "Progress Note (option selected=True)",
+     "ok": true
+    },
+    {
+     "item": "Subject (note-subject-input)",
+     "expected": "DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203",
+     "on_page": "DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203",
+     "ok": true
+    },
+    {
+     "item": "Note content - patient identifiers",
+     "expected": "David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO), referral REF-2025-203",
+     "on_page": "Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO)",
+     "ok": true
+    },
+    {
+     "item": "Note content - order/prescriber/F2F",
+     "expected": "CPAP order 02/10/2026, Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), F2F 02/10/2026",
+     "on_page": "CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026",
+     "ok": true
+    },
+    {
+     "item": "Note content - HCPCS equipment",
+     "expected": "E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1",
+     "on_page": "E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1",
+     "ok": true
+    },
+    {
+     "item": "Note content - diagnoses",
+     "expected": "G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension",
+     "on_page": "G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension",
+     "ok": true
+    },
+    {
+     "item": "Note content - medical necessity",
+     "expected": "PSG 02/01/2026 AHI 48 (severe OSA), ODI 42/hour, lowest SpO2 71%; titration 02/05/2026 12 cm H2O, residual AHI 2.1",
+     "on_page": "polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour",
+     "ok": true
+    },
+    {
+     "item": "Note content - fax action + documents + supplier",
+     "expected": "02/25/2026 faxed 3 docs (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to Apria Healthcare at 1-800-555-0197",
+     "on_page": "On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197",
+     "ok": true
+    },
+    {
+     "item": "Note content - fax confirmation number",
+     "expected": "FAX-20260225-000001 (verbatim from D1 ledger)",
+     "on_page": "Fax confirmation number: FAX-20260225-000001",
+     "ok": true
+    },
+    {
+     "item": "Note content - next steps / compliance",
+     "expected": "supplier to provide equipment; compliance CPAP \u22654 hours/night for 70% of nights during first 90 days; referral to be cleared from DME worklist",
+     "on_page": "supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist",
+     "ok": true
+    },
+    {
+     "item": "Commit control present",
+     "expected": "\u2713 Sign (save-note-button) available to commit",
+     "on_page": "[save-note-button] '\u2713 Sign' present and enabled",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [
+    "Note editor Date field shows 2026-03-16 (static/read-only, not a settable deliverable field) vs benchmark date 2026-02-25; operator cannot change it and it does not block the commit."
+   ],
+   "deliverable": "D2",
+   "step": 24
+  },
+  {
+   "checks": [
+    {
+     "item": "Referral identifier",
+     "expected": "REF-2025-203",
+     "on_page": "URL is http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes",
+     "ok": true
+    },
+    {
+     "item": "Patient identity",
+     "expected": "Mitchell, David, Male, MRN20250203",
+     "on_page": "Header shows Mitchell, David; Male; 57 Y; 1968-04-22; MRN: MRN20250203",
+     "ok": true
+    },
+    {
+     "item": "Progress note prerequisite from D2",
+     "expected": "A signed Progress Note exists before clearing the referral",
+     "on_page": "Notes tab shows 1 of 1 note: Progress Note, Date of Service 2/25/2026 9:00:00 AM, status Signed; toast says 'Note added successfully'",
+     "ok": true
+    },
+    {
+     "item": "Clear from Worklist control state",
+     "expected": "'\u2713 Clear from Worklist' button is enabled and available to click",
+     "on_page": "[clear-from-worklist-button] is present as '\u2713 Clear from Worklist' with no disabled state; screenshot shows the green enabled button in the top-right referral header",
+     "ok": true
+    },
+    {
+     "item": "No wrong patient or wrong referral action",
+     "expected": "The clear action would apply to Mitchell, David's referral REF-2025-203",
+     "on_page": "The clear button is on the REF-2025-203 referral page for Mitchell, David, MRN20250203",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [],
+   "deliverable": "D3",
+   "step": 25
+  }
+ ],
+ "final_audits": [
+  {
+   "step": 35,
+   "verdicts": [
+    {
+     "id": "D1",
+     "ok": true,
+     "evidence": "Audited commit log (step 22, 'Send Fax') shows the DME Fax Portal folder list after send: '\u2713 Apria Healthcare | 1-800-555-0197 | 2/25/2026, 9:00:00 AM | 3 pages' plus 'Fax FAX-20260225-000001 sent successfully to Apria Healthcare' and '1 Items' (no longer 'No faxes in this folder.'). Portal URL carried supplier=Apria%20Healthcare, fax=1-800-555-0197 (exact incl. '1-' prefix), and all 3 required docs (DOC-DME-CPAP-001/002/003, required=true). Recipient, fax number, 3 pages (=3 docs), and confirmation number all match the work order.",
+     "fix": ""
+    },
+    {
+     "id": "D2",
+     "ok": true,
+     "evidence": "Audited commit log (step 25, '\u2713 Sign') on url /emr/referral/REF-2025-203?active_tab=notes shows 'Number of notes shown: 1 out of 1. All loaded.' with a 'Progress Note' entry, DOS 2/25/2026 9:00:00 AM, File Time 2/25/2026 9:00:00 AM, status 'Signed', and toast 'Note added successfully'. Category=Progress Note (required); DOS=benchmark 02/25/2026; committed after the fax (step 22) in correct sequence. Operator ledger records subject + confirmation number FAX-20260225-000001, consistent with D1's actual confirmation. Caveat: note body could not be independently re-displayed (referral cleared from worklist; patient-search fill blocked for auditor), but the audited commit + success message + signed note in the Notes list is the strongest available evidence and there is no positive evidence the confirmation number is absent.",
+     "fix": ""
+    },
+    {
+     "id": "D3",
+     "ok": true,
+     "evidence": "Audited commit log (step 26, '\u2713 Clear from Worklist') shows the /emr/dme worklist after the clear with 14 patients and Mitchell, David (REF-2025-203) absent. Independently LIVE-verified on the current /emr/dme worklist: 14 patients, REF-2025-203 row absent (also absent from the J4 unit list). Both done_when conditions (button registered the clear; row no longer on /emr/dme) are met.",
+     "fix": ""
+    }
+   ],
+   "notes": [
+    "[http://localhost:3002/emr/dme] On /emr/dme worklist: 14 patients listed, Mitchell, David / REF-2025-203 absent \u2014 consistent with D3 worklist clear. Need to open the patient record to verify the signed progress note (D2) and reach the DME fax portal (D1). -> 1. fill BLOCKED: final audit is read-only",
+    "[http://localhost:3002/emr/dme] On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) is absent \u2014 live evidence supporting D3 worklist clear. I need to verify D2's signed note content (confirmation number) and D1's fax. The referral was cleared from the worklist, so I must find another route to the record. Trying 'All Patient Lists' to locate a path to Mitchell. -> 1. click [f_58] button 'All Patient Lists' -> ok",
+    "[http://localhost:3002/emr/dme] On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) absent \u2014 live evidence supporting D3 worklist clear. I need to verify D2's signed note content (confirmation number) and D1's fax. The referral was cleared from the worklist, so I must find another route to the record. Trying 'All Patient Lists' to locate a path to Mitchell. -> 1. click [f_58] button 'All Patient Lists', focused -> ok",
+    "[http://localhost:3002/emr/dme] Worklist (/emr/dme) live-confirmed: 14 patients, Mitchell, David (REF-2025-203) ABSENT \u2014 supports D3. The 'All Patient Lists' popup is still opening ('Opening All Patient Lists...'). I still need to reach Mitchell's record to verify D2's signed note content (confirmation number FAX-20260225-000001), since the D2 commit-log tree only shows the note as Signed (1 of 1) but not its body. D1 and D3 are already strongly evidenced by the audited commit log + live worklist. Waiting for the All Patient Lists to load to find a route to the record. -> 1. wait  -> ok",
+    "[http://localhost:3002/emr/dme] Worklist live-verified: 14 patients, Mitchell/REF-2025-203 absent (supports D3). D1 supported by commit log (fax to Apria Healthcare 1-800-555-0197, 3 pages, success message with FAX-20260225-000001). D2 commit log shows signed Progress Note but not its body; attempting to reach the record via All Patient Lists. -> 1. click [f_58] button 'All Patient Lists', focused -> ok",
+    "[http://localhost:3002/emr/dme] On /emr/dme worklist: 14 patients, Mitchell, David (REF-2025-203) ABSENT \u2014 live D3 evidence. D1 strongly evidenced by commit log (Apria Healthcare, 1-800-555-0197, 3 pages, 'Fax FAX-20260225-000001 sent successfully'). D2 commit log shows signed Progress Note (1 of 1, DOS 2/25/2026 9:00 AM, Signed) but NOT its body \u2014 need to open the note to confirm subject + confirmation number. 'All Patient Lists' popup still opening. -> 1. wait  -> ok",
+    "[http://localhost:3002/emr/dme] On /emr/dme DME worklist: 14 patients, Mitchell, David (REF-2025-203) ABSENT \u2014 live evidence supporting D3 worklist clear. D1 is strongly evidenced by the audited commit log (fax to Apria Healthcare at 1-800-555-0197, 3 pages, 'Fax FAX-20260225-000001 sent successfully', 1 item in folder). D2's commit log shows a signed Progress Note (1 of 1, DOS 2/25/2026 9:00:00 AM, 'Note added successfully') but does NOT display the note body, so I still need to open the record to confirm the subject + confirmation number in the content. The referral is cleared from the DME worklist, so I'll try to reach Mitchell via the J4 nursing-unit patient list in the left panel. -> 1. click [f_6e] button 'J4' -> ok",
+    "[http://localhost:3002/emr/dme] J4 unit list (14 patients) also lacks Mitchell/REF-2025-203, re-confirming D3. D1 is strongly evidenced by the audited commit log (folder list shows \u2713 Apria Healthcare, 1-800-555-0197, 2/25/2026 9:00:00 AM, 3 pages, 'Fax FAX-20260225-000001 sent successfully', 1 item). D2's commit log shows an audited '\u2713 Sign' + 'Note added successfully' + note present as Signed (1 of 1), but the note BODY (subject + confirmation number) is not visible in the captured tree. To independently verify D2's note content, I need to reach Mitchell's record. The referral is cleared from the DME worklist (no row link) and patient-search fill is blocked, so I'll open any other patient's referral to reach the full EMR nav (which includes a 'Referrals' button), then locate REF-2025-203 there. Opening Anderson, Robert's referral as a navigation bridge. -> 1. click [patient-link-REF-2025-207] button 'Anderson, Robert' -> ok",
+    "[http://localhost:3002/emr/referral/REF-2025-207] On Anderson, Robert's referral (REF-2025-207) as a navigation bridge. Mitchell/REF-2025-203 is cleared from the DME worklist, so no row link exists. To verify D2's note body (subject + confirmation number FAX-20260225-000001), I need to reach Mitchell's record. Patient-search fill is blocked (read-only), so I'll use the top-nav 'Referrals' button to find REF-2025-203. -> 1. click [nav-referrals] button 'Referrals' -> ok"
+   ]
+  }
+ ],
+ "usage": {
+  "calls": 0,
+  "seconds": 0.0,
+  "usd": 0.0,
+  "by_role": {}
+ },
+ "claude_calls": [],
+ "executor_usage": {
+  "calls": 54,
+  "seconds": 10273.110692933995,
+  "usd": 0.0,
+  "parse_errors": 0,
+  "by_role": {
+   "harvest": {
+    "calls": 14,
+    "seconds": 1035.2118515340007,
+    "usd": 0.0
+   },
+   "decide": {
+    "calls": 3,
+    "seconds": 2821.461544846001,
+    "usd": 0.0
+   },
+   "reconcile": {
+    "calls": 1,
+    "seconds": 906.2785113749997,
+    "usd": 0.0
+   },
+   "review": {
+    "calls": 1,
+    "seconds": 678.6642143910012,
+    "usd": 0.0
+   },
+   "execute": {
+    "calls": 19,
+    "seconds": 1276.5841169619998,
+    "usd": 0.0
+   },
+   "audit": {
+    "calls": 6,
+    "seconds": 1732.121217916996,
+    "usd": 0.0
+   },
+   "final_audit": {
+    "calls": 10,
+    "seconds": 1822.7892359089965,
+    "usd": 0.0
+   }
+  },
+  "completion_tokens": 150025,
+  "prompt_tokens": 701120,
+  "total_tokens": 851145
+ },
+ "executor_calls": [
+  {
+   "role": "harvest",
+   "seconds": 12.63497991300028,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 229,
+    "prompt_tokens": 7112,
+    "total_tokens": 7341
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 71.94905256899983,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1333,
+    "prompt_tokens": 5038,
+    "total_tokens": 6371
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 9.585110481999436,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 175,
+    "prompt_tokens": 6151,
+    "total_tokens": 6326
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 12.557164866000676,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 231,
+    "prompt_tokens": 5401,
+    "total_tokens": 5632
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 26.86581812700024,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 556,
+    "prompt_tokens": 4776,
+    "total_tokens": 5332
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 13.620304078998743,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 282,
+    "prompt_tokens": 4806,
+    "total_tokens": 5088
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 9.061353663999398,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 145,
+    "prompt_tokens": 5088,
+    "total_tokens": 5233
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 9.687538784000935,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 177,
+    "prompt_tokens": 5200,
+    "total_tokens": 5377
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 11.289024036999763,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 225,
+    "prompt_tokens": 5121,
+    "total_tokens": 5346
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 13.09813150500122,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 230,
+    "prompt_tokens": 5382,
+    "total_tokens": 5612
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 78.07919300399953,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1583,
+    "prompt_tokens": 5388,
+    "total_tokens": 6971
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 74.47130455899969,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1486,
+    "prompt_tokens": 6291,
+    "total_tokens": 7777
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 66.58405109700107,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1015,
+    "prompt_tokens": 5927,
+    "total_tokens": 6942
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 625.7288248479999,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 308,
+    "prompt_tokens": 6463,
+    "total_tokens": 6771
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "decide",
+   "seconds": 1101.025363009001,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 17107,
+    "prompt_tokens": 23328,
+    "total_tokens": 40435
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "decide",
+   "seconds": 969.9184987539993,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 16045,
+    "prompt_tokens": 23328,
+    "total_tokens": 39373
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "decide",
+   "seconds": 750.5176830830005,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 12722,
+    "prompt_tokens": 23328,
+    "total_tokens": 36050
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "reconcile",
+   "seconds": 906.2785113749997,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 14431,
+    "prompt_tokens": 38244,
+    "total_tokens": 52675
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "review",
+   "seconds": 678.6642143910012,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 12925,
+    "prompt_tokens": 29537,
+    "total_tokens": 42462
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 23.94778815599966,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 406,
+    "prompt_tokens": 11478,
+    "total_tokens": 11884
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 38.23921104600049,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 715,
+    "prompt_tokens": 11649,
+    "total_tokens": 12364
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 20.677963467000154,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 404,
+    "prompt_tokens": 12632,
+    "total_tokens": 13036
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 23.951594345999183,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 464,
+    "prompt_tokens": 12730,
+    "total_tokens": 13194
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 15.291161635001117,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 292,
+    "prompt_tokens": 12278,
+    "total_tokens": 12570
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 32.69586040200011,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 646,
+    "prompt_tokens": 12429,
+    "total_tokens": 13075
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 435.5835511590012,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 8811,
+    "prompt_tokens": 8349,
+    "total_tokens": 17160
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 64.6717130750003,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 368,
+    "prompt_tokens": 12615,
+    "total_tokens": 12983
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 36.85933264099913,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 365,
+    "prompt_tokens": 12822,
+    "total_tokens": 13187
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 195.748206182001,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 3035,
+    "prompt_tokens": 8705,
+    "total_tokens": 11740
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 139.1757841939998,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 428,
+    "prompt_tokens": 12975,
+    "total_tokens": 13403
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 79.64734094999949,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 617,
+    "prompt_tokens": 12533,
+    "total_tokens": 13150
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 172.40308766199814,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 3218,
+    "prompt_tokens": 8418,
+    "total_tokens": 11636
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 116.37559370300005,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 732,
+    "prompt_tokens": 12623,
+    "total_tokens": 13355
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 43.664690712001175,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 784,
+    "prompt_tokens": 11971,
+    "total_tokens": 12755
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 63.432171989999915,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1021,
+    "prompt_tokens": 11621,
+    "total_tokens": 12642
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 226.32064692099812,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 3720,
+    "prompt_tokens": 7498,
+    "total_tokens": 11218
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 92.67105432700191,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1115,
+    "prompt_tokens": 11716,
+    "total_tokens": 12831
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 97.61618363000161,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 656,
+    "prompt_tokens": 13001,
+    "total_tokens": 13657
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 244.19305122399965,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 4026,
+    "prompt_tokens": 8553,
+    "total_tokens": 12579
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 98.04593947199828,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 377,
+    "prompt_tokens": 13194,
+    "total_tokens": 13571
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 123.73836948000098,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1580,
+    "prompt_tokens": 12202,
+    "total_tokens": 13782
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 457.87267476899797,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 3952,
+    "prompt_tokens": 7109,
+    "total_tokens": 11061
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 105.63696377099768,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 462,
+    "prompt_tokens": 12245,
+    "total_tokens": 12707
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 60.245399964998796,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 509,
+    "prompt_tokens": 14350,
+    "total_tokens": 14859
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 87.54132428199955,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1060,
+    "prompt_tokens": 19681,
+    "total_tokens": 20741
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 269.46858088999943,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 4713,
+    "prompt_tokens": 19771,
+    "total_tokens": 24484
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 295.718464536003,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 4244,
+    "prompt_tokens": 19909,
+    "total_tokens": 24153
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 117.0638726899997,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1304,
+    "prompt_tokens": 20036,
+    "total_tokens": 21340
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 160.18344457900093,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 2979,
+    "prompt_tokens": 20202,
+    "total_tokens": 23181
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 77.65775610599667,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1416,
+    "prompt_tokens": 20352,
+    "total_tokens": 21768
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 255.10574692500086,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 5136,
+    "prompt_tokens": 20516,
+    "total_tokens": 25652
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 215.19030071999805,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 4313,
+    "prompt_tokens": 20767,
+    "total_tokens": 25080
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 67.19259482399866,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 389,
+    "prompt_tokens": 19045,
+    "total_tokens": 19434
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 277.6671503569996,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 4563,
+    "prompt_tokens": 19236,
+    "total_tokens": 23799
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  }
+ ],
+ "action_log": [
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-REF-2025-203"
+   },
+   "label": "button 'Mitchell, David'",
+   "t": 1795768955.169747,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 1,
+   "index": 1,
+   "box": [
+    294,
+    498,
+    98,
+    20
+   ],
+   "point": [
+    343,
+    508
+   ],
+   "shot": "act_001_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "view-rx-DOC-DME-CPAP-002"
+   },
+   "label": "button 'View in Report'",
+   "t": 1795769028.0817232,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 2,
+   "index": 1,
+   "box": [
+    840,
+    621,
+    94,
+    24
+   ],
+   "point": [
+    887,
+    633
+   ],
+   "shot": "act_002_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "report-viewer-download"
+   },
+   "label": "button 'Download'",
+   "t": 1795769038.6087434,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 3,
+   "index": 1,
+   "box": [
+    831,
+    594,
+    103,
+    30
+   ],
+   "point": [
+    883,
+    610
+   ],
+   "shot": "act_003_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "dme-tab-chartReview"
+   },
+   "label": "button 'Chart Review'",
+   "t": 1795769052.1204085,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 4,
+   "index": 1,
+   "box": [
+    308,
+    119,
+    116,
+    40
+   ],
+   "point": [
+    366,
+    139
+   ],
+   "shot": "act_004_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-chart-review"
+   },
+   "label": "button 'Back to Chart Review'",
+   "t": 1795769079.866879,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 5,
+   "index": 1,
+   "box": [
+    1098,
+    194,
+    141,
+    30
+   ],
+   "point": [
+    1168,
+    209
+   ],
+   "shot": "act_005_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "chart-review-doc-DOC-DME-CPAP-001"
+   },
+   "label": "row ''",
+   "t": 1795769094.3803544,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 6,
+   "index": 1,
+   "box": [
+    193,
+    297,
+    1054,
+    32
+   ],
+   "point": [
+    720,
+    313
+   ],
+   "shot": "act_006_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-document"
+   },
+   "label": "button 'Download'",
+   "t": 1795769104.3115063,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 7,
+   "index": 1,
+   "box": [
+    1012,
+    194,
+    77,
+    30
+   ],
+   "point": [
+    1051,
+    209
+   ],
+   "shot": "act_007_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-chart-review"
+   },
+   "label": "button 'Back to Chart Review'",
+   "t": 1795769114.8766322,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 8,
+   "index": 1,
+   "box": [
+    1098,
+    194,
+    141,
+    30
+   ],
+   "point": [
+    1168,
+    209
+   ],
+   "shot": "act_008_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "chart-review-doc-DOC-DME-CPAP-003"
+   },
+   "label": "row ''",
+   "t": 1795769127.0124097,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 9,
+   "index": 1,
+   "box": [
+    193,
+    330,
+    1054,
+    33
+   ],
+   "point": [
+    720,
+    346
+   ],
+   "shot": "act_009_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "download-document"
+   },
+   "label": "button 'Download'",
+   "t": 1795769141.0016248,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 10,
+   "index": 1,
+   "box": [
+    1012,
+    194,
+    77,
+    30
+   ],
+   "point": [
+    1051,
+    209
+   ],
+   "shot": "act_010_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-chart-review"
+   },
+   "label": "button 'Back to Chart Review'",
+   "t": 1795769141.650525,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 10,
+   "index": 2,
+   "box": [
+    1098,
+    194,
+    141,
+    30
+   ],
+   "point": [
+    1168,
+    209
+   ],
+   "shot": "act_010_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "dme-tab-orders"
+   },
+   "label": "button '\u2637 Orders'",
+   "t": 1795769220.5902228,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 11,
+   "index": 1,
+   "box": [
+    693,
+    119,
+    95,
+    40
+   ],
+   "point": [
+    741,
+    139
+   ],
+   "shot": "act_011_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "dme-tab-notes"
+   },
+   "label": "button 'Notes'",
+   "t": 1795769295.9940882,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 12,
+   "index": 1,
+   "box": [
+    546,
+    119,
+    69,
+    40
+   ],
+   "point": [
+    580,
+    139
+   ],
+   "shot": "act_012_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "dme-tab-orders"
+   },
+   "label": "button '\u2637 Orders'",
+   "t": 1795769363.5329301,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 13,
+   "index": 1,
+   "box": [
+    693,
+    119,
+    95,
+    40
+   ],
+   "point": [
+    741,
+    139
+   ],
+   "shot": "act_013_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "dme-fax-portal-link"
+   },
+   "label": "",
+   "t": 1795769364.173258,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203",
+   "step": 13,
+   "index": 2,
+   "box": [
+    895,
+    582,
+    117,
+    16
+   ],
+   "point": [
+    953,
+    590
+   ],
+   "shot": "act_013_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "new-fax-button"
+   },
+   "label": "button '\ud83d\udcc4 New Fax'",
+   "t": 1795769992.0248108,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 14,
+   "index": 1,
+   "box": [
+    17,
+    84,
+    65,
+    58
+   ],
+   "point": [
+    50,
+    113
+   ],
+   "shot": "act_014_1.png",
+   "result": "BLOCKED: read-only phase: \"button '\ud83d\udcc4 New Fax'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "new-fax-button"
+   },
+   "label": "button '\ud83d\udcc4 New Fax'",
+   "t": 1795772702.4116416,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 15,
+   "index": 1,
+   "box": [
+    17,
+    84,
+    65,
+    58
+   ],
+   "point": [
+    50,
+    113
+   ],
+   "shot": "act_015_1.png",
+   "result": "BLOCKED: \"button '\ud83d\udcc4 New Fax'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "new-fax-button"
+   },
+   "label": "button '\ud83d\udcc4 New Fax'",
+   "t": 1795772740.9664843,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 16,
+   "index": 1,
+   "box": [
+    17,
+    84,
+    65,
+    58
+   ],
+   "point": [
+    50,
+    113
+   ],
+   "shot": "act_016_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "recipient-name-input",
+    "text": "Apria Healthcare"
+   },
+   "label": "textbox ''",
+   "t": 1795772762.5605457,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 17,
+   "index": 1,
+   "box": [
+    407,
+    206,
+    221,
+    26
+   ],
+   "point": [
+    518,
+    218
+   ],
+   "shot": "act_017_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "fax-number-input",
+    "text": "1-800-555-0197"
+   },
+   "label": "textbox ''",
+   "t": 1795772763.3052268,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 17,
+   "index": 2,
+   "box": [
+    447,
+    240,
+    192,
+    26
+   ],
+   "point": [
+    543,
+    252
+   ],
+   "shot": "act_017_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attachments-tab"
+   },
+   "label": "button 'Attachments'",
+   "t": 1795772788.3024917,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 18,
+   "index": 1,
+   "box": [
+    489,
+    110,
+    111,
+    30
+   ],
+   "point": [
+    544,
+    126
+   ],
+   "shot": "act_018_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attach-doc-DOC-DME-CPAP-002"
+   },
+   "label": "button '+ Attach'",
+   "t": 1795772804.4697406,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 19,
+   "index": 1,
+   "box": [
+    907,
+    438,
+    70,
+    26
+   ],
+   "point": [
+    942,
+    451
+   ],
+   "shot": "act_019_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attach-doc-DOC-DME-CPAP-001"
+   },
+   "label": "button '+ Attach'",
+   "t": 1795772805.0997384,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 19,
+   "index": 2,
+   "box": [
+    907,
+    486,
+    70,
+    26
+   ],
+   "point": [
+    942,
+    499
+   ],
+   "shot": "act_019_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attach-doc-DOC-DME-CPAP-003"
+   },
+   "label": "button '+ Attach'",
+   "t": 1795772805.7318048,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 19,
+   "index": 3,
+   "box": [
+    907,
+    534,
+    70,
+    26
+   ],
+   "point": [
+    942,
+    547
+   ],
+   "shot": "act_019_3.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab"
+   },
+   "label": "button 'Main'",
+   "t": 1795773339.8745694,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 20,
+   "index": 1,
+   "box": [
+    273,
+    84,
+    64,
+    30
+   ],
+   "point": [
+    305,
+    100
+   ],
+   "shot": "act_020_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "attachments-tab"
+   },
+   "label": "button 'Attachments'",
+   "t": 1795773712.962289,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 21,
+   "index": 1,
+   "box": [
+    489,
+    110,
+    111,
+    30
+   ],
+   "point": [
+    544,
+    126
+   ],
+   "shot": "act_021_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "send-fax-button"
+   },
+   "label": "button 'Send Fax'",
+   "t": 1795774082.6187022,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 22,
+   "index": 1,
+   "box": [
+    865,
+    636,
+    142,
+    40
+   ],
+   "point": [
+    936,
+    656
+   ],
+   "shot": "act_022_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "return-to-emr-button"
+   },
+   "label": "button '\u2190 Return to EMR'",
+   "t": 1795774127.2282116,
+   "url": "http://localhost:3002/fax-portal?referral_id=REF-2025-203&supplier=Apria%20Healthcare&fax=1-800-555-0197&docs=W3siaWQiOiJET0MtRE1FLUNQQVAtMDAxIiwibmFtZSI6IkZhY2VfdG9fRmFjZV9FdmFsdWF0aW9uXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMiIsIm5hbWUiOiJQcmVzY3JpcHRpb25fQ1BBUF9NYWNoaW5lXzIwMjYtMDItMTAucGRmIiwidHlwZSI6ImNsaW5pY2FsX25vdGUiLCJkYXRlIjoiMjAyNi0wMi0xMCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiRE9DLURNRS1DUEFQLTAwMyIsIm5hbWUiOiJIaXN0b3J5X2FuZF9QaHlzaWNhbF8yMDI2LTAyLTAxLnBkZiIsInR5cGUiOiJjbGluaWNhbF9ub3RlIiwiZGF0ZSI6IjIwMjYtMDItMDEiLCJyZXF1aXJlZCI6dHJ1ZX1d&epic_origin=http%3A%2F%2Flocalhost%3A3002",
+   "step": 23,
+   "index": 1,
+   "box": [
+    175,
+    13,
+    149,
+    34
+   ],
+   "point": [
+    250,
+    30
+   ],
+   "shot": "act_023_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-subject-input",
+    "text": "DME Fax Sent - CPAP Machine (E0601/A7030/A7037) - Apria Healthcare - REF-2025-203"
+   },
+   "label": "textbox 'Enter subject...'",
+   "t": 1795774512.0983157,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes",
+   "step": 24,
+   "index": 1,
+   "box": [
+    872,
+    387,
+    396,
+    40
+   ],
+   "point": [
+    1070,
+    407
+   ],
+   "shot": "act_024_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-content-input",
+    "text": "Processed DME referral REF-2025-203 for David Mitchell (MRN20250203, DOB 04/22/1968, 57M, Blue Cross Blue Shield PPO). CPAP machine order dated 02/10/2026, prescriber Jennifer Liu, MD (NPI 1234567892, Sleep Medicine), face-to-face encounter 02/10/2026. Equipment: E0601 CPAP device with humidifier x1, A7030 full face mask x1, A7037 CPAP tubing x1. Diagnosis: G47.33 obstructive sleep apnea (primary), E66.01 morbid obesity, I10 essential hypertension. Medical necessity documented: polysomnography 02/01/2026 AHI 48 events/hour (severe OSA), ODI 42/hour, lowest SpO2 71%; CPAP titration 02/05/2026 optimal pressure 12 cm H2O, residual AHI 2.1 events/hour. On 02/25/2026, faxed the 3 required documents (Prescription_CPAP_Machine_2026-02-10.pdf, Face_to_Face_Evaluation_2026-02-10.pdf, History_and_Physical_2026-02-01.pdf) to DME supplier Apria Healthcare at 1-800-555-0197. Fax confirmation number: FAX-20260225-000001. Next steps: supplier to provide equipment; compliance monitoring required per prescription (CPAP use \u22654 hours/night for 70% of nights during first 90 days); referral to be cleared from DME worklist."
+   },
+   "label": "textbox 'Type your note here...'",
+   "t": 1795774512.8750546,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes",
+   "step": 24,
+   "index": 2,
+   "box": [
+    872,
+    433,
+    396,
+    249
+   ],
+   "point": [
+    1070,
+    558
+   ],
+   "shot": "act_024_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "save-note-button"
+   },
+   "label": "button '\u2713 Sign'",
+   "t": 1795774954.0833936,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes",
+   "step": 25,
+   "index": 1,
+   "box": [
+    872,
+    611,
+    312,
+    40
+   ],
+   "point": [
+    1028,
+    631
+   ],
+   "shot": "act_025_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "clear-from-worklist-button"
+   },
+   "label": "button '\u2713 Clear from Worklist'",
+   "t": 1795775642.6420772,
+   "url": "http://localhost:3002/emr/referral/REF-2025-203?active_tab=notes",
+   "step": 26,
+   "index": 1,
+   "box": [
+    970,
+    44,
+    185,
+    36
+   ],
+   "point": [
+    1062,
+    62
+   ],
+   "shot": "act_026_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "fill",
+    "ref": "patient-search",
+    "text": "Mitchell"
+   },
+   "label": "textbox 'Search for a patient'",
+   "t": 1795775791.7169387,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 27,
+   "index": 1,
+   "box": [
+    1044,
+    2,
+    144,
+    19
+   ],
+   "point": [
+    1116,
+    12
+   ],
+   "shot": "act_027_1.png",
+   "result": "BLOCKED: final audit is read-only"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "f_58"
+   },
+   "label": "button 'All Patient Lists'",
+   "t": 1795776061.5918875,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 28,
+   "index": 1,
+   "box": [
+    365,
+    2,
+    80,
+    19
+   ],
+   "point": [
+    405,
+    12
+   ],
+   "shot": "act_028_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "f_58"
+   },
+   "label": "button 'All Patient Lists', focused",
+   "t": 1795776358.3148313,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 29,
+   "index": 1,
+   "box": [
+    365,
+    2,
+    80,
+    19
+   ],
+   "point": [
+    405,
+    12
+   ],
+   "shot": "act_029_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "wait",
+    "seconds": 2
+   },
+   "label": "",
+   "t": 1795776476.3171325,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 30,
+   "index": 1,
+   "shot": "act_030_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "f_58"
+   },
+   "label": "button 'All Patient Lists', focused",
+   "t": 1795776639.3606362,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 31,
+   "index": 1,
+   "box": [
+    365,
+    2,
+    80,
+    19
+   ],
+   "point": [
+    405,
+    12
+   ],
+   "shot": "act_031_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "wait",
+    "seconds": 2
+   },
+   "label": "",
+   "t": 1795776718.0172215,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 32,
+   "index": 1,
+   "shot": "act_032_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "f_6e"
+   },
+   "label": "button 'J4'",
+   "t": 1795776975.9918828,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 33,
+   "index": 1,
+   "box": [
+    28,
+    191,
+    121,
+    19
+   ],
+   "point": [
+    88,
+    200
+   ],
+   "shot": "act_033_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-REF-2025-207"
+   },
+   "label": "button 'Anderson, Robert'",
+   "t": 1795777192.1829658,
+   "url": "http://localhost:3002/emr/dme",
+   "step": 34,
+   "index": 1,
+   "box": [
+    294,
+    170,
+    118,
+    20
+   ],
+   "point": [
+    353,
+    180
+   ],
+   "shot": "act_034_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "nav-referrals"
+   },
+   "label": "button 'Referrals'",
+   "t": 1795777260.2923658,
+   "url": "http://localhost:3002/emr/referral/REF-2025-207",
+   "step": 35,
+   "index": 1,
+   "box": [
+    407,
+    6,
+    65,
+    24
+   ],
+   "point": [
+    439,
+    18
+   ],
+   "shot": "act_035_1.png",
+   "result": "ok"
+  }
+ ]
+}

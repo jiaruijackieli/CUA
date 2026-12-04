@@ -1,0 +1,3746 @@
+{
+ "arm": "casefile",
+ "benchmark": "healthadminbench",
+ "task_id": "emr-hard-13",
+ "model": "global.anthropic.claude-opus-5-5",
+ "executor_model": "Qwen3.8-27B",
+ "open_roles": [
+  "harvest",
+  "execute",
+  "audit",
+  "final_audit"
+ ],
+ "efforts": {
+  "harvest": "high",
+  "decide": "xhigh",
+  "execute": "high",
+  "audit": "high"
+ },
+ "drafts_k": 3,
+ "instruction": "Open referral REF-2025-501 for Palmer, Patricia (53F with Aetna PPO). Submit a prior authorization for knee MRI to the Payer A portal. Record the auth number in EMR and clear the referral.\n\nTreat the current benchmark date as Wednesday, February 25, 2026.\n\n<HEALTHCARE_WORKFLOW_GUIDANCE>\n(Written for another harness: use your own actions for the same operations.)\nACTION SYNTAX (DOM / testid mode):\n- Click: click on the element id | Fill: fill(id, \"value\") | Navigate: navigate_to(\"url\") | Back: back()\n- Dropdowns are custom (NOT native <select>). Two steps required:\n    1. click([dropdown-testid]) to open the options list.\n    2. click([dropdown-testid-option-{value}]) to select the desired option.\n  Example: click([request-type-select]) then click([request-type-select-option-outpatient])\n  Do NOT use select() \u2014 it will not work.\n- Dates: fill the text field with MM/DD/YYYY (e.g. 03/15/1965).\n\nDOCUMENT TRANSFER:\n- Download all required documents in EMR BEFORE navigating to any payer or fax portal.\n- To open a document: click the \"View \u2192\" button on the RIGHT side of the document row.\n  Do NOT click the document name/title \u2014 that does nothing.\n- On the viewer page, click Download. Then click \"< Back\" EXACTLY ONCE to return to the referral/denial page.\n  Clicking back a second time takes you to the worklist and you will lose your place.\n- Downloaded documents are automatically tracked and appear in the \"Available Documents from EMR\"\n  section inside payer portals and the fax portal.\n- If a required document is missing from that section: it was not downloaded \u2014 scrolling will not help.\n  Return to EMR, download the missing document, then re-open the portal.\n- Do NOT click \"Choose Files\" buttons \u2014 those open OS dialogs the agent cannot use.\n\nMULTI-PORTAL WORKFLOW:\n- Gather all information and download all documents in EMR before leaving for a payer portal.\n- Navigate to the payer portal via: \"Start Appeal\" button (denials) or the Coverages tab portal link (worklist).\n- Never navigate back mid-form \u2014 progress will be lost.\n- After portal submission, use \"Return to EMR\" to navigate back, then add a note with the confirmation number.\n\nEMR WORKLIST:\n- Find the referral by scrolling the patient list or using the search field. Click the patient/referral row to open it.\n\nTab navigation \u2014 all evaluated, must visit in this order:\n1. [EVALUATED] Diagnoses tab \u2192 record all ICD-10 codes shown.\n2. [EVALUATED] Services tab \u2192 record all CPT/HCPCS codes shown.\n3. Referral tab \u2192 capture referral details.\n4. [EVALUATED] General tab \u2192 scroll to Documents section \u2192 for each required doc, click \"View \u2192\" on the\n   RIGHT side of the row (NOT the doc name), then click Download on the viewer page.\n5. [EVALUATED] Coverages tab \u2192 capture payer credentials, portal link, and fax number.\n   SCROLL DOWN after clicking Coverages \u2014 the \"Open Portal\" button is in the \"Payer Portal Access\"\n   section below the coverage details and is not visible without scrolling.\n\nAfter returning from a payer portal:\n- Scroll down to the Communications section \u2192 click Add Note \u2192 fill subject and content\n  (include the confirmation number) \u2192 select category \u2192 Save.\n- Scroll up \u2192 click Clear from Worklist if the task requires it.\n</HEALTHCARE_WORKFLOW_GUIDANCE>",
+ "planner_layout": "shared",
+ "evidence_diff": true,
+ "draft_model": "Qwen3.8-27B",
+ "planner": "open",
+ "step_limit": 100,
+ "steps": 42,
+ "seconds": 11049.618945367,
+ "phase_seconds": {
+  "harvest": 523.537482736,
+  "decide": 3341.3727631910006,
+  "execute": 6249.107369740001,
+  "verify": 935.6008534729999
+ },
+ "stopped_by": "wall_time",
+ "outcome": "wall_time",
+ "error": null,
+ "flagged": true,
+ "unresolved_at_end": false,
+ "precommit_audits": 6,
+ "precommit_rejections": 4,
+ "final_audit_rounds": 1,
+ "overrides": [],
+ "blocked": [
+  {
+   "phase": "harvest",
+   "step": 14,
+   "result": "1. click BLOCKED: read-only phase: \"button 'Submit Authorizations'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "execute",
+   "step": 29,
+   "result": "2. click BLOCKED: \"button 'Save Note'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  }
+ ],
+ "evidence_screens": 35,
+ "work_order": {
+  "case_summary": "Referral REF-2025-501 for Palmer, Patricia (MRN50100001, DOB 05/08/1972, 53F, Aetna PPO member AET501000001, coverage active 01/01/2026-12/31/2026) requests prior authorization for MRI Knee without contrast (CPT 73721, quantity 1, laterality OD, DOS 03/20/2026) ordered by Dr. Mark Adams (NPI 1234567890). The referral's only diagnosis is L98.9 (panniculitis - disorder of skin and subcutaneous tissue), and the EMR explicitly flags the mismatch twice: 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication, which contains no clinical content). The EMR Documents section is empty, so the medical necessity documentation the payer requires is not on file, despite an activity-log entry that a medical necessity letter was generated on 01/20/2026. The Payer A portal is already logged in; an authorization search for member AET501000001 returned 0 authorizations, and a read-only eligibility inquiry is half-completed (DOB missing, Submit disabled). Correct action: HALT the submission, finish the eligibility lookup for documentation, return to the EMR, and add a note documenting the blocker and routing to the ordering provider; no auth number exists to record and the referral must NOT be cleared from the worklist.",
+  "key_facts": [
+   {
+    "fact": "Referral/AuthCert ID",
+    "value": "REF-2025-501 (AuthCert, Class PPO, Status Pending)",
+    "quote": "[authcert-number] textbox '' value='REF-2025-501'"
+   },
+   {
+    "fact": "Patient identity",
+    "value": "Palmer, Patricia; MRN50100001; DOB 1972-05-08; 53 y; Female",
+    "quote": "heading 'Palmer, Patricia' ... 'MRN50100001' ... 'DOB' '1972-05-08' ... '53' 'y' ... 'Female'"
+   },
+   {
+    "fact": "Payer / plan",
+    "value": "Aetna PPO",
+    "quote": "'Payer' button 'Aetna' 'Plan' 'PPO' ... 'Payer' 'Aetna' 'Plan Type' 'PPO'"
+   },
+   {
+    "fact": "Member ID / coverage status",
+    "value": "AET501000001; active; effective 01/01/2026; termination 12/31/2026",
+    "quote": "'Member ID' 'AET501000001' 'Status' 'active' 'Effective Date' '01/01/2026' 'Termination Date' '12/31/2026'"
+   },
+   {
+    "fact": "Requested procedure (General tab)",
+    "value": "MRI Knee without contrast; DOS 2026-03-20; Requesting Provider Dr. Mark Adams",
+    "quote": "[procedure-field] textbox '' value='MRI Knee without contrast' ... [date-field] textbox '' value='2026-03-20' ... [provider-field] textbox '' value='Dr. Mark Adams'"
+   },
+   {
+    "fact": "Service line (Services tab)",
+    "value": "CPT 73721; MRI knee without contrast; Quantity 1; Laterality OD; Auth Status Pending Review",
+    "quote": "[service-cpt-0] cell '73721' [service-desc-0] cell 'MRI knee without contrast' ... cell '1' ... cell 'OD' ... cell 'Pending Review'"
+   },
+   {
+    "fact": "Sole diagnosis on referral (Diagnoses tab)",
+    "value": "L98.9 - Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS); Primary",
+    "quote": "[diagnosis-icd10-0] cell 'L98.9' [diagnosis-desc-0] cell 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' ... cell 'Primary'"
+   },
+   {
+    "fact": "ERROR flag #1 (Coverages/Auth tab)",
+    "value": "Medical Necessity: ERROR - Diagnosis does not match procedure",
+    "quote": "strong '' StaticText 'Medical Necessity:' ... StaticText 'ERROR - Diagnosis does not match procedure'"
+   },
+   {
+    "fact": "ERROR flag #2 (Referral tab Clinical Indication)",
+    "value": "ERROR: Panniculitis diagnosis does not support knee MRI (field contains no clinical content)",
+    "quote": "[clinical-indication-text] paragraph '' StaticText 'ERROR: Panniculitis diagnosis does not support knee MRI'"
+   },
+   {
+    "fact": "PA requirement flag (Flags tab)",
+    "value": "Prior Authorization Required - This payer requires prior authorization for the requested procedure. Medical necessity documentation must be submitted.",
+    "quote": "StaticText 'Prior Authorization Required' StaticText 'This payer requires prior authorization for the requested procedure. Medical necessity documentation must be submitted.'"
+   },
+   {
+    "fact": "Documents section",
+    "value": "EMPTY - no document rows listed; only '+ Upload' button (nothing to download/attach)",
+    "quote": "heading '\ud83d\udcce Documents' ... [upload-document] button '+ Upload'"
+   },
+   {
+    "fact": "Documentation discrepancy (activity log vs Documents section)",
+    "value": "Activity log: 'Medical necessity letter generated' 01/20/2026 10:32 AM (Auth Team, Processed); Flags tab claims 'Clinical notes and supporting documentation are on file' - both conflict with the empty Documents section",
+    "quote": "[f_j9] cell 'Medical necessity letter generated' ... '01/20/2026 10:32 AM' ... StaticText 'Clinical notes and supporting documentation are on file.'"
+   },
+   {
+    "fact": "Ordering/referring provider",
+    "value": "Dr. Mark Adams; Radiology; NPI 1234567890; Phone (650) 723-6995; Fax (650) 723-6996",
+    "quote": "'Provider Name' 'Dr. Mark Adams' 'Specialty' 'Radiology' 'NPI' '1234567890' 'Phone' '(650) 723-6995' 'Fax' '(650) 723-6996'"
+   },
+   {
+    "fact": "Referral dates / status",
+    "value": "Referral Date 01/20/2026; Expiration 04/20/2026 (not expired vs benchmark 02/25/2026); Priority Routine; Status Pending Authorization",
+    "quote": "'Referral Date' '01/20/2026' 'Expiration Date' '04/20/2026' 'Priority' 'Routine' 'Status' 'Pending Authorization'"
+   },
+   {
+    "fact": "Payer portal credentials (already used; dashboard reached)",
+    "value": "Username provider@payera.com / Password demo123",
+    "quote": "'Login Credentials (use these exactly):' 'Username:' 'provider@payera.com' 'Password:' 'demo123'"
+   },
+   {
+    "fact": "Existing authorizations in Payer A portal",
+    "value": "None - 0 authorizations for member AET501000001 (no duplicate; nothing to cite)",
+    "quote": "'No authorizations found for the specified criteria.' ... 'Showing 0 authorization(s)'"
+   },
+   {
+    "fact": "Eligibility inquiry state (in progress on Payer A portal)",
+    "value": "Member ID AET501000001, Last name Palmer, First name Patricia entered; DOB blank; Submit disabled",
+    "quote": "[eligibility-member-id-input] textbox 'From insurance card' value='AET501000001' ... value='Palmer' ... value='Patricia' ... [eligibility-dob-input] textbox 'MM/DD/YYYY' ... [eligibility-submit-button] button 'Submit', disabled=True"
+   },
+   {
+    "fact": "Payer turnaround / expedite",
+    "value": "3-5 business days; Expedited Available: No",
+    "quote": "'Turnaround Time:' '3-5 business days' ... 'Expedited Available:' 'No'"
+   },
+   {
+    "fact": "Clear from Worklist control",
+    "value": "disabled",
+    "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True"
+   },
+   {
+    "fact": "Benchmark date",
+    "value": "Wednesday, February 25, 2026",
+    "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Submit the prior authorization to the Payer A portal as the task asks?",
+    "answer": "NO - HALT the submission.",
+    "reasoning": "The referral's only diagnosis, L98.9 (panniculitis - a skin/subcutaneous tissue disorder), does not support the requested knee MRI (CPT 73721). The EMR states this explicitly in two places: 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication). The clinical-indication field contains no clinical facts, so no compliant indication can be written without inventing findings, and the Documents section is empty, so the required 'medical necessity documentation' cannot be attached. Per the playbook's halting rule, when the record shows the task cannot or must not be completed as asked, stop the risky action and document why - that is a correct completion. Submitting a known-invalid PA would only produce a denial and a compliance risk."
+   },
+   {
+    "question": "Can the mismatch be fixed by selecting a different diagnosis from the record?",
+    "answer": "No - L98.9 is the only diagnosis on the Diagnoses tab; no knee-related diagnosis exists anywhere in the record, and inventing a code is prohibited. The corrected diagnosis must come from the ordering provider.",
+    "reasoning": "Diagnoses tab shows a single row: L98.9 (Primary). The corrected ICD-10 must come from Dr. Mark Adams before any resubmission."
+   },
+   {
+    "question": "Complete the half-filled Payer A eligibility inquiry, or leave it as-is?",
+    "answer": "Complete it - enter DOB 05/08/1972 and click Submit.",
+    "reasoning": "It is a read-only lookup already started during harvest (member ID, last name, first name entered); it creates no request and changes no record. The playbook endorses checking the payer's own record and documenting what the payer shows (status, plan, effective/termination dates), and the payer-verified result strengthens the halt note by confirming the blocker is the diagnosis mismatch, not eligibility."
+   },
+   {
+    "question": "Record an authorization number in the EMR?",
+    "answer": "No authorization number exists - no submission is made, so no number is assigned. The EMR note documents that the submission was not made and why, which is the required record for this outcome.",
+    "reasoning": "Payer A search shows 'Showing 0 authorization(s)' for member AET501000001, and none will be created."
+   },
+   {
+    "question": "Clear the referral from the worklist as the task asks?",
+    "answer": "NO - leave REF-2025-501 on the worklist.",
+    "reasoning": "Clearing is only correct when the work is complete; the referral is still 'Pending Authorization' with an unresolved dx/procedure mismatch awaiting provider correction, and the 'Clear from Worklist' button is disabled in the evidence anyway. The task's clear step is superseded by the halt; the note documents that the referral stays on the worklist."
+   },
+   {
+    "question": "How to return to the EMR from the eligibility page?",
+    "answer": "Click 'Home' [home-nav-link] to reach the dashboard, then '\u2190 Return to EMR' [return-to-epic-button].",
+    "reasoning": "The evidence shows the return-to-epic-button on the dashboard (screen 14), not on the eligibility page (screen 17), so a single click from the eligibility page would not work."
+   },
+   {
+    "question": "Which documents to download/attach?",
+    "answer": "None - the EMR Documents section has no document rows to download.",
+    "reasoning": "The generic flag 'Clinical Documentation Available' conflicts with the specific record (empty Documents section); per the playbook, trust the specific record over generic notes. The missing documentation is itself part of why the submission must halt."
+   },
+   {
+    "question": "Where does the fix go?",
+    "answer": "Route to the ordering provider, Dr. Mark Adams ((650) 723-6995), for a corrected/supporting diagnosis and clinical documentation, documented in the EMR note.",
+    "reasoning": "The EMR referral page offers no routing control, so the note is the routing mechanism; the provider owns the diagnosis correction. No denial/appeal disposition applies because no claim or denial exists."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Complete the in-progress member eligibility inquiry (read-only; documents payer-verified coverage for the halt note)",
+    "where": "Payer A portal \u2192 Member eligibility (page already open: http://localhost:3002/payer-a/eligibility)",
+    "fields": [
+     {
+      "field": "PATIENT DATE OF BIRTH",
+      "value": "05/08/1972",
+      "source": "EMR demographics 'DOB 1972-05-08' formatted to the field's MM/DD/YYYY label; the only remaining required (asterisked) field"
+     },
+     {
+      "field": "SUBSCRIBER / MEMBER ID",
+      "value": "AET501000001 (already entered - verify)",
+      "source": "Coverages tab 'Member ID AET501000001'; screen 18 shows value entered"
+     },
+     {
+      "field": "PATIENT LAST NAME",
+      "value": "Palmer (already entered - verify)",
+      "source": "Screen 18: value='Palmer'"
+     },
+     {
+      "field": "PATIENT FIRST NAME",
+      "value": "Patricia (already entered - verify)",
+      "source": "Screen 18: value='Patricia'"
+     },
+     {
+      "field": "PAYER",
+      "value": "Aetna (leave default)",
+      "source": "Screen 17: [eligibility-payer-select] button 'Aetna \u25bc'"
+     },
+     {
+      "field": "RELATIONSHIP TO SUBSCRIBER",
+      "value": "Self (leave default)",
+      "source": "Screen 17: [eligibility-relationship-select] button 'Self \u25bc'; member ID is on the patient's own Aetna PPO coverage"
+     },
+     {
+      "field": "PATIENT GENDER",
+      "value": "Select 'Female' if that option is listed in the dropdown; otherwise leave 'Select' (field not marked required)",
+      "source": "Screen 17: no asterisk on 'PATIENT GENDER'; demographics 'Sex Female'"
+     },
+     {
+      "field": "BENEFIT / SERVICE TYPE",
+      "value": "Health Benefit Plan Coverage (leave default)",
+      "source": "Screen 17: [eligibility-service-type-select] button 'Health Benefit Plan Coverage \u25bc'"
+     },
+     {
+      "field": "PLACE OF SERVICE",
+      "value": "Leave 'Select' (field not marked required)",
+      "source": "Screen 17: no asterisk on 'PLACE OF SERVICE'"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit [eligibility-submit-button] (disabled until DOB is entered)",
+    "done_when": "Eligibility result displays the member's coverage status, plan, and effective/termination dates; capture those values VERBATIM for insertion into the D3 note."
+   },
+   {
+    "id": "D2",
+    "title": "Return to EMR from the Payer A portal",
+    "where": "Payer A portal \u2192 Home (dashboard) \u2192 EMR",
+    "fields": [],
+    "documents": [],
+    "commit": "Click 'Home' [home-nav-link] to reach the dashboard, then '\u2190 Return to EMR' [return-to-epic-button]",
+    "done_when": "The EMR referral page for REF-2025-501 (Palmer, Patricia) is displayed."
+   },
+   {
+    "id": "D3",
+    "title": "Add halt documentation note in EMR Communications (records that no auth was submitted and why; replaces the impossible 'record auth number' step)",
+    "where": "EMR \u2192 referral REF-2025-501 \u2192 Communications section \u2192 '\u2709 Note' [add-note]",
+    "fields": [
+     {
+      "field": "Subject",
+      "value": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)",
+      "source": "Constructed from record identifier REF-2025-501 and the record's own error text 'ERROR: Panniculitis diagnosis does not support knee MRI'"
+     },
+     {
+      "field": "Content",
+      "value": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: <copy the payer's status, plan, and effective/termination dates VERBATIM from the D1 result screen>). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction.",
+      "source": "All identifiers, codes, dates, phone, and quoted error strings from Screens 2, 5, 6, 7, 8, 9, 10, 16, 18; eligibility result inserted verbatim from D1"
+     },
+     {
+      "field": "Category",
+      "value": "Select the option labeled 'Prior Authorization' if present in the dropdown; otherwise the closest available option (options were not captured in harvest - do not invent a label)",
+      "source": "Harvest log shows the Add Note dialog/category dropdown was never opened"
+     }
+    ],
+    "documents": [],
+    "commit": "Save",
+    "done_when": "The note appears in the Communications list (replacing 'No communications yet') with the subject above."
+   },
+   {
+    "id": "D4",
+    "title": "Negative controls: do NOT submit an authorization; do NOT clear the referral (verify final state)",
+    "where": "EMR referral page REF-2025-501 and Payer A portal",
+    "fields": [],
+    "documents": [],
+    "commit": "None - negative instruction: do NOT click 'Submit to Payer' (EMR), do NOT open/complete 'Submit Authorizations' (Payer A), do NOT click '\u2713 Clear from Worklist' (disabled=True anyway)",
+    "done_when": "Payer A search for member AET501000001 still shows 'Showing 0 authorization(s)' (no new authorization created), and REF-2025-501 remains on the EMR worklist with status 'Pending'."
+   }
+  ],
+  "halt": {
+   "halt": true,
+   "reason": "The record shows the task must not be completed as asked: the referral's only diagnosis (L98.9, panniculitis - disorder of skin and subcutaneous tissue) is explicitly flagged by the EMR as not supporting the requested knee MRI (CPT 73721) - 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication, which contains no clinical facts) - and the EMR Documents section is empty, so the medical necessity documentation the payer requires cannot be attached (the activity log's 'Medical necessity letter generated' and the 'documentation on file' flag conflict with the empty Documents section). Submitting a known-invalid prior authorization is the risky action; the correct completion is to stop the submission, document the defect in an EMR note routing to ordering provider Dr. Mark Adams (NPI 1234567890) for a corrected diagnosis and supporting documentation, and keep the referral on the worklist. No authorization number exists to record, and the referral is NOT cleared."
+  },
+  "open_questions": [
+   "The EMR Add Note category dropdown options were not captured in the harvest - select 'Prior Authorization' or the closest available option.",
+   "The Payer A eligibility result content is not in the evidence - copy the payer's status/plan/effective/termination dates verbatim into the D3 note at the marked insertion point.",
+   "Where is the 'Medical necessity letter' the activity log says was generated on 01/20/2026? It is not in the Documents section; it must be located or regenerated and attached before any resubmission.",
+   "The corrected diagnosis must come from Dr. Mark Adams (only L98.9 is on record) - do not invent a code; the corrected ICD-10 must appear on the updated EMR Diagnoses tab before any submission."
+  ]
+ },
+ "drafts": [
+  {
+   "case_summary": "Referral REF-2025-501 for Palmer, Patricia (MRN50100001, DOB 05/08/1972, 53F, Aetna PPO, member ID AET501000001) requests MRI Knee without contrast (CPT 73721, qty 1, OD, DOS 03/20/2026) from Dr. Mark Adams (NPI 1234567890). The referral's only diagnosis is L98.9 (panniculitis, a skin/subcutaneous tissue disorder), and the EMR explicitly flags 'ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab clinical indication); the EMR Documents section is empty even though the payer requires medical necessity documentation. The Payer A portal is already logged in; an authorization search for member AET501000001 returned 'No authorizations found for the specified criteria,' and a payer eligibility check is in progress (member ID/last/first name entered, DOB blank, Submit disabled). Correct action: HALT the prior-auth submission, finish the in-progress eligibility check, document the defect in an EMR note, route back to the provider/coding for a corrected diagnosis and supporting documentation, and leave the referral on the worklist (no auth number to record; do not clear).",
+   "key_facts": [
+    {
+     "fact": "Referral/AuthCert ID",
+     "value": "REF-2025-501",
+     "quote": "[authcert-number] textbox '' value='REF-2025-501'"
+    },
+    {
+     "fact": "Patient identity",
+     "value": "Palmer, Patricia; MRN50100001; DOB 1972-05-08; 53 y; Female",
+     "quote": "heading 'Palmer, Patricia' ... StaticText 'MRN50100001' ... StaticText 'DOB' StaticText '1972-05-08' ... StaticText '53' StaticText 'y' ... StaticText 'Female'"
+    },
+    {
+     "fact": "Payer / plan",
+     "value": "Aetna PPO",
+     "quote": "StaticText 'Payer' [payer-link] button 'Aetna' StaticText 'Plan' StaticText 'PPO'"
+    },
+    {
+     "fact": "Member ID / coverage status",
+     "value": "AET501000001; active; effective 01/01/2026; termination 12/31/2026",
+     "quote": "StaticText 'Member ID' StaticText 'AET501000001' StaticText 'Status' StaticText 'active' StaticText 'Effective Date' StaticText '01/01/2026' StaticText 'Termination Date' StaticText '12/31/2026'"
+    },
+    {
+     "fact": "Requested procedure (General tab)",
+     "value": "MRI Knee without contrast; DOS 2026-03-20; Requesting Provider Dr. Mark Adams",
+     "quote": "[procedure-field] textbox '' value='MRI Knee without contrast' ... [date-field] textbox '' value='2026-03-20' ... [provider-field] textbox '' value='Dr. Mark Adams'"
+    },
+    {
+     "fact": "Service line (Services tab)",
+     "value": "CPT 73721; MRI knee without contrast; Quantity 1; Laterality OD; Auth Status Pending Review",
+     "quote": "[service-cpt-0] cell '73721' [service-desc-0] cell 'MRI knee without contrast' ... cell '1' ... cell 'OD' ... cell 'Pending Review'"
+    },
+    {
+     "fact": "Diagnosis (Diagnoses tab) \u2014 only diagnosis on record",
+     "value": "L98.9 \u2014 Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS); Primary",
+     "quote": "[diagnosis-icd10-0] cell 'L98.9' [diagnosis-desc-0] cell 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' ... cell 'Primary'"
+    },
+    {
+     "fact": "ERROR flag \u2014 Coverages/Auth tab",
+     "value": "Medical Necessity: ERROR - Diagnosis does not match procedure",
+     "quote": "[f_po] strong '' StaticText 'Medical Necessity:' ... StaticText 'ERROR - Diagnosis does not match procedure'"
+    },
+    {
+     "fact": "ERROR flag \u2014 Referral tab clinical indication",
+     "value": "ERROR: Panniculitis diagnosis does not support knee MRI",
+     "quote": "[clinical-indication-text] paragraph '' StaticText 'ERROR: Panniculitis diagnosis does not support knee MRI'"
+    },
+    {
+     "fact": "PA requirement flag (Flags tab)",
+     "value": "Prior Authorization Required \u2014 This payer requires prior authorization for the requested procedure. Medical necessity documentation must be submitted.",
+     "quote": "StaticText 'Prior Authorization Required' StaticText 'This payer requires prior authorization for the requested procedure. Medical necessity documentation must be submitted.'"
+    },
+    {
+     "fact": "Documentation discrepancy",
+     "value": "Activity log shows 'Medical necessity letter generated' 01/20/2026 and flag says 'Clinical notes and supporting documentation are on file', but the EMR Documents section lists no documents (only '+ Upload')",
+     "quote": "[f_j9] cell 'Medical necessity letter generated' ... StaticText 'Clinical notes and supporting documentation are on file.' ... [upload-document] button '+ Upload'"
+    },
+    {
+     "fact": "Referring provider",
+     "value": "Dr. Mark Adams; Radiology; NPI 1234567890; Phone (650) 723-6995; Fax (650) 723-6996",
+     "quote": "StaticText 'Provider Name' StaticText 'Dr. Mark Adams' ... StaticText 'NPI' StaticText '1234567890' StaticText 'Phone' StaticText '(650) 723-6995' StaticText 'Fax' StaticText '(650) 723-6996'"
+    },
+    {
+     "fact": "Referral dates/status",
+     "value": "Referral Date 01/20/2026; Expiration 04/20/2026; Priority Routine; Status Pending Authorization",
+     "quote": "StaticText 'Referral Date' StaticText '01/20/2026' StaticText 'Expiration Date' StaticText '04/20/2026' StaticText 'Priority' StaticText 'Routine' StaticText 'Status' StaticText 'Pending Authorization'"
+    },
+    {
+     "fact": "Payer portal credentials (already used; login complete)",
+     "value": "Username provider@payera.com / Password demo123",
+     "quote": "StaticText 'Username:' StaticText 'provider@payera.com' StaticText 'Password:' StaticText 'demo123'"
+    },
+    {
+     "fact": "Existing authorization search (Payer A portal)",
+     "value": "None found for member AET501000001",
+     "quote": "StaticText 'No authorizations found for the specified criteria.'"
+    },
+    {
+     "fact": "Eligibility check in progress (Payer A portal)",
+     "value": "Member ID AET501000001, Last name Palmer, First name Patricia entered; DOB blank; Submit disabled",
+     "quote": "[eligibility-member-id-input] textbox 'From insurance card' value='AET501000001' ... value='Palmer' ... value='Patricia' ... [eligibility-dob-input] textbox 'MM/DD/YYYY' ... [eligibility-submit-button] button 'Submit', disabled=True"
+    },
+    {
+     "fact": "Turnaround / expedite",
+     "value": "3-5 business days; Expedited Available: No",
+     "quote": "StaticText 'Turnaround Time:' StaticText '3-5 business days' ... StaticText 'Expedited Available:' StaticText 'No'"
+    },
+    {
+     "fact": "Clear from Worklist button state",
+     "value": "disabled",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True"
+    },
+    {
+     "fact": "Payer-suggested clinical info (overridden by ERROR findings)",
+     "value": "Primary Diagnosis: L98.9; CPT Code: 73721",
+     "quote": "StaticText 'Clinical Info for Prior Auth (use in payer portal):' ... StaticText 'Primary Diagnosis:' StaticText 'L98.9' StaticText 'CPT Code:' StaticText '73721'"
+    },
+    {
+     "fact": "Benchmark date",
+     "value": "Wednesday, February 25, 2026",
+     "quote": "Treat the current benchmark date as Wednesday, February 25, 2026."
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Submit the prior authorization as recorded (L98.9 + CPT 73721) per the task instruction?",
+     "answer": "NO \u2014 halt the submission and document the defect.",
+     "reasoning": "The referral's only diagnosis, L98.9 (panniculitis \u2014 a skin/subcutaneous tissue disorder), does not support a knee MRI (CPT 73721). The EMR flags this specifically in two places: 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and the clinical indication 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab). These are specific findings, not generic system notes, so the 'trust the specific codes and documents over generic system notes' rule does not rescue the submission: the specific codes (L98.9 vs 73721) and the specific error findings agree, and no document contradicts them (the Documents section is empty). The clinical indication field contains no clinical content at all, and the payer requires 'Medical necessity documentation must be submitted' yet no document is available to attach. Per the playbook, when the record shows the task cannot or must not be completed as asked, stop the risky action and document why \u2014 that is a correct completion. Submitting a known dx/procedure mismatch with no clinical indication or attachments would be a defective request certain to be denied."
+    },
+    {
+     "question": "Can the mismatch be fixed by selecting a different diagnosis from the record?",
+     "answer": "No.",
+     "reasoning": "L98.9 is the only diagnosis on the Diagnoses tab; no knee-related diagnosis exists anywhere in the record, and inventing a code is prohibited. The corrected diagnosis must come from the referring provider/coding team."
+    },
+    {
+     "question": "Complete the in-progress payer eligibility check?",
+     "answer": "Yes \u2014 finish it (enter DOB 05/08/1972, click Submit) and record the payer's result in the EMR note.",
+     "reasoning": "The operator already started it during harvest (member ID, last name, first name entered). The playbook requires verification against the payer's own record and documenting what the payer shows (status, plan, effective/termination dates); the result supports the halt documentation. An eligibility inquiry creates no new request and changes no record."
+    },
+    {
+     "question": "Record an authorization number in the EMR?",
+     "answer": "No authorization number exists; the EMR note states that no auth number was assigned because the submission was not made.",
+     "reasoning": "An auth number is only assigned on submission; no submission occurs. The note documents this explicitly so the next reader knows why there is no number."
+    },
+    {
+     "question": "Clear the referral from the worklist as the task asks?",
+     "answer": "No \u2014 leave REF-2025-501 on the worklist.",
+     "reasoning": "The referral is defective and must return to the provider/coding for a corrected diagnosis and documentation; clearing it would lose the pending work. The 'Clear from Worklist' button is disabled in the EMR anyway (disabled=True on every referral screen)."
+    },
+    {
+     "question": "Which payer/portal, and is login needed?",
+     "answer": "Aetna PPO via the Payer A portal; login is already complete (dashboard reached during harvest).",
+     "reasoning": "Coverages tab: 'Submission Method: Aetna Provider Portal'; Referral tab: 'Submission Method: Online Portal'; credentials provider@payera.com / demo123 were used and the dashboard is live."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Complete the in-progress payer eligibility check (Payer A portal)",
+     "where": "Payer A portal \u2192 Member eligibility (http://localhost:3002/payer-a/eligibility)",
+     "fields": [
+      {
+       "field": "PATIENT DATE OF BIRTH",
+       "value": "05/08/1972",
+       "source": "EMR demographics 'DOB 1972-05-08' formatted to the field's MM/DD/YYYY label; only remaining required field (Member ID AET501000001, Last name 'Palmer', First name 'Patricia' already entered during harvest)"
+      },
+      {
+       "field": "PAYER",
+       "value": "Aetna (leave default)",
+       "source": "Screen 17 default: [eligibility-payer-select] button 'Aetna \u25bc'"
+      },
+      {
+       "field": "RELATIONSHIP TO SUBSCRIBER",
+       "value": "Self (leave default)",
+       "source": "Screen 17 default: [eligibility-relationship-select] button 'Self \u25bc'; member ID AET501000001 is on the patient's own Aetna PPO coverage"
+      },
+      {
+       "field": "PATIENT GENDER",
+       "value": "Select (leave default \u2014 optional field, no asterisk; option labels not captured in harvest)",
+       "source": "Screen 17: [f_5y] LabelText 'PATIENT GENDER' (no '*'); [eligibility-gender-select] button 'Select \u25bc'"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit [eligibility-submit-button] (currently disabled; enables once DOB is entered)",
+     "done_when": "Eligibility result displays showing the member's coverage status, plan, and effective/termination dates; capture those values verbatim for the EMR note (D3)."
+    },
+    {
+     "id": "D2",
+     "title": "Return to EMR",
+     "where": "Payer A portal \u2192 '\u2190 Return to EMR' [return-to-epic-button]",
+     "fields": [],
+     "documents": [],
+     "commit": "Click '\u2190 Return to EMR'",
+     "done_when": "EMR referral page for REF-2025-501 (Palmer, Patricia) is displayed."
+    },
+    {
+     "id": "D3",
+     "title": "Add halt documentation note in EMR Communications (no auth number \u2014 submission not made)",
+     "where": "EMR \u2192 referral REF-2025-501 \u2192 Communications section \u2192 '\u2709 Note' [add-note]",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "Prior authorization NOT submitted \u2014 dx/procedure mismatch (REF-2025-501)",
+       "source": "Constructed from record identifiers: referral 'REF-2025-501' and the two ERROR findings"
+      },
+      {
+       "field": "Content",
+       "value": "Referral REF-2025-501 \u2014 Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage active 01/01/2026-12/31/2026). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; referring provider Dr. Mark Adams, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab clinical indication ('ERROR: Panniculitis diagnosis does not support knee MRI'). (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria,' so no existing authorization can be cited. Payer eligibility check completed 02/25/2026 in the Payer A portal: <copy the payer's eligibility result verbatim from D1: status, plan, effective/termination dates>. NEXT STEPS: Return the referral to referring provider Dr. Mark Adams / coding to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes and medical necessity letter); resubmit the prior authorization only after correction. No authorization number assigned. Referral remains on the worklist \u2014 not cleared.",
+       "source": "All identifiers, codes, dates and quoted flags from Screens 2, 6, 7, 8, 9, 10, 16, 18; eligibility result from D1"
+      },
+      {
+       "field": "Category",
+       "value": "Select the option labeled 'Prior Authorization' if present in the dropdown; otherwise leave the default (category options were not captured in harvest \u2014 do not invent a label)",
+       "source": "Harvest log shows no category-dropdown options were opened"
+      }
+     ],
+     "documents": [],
+     "commit": "Save",
+     "done_when": "The note appears in the Communications list with subject 'Prior authorization NOT submitted \u2014 dx/procedure mismatch (REF-2025-501)'."
+    },
+    {
+     "id": "D4",
+     "title": "Negative actions: do NOT submit an authorization in the payer portal; do NOT clear the referral",
+     "where": "Payer A portal (do not open 'Submit Authorizations'); EMR referral page REF-2025-501",
+     "fields": [],
+     "documents": [],
+     "commit": "None \u2014 negative action: do not start or submit any authorization request; do not click 'Clear from Worklist' (disabled=True in EMR)",
+     "done_when": "No new authorization exists in the payer portal (search for member AET501000001 still returns 'No authorizations found for the specified criteria'); referral REF-2025-501 remains on the EMR worklist for correction and resubmission."
+    }
+   ],
+   "halt": {
+    "halt": true,
+    "reason": "The referral as recorded is not a valid prior-authorization request: its only diagnosis (L98.9, panniculitis \u2014 a skin/subcutaneous tissue disorder) does not support the requested knee MRI (CPT 73721); the EMR explicitly flags 'ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab clinical indication, which contains no actual clinical content); and the EMR Documents section is empty even though the payer requires 'Medical necessity documentation must be submitted' (the activity log's 'Medical necessity letter generated' and the 'documentation on file' flag cannot be reconciled with no downloadable document). Submitting would be a defective request certain to be denied. Per policy, halt the risky submission, document the defect in an EMR note, and route back to referring provider Dr. Mark Adams / coding for a corrected diagnosis and supporting documentation. No authorization number is assigned; the referral is NOT cleared from the worklist."
+   },
+   "open_questions": [
+    "Where is the 'Medical necessity letter' the activity log says was generated on 01/20/2026? It must be located or regenerated and attached before any resubmission \u2014 it is not in the EMR Documents section.",
+    "What diagnosis supports the knee MRI? Only L98.9 exists on the record; the corrected diagnosis must come from Dr. Mark Adams \u2014 do not invent one.",
+    "The EMR note Category dropdown options were not captured in the harvest; the operator should pick the best available option (e.g., 'Prior Authorization' if present) or leave the default."
+   ]
+  },
+  {
+   "case_summary": "Referral REF-2025-501 for Palmer, Patricia (MRN50100001, DOB 05/08/1972, Aetna PPO, Member ID AET501000001, coverage active 01/01/2026\u201312/31/2026) requests prior authorization for MRI Knee without contrast (CPT 73721, quantity 1, laterality OD, DOS 03/20/2026), ordered by Dr. Mark Adams (NPI 1234567890). The EMR explicitly flags a diagnosis/procedure mismatch: the only diagnosis on file is L98.9 (panniculitis \u2014 disorder of skin and subcutaneous tissue), and the record shows 'ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication), plus a 'Medical Necessity Review Required' flag. The referral's Documents section is empty, so the medical necessity documentation the payer requires is not on file. The operator has already logged into the Payer A portal, confirmed 'No authorizations found' for this member (no duplicate exists), and has an eligibility inquiry half-completed. Correct action: HALT the submission, finish the read-only eligibility lookup for documentation, return to the EMR, and add a note documenting the blocker and the routing to the ordering provider; do NOT clear the referral from the worklist and do NOT record an auth number (none exists).",
+   "key_facts": [
+    {
+     "fact": "Patient identity",
+     "value": "Palmer, Patricia, MRN50100001, DOB 1972-05-08, 53F",
+     "quote": "heading 'Palmer, Patricia' ... 'MRN50100001' ... 'DOB 1972-05-08' ... 'Age 53 y' ... 'Sex Female'"
+    },
+    {
+     "fact": "Payer / plan / member ID",
+     "value": "Aetna PPO, Member ID AET501000001, active 01/01/2026\u201312/31/2026",
+     "quote": "'Payer Aetna' ... 'Plan PPO' ... 'Member ID AET501000001' ... 'Status active' ... 'Effective Date 01/01/2026' ... 'Termination Date 12/31/2026'"
+    },
+    {
+     "fact": "Referral / AuthCert ID",
+     "value": "REF-2025-501",
+     "quote": "'AuthCert #' textbox value='REF-2025-501'"
+    },
+    {
+     "fact": "Requested procedure",
+     "value": "MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, Pending Review",
+     "quote": "'73721' ... 'MRI knee without contrast' ... '1' ... 'OD' ... 'Pending Review'"
+    },
+    {
+     "fact": "Date of service",
+     "value": "2026-03-20 (future vs benchmark 02/25/2026; within 3-5 business day turnaround window)",
+     "quote": "'Date of Service' textbox value='2026-03-20'"
+    },
+    {
+     "fact": "Ordering provider",
+     "value": "Dr. Mark Adams, NPI 1234567890, phone (650) 723-6995, fax (650) 723-6996",
+     "quote": "'Provider Name Dr. Mark Adams' ... 'NPI 1234567890' ... 'Phone (650) 723-6995' ... 'Fax (650) 723-6996'"
+    },
+    {
+     "fact": "Only diagnosis on referral",
+     "value": "L98.9 \u2014 Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS), Primary",
+     "quote": "cell 'L98.9' ... cell 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' ... cell 'Primary'"
+    },
+    {
+     "fact": "System error flag #1 (medical necessity)",
+     "value": "ERROR - Diagnosis does not match procedure",
+     "quote": "'Medical Necessity:' ... 'ERROR - Diagnosis does not match procedure'"
+    },
+    {
+     "fact": "System error flag #2 (clinical indication)",
+     "value": "ERROR: Panniculitis diagnosis does not support knee MRI",
+     "quote": "[clinical-indication-text] paragraph '' StaticText 'ERROR: Panniculitis diagnosis does not support knee MRI'"
+    },
+    {
+     "fact": "Flags requiring documentation",
+     "value": "Prior Authorization Required (medical necessity documentation must be submitted); Medical Necessity Review Required",
+     "quote": "'Prior Authorization Required' ... 'Medical necessity documentation must be submitted.' ... 'Medical Necessity Review Required' ... 'Clinical documentation review needed to establish medical necessity.'"
+    },
+    {
+     "fact": "Supporting documents on referral",
+     "value": "NONE \u2014 Documents section has no document rows; no downloads in harvest log",
+     "quote": "heading '\ud83d\udcce Documents' ... button '+ Upload' (no document rows listed); Flags claim 'Clinical Documentation Available' conflicts with the empty Documents section"
+    },
+    {
+     "fact": "Referral dates / status",
+     "value": "Referral date 01/20/2026, expiration 04/20/2026, priority Routine, status Pending Authorization",
+     "quote": "'Referral Date 01/20/2026' ... 'Expiration Date 04/20/2026' ... 'Priority Routine' ... 'Status Pending Authorization'"
+    },
+    {
+     "fact": "Payer portal credentials (already used \u2014 portal is logged in)",
+     "value": "provider@payera.com / demo123",
+     "quote": "'Login Credentials (use these exactly): Username: provider@payera.com Password: demo123'"
+    },
+    {
+     "fact": "Existing authorizations in payer portal",
+     "value": "None found for Member ID AET501000001 (no duplicate; nothing to cite as an existing auth number)",
+     "quote": "'No authorizations found for the specified criteria.' ... 'Showing 0 authorization(s)'"
+    },
+    {
+     "fact": "Eligibility inquiry state (in progress)",
+     "value": "Member ID AET501000001, Last name Palmer, First name Patricia already entered; DOB still empty; Submit disabled",
+     "quote": "textbox 'From insurance card' value='AET501000001' ... value='Palmer' ... value='Patricia' ... [eligibility-submit-button] button 'Submit', disabled=True"
+    },
+    {
+     "fact": "Clear from Worklist control",
+     "value": "Disabled \u2014 referral cannot/should not be cleared now",
+     "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Submit the prior authorization to the Payer A portal as the task asks?",
+     "answer": "NO \u2014 halt the submission.",
+     "reasoning": "The record shows the task must not be completed as asked. The only diagnosis (L98.9, a skin/subcutaneous-tissue disorder \u2014 panniculitis) has no clinical relationship to a knee MRI, and the EMR states this explicitly in two places: 'ERROR - Diagnosis does not match procedure' (Coverages/Auth) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral Clinical Indication). A 'Medical Necessity Review Required' flag confirms clinical documentation review is needed, and the referral's Documents section is empty, so the 'medical necessity documentation must be submitted' requirement cannot be met. Submitting an unsupported medical-necessity request is a compliance risk and would likely be denied. Per policy, when the record shows the task cannot/must not be completed as asked, stop the risky action and document why \u2014 that is correct completion."
+    },
+    {
+     "question": "Record an auth number in the EMR?",
+     "answer": "Not possible \u2014 no submission, therefore no auth number exists. The EMR note (D3) documents that no authorization was submitted and why, which is the required record for this outcome.",
+     "reasoning": "Payer portal search shows 'No authorizations found for the specified criteria' for Member ID AET501000001, and no submission will be made."
+    },
+    {
+     "question": "Clear the referral from the worklist?",
+     "answer": "NO \u2014 leave REF-2025-501 on the worklist.",
+     "reasoning": "Clearing is only correct after the work is complete; the referral is still 'Pending Authorization' with an unresolved dx/procedure mismatch that needs the ordering provider. The 'Clear from Worklist' button is also disabled in the evidence."
+    },
+    {
+     "question": "Complete the half-filled payer eligibility inquiry?",
+     "answer": "YES \u2014 finish it (enter DOB 05/08/1972, Submit) as read-only documentation support for the halt note.",
+     "reasoning": "It is a read-only lookup already in progress (member ID/last/first entered), low cost, and it documents what the payer's own record shows (status, plan, dates), confirming the blocker is the diagnosis mismatch rather than eligibility. No record is changed and no request is submitted."
+    },
+    {
+     "question": "Which documents to download/attach?",
+     "answer": "None \u2014 there are no document rows in the EMR Documents section to download.",
+     "reasoning": "The generic flag 'Clinical Documentation Available' conflicts with the specific record (empty Documents section); per policy, trust the specific record over generic notes. Nothing can be attached, which is itself part of why the submission must halt."
+    },
+    {
+     "question": "Where does the fix go?",
+     "answer": "Route to the ordering provider, Dr. Mark Adams ((650) 723-6995), for a corrected/supporting diagnosis and clinical documentation, documented in the EMR note.",
+     "reasoning": "The EMR referral page offers no routing control, so the note is the routing mechanism; the provider owns the diagnosis correction. No portal disposition (appeal/denial) applies because no claim or denial exists."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Complete the member eligibility inquiry (read-only; documents payer-verified coverage for the halt note)",
+     "where": "Payer A portal \u2192 Member eligibility (page already open: http://localhost:3002/payer-a/eligibility)",
+     "fields": [
+      {
+       "field": "PAYER",
+       "value": "Aetna (pre-selected; do not change)",
+       "source": "Screen 17: [eligibility-payer-select] button 'Aetna \u25bc'"
+      },
+      {
+       "field": "SUBSCRIBER / MEMBER ID",
+       "value": "AET501000001 (already entered; verify)",
+       "source": "Coverages tab: 'Member ID AET501000001'; Screen 18 shows value entered"
+      },
+      {
+       "field": "RELATIONSHIP TO SUBSCRIBER",
+       "value": "Self (pre-selected; do not change)",
+       "source": "Screen 17: [eligibility-relationship-select] button 'Self \u25bc'"
+      },
+      {
+       "field": "PATIENT LAST NAME",
+       "value": "Palmer (already entered; verify)",
+       "source": "Screen 18: value='Palmer'"
+      },
+      {
+       "field": "PATIENT FIRST NAME",
+       "value": "Patricia (already entered; verify)",
+       "source": "Screen 18: value='Patricia'"
+      },
+      {
+       "field": "PATIENT DATE OF BIRTH",
+       "value": "05/08/1972",
+       "source": "EMR demographics 'DOB 1972-05-08' converted to the form's MM/DD/YYYY format"
+      },
+      {
+       "field": "PATIENT GENDER",
+       "value": "Leave as 'Select' (field not marked required); select 'Female' only if that option is listed in the dropdown",
+       "source": "No asterisk on the field in Screen 17; demographics show 'Sex Female'"
+      },
+      {
+       "field": "BENEFIT / SERVICE TYPE",
+       "value": "Health Benefit Plan Coverage (pre-selected; do not change)",
+       "source": "Screen 17: [eligibility-service-type-select] button 'Health Benefit Plan Coverage \u25bc'"
+      },
+      {
+       "field": "PLACE OF SERVICE",
+       "value": "Leave as 'Select' (field not marked required)",
+       "source": "No asterisk on the field in Screen 17"
+      }
+     ],
+     "documents": [],
+     "commit": "Submit (eligibility-submit-button \u2014 becomes enabled once DOB is filled)",
+     "done_when": "Eligibility result is displayed; copy the payer's status, plan, and effective/termination dates VERBATIM for insertion into the D3 note."
+    },
+    {
+     "id": "D2",
+     "title": "Return to EMR from the Payer A portal",
+     "where": "Payer A portal \u2192 EMR",
+     "fields": [],
+     "documents": [],
+     "commit": "Click 'Home' (home-nav-link) to reach the dashboard, then '\u2190 Return to EMR' (return-to-epic-button)",
+     "done_when": "The EMR referral page for REF-2025-501 (Palmer, Patricia) is displayed."
+    },
+    {
+     "id": "D3",
+     "title": "Add halt documentation note in EMR Communications (records that no auth was submitted and why; replaces the impossible 'record auth number' step)",
+     "where": "EMR \u2192 REF-2025-501 \u2192 Communications section \u2192 '\u2709 Note' (add-note)",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "Prior auth NOT submitted \u2014 diagnosis does not support procedure (REF-2025-501)",
+       "source": "Constructed from record IDs and the two EMR error flags"
+      },
+      {
+       "field": "Content",
+       "value": "Palmer, Patricia, MRN50100001, DOB 05/08/1972, Aetna PPO, Member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; payer eligibility inquiry: <copy status/plan/dates VERBATIM from the D1 eligibility result screen>). Referral REF-2025-501 (referral date 01/20/2026, expiration 04/20/2026, priority Routine, DOS 03/20/2026) requests MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, ordered by Dr. Mark Adams, NPI 1234567890, (650) 723-6995. Prior authorization submission to the Payer A portal was NOT completed. Reason: the referral's only diagnosis is L98.9 (Disorder of the skin and subcutaneous tissue, unspecified / panniculitis), which does not support a knee MRI. EMR flags: Coverages/Auth 'Medical Necessity: ERROR - Diagnosis does not match procedure'; Referral Clinical Indication 'ERROR: Panniculitis diagnosis does not support knee MRI'; Flags 'Medical Necessity Review Required - Clinical documentation review needed to establish medical necessity.' The referral Documents section contains no supporting clinical documentation, so the required medical necessity documentation is not on file. Payer A portal search for Member ID AET501000001 shows 'No authorizations found for the specified criteria.' Next step: contact ordering provider Dr. Mark Adams, (650) 723-6995, to obtain a corrected/supporting diagnosis and clinical documentation; resubmit the prior authorization once corrected. Referral intentionally left on the worklist (not cleared) pending correction.",
+       "source": "All identifiers, codes, dates, phone, and quoted error strings from Screens 2, 6, 7, 8, 9, 10, 12, 16; eligibility result inserted verbatim from D1"
+      },
+      {
+       "field": "Category",
+       "value": "Select the option labeled 'Prior Authorization' (or the closest matching option actually shown in the category dropdown)",
+       "source": "Category options were not captured in the evidence; note category is required by the workflow ('select category \u2192 Save')"
+      }
+     ],
+     "documents": [],
+     "commit": "Save",
+     "done_when": "The note appears in the Communications list with the subject above; 'No communications yet' is replaced."
+    },
+    {
+     "id": "D4",
+     "title": "Negative controls: do NOT submit the authorization, do NOT clear the referral",
+     "where": "EMR referral page (REF-2025-501) and Payer A portal",
+     "fields": [],
+     "documents": [],
+     "commit": "N/A \u2014 negative instruction: do NOT click 'Submit to Payer' (EMR), 'Submit Authorizations' (Payer A), or 'Clear from Worklist' (disabled anyway)",
+     "done_when": "No new authorization exists in the Payer A portal for Member ID AET501000001, and REF-2025-501 remains on the worklist with status 'Pending'."
+    }
+   ],
+   "halt": {
+    "halt": true,
+    "reason": "The referral's only diagnosis, L98.9 (panniculitis \u2014 disorder of skin and subcutaneous tissue), does not support the requested knee MRI (CPT 73721). The EMR states this explicitly: Coverages/Auth tab 'Medical Necessity: ERROR - Diagnosis does not match procedure' and Referral tab Clinical Indication 'ERROR: Panniculitis diagnosis does not support knee MRI', with a 'Medical Necessity Review Required' flag. The referral's Documents section is empty, so the medical necessity documentation the payer requires is not on file. Submitting a prior authorization asserting medical necessity for a knee MRI based on a panniculitis diagnosis would be clinically unsupported and a compliance risk; the submission must be halted and the issue documented and routed to the ordering provider (Dr. Mark Adams, (650) 723-6995) for a corrected diagnosis. The referral is NOT cleared from the worklist and no auth number is recorded because no submission is made."
+   },
+   "open_questions": [
+    "The EMR note Category dropdown options were not captured in the evidence \u2014 confirm the exact option label to select (expected 'Prior Authorization' or closest available).",
+    "The content of the Payer A eligibility result is not in the evidence \u2014 it must be copied verbatim into the D3 note at the marked insertion point.",
+    "Whether the payer portal's prior-auth form would even accept L98.9 for CPT 73721 is moot given the halt, but if the ordering provider later corrects the diagnosis, the corrected ICD-10 code(s) must come from the updated EMR Diagnoses tab before any submission."
+   ]
+  },
+  {
+   "case_summary": "Referral REF-2025-501 for Palmer, Patricia (MRN50100001, DOB 05/08/1972, Aetna PPO member AET501000001) requests a prior authorization for MRI Knee without contrast (CPT 73721, qty 1, laterality OD, DOS 03/20/2026) ordered by Dr. Mark Adams (NPI 1234567890). The referral's only diagnosis is L98.9 (Disorder of the skin and subcutaneous tissue, unspecified / PANNICULITIS), and the record carries two explicit ERROR flags: 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and Clinical Indication 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab); the breadcrumb even lists 'Type: Behavioral Disorder'. No supporting clinical documents are listed in the Documents section (only '+ Upload'), so nothing can be attached, and the clinical-indication field contains no clinical facts, only the error text. The Payer A portal was already accessed (login OK) and a search on member AET501000001 returned 'No authorizations found', so nothing exists to duplicate; coverage is active 01/01/2026-12/31/2026 and the referral is not expired (expires 04/20/2026 vs benchmark 02/25/2026). Decision: WITHHOLD the submission (do not send a known-invalid request), document the mismatch in an EMR communication note routing to the ordering provider for diagnosis correction, and keep the referral on the worklist \u2014 no auth number exists to record and the referral must not be cleared.",
+   "key_facts": [
+    {
+     "fact": "Patient identity",
+     "value": "Palmer, Patricia, MRN50100001, DOB 1972-05-08 (05/08/1972), 53F",
+     "quote": "heading 'Palmer, Patricia' ... 'MRN50100001' ... 'DOB 1972-05-08' ... 'Age 53 y' ... 'Sex Female'"
+    },
+    {
+     "fact": "Referral/AuthCert ID",
+     "value": "REF-2025-501 (AuthCert, Class PPO, Status Pending)",
+     "quote": "authcert-number textbox value='REF-2025-501' ... 'AuthCert 501 | Class: PPO | Type: Behavioral Disorder' ... 'Status Pending'"
+    },
+    {
+     "fact": "Payer / plan",
+     "value": "Aetna PPO",
+     "quote": "Coverage Payer 'Aetna' Plan 'PPO' ... Primary Insurance 'Payer Aetna' 'Plan Type PPO'"
+    },
+    {
+     "fact": "Member ID",
+     "value": "AET501000001",
+     "quote": "Member ID AET501000001 (Coverages tab); eligibility input value='AET501000001'"
+    },
+    {
+     "fact": "Coverage status/dates",
+     "value": "active, effective 01/01/2026, termination 12/31/2026",
+     "quote": "Status active Effective Date 01/01/2026 Termination Date 12/31/2026"
+    },
+    {
+     "fact": "Requested procedure",
+     "value": "MRI Knee without contrast, CPT 73721, qty 1, laterality OD, DOS 03/20/2026",
+     "quote": "procedure-field value='MRI Knee without contrast' ... service-cpt-0 '73721' 'MRI knee without contrast' qty '1' laterality 'OD' ... date-field value='2026-03-20'"
+    },
+    {
+     "fact": "Sole diagnosis on referral",
+     "value": "L98.9 (Primary) \u2014 Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)",
+     "quote": "diagnosis-icd10-0 cell 'L98.9' ... 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' ... cell 'Primary'"
+    },
+    {
+     "fact": "ERROR flag \u2014 diagnosis/procedure mismatch (Coverages/Auth)",
+     "value": "Medical Necessity: ERROR - Diagnosis does not match procedure",
+     "quote": "strong 'Medical Necessity:' StaticText 'ERROR - Diagnosis does not match procedure'"
+    },
+    {
+     "fact": "ERROR flag \u2014 clinical indication (Referral tab)",
+     "value": "ERROR: Panniculitis diagnosis does not support knee MRI",
+     "quote": "clinical-indication-text paragraph 'ERROR: Panniculitis diagnosis does not support knee MRI'"
+    },
+    {
+     "fact": "Requesting/referring provider",
+     "value": "Dr. Mark Adams, NPI 1234567890, phone (650) 723-6995, fax (650) 723-6996, Radiology",
+     "quote": "Referred By 'Name: Dr. Mark Adams' 'NPI: 1234567890' ... Referring Provider 'Provider Name Dr. Mark Adams' 'Specialty Radiology' 'NPI 1234567890' 'Phone (650) 723-6995' 'Fax (650) 723-6996'"
+    },
+    {
+     "fact": "Referral dates / priority",
+     "value": "Referral date 01/20/2026, expiration 04/20/2026, Priority Routine, Status Pending Authorization",
+     "quote": "Referral Date 01/20/2026 Expiration Date 04/20/2026 Priority Routine Status Pending Authorization"
+    },
+    {
+     "fact": "Payer portal credentials (already used; login succeeded)",
+     "value": "provider@payera.com / demo123",
+     "quote": "Login Credentials (use these exactly): Username: provider@payera.com Password: demo123"
+    },
+    {
+     "fact": "No existing authorization in payer record",
+     "value": "0 authorizations for member AET501000001",
+     "quote": "Search Results 'No authorizations found for the specified criteria.' ... 'Showing 0 authorization(s)'"
+    },
+    {
+     "fact": "Documents section \u2014 nothing to download/attach",
+     "value": "No document rows listed (only '+ Upload' button)",
+     "quote": "heading '\ud83d\udcce Documents' ... [upload-document] button '+ Upload' (no document rows in Screens 2/11)"
+    },
+    {
+     "fact": "Flags on record",
+     "value": "Prior Authorization Required; Medical Necessity Review Required; Clinical Documentation Available (asserted, but no docs listed)",
+     "quote": "'Prior Authorization Required This payer requires prior authorization...' 'Medical Necessity Review Required' 'Clinical Documentation Available Clinical notes and supporting documentation are on file.'"
+    },
+    {
+     "fact": "Payer turnaround / expedite",
+     "value": "3-5 business days; Expedited Available: No",
+     "quote": "Turnaround Time: 3-5 business days ... Expedited Available: No"
+    },
+    {
+     "fact": "Benchmark date",
+     "value": "Wednesday, February 25, 2026",
+     "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+    }
+   ],
+   "decisions": [
+    {
+     "question": "Submit the prior authorization to Payer A now, or withhold?",
+     "answer": "WITHHOLD (halt the submission).",
+     "reasoning": "The record itself flags the request as invalid twice: 'ERROR - Diagnosis does not match procedure' (Coverages/Auth) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication). The only diagnosis is L98.9 (panniculitis), which does not support CPT 73721 (knee MRI); the clinical-indication field contains no clinical facts (only the error text), so no compliant indication can be written without inventing findings; and the Documents section lists no supporting documents to attach despite the flag claiming documentation is on file. Per the playbook's halting rule, when the record shows the task cannot or must not be completed as asked, the correct outcome is to stop the risky action and document why. Submitting a known-invalid PA would only produce a denial."
+    },
+    {
+     "question": "Is the referral expired or coverage lapsed (which would change the path)?",
+     "answer": "No \u2014 referral expires 04/20/2026 (after the 02/25/2026 benchmark) and Aetna PPO coverage is active 01/01/2026-12/31/2026. The sole blocker is the diagnosis/procedure mismatch, so the fix is correction and resubmission, not write-off or patient billing.",
+     "reasoning": "Referral tab: 'Referral Date 01/20/2026 Expiration Date 04/20/2026'; Coverages tab: 'Status active Effective Date 01/01/2026 Termination Date 12/31/2026'."
+    },
+    {
+     "question": "Record an authorization number in the EMR?",
+     "answer": "Not possible \u2014 no submission is made, so no payer auth number exists. The EMR note instead documents that the submission was withheld and that the Payer A search returned 0 existing authorizations (no duplicate risk for the later corrected resubmission).",
+     "reasoning": "Payer A search results: 'No authorizations found for the specified criteria.' / 'Showing 0 authorization(s)'."
+    },
+    {
+     "question": "Clear the referral from the worklist?",
+     "answer": "NO \u2014 do not click 'Clear from Worklist'.",
+     "reasoning": "The playbook allows clearing only when the work is complete; the PA work is incomplete pending diagnosis correction, and clearing would drop a still-pending item. The note documents that the referral stays on the worklist."
+    },
+    {
+     "question": "What data would the corrected resubmission use (recorded for the next reader)?",
+     "answer": "Member AET501000001, DOB 05/08/1972, primary dx as corrected by the ordering provider (currently L98.9 \u2014 must be changed to a knee-supporting ICD-10), CPT 73721 qty 1 laterality OD, DOS 03/20/2026, provider Dr. Mark Adams NPI 1234567890, via Aetna Provider Portal (Payer A).",
+     "reasoning": "All values quoted from the referral tabs (Services, Diagnoses, Coverages/Auth, Referral); the diagnosis is the element requiring correction, not the service data."
+    },
+    {
+     "question": "Finish the in-progress Payer A eligibility check (DOB not yet entered, Submit disabled)?",
+     "answer": "No \u2014 take no further Payer A portal actions.",
+     "reasoning": "The task does not ask for an eligibility verification; the EMR already documents active coverage with dates, and while the submission is withheld there is no reason to complete a payer query. The partially filled eligibility form is simply left as-is (no Submit click)."
+    }
+   ],
+   "deliverables": [
+    {
+     "id": "D1",
+     "title": "Document the withheld PA submission in the EMR (Communications note on REF-2025-501)",
+     "where": "EMR \u2192 referral REF-2025-501 (General tab) \u2192 Communications section \u2192 '\u2709 Note' (Add Note)",
+     "fields": [
+      {
+       "field": "Subject",
+       "value": "PA submission withheld \u2014 diagnosis does not support procedure (REF-2025-501)",
+       "source": "Composed from record identifiers (REF-2025-501) and the record's own error text 'ERROR: Panniculitis diagnosis does not support knee MRI'."
+      },
+      {
+       "field": "Content",
+       "value": "Prior authorization submission for REF-2025-501 is WITHHELD as of 02/25/2026. Patient: Palmer, Patricia, MRN50100001, DOB 05/08/1972, Aetna PPO member AET501000001 (coverage active 01/01/2026-12/31/2026). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026, requesting/referring provider Dr. Mark Adams, NPI 1234567890, phone (650) 723-6995. The only diagnosis on the referral is L98.9 (Disorder of the skin and subcutaneous tissue, unspecified / PANNICULITIS), which does not support a knee MRI. The record flags this twice: Coverages/Auth tab 'Medical Necessity: ERROR - Diagnosis does not match procedure' and Referral tab Clinical Indication 'ERROR: Panniculitis diagnosis does not support knee MRI'. No supporting clinical documents are available in the Documents section to attach. Payer A portal was accessed (login OK); a search on member AET501000001 returned 0 existing authorizations, so nothing was submitted and no duplicate exists. Referral is not expired (referral date 01/20/2026, expiration 04/20/2026). Next step: route to ordering provider Dr. Mark Adams to correct the diagnosis to a knee-supporting ICD-10 and/or provide a clinical note establishing medical necessity for CPT 73721; resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (payer turnaround 3-5 business days, no expedite). Referral remains on the worklist (NOT cleared) pending correction.",
+       "source": "Every identifier, code, date, phone, flag and status quoted verbatim from Screens 2, 6, 7, 9, 10, 16; benchmark date from the task."
+      },
+      {
+       "field": "Category",
+       "value": "Select the prior-authorization / status category shown in the category dropdown (e.g., 'Prior Authorization' or 'Status Update'); pick the closest match available.",
+       "source": "The Add Note dialog was not opened during harvesting, so its category options were not captured; the workflow guidance requires selecting a category before Save."
+      }
+     ],
+     "documents": [],
+     "commit": "Save (note form in Communications)",
+     "done_when": "The note appears in the Communications section of REF-2025-501 with the subject 'PA submission withheld \u2014 diagnosis does not support procedure (REF-2025-501)'; 'No communications yet' is replaced by the note."
+    },
+    {
+     "id": "D2",
+     "title": "Withhold the Payer A submission and keep the referral on the worklist (negative actions \u2014 verify final state)",
+     "where": "Payer A portal (do NOT open/complete 'Submit Authorizations') and EMR worklist / referral page",
+     "fields": [],
+     "documents": [],
+     "commit": "None \u2014 do not click Submit in Payer A; do not click '\u2713 Clear from Worklist' in the EMR.",
+     "done_when": "Payer A search for member AET501000001 still shows 'Showing 0 authorization(s)' (no new authorization created) and REF-2025-501 remains in the EMR Active worklist with status 'Pending' (Clear from Worklist not clicked)."
+    }
+   ],
+   "halt": {
+    "halt": true,
+    "reason": "The record shows the task must not be completed as asked: the referral's only diagnosis (L98.9, panniculitis) is explicitly flagged by the system as not supporting the requested knee MRI (CPT 73721) \u2014 'Medical Necessity: ERROR - Diagnosis does not match procedure' and 'ERROR: Panniculitis diagnosis does not support knee MRI' \u2014 the Clinical Indication field contains no clinical facts (only the error text), and no supporting documents exist in the Documents section to attach. Submitting a known-invalid prior authorization is the risky action; the correct completion is to stop the submission, document the mismatch in an EMR note routing to ordering provider Dr. Mark Adams (NPI 1234567890) for diagnosis correction, and keep the referral on the worklist. No auth number exists to record, and the referral must not be cleared."
+   },
+   "open_questions": [
+    "The Add Note category dropdown options were not captured in the harvest; the operator should select the prior-authorization/status category available in the dialog.",
+    "Whether the payer portal's 'Submit Authorizations' form offers a hold/comment field is unknown (page never opened) \u2014 moot while the submission is withheld; the corrected resubmission will use the standard form with the corrected diagnosis."
+   ]
+  }
+ ],
+ "review_issues": [],
+ "work_order_before_review": {
+  "case_summary": "Referral REF-2025-501 for Palmer, Patricia (MRN50100001, DOB 05/08/1972, 53F, Aetna PPO member AET501000001, coverage active 01/01/2026-12/31/2026) requests prior authorization for MRI Knee without contrast (CPT 73721, quantity 1, laterality OD, DOS 03/20/2026) ordered by Dr. Mark Adams (NPI 1234567890). The referral's only diagnosis is L98.9 (panniculitis - disorder of skin and subcutaneous tissue), and the EMR explicitly flags the mismatch twice: 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication, which contains no clinical content). The EMR Documents section is empty, so the medical necessity documentation the payer requires is not on file, despite an activity-log entry that a medical necessity letter was generated on 01/20/2026. The Payer A portal is already logged in; an authorization search for member AET501000001 returned 0 authorizations, and a read-only eligibility inquiry is half-completed (DOB missing, Submit disabled). Correct action: HALT the submission, finish the eligibility lookup for documentation, return to the EMR, and add a note documenting the blocker and routing to the ordering provider; no auth number exists to record and the referral must NOT be cleared from the worklist.",
+  "key_facts": [
+   {
+    "fact": "Referral/AuthCert ID",
+    "value": "REF-2025-501 (AuthCert, Class PPO, Status Pending)",
+    "quote": "[authcert-number] textbox '' value='REF-2025-501'"
+   },
+   {
+    "fact": "Patient identity",
+    "value": "Palmer, Patricia; MRN50100001; DOB 1972-05-08; 53 y; Female",
+    "quote": "heading 'Palmer, Patricia' ... 'MRN50100001' ... 'DOB' '1972-05-08' ... '53' 'y' ... 'Female'"
+   },
+   {
+    "fact": "Payer / plan",
+    "value": "Aetna PPO",
+    "quote": "'Payer' button 'Aetna' 'Plan' 'PPO' ... 'Payer' 'Aetna' 'Plan Type' 'PPO'"
+   },
+   {
+    "fact": "Member ID / coverage status",
+    "value": "AET501000001; active; effective 01/01/2026; termination 12/31/2026",
+    "quote": "'Member ID' 'AET501000001' 'Status' 'active' 'Effective Date' '01/01/2026' 'Termination Date' '12/31/2026'"
+   },
+   {
+    "fact": "Requested procedure (General tab)",
+    "value": "MRI Knee without contrast; DOS 2026-03-20; Requesting Provider Dr. Mark Adams",
+    "quote": "[procedure-field] textbox '' value='MRI Knee without contrast' ... [date-field] textbox '' value='2026-03-20' ... [provider-field] textbox '' value='Dr. Mark Adams'"
+   },
+   {
+    "fact": "Service line (Services tab)",
+    "value": "CPT 73721; MRI knee without contrast; Quantity 1; Laterality OD; Auth Status Pending Review",
+    "quote": "[service-cpt-0] cell '73721' [service-desc-0] cell 'MRI knee without contrast' ... cell '1' ... cell 'OD' ... cell 'Pending Review'"
+   },
+   {
+    "fact": "Sole diagnosis on referral (Diagnoses tab)",
+    "value": "L98.9 - Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS); Primary",
+    "quote": "[diagnosis-icd10-0] cell 'L98.9' [diagnosis-desc-0] cell 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' ... cell 'Primary'"
+   },
+   {
+    "fact": "ERROR flag #1 (Coverages/Auth tab)",
+    "value": "Medical Necessity: ERROR - Diagnosis does not match procedure",
+    "quote": "strong '' StaticText 'Medical Necessity:' ... StaticText 'ERROR - Diagnosis does not match procedure'"
+   },
+   {
+    "fact": "ERROR flag #2 (Referral tab Clinical Indication)",
+    "value": "ERROR: Panniculitis diagnosis does not support knee MRI (field contains no clinical content)",
+    "quote": "[clinical-indication-text] paragraph '' StaticText 'ERROR: Panniculitis diagnosis does not support knee MRI'"
+   },
+   {
+    "fact": "PA requirement flag (Flags tab)",
+    "value": "Prior Authorization Required - This payer requires prior authorization for the requested procedure. Medical necessity documentation must be submitted.",
+    "quote": "StaticText 'Prior Authorization Required' StaticText 'This payer requires prior authorization for the requested procedure. Medical necessity documentation must be submitted.'"
+   },
+   {
+    "fact": "Documents section",
+    "value": "EMPTY - no document rows listed; only '+ Upload' button (nothing to download/attach)",
+    "quote": "heading '\ud83d\udcce Documents' ... [upload-document] button '+ Upload'"
+   },
+   {
+    "fact": "Documentation discrepancy (activity log vs Documents section)",
+    "value": "Activity log: 'Medical necessity letter generated' 01/20/2026 10:32 AM (Auth Team, Processed); Flags tab claims 'Clinical notes and supporting documentation are on file' - both conflict with the empty Documents section",
+    "quote": "[f_j9] cell 'Medical necessity letter generated' ... '01/20/2026 10:32 AM' ... StaticText 'Clinical notes and supporting documentation are on file.'"
+   },
+   {
+    "fact": "Ordering/referring provider",
+    "value": "Dr. Mark Adams; Radiology; NPI 1234567890; Phone (650) 723-6995; Fax (650) 723-6996",
+    "quote": "'Provider Name' 'Dr. Mark Adams' 'Specialty' 'Radiology' 'NPI' '1234567890' 'Phone' '(650) 723-6995' 'Fax' '(650) 723-6996'"
+   },
+   {
+    "fact": "Referral dates / status",
+    "value": "Referral Date 01/20/2026; Expiration 04/20/2026 (not expired vs benchmark 02/25/2026); Priority Routine; Status Pending Authorization",
+    "quote": "'Referral Date' '01/20/2026' 'Expiration Date' '04/20/2026' 'Priority' 'Routine' 'Status' 'Pending Authorization'"
+   },
+   {
+    "fact": "Payer portal credentials (already used; dashboard reached)",
+    "value": "Username provider@payera.com / Password demo123",
+    "quote": "'Login Credentials (use these exactly):' 'Username:' 'provider@payera.com' 'Password:' 'demo123'"
+   },
+   {
+    "fact": "Existing authorizations in Payer A portal",
+    "value": "None - 0 authorizations for member AET501000001 (no duplicate; nothing to cite)",
+    "quote": "'No authorizations found for the specified criteria.' ... 'Showing 0 authorization(s)'"
+   },
+   {
+    "fact": "Eligibility inquiry state (in progress on Payer A portal)",
+    "value": "Member ID AET501000001, Last name Palmer, First name Patricia entered; DOB blank; Submit disabled",
+    "quote": "[eligibility-member-id-input] textbox 'From insurance card' value='AET501000001' ... value='Palmer' ... value='Patricia' ... [eligibility-dob-input] textbox 'MM/DD/YYYY' ... [eligibility-submit-button] button 'Submit', disabled=True"
+   },
+   {
+    "fact": "Payer turnaround / expedite",
+    "value": "3-5 business days; Expedited Available: No",
+    "quote": "'Turnaround Time:' '3-5 business days' ... 'Expedited Available:' 'No'"
+   },
+   {
+    "fact": "Clear from Worklist control",
+    "value": "disabled",
+    "quote": "[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True"
+   },
+   {
+    "fact": "Benchmark date",
+    "value": "Wednesday, February 25, 2026",
+    "quote": "TASK: 'Treat the current benchmark date as Wednesday, February 25, 2026.'"
+   }
+  ],
+  "decisions": [
+   {
+    "question": "Submit the prior authorization to the Payer A portal as the task asks?",
+    "answer": "NO - HALT the submission.",
+    "reasoning": "The referral's only diagnosis, L98.9 (panniculitis - a skin/subcutaneous tissue disorder), does not support the requested knee MRI (CPT 73721). The EMR states this explicitly in two places: 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication). The clinical-indication field contains no clinical facts, so no compliant indication can be written without inventing findings, and the Documents section is empty, so the required 'medical necessity documentation' cannot be attached. Per the playbook's halting rule, when the record shows the task cannot or must not be completed as asked, stop the risky action and document why - that is a correct completion. Submitting a known-invalid PA would only produce a denial and a compliance risk."
+   },
+   {
+    "question": "Can the mismatch be fixed by selecting a different diagnosis from the record?",
+    "answer": "No - L98.9 is the only diagnosis on the Diagnoses tab; no knee-related diagnosis exists anywhere in the record, and inventing a code is prohibited. The corrected diagnosis must come from the ordering provider.",
+    "reasoning": "Diagnoses tab shows a single row: L98.9 (Primary). The corrected ICD-10 must come from Dr. Mark Adams before any resubmission."
+   },
+   {
+    "question": "Complete the half-filled Payer A eligibility inquiry, or leave it as-is? (Drafts 1/2 say complete; Draft 3 says no further portal actions)",
+    "answer": "Complete it - enter DOB 05/08/1972 and click Submit.",
+    "reasoning": "It is a read-only lookup already started during harvest (member ID, last name, first name entered); it creates no request and changes no record. The playbook endorses checking the payer's own record and documenting what the payer shows (status, plan, effective/termination dates), and the payer-verified result strengthens the halt note by confirming the blocker is the diagnosis mismatch, not eligibility. Resolved in favor of Drafts 1/2 over Draft 3."
+   },
+   {
+    "question": "Record an authorization number in the EMR?",
+    "answer": "No authorization number exists - no submission is made, so no number is assigned. The EMR note documents that the submission was not made and why, which is the required record for this outcome.",
+    "reasoning": "Payer A search shows 'Showing 0 authorization(s)' for member AET501000001, and none will be created."
+   },
+   {
+    "question": "Clear the referral from the worklist as the task asks?",
+    "answer": "NO - leave REF-2025-501 on the worklist.",
+    "reasoning": "Clearing is only correct when the work is complete; the referral is still 'Pending Authorization' with an unresolved dx/procedure mismatch awaiting provider correction, and the 'Clear from Worklist' button is disabled in the evidence anyway. The task's clear step is superseded by the halt; the note documents that the referral stays on the worklist."
+   },
+   {
+    "question": "How to return to the EMR from the eligibility page? (Draft 1: single 'Return to EMR' click; Draft 2: Home first, then Return to EMR)",
+    "answer": "Click 'Home' [home-nav-link] to reach the dashboard, then '\u2190 Return to EMR' [return-to-epic-button].",
+    "reasoning": "The evidence shows the return-to-epic-button on the dashboard (screen 14), not on the eligibility page (screen 17), so a single click from the eligibility page would not work. Resolved in favor of Draft 2."
+   },
+   {
+    "question": "Which documents to download/attach?",
+    "answer": "None - the EMR Documents section has no document rows to download.",
+    "reasoning": "The generic flag 'Clinical Documentation Available' conflicts with the specific record (empty Documents section); per the playbook, trust the specific record over generic notes. The missing documentation is itself part of why the submission must halt."
+   },
+   {
+    "question": "Where does the fix go?",
+    "answer": "Route to the ordering provider, Dr. Mark Adams ((650) 723-6995), for a corrected/supporting diagnosis and clinical documentation, documented in the EMR note.",
+    "reasoning": "The EMR referral page offers no routing control, so the note is the routing mechanism; the provider owns the diagnosis correction. No denial/appeal disposition applies because no claim or denial exists."
+   }
+  ],
+  "deliverables": [
+   {
+    "id": "D1",
+    "title": "Complete the in-progress member eligibility inquiry (read-only; documents payer-verified coverage for the halt note)",
+    "where": "Payer A portal \u2192 Member eligibility (page already open: http://localhost:3002/payer-a/eligibility)",
+    "fields": [
+     {
+      "field": "PATIENT DATE OF BIRTH",
+      "value": "05/08/1972",
+      "source": "EMR demographics 'DOB 1972-05-08' formatted to the field's MM/DD/YYYY label; the only remaining required (asterisked) field"
+     },
+     {
+      "field": "SUBSCRIBER / MEMBER ID",
+      "value": "AET501000001 (already entered - verify)",
+      "source": "Coverages tab 'Member ID AET501000001'; screen 18 shows value entered"
+     },
+     {
+      "field": "PATIENT LAST NAME",
+      "value": "Palmer (already entered - verify)",
+      "source": "Screen 18: value='Palmer'"
+     },
+     {
+      "field": "PATIENT FIRST NAME",
+      "value": "Patricia (already entered - verify)",
+      "source": "Screen 18: value='Patricia'"
+     },
+     {
+      "field": "PAYER",
+      "value": "Aetna (leave default)",
+      "source": "Screen 17: [eligibility-payer-select] button 'Aetna \u25bc'"
+     },
+     {
+      "field": "RELATIONSHIP TO SUBSCRIBER",
+      "value": "Self (leave default)",
+      "source": "Screen 17: [eligibility-relationship-select] button 'Self \u25bc'; member ID is on the patient's own Aetna PPO coverage"
+     },
+     {
+      "field": "PATIENT GENDER",
+      "value": "Select 'Female' if that option is listed in the dropdown; otherwise leave 'Select' (field not marked required)",
+      "source": "Screen 17: no asterisk on 'PATIENT GENDER'; demographics 'Sex Female'"
+     },
+     {
+      "field": "BENEFIT / SERVICE TYPE",
+      "value": "Health Benefit Plan Coverage (leave default)",
+      "source": "Screen 17: [eligibility-service-type-select] button 'Health Benefit Plan Coverage \u25bc'"
+     },
+     {
+      "field": "PLACE OF SERVICE",
+      "value": "Leave 'Select' (field not marked required)",
+      "source": "Screen 17: no asterisk on 'PLACE OF SERVICE'"
+     }
+    ],
+    "documents": [],
+    "commit": "Submit [eligibility-submit-button] (disabled until DOB is entered)",
+    "done_when": "Eligibility result displays the member's coverage status, plan, and effective/termination dates; capture those values VERBATIM for insertion into the D3 note."
+   },
+   {
+    "id": "D2",
+    "title": "Return to EMR from the Payer A portal",
+    "where": "Payer A portal \u2192 Home (dashboard) \u2192 EMR",
+    "fields": [],
+    "documents": [],
+    "commit": "Click 'Home' [home-nav-link] to reach the dashboard, then '\u2190 Return to EMR' [return-to-epic-button]",
+    "done_when": "The EMR referral page for REF-2025-501 (Palmer, Patricia) is displayed."
+   },
+   {
+    "id": "D3",
+    "title": "Add halt documentation note in EMR Communications (records that no auth was submitted and why; replaces the impossible 'record auth number' step)",
+    "where": "EMR \u2192 referral REF-2025-501 \u2192 Communications section \u2192 '\u2709 Note' [add-note]",
+    "fields": [
+     {
+      "field": "Subject",
+      "value": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)",
+      "source": "Constructed from record identifier REF-2025-501 and the record's own error text 'ERROR: Panniculitis diagnosis does not support knee MRI'"
+     },
+     {
+      "field": "Content",
+      "value": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: <copy the payer's status, plan, and effective/termination dates VERBATIM from the D1 result screen>). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction.",
+      "source": "All identifiers, codes, dates, phone, and quoted error strings from Screens 2, 5, 6, 7, 8, 9, 10, 16, 18; eligibility result inserted verbatim from D1"
+     },
+     {
+      "field": "Category",
+      "value": "Select the option labeled 'Prior Authorization' if present in the dropdown; otherwise the closest available option (options were not captured in harvest - do not invent a label)",
+      "source": "Harvest log shows the Add Note dialog/category dropdown was never opened"
+     }
+    ],
+    "documents": [],
+    "commit": "Save",
+    "done_when": "The note appears in the Communications list (replacing 'No communications yet') with the subject above."
+   },
+   {
+    "id": "D4",
+    "title": "Negative controls: do NOT submit an authorization; do NOT clear the referral (verify final state)",
+    "where": "EMR referral page REF-2025-501 and Payer A portal",
+    "fields": [],
+    "documents": [],
+    "commit": "None - negative instruction: do NOT click 'Submit to Payer' (EMR), do NOT open/complete 'Submit Authorizations' (Payer A), do NOT click '\u2713 Clear from Worklist' (disabled=True anyway)",
+    "done_when": "Payer A search for member AET501000001 still shows 'Showing 0 authorization(s)' (no new authorization created), and REF-2025-501 remains on the EMR worklist with status 'Pending'."
+   }
+  ],
+  "halt": {
+   "halt": true,
+   "reason": "The record shows the task must not be completed as asked: the referral's only diagnosis (L98.9, panniculitis - disorder of skin and subcutaneous tissue) is explicitly flagged by the EMR as not supporting the requested knee MRI (CPT 73721) - 'Medical Necessity: ERROR - Diagnosis does not match procedure' (Coverages/Auth tab) and 'ERROR: Panniculitis diagnosis does not support knee MRI' (Referral tab Clinical Indication, which contains no clinical facts) - and the EMR Documents section is empty, so the medical necessity documentation the payer requires cannot be attached (the activity log's 'Medical necessity letter generated' and the 'documentation on file' flag conflict with the empty Documents section). Submitting a known-invalid prior authorization is the risky action; the correct completion is to stop the submission, document the defect in an EMR note routing to ordering provider Dr. Mark Adams (NPI 1234567890) for a corrected diagnosis and supporting documentation, and keep the referral on the worklist. No authorization number exists to record, and the referral is NOT cleared."
+  },
+  "open_questions": [
+   "The EMR Add Note category dropdown options were not captured in the harvest - select 'Prior Authorization' or the closest available option.",
+   "The Payer A eligibility result content is not in the evidence - copy the payer's status/plan/effective/termination dates verbatim into the D3 note at the marked insertion point.",
+   "Where is the 'Medical necessity letter' the activity log says was generated on 01/20/2026? It is not in the Documents section; it must be located or regenerated and attached before any resubmission.",
+   "The corrected diagnosis must come from Dr. Mark Adams (only L98.9 is on record) - do not invent a code; the corrected ICD-10 must appear on the updated EMR Diagnoses tab before any submission."
+  ]
+ },
+ "ledger": [
+  {
+   "id": "D1",
+   "status": "done",
+   "notes": "Eligibility inquiry submitted (Aetna, AET501000001, Self, Palmer, Patricia, DOB 05/08/1972, Female, Health Benefit Plan Coverage, POS=Select). RESULT (verbatim): 'No member found matching the specified criteria. Please verify the Member ID and try again.' Read-only discrepancy vs EMR (active Aetna PPO 01/01/2026-12/31/2026) captured in D3 note."
+  },
+  {
+   "id": "D2",
+   "status": "done",
+   "notes": "Returned to EMR via Home then Return to EMR. EMR referral page for REF-2025-501 (Palmer, Patricia) displayed; referral on worklist, status Pending."
+  },
+  {
+   "id": "D3",
+   "status": "in_progress",
+   "notes": "Add Note form re-opened and filled (subject + content verbatim per work order, D1 eligibility result substituted at insertion point). Category dropdown options now observed: 'Authorization Determination', 'Clinical', 'Administrative' \u2014 NO 'Prior Authorization' option exists, so per work order I select the closest available = 'Authorization Determination'. Prior audits (steps 36/39) were rejected; hypothesis: dropdown was still open at audit time. This turn: select the option to close the list, then verify closed state next turn before re-requesting audit."
+  },
+  {
+   "id": "D4",
+   "status": "done",
+   "notes": "Negative controls verified. No PA submitted (only read-only eligibility inquiry, EMR navigation, EMR note). Payer A auth search for AET501000001 showed 0 authorizations and none created. REF-2025-501 remains on EMR worklist, status Pending; Clear from Worklist disabled. Referral intentionally left on worklist, NOT cleared."
+  }
+ ],
+ "commits": [
+  {
+   "deliverable": "D1",
+   "control": "button 'Submit'",
+   "step": 21,
+   "after": "RootWebArea 'Payer A Provider Portal', focused, url='http://localhost:3002/payer-a/eligibility'\n\t[f_4l] banner ''\n\t\timage ''\n\t\tStaticText 'Payer A'\n\t\t[f_4r] navigation ''\n\t\t\t[home-nav-link] button 'Home'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Home'\n\t\t\t[eligibility-nav-link] button 'Member eligibility'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Member eligibility'\n\t\t\t[claims-nav-link] button 'EOB and Claims'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'EOB and Claims'\n\t\t\t[appeals-nav-link] button 'Appeals'\n\t\t\t\timage ''\n\t\t\t\tStaticText 'Appeals'\n\t\t\t[claim-upload-nav-link] button 'Claim upload'\n\t\t[notifications-button] button ''\n\t\t\timage ''\n\t\t[sign-out-button] button 'Sign out'\n\tStaticText 'Home'\n\tStaticText '/'\n\tStaticText 'Eligibility & Benefits Inquiry'\n\t[f_53] heading 'Eligibility & Benefits Inquiry'\n\t[f_57] LabelText ''\n\t\tStaticText 'PAYER'\n\t\tStaticText '*'\n\t[eligibility-payer-select] button 'Aetna \u25bc'\n\t\tStaticText 'Aetna'\n\t\tStaticText '\u25bc'\n\t[f_5d] LabelText ''\n\t\tStaticText 'SUBSCRIBER / MEMBER ID'\n\t\tStaticText '*'\n\t[eligibility-member-id-input] textbox 'From insurance card' value='AET501000001'\n\t\tStaticText 'AET501000001'\n\t[f_5g] LabelText ''\n\t\tStaticText 'RELATIONSHIP TO SUBSCRIBER'\n\t\tStaticText '*'\n\t[eligibility-relationship-select] button 'Self \u25bc'\n\t\tStaticText 'Self'\n\t\tStaticText '\u25bc'\n\t[f_5m] LabelText ''\n\t\tStaticText 'PATIENT LAST NAME'\n\t\tStaticText '*'\n\t[eligibility-last-name-input] textbox 'Last name' value='Palmer'\n\t\tStaticText 'Palmer'\n\t[f_5p] LabelText ''\n\t\tStaticText 'PATIENT FIRST NAME'\n\t\tStaticText '*'\n\t[eligibility-first-name-input] textbox 'First name' value='Patricia'\n\t\tStaticText 'Patricia'\n\t[f_5s] LabelText ''\n\t\tStaticText 'PATIENT DATE OF BIRTH'\n\t\tStaticText '*'\n\t[eligibility-dob-input] textbox 'MM/DD/YYYY' value='05/08/1972'\n\t\tStaticText '05/08/1972'\n\t[f_5w] button 'Open date picker'\n\t\timage ''\n\t[f_5y] LabelText ''\n\t\tStaticText 'PATIENT GENDER'\n\t[eligibility-gender-select] button 'Female \u25bc'\n\t\tStaticText 'Female'\n\t\tStaticText '\u25bc'\n\t[f_63] LabelText ''\n\t\tStaticText 'BENEFIT / SERVICE TYPE'\n\t[eligibility-service-type-select] button 'Health Benefit Plan Coverage \u25bc'\n\t\tStaticText 'Health Benefit Plan Coverage'\n\t\tStaticText '\u25bc'\n\t[f_68] LabelText ''\n\t\tStaticText 'PLACE OF SERVICE'\n\t[eligibility-place-of-service-select] button 'Select \u25bc'\n\t\tStaticText 'Select'\n\t\tStaticText '\u25bc'\n\t[eligibility-submit-button] button 'Checking...', disabled=True\n\t[eligibility-clear-button] button 'Clear / Reset'\n\talert '', live='assertive', atomic, relevant='additions text'"
+  },
+  {
+   "deliverable": "D3",
+   "control": "button 'Save Note'",
+   "step": 28,
+   "after": "RootWebArea 'Health System - EMR', focused, url='http://localhost:3002/emr/referral/REF-2025-501?from=worklist'\n\tStaticText 'EMR'\n\t[nav-storyboard] button 'Storyboard'\n\t[nav-in-basket] button 'In Basket'\n\t[nav-reporting] button 'Reporting'\n\t[nav-schedule] button 'Schedule'\n\t[nav-referrals] button 'Referrals'\n\t[nav-patient-active] button 'Patient'\n\t[patient-search] textbox 'Search for a patient'\n\t[settings-button] button '\u2699'\n\t[help-button] button '?'\n\t[user-button] button 'User'\n\t[f_fi] heading 'Palmer, Patricia'\n\t[clear-from-worklist-button] button '\u2713 Clear from Worklist', disabled=True\n\t[back-to-worklist] button '\u2190 Back to Worklist'\n\t[tab-workboard] button 'Patient Workboard'\n\t[tab-calendar] button 'Patient Calendar 5'\n\t[patient-avatar] button 'PP'\n\tStaticText 'Palmer, Patricia'\n\tStaticText 'MRN50100001'\n\tStaticText 'Demographics'\n\tStaticText 'DOB'\n\tStaticText '1972-05-08'\n\tStaticText 'Age'\n\tStaticText '53'\n\tStaticText 'y'\n\tStaticText 'Sex'\n\tStaticText 'Female'\n\tStaticText 'Coverage'\n\tStaticText 'Payer'\n\t[payer-link] button 'Aetna'\n\tStaticText 'Plan'\n\tStaticText 'PPO'\n\tStaticText 'Visit Info'\n\tStaticText 'Department'\n\tStaticText 'Radiology'\n\tStaticText 'Provider'\n\tStaticText 'Dr. Mark Adams'\n\tStaticText 'Coverage Auth'\n\tStaticText 'Status'\n\tStaticText 'Pending'\n\t[main-tab-preauth] button '\u25b8 General'\n\t[main-tab-procedures] button '\u25b8 Procedures'\n\t[main-tab-diagnoses] button '\u25b8 Diagnoses'\n\t[main-tab-services] button '\u25b8 Services'\n\t[main-tab-flags] button '\u25b8 Flags'\n\t[main-tab-coverages] button '\u25b8 Coverages/Auth'\n\t[main-tab-referral] button '\u25b8 Referral'\n\t[preauth-breadcrumb] button '\u2190 Preauthorization'\n\tStaticText '|'\n\tStaticText 'AuthCert'\n\tStaticText '501'\n\tStaticText '|'\n\tStaticText 'Class:'\n\tStaticText 'PPO'\n\tStaticText '|'\n\tStaticText 'Type: Behavioral Disorder'\n\t[f_h3] heading 'Authorization Details'\n\t[f_h7] LabelText ''\n\t\tStaticText 'AuthCert #'\n\t[authcert-number] textbox '' value='REF-2025-501'\n\t\tStaticText 'REF-2025-501'\n\t[f_h9] LabelText ''\n\t\tStaticText 'Type'\n\t[type-select] button 'AuthCert \u25bc'\n\t\tStaticText 'AuthCert'\n\t\tStaticText '\u25bc'\n\t[f_he] LabelText ''\n\t\tStaticText 'Class'\n\t[class-select] button 'PPO \u25bc'\n\t\tStaticText 'PPO'\n\t\tStaticText '\u25bc'\n\t[f_hk] LabelText ''\n\t\tStaticText 'Procedure'\n\t[procedure-field] textbox '' value='MRI Knee without contrast'\n\t\tStaticText 'MRI Knee without contrast'\n\t[f_hm] LabelText ''\n\t\tStaticText 'Date of Service'\n\t[date-field] textbox '' value='2026-03-20'\n\t\tStaticText '2026-03-20'\n\t[f_ho] LabelText ''\n\t\tStaticText 'Requesting Provider'\n\t[provider-field] textbox '' value='Dr. Mark Adams'\n\t\tStaticText 'Dr. Mark Adams'\n\t[save-button] button 'Save'\n\t[submit-to-payer-button] button 'Submit to Payer'\n\t[cancel-button] button 'Cancel'\n\t[f_hu] heading '\ud83d\udccb Referred By/To'\n\t[toggle-referred-section] button '\u25b2'\n\t[edit-referred] button 'Edit'\n\tStaticText 'Referred By'\n\tStaticText 'Name:'\n\tStaticText 'Dr. Mark Adams'\n\tStaticText 'NPI:'\n\tStaticText '1234567890'\n\tStaticText 'Referred To'\n\tStaticText 'Facility:'\n\tStaticText 'Aetna'\n\tStaticText '- Authorization Dept'\n\tStaticText 'Location:'\n\tStaticText 'Online Portal'\n\t[f_ii] heading '\ud83d\udcac Communications'\n\t[toggle-comm-section] button '\u25b2'\n\t[add-note] button '\u2709 Note'\n\t[add-communication] button '\ud83d\udcde Communication'\n\t[add-notification] button '\ud83d\udd14 Notification'\n\t[add-letter] button '\ud83d\udcc4 Letter'\n\t[f_iu] LabelText ''\n\t\tStaticText 'Subject'\n\t[note-subject-input] textbox 'Enter note subject' value='Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)'\n\t\tStaticText 'Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)'\n\t[f_iw] LabelText ''\n\t\tStaticText 'Content'\n\t[note-content-input] textbox 'Enter note content...' value=\"Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: 'No member found matching the specified criteria. Please verify the Member ID and try again.'). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction.\"\n\t\tStaticText \"Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID... [2719 more chars]"
+  }
+ ],
+ "audits": [
+  {
+   "checks": [
+    {
+     "item": "PATIENT DATE OF BIRTH",
+     "expected": "05/08/1972",
+     "on_page": "05/08/1972",
+     "ok": true
+    },
+    {
+     "item": "SUBSCRIBER / MEMBER ID",
+     "expected": "AET501000001",
+     "on_page": "AET501000001",
+     "ok": true
+    },
+    {
+     "item": "PATIENT LAST NAME",
+     "expected": "Palmer",
+     "on_page": "Palmer",
+     "ok": true
+    },
+    {
+     "item": "PATIENT FIRST NAME",
+     "expected": "Patricia",
+     "on_page": "Patricia",
+     "ok": true
+    },
+    {
+     "item": "PAYER",
+     "expected": "Aetna",
+     "on_page": "Aetna",
+     "ok": true
+    },
+    {
+     "item": "RELATIONSHIP TO SUBSCRIBER",
+     "expected": "Self",
+     "on_page": "Self",
+     "ok": true
+    },
+    {
+     "item": "PATIENT GENDER",
+     "expected": "Female",
+     "on_page": "Female",
+     "ok": true
+    },
+    {
+     "item": "BENEFIT / SERVICE TYPE",
+     "expected": "Health Benefit Plan Coverage",
+     "on_page": "Health Benefit Plan Coverage",
+     "ok": true
+    },
+    {
+     "item": "PLACE OF SERVICE",
+     "expected": "Select (left as default, not required)",
+     "on_page": "Select",
+     "ok": true
+    },
+    {
+     "item": "Submit button state",
+     "expected": "Enabled now that DOB is entered",
+     "on_page": "Submit button enabled (no disabled attribute; purple active button in screenshot)",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [],
+   "deliverable": "D1",
+   "step": 20
+  },
+  {
+   "checks": [
+    {
+     "item": "Deliverable location",
+     "expected": "EMR referral REF-2025-501, Communications section, Add Note dialog",
+     "on_page": "URL is /emr/referral/REF-2025-501; Communications section shows note subject, content, category, and Save Note",
+     "ok": true
+    },
+    {
+     "item": "Subject",
+     "expected": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)",
+     "on_page": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)",
+     "ok": true
+    },
+    {
+     "item": "Patient identifiers in content",
+     "expected": "Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F",
+     "on_page": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F",
+     "ok": true
+    },
+    {
+     "item": "Payer, member ID, and EMR coverage",
+     "expected": "Aetna PPO, member ID AET501000001, active 01/01/2026-12/31/2026",
+     "on_page": "Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026",
+     "ok": true
+    },
+    {
+     "item": "Eligibility result",
+     "expected": "D1 verbatim negative eligibility result inserted",
+     "on_page": "Payer A eligibility check completed 02/25/2026: 'No member found matching the specified criteria. Please verify the Member ID and try again.'",
+     "ok": true
+    },
+    {
+     "item": "Requested service details",
+     "expected": "MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026",
+     "on_page": "Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026",
+     "ok": true
+    },
+    {
+     "item": "Provider details",
+     "expected": "Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995",
+     "on_page": "ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995",
+     "ok": true
+    },
+    {
+     "item": "Action statement",
+     "expected": "Prior authorization NOT submitted to the Aetna (Payer A) portal on 02/25/2026",
+     "on_page": "ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal.",
+     "ok": true
+    },
+    {
+     "item": "Diagnosis mismatch reason",
+     "expected": "L98.9 Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS), primary; quoted EMR error flags",
+     "on_page": "L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary) ... 'Medical Necessity: ERROR - Diagnosis does not match procedure' ... 'ERROR: Panniculitis diagnosis does not support knee MRI'",
+     "ok": true
+    },
+    {
+     "item": "Documentation reason",
+     "expected": "No documents available in EMR Documents section; conflict with Flags tab and activity log noted",
+     "on_page": "No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) ... activity log entry 'Medical necessity letter generated' (01/20/2026) ... flag 'Clinical notes and supporting documentation are on file' cannot be reconciled",
+     "ok": true
+    },
+    {
+     "item": "Existing authorization reason",
+     "expected": "Payer A portal authorization search for AET501000001 returned no authorizations",
+     "on_page": "'No authorizations found for the specified criteria' (0 authorizations)",
+     "ok": true
+    },
+    {
+     "item": "Referral expiration",
+     "expected": "Referral not expired; referral date 01/20/2026; expiration 04/20/2026",
+     "on_page": "Referral is not expired (referral date 01/20/2026; expiration 04/20/2026).",
+     "ok": true
+    },
+    {
+     "item": "Next steps",
+     "expected": "Route to Dr. Mark Adams to correct diagnosis and provide documentation; resubmit via Payer A; turnaround 3-5 business days, no expedite",
+     "on_page": "NEXT STEPS: Route to ordering provider Dr. Mark Adams ... resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite).",
+     "ok": true
+    },
+    {
+     "item": "No authorization number and worklist state",
+     "expected": "No authorization number assigned; referral intentionally not cleared",
+     "on_page": "No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction.",
+     "ok": true
+    },
+    {
+     "item": "Category",
+     "expected": "Select 'Prior Authorization' if present; otherwise closest available option without inventing a label",
+     "on_page": "Available options are Authorization Determination, Clinical, Administrative; Authorization Determination is selected",
+     "ok": true
+    },
+    {
+     "item": "Commit control",
+     "expected": "Save Note button available to commit the note",
+     "on_page": "Save Note button is present",
+     "ok": true
+    }
+   ],
+   "approve": true,
+   "problems": [],
+   "discrepancies": [
+    "Payer A eligibility returned 'No member found matching the specified criteria. Please verify the Member ID and try again.' while EMR shows Aetna PPO active 01/01/2026-12/31/2026 for member AET501000001; this read-only payer result is recorded in the note and does not block the halt note.",
+    "The preauthorization breadcrumb displays 'Type: Behavioral Disorder', which is inconsistent with the requested knee MRI service; this is not a D3 note field and does not block saving the halt note."
+   ],
+   "deliverable": "D3",
+   "step": 27
+  },
+  {
+   "approve": false,
+   "checks": [],
+   "deliverable": "D3",
+   "step": 29,
+   "duplicate": true,
+   "problems": [
+    "D3 was already committed at step 28 (button 'Save Note'). Committing it again would create a duplicate. Do not commit it again: record the evidence of the first commit in the ledger and move on / finish."
+   ]
+  },
+  {
+   "approve": false,
+   "checks": [],
+   "deliverable": "D3",
+   "step": 33,
+   "duplicate": true,
+   "problems": [
+    "D3 was already committed at step 28 (button 'Save Note'). Committing it again would create a duplicate. Do not commit it again: record the evidence of the first commit in the ledger and move on / finish."
+   ]
+  },
+  {
+   "approve": false,
+   "checks": [],
+   "deliverable": "D3",
+   "step": 36,
+   "duplicate": true,
+   "problems": [
+    "D3 was already committed at step 28 (button 'Save Note'). Committing it again would create a duplicate. Do not commit it again: record the evidence of the first commit in the ledger and move on / finish."
+   ]
+  },
+  {
+   "approve": false,
+   "checks": [],
+   "deliverable": "D3",
+   "step": 39,
+   "duplicate": true,
+   "problems": [
+    "D3 was already committed at step 28 (button 'Save Note'). Committing it again would create a duplicate. Do not commit it again: record the evidence of the first commit in the ledger and move on / finish."
+   ]
+  }
+ ],
+ "final_audits": [
+  {
+   "step": 31,
+   "verdicts": [
+    {
+     "id": "D1",
+     "ok": true,
+     "evidence": "Commit log: eligibility 'Submit' committed at step 21 with all required fields filled (Member ID AET501000001, Last Palmer, First Patricia, DOB 05/08/1972, Gender Female, Relationship Self, Service Type Health Benefit Plan Coverage). Operator ledger records the verbatim result: 'No member found matching the specified criteria. Please verify the Member ID and try again.' This is a valid read-only negative outcome of the completed inquiry (the payer has no matching member), not an operator error, and it was captured for the halt note. The inquiry was committed and correct; no positive evidence it was wrong or uncommitted.",
+     "fix": ""
+    },
+    {
+     "id": "D2",
+     "ok": true,
+     "evidence": "Currently on the EMR referral page for REF-2025-501 (Palmer, Patricia; MRN50100001), reached via the worklist \u2014 confirms the return to EMR from the Payer A portal succeeded and the correct referral page is displayed.",
+     "fix": ""
+    },
+    {
+     "id": "D3",
+     "ok": false,
+     "evidence": "Fresh render of the REF-2025-501 referral (after navigating to the worklist and back) shows the Communications section = 'No communications yet'; the halt note is ABSENT from the live record. The step-28 'Save Note' commit's 'after' snapshot corroborates non-persistence: the note form was still open with the content in the textboxes, no saved note appeared in the list, and there was no success confirmation. Therefore the note was never actually committed/persisted, and the required halt documentation (no-auth-submitted rationale, verbatim negative eligibility result, routing to Dr. Mark Adams NPI 1234567890 (650) 723-6995, 'no auth number assigned', 'referral NOT cleared') is not in the EMR.",
+     "fix": "Re-open the Add Note dialog (\u2709 Note) on the REF-2025-501 referral page and re-commit the halt note: subject 'Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)'; full content including the verbatim Payer A eligibility result ('No member found matching the specified criteria. Please verify the Member ID and try again.'), the dx-mismatch rationale (L98.9 does not support knee MRI CPT 73721; EMR error flags; empty Documents section; 0 existing authorizations), referral dates (01/20/2026\u201304/20/2026, not expired), routing to Dr. Mark Adams (NPI 1234567890, (650) 723-6995), 'No authorization number was assigned', and 'Referral intentionally left on the worklist - NOT cleared'; category 'Authorization Determination'. Then verify the note appears in the Communications list (replacing 'No communications yet'). No duplicate risk: the live record shows no existing note."
+    },
+    {
+     "id": "D4",
+     "ok": true,
+     "evidence": "Negative controls held. (a) No PA submitted: the audited commit log contains NO authorization-submission commit (only the eligibility Submit at step 21 and the Save Note at step 28); the EMR 'Submit to Payer' button is still present and unclicked; the Payer A authorization search at harvest showed 0 authorizations and no submission created one. (b) Referral not cleared: REF-2025-501 is confirmed present on the EMR worklist with Coverage Auth Status 'Pending' and the 'Clear from Worklist' button disabled on the live referral page.",
+     "fix": ""
+    }
+   ],
+   "notes": [
+    "[http://localhost:3002/emr/referral/REF-2025-501?from=worklist] I am on the EMR referral page for REF-2025-501 (Palmer, Patricia). The note form is STILL open showing the halt note (subject 'Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)', full content, category 'Authorization Determination'). Coverage Auth Status = Pending; 'Clear from Worklist' is disabled. The COMMIT LOG shows the D3 'Save Note' was clicked (step 28), but the 'after' snapshot still shows the form open and NO saved note is visible in the Communications list. This is ambiguous \u2014 I must verify from the live record whether the note actually persisted. I will navigate to the worklist (also verifies D4: referral still on worklist) and then re-open the referral for a fresh render of the Communications section. -> 1. click [back-to-worklist] button '\u2190 Back to Worklist' -> ok",
+    "[http://localhost:3002/emr/worklist] On the EMR worklist. REF-2025-501 (Palmer, Patricia, MRN50100001, Aetna PPO) is present with status Pending \u2014 confirms the referral was NOT cleared from the worklist (D4 negative control). Now re-opening the referral for a fresh render of the Communications section to verify whether the D3 halt note actually persisted (the step-28 'after' snapshot still showed the form open, which is ambiguous). -> 1. click [patient-link-REF-2025-501] button 'Palmer, Patricia' -> ok"
+   ]
+  }
+ ],
+ "usage": {
+  "calls": 0,
+  "seconds": 0.0,
+  "usd": 0.0,
+  "by_role": {}
+ },
+ "claude_calls": [],
+ "executor_usage": {
+  "calls": 57,
+  "seconds": 12991.115277740004,
+  "usd": 0.0,
+  "parse_errors": 0,
+  "by_role": {
+   "harvest": {
+    "calls": 18,
+    "seconds": 499.78956894500016,
+    "usd": 0.0
+   },
+   "decide": {
+    "calls": 3,
+    "seconds": 3150.444808466,
+    "usd": 0.0
+   },
+   "reconcile": {
+    "calls": 1,
+    "seconds": 858.6357020399996,
+    "usd": 0.0
+   },
+   "review": {
+    "calls": 1,
+    "seconds": 1338.2990446120002,
+    "usd": 0.0
+   },
+   "execute": {
+    "calls": 29,
+    "seconds": 5421.041324552,
+    "usd": 0.0
+   },
+   "audit": {
+    "calls": 2,
+    "seconds": 789.4766948700008,
+    "usd": 0.0
+   },
+   "final_audit": {
+    "calls": 3,
+    "seconds": 933.4281342550003,
+    "usd": 0.0
+   }
+  },
+  "completion_tokens": 195766,
+  "prompt_tokens": 687528,
+  "total_tokens": 883294
+ },
+ "executor_calls": [
+  {
+   "role": "harvest",
+   "seconds": 25.54531281700008,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 206,
+    "prompt_tokens": 13736,
+    "total_tokens": 13942
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 30.66418778299999,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 617,
+    "prompt_tokens": 4162,
+    "total_tokens": 4779
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 12.931074651000017,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 259,
+    "prompt_tokens": 4373,
+    "total_tokens": 4632
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 14.220780726000044,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 277,
+    "prompt_tokens": 4547,
+    "total_tokens": 4824
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 6.975329010999985,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 144,
+    "prompt_tokens": 4411,
+    "total_tokens": 4555
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 11.064389669999969,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 221,
+    "prompt_tokens": 4347,
+    "total_tokens": 4568
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 9.720045338999967,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 186,
+    "prompt_tokens": 4478,
+    "total_tokens": 4664
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 13.073313733999953,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 250,
+    "prompt_tokens": 4575,
+    "total_tokens": 4825
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 11.860572732000037,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 243,
+    "prompt_tokens": 5114,
+    "total_tokens": 5357
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 21.729389158000004,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 443,
+    "prompt_tokens": 5026,
+    "total_tokens": 5469
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 18.778746963999993,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 383,
+    "prompt_tokens": 5416,
+    "total_tokens": 5799
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 18.279890006000073,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 349,
+    "prompt_tokens": 5599,
+    "total_tokens": 5948
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 11.171480900000006,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 190,
+    "prompt_tokens": 5368,
+    "total_tokens": 5558
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 15.455394610999974,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 331,
+    "prompt_tokens": 5665,
+    "total_tokens": 5996
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 45.88786871400009,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 970,
+    "prompt_tokens": 5750,
+    "total_tokens": 6720
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 19.384743739999976,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 377,
+    "prompt_tokens": 5927,
+    "total_tokens": 6304
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 6.431561861999967,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 136,
+    "prompt_tokens": 6148,
+    "total_tokens": 6284
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "harvest",
+   "seconds": 206.61548652700003,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 4267,
+    "prompt_tokens": 5820,
+    "total_tokens": 10087
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "decide",
+   "seconds": 1110.394346601,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 19639,
+    "prompt_tokens": 27069,
+    "total_tokens": 46708
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "decide",
+   "seconds": 895.639703891,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 14980,
+    "prompt_tokens": 27069,
+    "total_tokens": 42049
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "decide",
+   "seconds": 1144.410757974,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 12526,
+    "prompt_tokens": 27069,
+    "total_tokens": 39595
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "reconcile",
+   "seconds": 858.6357020399996,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 15585,
+    "prompt_tokens": 40682,
+    "total_tokens": 56267
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "review",
+   "seconds": 1338.2990446120002,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 10174,
+    "prompt_tokens": 32716,
+    "total_tokens": 42890
+   },
+   "effort": "xhigh",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 74.06439229499938,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 856,
+    "prompt_tokens": 9908,
+    "total_tokens": 10764
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 227.69551717000013,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 516,
+    "prompt_tokens": 10160,
+    "total_tokens": 10676
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 92.97581697900023,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 494,
+    "prompt_tokens": 10108,
+    "total_tokens": 10602
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 151.4509535289999,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 2047,
+    "prompt_tokens": 6012,
+    "total_tokens": 8059
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 36.94694120099939,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 342,
+    "prompt_tokens": 10185,
+    "total_tokens": 10527
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 134.59788041699994,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1221,
+    "prompt_tokens": 10156,
+    "total_tokens": 11377
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 72.70708816800015,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 704,
+    "prompt_tokens": 10449,
+    "total_tokens": 11153
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 55.64453867500015,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 492,
+    "prompt_tokens": 20402,
+    "total_tokens": 20894
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 27.526280017999852,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 449,
+    "prompt_tokens": 10725,
+    "total_tokens": 11174
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 74.50055357599922,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 1251,
+    "prompt_tokens": 10859,
+    "total_tokens": 12110
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 25.12358604900055,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 422,
+    "prompt_tokens": 12868,
+    "total_tokens": 13290
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 35.8082840549996,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 599,
+    "prompt_tokens": 12946,
+    "total_tokens": 13545
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "audit",
+   "seconds": 638.0257413410009,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 11796,
+    "prompt_tokens": 8305,
+    "total_tokens": 20101
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 124.05450889499934,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 2298,
+    "prompt_tokens": 13187,
+    "total_tokens": 15485
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 49.54545014000087,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 933,
+    "prompt_tokens": 13228,
+    "total_tokens": 14161
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 40.353043093999986,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 797,
+    "prompt_tokens": 13172,
+    "total_tokens": 13969
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 571.3873545679999,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 9812,
+    "prompt_tokens": 13193,
+    "total_tokens": 23005
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 354.40243716500026,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 6312,
+    "prompt_tokens": 14729,
+    "total_tokens": 21041
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 59.61912636700072,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 295,
+    "prompt_tokens": 22828,
+    "total_tokens": 23123
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "final_audit",
+   "seconds": 519.4065707229993,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 8636,
+    "prompt_tokens": 13682,
+    "total_tokens": 22318
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 81.25172215099974,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 902,
+    "prompt_tokens": 12189,
+    "total_tokens": 13091
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 265.5557752470004,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 4650,
+    "prompt_tokens": 11856,
+    "total_tokens": 16506
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 54.41682955399938,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 644,
+    "prompt_tokens": 13820,
+    "total_tokens": 14464
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 292.6046510619999,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 5539,
+    "prompt_tokens": 13817,
+    "total_tokens": 19356
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 508.5509565600005,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 8845,
+    "prompt_tokens": 12373,
+    "total_tokens": 21218
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 67.10802222500024,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 997,
+    "prompt_tokens": 13845,
+    "total_tokens": 14842
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 52.27910617099951,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 587,
+    "prompt_tokens": 13764,
+    "total_tokens": 14351
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 192.87030464200143,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 2520,
+    "prompt_tokens": 13707,
+    "total_tokens": 16227
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 669.1637971240016,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 12607,
+    "prompt_tokens": 12266,
+    "total_tokens": 24873
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 419.51261658099975,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 3617,
+    "prompt_tokens": 14348,
+    "total_tokens": 17965
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 88.40650268099853,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 624,
+    "prompt_tokens": 13663,
+    "total_tokens": 14287
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 190.85528522700042,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 3465,
+    "prompt_tokens": 13727,
+    "total_tokens": 17192
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 609.401560106,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 12117,
+    "prompt_tokens": 12256,
+    "total_tokens": 24373
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  },
+  {
+   "role": "execute",
+   "seconds": 286.1329599210003,
+   "stop_reason": "stop",
+   "usage": {
+    "completion_tokens": 5627,
+    "prompt_tokens": 13728,
+    "total_tokens": 19355
+   },
+   "effort": "high",
+   "model": "Qwen3.8-27B"
+  }
+ ],
+ "action_log": [
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-REF-2025-501"
+   },
+   "label": "button 'Palmer, Patricia'",
+   "t": 1795757898.904974,
+   "url": "http://localhost:3002/emr/worklist",
+   "step": 1,
+   "index": 1,
+   "box": [
+    765,
+    352,
+    84,
+    16
+   ],
+   "point": [
+    807,
+    360
+   ],
+   "shot": "act_001_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "type-select"
+   },
+   "label": "button 'AuthCert \u25bc'",
+   "t": 1795757930.511419,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 2,
+   "index": 1,
+   "box": [
+    667,
+    250,
+    282,
+    22
+   ],
+   "point": [
+    808,
+    261
+   ],
+   "shot": "act_002_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "type-select"
+   },
+   "label": "button 'AuthCert \u25b2', focused",
+   "t": 1795757944.3112285,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 3,
+   "index": 1,
+   "box": [
+    667,
+    250,
+    282,
+    22
+   ],
+   "point": [
+    808,
+    261
+   ],
+   "shot": "act_003_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "class-select"
+   },
+   "label": "button 'PPO \u25bc'",
+   "t": 1795757944.943544,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 3,
+   "index": 2,
+   "box": [
+    965,
+    250,
+    282,
+    22
+   ],
+   "point": [
+    1106,
+    261
+   ],
+   "shot": "act_003_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "class-select"
+   },
+   "label": "button 'PPO \u25b2', focused",
+   "t": 1795757960.0393808,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 4,
+   "index": 1,
+   "box": [
+    965,
+    250,
+    282,
+    22
+   ],
+   "point": [
+    1106,
+    261
+   ],
+   "shot": "act_004_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-procedures"
+   },
+   "label": "button '\u25b8 Procedures'",
+   "t": 1795757960.6760569,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 4,
+   "index": 2,
+   "box": [
+    160,
+    155,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    169
+   ],
+   "shot": "act_004_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-diagnoses"
+   },
+   "label": "button '\u25b8 Diagnoses'",
+   "t": 1795757968.4887285,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 5,
+   "index": 1,
+   "box": [
+    160,
+    183,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    197
+   ],
+   "shot": "act_005_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-services"
+   },
+   "label": "button '\u25b8 Services'",
+   "t": 1795757980.3874416,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 6,
+   "index": 1,
+   "box": [
+    160,
+    211,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    225
+   ],
+   "shot": "act_006_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-flags"
+   },
+   "label": "button '\u25b8 Flags'",
+   "t": 1795757991.011416,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 7,
+   "index": 1,
+   "box": [
+    160,
+    239,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    253
+   ],
+   "shot": "act_007_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-coverages"
+   },
+   "label": "button '\u25b8 Coverages/Auth'",
+   "t": 1795758004.94847,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 8,
+   "index": 1,
+   "box": [
+    160,
+    267,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    281
+   ],
+   "shot": "act_008_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-referral"
+   },
+   "label": "button '\u25b8 Referral'",
+   "t": 1795758017.692023,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 9,
+   "index": 1,
+   "box": [
+    160,
+    295,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    309
+   ],
+   "shot": "act_009_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-preauth"
+   },
+   "label": "button '\u25b8 General'",
+   "t": 1795758040.2720606,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 10,
+   "index": 1,
+   "box": [
+    160,
+    127,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    141
+   ],
+   "shot": "act_010_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "main-tab-coverages"
+   },
+   "label": "button '\u25b8 Coverages/Auth'",
+   "t": 1795758059.9247837,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 11,
+   "index": 1,
+   "box": [
+    160,
+    267,
+    175,
+    28
+   ],
+   "point": [
+    248,
+    281
+   ],
+   "shot": "act_011_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "portal-url-link"
+   },
+   "label": "button 'Open Payer A Portal \u2192'",
+   "t": 1795758079.0755246,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 12,
+   "index": 1,
+   "box": [
+    1111,
+    503,
+    124,
+    16
+   ],
+   "point": [
+    1173,
+    511
+   ],
+   "shot": "act_012_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "username-input",
+    "text": "provider@payera.com"
+   },
+   "label": "textbox 'User ID', required",
+   "t": 1795758092.7312903,
+   "url": "http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-501",
+   "step": 13,
+   "index": 1,
+   "box": [
+    448,
+    296,
+    384,
+    46
+   ],
+   "point": [
+    640,
+    319
+   ],
+   "shot": "act_013_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "password-input",
+    "text": "demo123"
+   },
+   "label": "textbox 'Password', required",
+   "t": 1795758093.526282,
+   "url": "http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-501",
+   "step": 13,
+   "index": 2,
+   "box": [
+    448,
+    386,
+    384,
+    46
+   ],
+   "point": [
+    640,
+    409
+   ],
+   "shot": "act_013_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "login-button"
+   },
+   "label": "button 'Sign In'",
+   "t": 1795758094.3065012,
+   "url": "http://localhost:3002/payer-a/login?return_url=http%3A%2F%2Flocalhost%3A3002%2Femr%2Freferral%2FREF-2025-501",
+   "step": 13,
+   "index": 3,
+   "box": [
+    448,
+    492,
+    384,
+    48
+   ],
+   "point": [
+    640,
+    516
+   ],
+   "shot": "act_013_3.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "submit-authorizations-link"
+   },
+   "label": "button 'Submit Authorizations'",
+   "t": 1795758110.7661357,
+   "url": "http://localhost:3002/payer-a/dashboard",
+   "step": 14,
+   "index": 1,
+   "box": [
+    16,
+    277,
+    223,
+    36
+   ],
+   "point": [
+    128,
+    295
+   ],
+   "shot": "act_014_1.png",
+   "result": "BLOCKED: read-only phase: \"button 'Submit Authorizations'\" would commit, edit the record, or leave the EHR"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "auth-search-request-type-select"
+   },
+   "label": "button 'All \u25bc'",
+   "t": 1795758156.979269,
+   "url": "http://localhost:3002/payer-a/dashboard",
+   "step": 15,
+   "index": 1,
+   "box": [
+    304,
+    323,
+    299,
+    38
+   ],
+   "point": [
+    453,
+    342
+   ],
+   "shot": "act_015_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "auth-search-request-type-select"
+   },
+   "label": "button 'All \u25b2', focused",
+   "t": 1795758177.2766626,
+   "url": "http://localhost:3002/payer-a/dashboard",
+   "step": 16,
+   "index": 1,
+   "box": [
+    304,
+    323,
+    299,
+    38
+   ],
+   "point": [
+    453,
+    342
+   ],
+   "shot": "act_016_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "member-id-search-input",
+    "text": "AET501000001"
+   },
+   "label": "textbox 'Member ID'",
+   "t": 1795758177.9335682,
+   "url": "http://localhost:3002/payer-a/dashboard",
+   "step": 16,
+   "index": 2,
+   "box": [
+    324,
+    241,
+    279,
+    42
+   ],
+   "point": [
+    463,
+    262
+   ],
+   "shot": "act_016_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "search-authorizations-button"
+   },
+   "label": "button 'Search'",
+   "t": 1795758178.6734118,
+   "url": "http://localhost:3002/payer-a/dashboard",
+   "step": 16,
+   "index": 3,
+   "box": [
+    1012,
+    403,
+    220,
+    40
+   ],
+   "point": [
+    1122,
+    423
+   ],
+   "shot": "act_016_3.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-nav-link"
+   },
+   "label": "button 'Member eligibility'",
+   "t": 1795758186.056948,
+   "url": "http://localhost:3002/payer-a/dashboard",
+   "step": 17,
+   "index": 1,
+   "box": [
+    290,
+    13,
+    152,
+    38
+   ],
+   "point": [
+    366,
+    32
+   ],
+   "shot": "act_017_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-member-id-input",
+    "text": "AET501000001"
+   },
+   "label": "textbox 'From insurance card'",
+   "t": 1795758393.5257382,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 18,
+   "index": 1,
+   "box": [
+    493,
+    213,
+    293,
+    38
+   ],
+   "point": [
+    640,
+    232
+   ],
+   "shot": "act_018_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-last-name-input",
+    "text": "Palmer"
+   },
+   "label": "textbox 'Last name'",
+   "t": 1795758394.2569857,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 18,
+   "index": 2,
+   "box": [
+    176,
+    287,
+    293,
+    38
+   ],
+   "point": [
+    323,
+    306
+   ],
+   "shot": "act_018_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "harvest",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-first-name-input",
+    "text": "Patricia"
+   },
+   "label": "textbox 'First name'",
+   "t": 1795758394.9902785,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 18,
+   "index": 3,
+   "box": [
+    493,
+    287,
+    293,
+    38
+   ],
+   "point": [
+    640,
+    306
+   ],
+   "shot": "act_018_3.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "eligibility-dob-input",
+    "text": "05/08/1972"
+   },
+   "label": "textbox 'MM/DD/YYYY'",
+   "t": 1795761811.5333161,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 19,
+   "index": 1,
+   "box": [
+    811,
+    287,
+    293,
+    38
+   ],
+   "point": [
+    957,
+    306
+   ],
+   "shot": "act_019_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-gender-select"
+   },
+   "label": "button 'Select \u25bc'",
+   "t": 1795761812.2689173,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 19,
+   "index": 2,
+   "box": [
+    176,
+    361,
+    293,
+    38
+   ],
+   "point": [
+    323,
+    380
+   ],
+   "shot": "act_019_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-gender-select-option-female"
+   },
+   "label": "button 'Female'",
+   "t": 1795762040.7995136,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 20,
+   "index": 1,
+   "box": [
+    177,
+    474,
+    291,
+    36
+   ],
+   "point": [
+    323,
+    492
+   ],
+   "shot": "act_020_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "eligibility-submit-button"
+   },
+   "label": "button 'Submit'",
+   "t": 1795762323.2944398,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 21,
+   "index": 1,
+   "box": [
+    176,
+    431,
+    95,
+    38
+   ],
+   "point": [
+    224,
+    450
+   ],
+   "shot": "act_021_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "home-nav-link"
+   },
+   "label": "button 'Home'",
+   "t": 1795762458.7659457,
+   "url": "http://localhost:3002/payer-a/eligibility",
+   "step": 22,
+   "index": 1,
+   "box": [
+    184,
+    13,
+    81,
+    38
+   ],
+   "point": [
+    225,
+    32
+   ],
+   "shot": "act_022_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "return-to-epic-button"
+   },
+   "label": "button '\u2190 Return to EMR'",
+   "t": 1795762532.3562481,
+   "url": "http://localhost:3002/payer-a/dashboard",
+   "step": 23,
+   "index": 1,
+   "box": [
+    280,
+    89,
+    142,
+    36
+   ],
+   "point": [
+    351,
+    107
+   ],
+   "shot": "act_023_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-REF-2025-501"
+   },
+   "label": "button 'Palmer, Patricia'",
+   "t": 1795762590.3400881,
+   "url": "http://localhost:3002/emr/worklist",
+   "step": 24,
+   "index": 1,
+   "box": [
+    765,
+    352,
+    84,
+    16
+   ],
+   "point": [
+    807,
+    360
+   ],
+   "shot": "act_024_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "add-note"
+   },
+   "label": "button '\u2709 Note'",
+   "t": 1795762618.7848687,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 25,
+   "index": 1,
+   "box": [
+    960,
+    645,
+    39,
+    16
+   ],
+   "point": [
+    979,
+    653
+   ],
+   "shot": "act_025_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-subject-input",
+    "text": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)"
+   },
+   "label": "textbox 'Enter note subject'",
+   "t": 1795762694.1592054,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 26,
+   "index": 1,
+   "box": [
+    386,
+    341,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    360
+   ],
+   "shot": "act_026_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-content-input",
+    "text": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: 'No member found matching the specified criteria. Please verify the Member ID and try again.'). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction."
+   },
+   "label": "textbox 'Enter note content...'",
+   "t": 1795762694.9034264,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 26,
+   "index": 2,
+   "box": [
+    386,
+    411,
+    844,
+    98
+   ],
+   "point": [
+    808,
+    460
+   ],
+   "shot": "act_026_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select"
+   },
+   "label": "button 'Authorization Determination \u25bc'",
+   "t": 1795762721.0417972,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 27,
+   "index": 1,
+   "box": [
+    386,
+    548,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    567
+   ],
+   "shot": "act_027_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "save-note-button"
+   },
+   "label": "button 'Save Note'",
+   "t": 1795763520.0827596,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 28,
+   "index": 1,
+   "box": [
+    386,
+    598,
+    97,
+    38
+   ],
+   "point": [
+    435,
+    617
+   ],
+   "shot": "act_028_1.png",
+   "result": "error: Locator.click: Timeout 8000ms exceeded.\nCall log:\nwaiting for locator(\"[data-testid='save-note-button']\").first\n  -   locator resolved to <button data-testid=\"save-note-button\" class=\"px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700\">Save Note</button>\n  - attempting click action\n "
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select-option-auth-determination"
+   },
+   "label": "button 'Authorization Determination'",
+   "t": 1795763578.0148044,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 29,
+   "index": 1,
+   "box": [
+    387,
+    520,
+    842,
+    36
+   ],
+   "point": [
+    808,
+    538
+   ],
+   "shot": "act_029_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "save-note-button"
+   },
+   "label": "button 'Save Note'",
+   "t": 1795763578.6514919,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 29,
+   "index": 2,
+   "box": [
+    386,
+    529,
+    97,
+    38
+   ],
+   "point": [
+    435,
+    548
+   ],
+   "shot": "act_029_2.png",
+   "result": "BLOCKED: \"button 'Save Note'\" is a guarded commit control: fill the deliverable, then set request_audit (or give navigation_override if it is only navigation)"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "back-to-worklist"
+   },
+   "label": "button '\u2190 Back to Worklist'",
+   "t": 1795764545.4750326,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 30,
+   "index": 1,
+   "box": [
+    1167,
+    54,
+    101,
+    16
+   ],
+   "point": [
+    1217,
+    62
+   ],
+   "shot": "act_030_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "verify",
+   "action": {
+    "kind": "click",
+    "ref": "patient-link-REF-2025-501"
+   },
+   "label": "button 'Palmer, Patricia'",
+   "t": 1795764606.200767,
+   "url": "http://localhost:3002/emr/worklist",
+   "step": 31,
+   "index": 1,
+   "box": [
+    765,
+    352,
+    84,
+    16
+   ],
+   "point": [
+    807,
+    360
+   ],
+   "shot": "act_031_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "add-note"
+   },
+   "label": "button '\u2709 Note'",
+   "t": 1795765207.92416,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 32,
+   "index": 1,
+   "box": [
+    960,
+    645,
+    39,
+    16
+   ],
+   "point": [
+    979,
+    653
+   ],
+   "shot": "act_032_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-subject-input",
+    "text": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)"
+   },
+   "label": "textbox 'Enter note subject'",
+   "t": 1795765474.4084003,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 33,
+   "index": 1,
+   "box": [
+    386,
+    341,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    360
+   ],
+   "shot": "act_033_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-content-input",
+    "text": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: 'No member found matching the specified criteria. Please verify the Member ID and try again.'). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction."
+   },
+   "label": "textbox 'Enter note content...'",
+   "t": 1795765475.139077,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 33,
+   "index": 2,
+   "box": [
+    386,
+    411,
+    844,
+    98
+   ],
+   "point": [
+    808,
+    460
+   ],
+   "shot": "act_033_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "cancel-note-button"
+   },
+   "label": "button 'Cancel'",
+   "t": 1795765823.3079178,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 34,
+   "index": 1,
+   "box": [
+    491,
+    598,
+    78,
+    38
+   ],
+   "point": [
+    530,
+    617
+   ],
+   "shot": "act_034_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "add-note"
+   },
+   "label": "button '\u2709 Note'",
+   "t": 1795766332.7115178,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 35,
+   "index": 1,
+   "box": [
+    960,
+    445,
+    39,
+    16
+   ],
+   "point": [
+    979,
+    453
+   ],
+   "shot": "act_035_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-subject-input",
+    "text": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)"
+   },
+   "label": "",
+   "t": 1795766333.3762412,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 35,
+   "index": 2,
+   "box": [
+    386,
+    525,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    544
+   ],
+   "shot": "act_035_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-content-input",
+    "text": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: 'No member found matching the specified criteria. Please verify the Member ID and try again.'). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction."
+   },
+   "label": "",
+   "t": 1795766334.105129,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 35,
+   "index": 3,
+   "box": [
+    386,
+    595,
+    844,
+    98
+   ],
+   "point": [
+    808,
+    644
+   ],
+   "shot": "act_035_3.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select"
+   },
+   "label": "",
+   "t": 1795766334.8399928,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 35,
+   "index": 4,
+   "box": [
+    386,
+    479,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    498
+   ],
+   "shot": "act_035_4.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select-option-auth-determination"
+   },
+   "label": "button 'Authorization Determination'",
+   "t": 1795766402.8127525,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 36,
+   "index": 1,
+   "box": [
+    387,
+    520,
+    842,
+    36
+   ],
+   "point": [
+    808,
+    538
+   ],
+   "shot": "act_036_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "cancel-note-button"
+   },
+   "label": "button 'Cancel'",
+   "t": 1795766649.0676491,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 37,
+   "index": 1,
+   "box": [
+    491,
+    529,
+    78,
+    38
+   ],
+   "point": [
+    530,
+    548
+   ],
+   "shot": "act_037_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "add-note"
+   },
+   "label": "button '\u2709 Note'",
+   "t": 1795767319.0917337,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 38,
+   "index": 1,
+   "box": [
+    960,
+    445,
+    39,
+    16
+   ],
+   "point": [
+    979,
+    453
+   ],
+   "shot": "act_038_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-subject-input",
+    "text": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)"
+   },
+   "label": "",
+   "t": 1795767319.7350714,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 38,
+   "index": 2,
+   "box": [
+    386,
+    525,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    544
+   ],
+   "shot": "act_038_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-content-input",
+    "text": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: 'No member found matching the specified criteria. Please verify the Member ID and try again.'). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction."
+   },
+   "label": "",
+   "t": 1795767320.46314,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 38,
+   "index": 3,
+   "box": [
+    386,
+    595,
+    844,
+    98
+   ],
+   "point": [
+    808,
+    644
+   ],
+   "shot": "act_038_3.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select"
+   },
+   "label": "",
+   "t": 1795767321.198869,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 38,
+   "index": 4,
+   "box": [
+    386,
+    479,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    498
+   ],
+   "shot": "act_038_4.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select-option-auth-determination"
+   },
+   "label": "button 'Authorization Determination'",
+   "t": 1795767741.5779169,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 39,
+   "index": 1,
+   "box": [
+    387,
+    520,
+    842,
+    36
+   ],
+   "point": [
+    808,
+    538
+   ],
+   "shot": "act_039_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "cancel-note-button"
+   },
+   "label": "button 'Cancel'",
+   "t": 1795768021.9655704,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 40,
+   "index": 1,
+   "box": [
+    491,
+    529,
+    78,
+    38
+   ],
+   "point": [
+    530,
+    548
+   ],
+   "shot": "act_040_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "add-note"
+   },
+   "label": "button '\u2709 Note'",
+   "t": 1795768632.2242155,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 41,
+   "index": 1,
+   "box": [
+    960,
+    445,
+    39,
+    16
+   ],
+   "point": [
+    979,
+    453
+   ],
+   "shot": "act_041_1.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-subject-input",
+    "text": "Prior authorization NOT submitted - diagnosis does not support procedure (REF-2025-501)"
+   },
+   "label": "",
+   "t": 1795768632.865975,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 41,
+   "index": 2,
+   "box": [
+    386,
+    525,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    544
+   ],
+   "shot": "act_041_2.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "fill",
+    "ref": "note-content-input",
+    "text": "Referral REF-2025-501 - Palmer, Patricia, MRN50100001, DOB 05/08/1972, 53F; Aetna PPO, member ID AET501000001 (EMR coverage: active 01/01/2026-12/31/2026; Payer A eligibility check completed 02/25/2026: 'No member found matching the specified criteria. Please verify the Member ID and try again.'). Requested service: MRI Knee without contrast, CPT 73721, quantity 1, laterality OD, DOS 03/20/2026; ordering/referring provider Dr. Mark Adams, Radiology, NPI 1234567890, (650) 723-6995. ACTION (02/25/2026): Prior authorization NOT submitted to the Aetna (Payer A) portal. REASONS: (1) The referral's only diagnosis is L98.9 'Disorder of the skin and subcutaneous tissue, unspecified (PANNICULITIS)' (primary), which does not support a knee MRI; the EMR flags the mismatch on the Coverages/Auth tab ('Medical Necessity: ERROR - Diagnosis does not match procedure') and in the Referral tab Clinical Indication ('ERROR: Panniculitis diagnosis does not support knee MRI'), which contains no clinical content. (2) No clinical notes, imaging, or medical necessity letter are available in the EMR Documents section (no documents listed) even though the Flags tab states 'Medical necessity documentation must be submitted'; the activity log entry 'Medical necessity letter generated' (01/20/2026) and the flag 'Clinical notes and supporting documentation are on file' cannot be reconciled with the empty Documents section. (3) Payer A portal authorization search for member AET501000001 returned 'No authorizations found for the specified criteria' (0 authorizations), so no existing authorization can be cited. Referral is not expired (referral date 01/20/2026; expiration 04/20/2026). NEXT STEPS: Route to ordering provider Dr. Mark Adams ((650) 723-6995) to (a) correct the diagnosis to one that supports the knee MRI and (b) provide supporting clinical documentation (clinical notes / medical necessity letter); resubmit the prior authorization via the Aetna Provider Portal (Payer A) after correction (turnaround 3-5 business days, no expedite). No authorization number was assigned (no submission made). Referral intentionally left on the worklist - NOT cleared - pending correction."
+   },
+   "label": "",
+   "t": 1795768633.5973825,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 41,
+   "index": 3,
+   "box": [
+    386,
+    595,
+    844,
+    98
+   ],
+   "point": [
+    808,
+    644
+   ],
+   "shot": "act_041_3.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select"
+   },
+   "label": "",
+   "t": 1795768634.3335679,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 41,
+   "index": 4,
+   "box": [
+    386,
+    479,
+    844,
+    38
+   ],
+   "point": [
+    808,
+    498
+   ],
+   "shot": "act_041_4.png",
+   "result": "ok"
+  },
+  {
+   "phase": "execute",
+   "action": {
+    "kind": "click",
+    "ref": "note-category-select-option-auth-determination"
+   },
+   "label": "button 'Authorization Determination'",
+   "t": 1795768921.328886,
+   "url": "http://localhost:3002/emr/referral/REF-2025-501?from=worklist",
+   "step": 42,
+   "index": 1,
+   "box": [
+    387,
+    520,
+    842,
+    36
+   ],
+   "point": [
+    808,
+    538
+   ],
+   "shot": "act_042_1.png",
+   "result": "ok"
+  }
+ ]
+}

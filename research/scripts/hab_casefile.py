@@ -33,6 +33,7 @@ def hab_env(args, out: Path) -> dict:
     env["CASEFILE_HAB_OUT"] = str(out / "casefile")
     env["HAB_JUDGE_USAGE_FILE"] = str(out / "judge-usage.jsonl")
     env.setdefault("AWS_REGION", "us-east-1")
+    env["CASEFILE_V3_RULES"] = str(args.v3_rules)
     return env
 
 
@@ -195,6 +196,8 @@ def main():
     ap.add_argument("--driver-grace-min", type=float, default=10,
                     help="kill a task whose Playwright driver has been gone this long (hung; relaunched once)")
     ap.add_argument("--hang-restarts", type=int, default=1, help="relaunches of a hung task before it scores 0")
+    ap.add_argument("--v3-rules", type=int, choices=[0, 1], default=1,
+                    help="0: drop the two v3 playbook rules (surgical case type, authorization note category)")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.planner == "open" and not args.executor_model:

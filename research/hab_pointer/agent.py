@@ -226,6 +226,7 @@ class PointerHABAgent(BaseAgent):
                  wall_minutes: float = 180, out_dir: Optional[str] = None, planning: str = "pointer",
                  benchmark_date: bool = False, graph_samples: int = 1, graph_review: bool = False,
                  graph_derived: bool = True, closure_rule: str = "exact", plan_view: Optional[str] = None,
+                 closure_graph: str = "typed", result_checks: str = "inline",
                  prompt_mode: PromptMode = PromptMode.GENERAL,
                  observation_mode: ObservationMode = ObservationMode.SCREENSHOT_ONLY,
                  action_space: ActionSpace = ActionSpace.COORDINATE, **executor_kwargs):
@@ -236,7 +237,12 @@ class PointerHABAgent(BaseAgent):
             raise ValueError(f"planning must be one of {PLANNING}, got {planning!r}")
         self.planning, self.benchmark_date = planning, bool(benchmark_date)
         self.closure_options = {"graph_samples": int(graph_samples), "graph_review": bool(graph_review),
-                                "graph_derived": bool(graph_derived), "rule": closure_rule}
+                                "graph_derived": bool(graph_derived), "rule": closure_rule,
+                                # stage-2 graph: typed constraints + rules (12-01 default) | base (all runs before)
+                                "graph_mode": closure_graph,
+                                # post-commit result checks: inline in the commit milestone (12-01 default) | own
+                                # milestone (no effect on base graphs, which have no constraint types)
+                                "result_checks": result_checks}
         self.wall_seconds = float(wall_minutes) * 60
         self.out_dir = out_dir or os.environ.get("POINTER_HAB_OUT")
         self.prompt_mode, self.observation_mode, self.action_space = prompt_mode, observation_mode, action_space
@@ -323,7 +329,7 @@ class PointerHABAgent(BaseAgent):
                 state.step_count += 1
                 action, state = self.executor.run(instruction, state, process_image(page.screenshot()))
                 entry = {"step_num": state.step_count, "url": page.page.url, "t": time.monotonic() - start,
-                         "response": pexec.strip_thinking(self.executor.last_response)[:2000]}
+                         "response": pexec.strip_thinking(self.executor.last_response)[:2000], **self.step_extra()}
                 if action is None:
                     entry["action"] = "WAIT"
                 elif isinstance(action, ExecutorAction):
@@ -358,6 +364,7 @@ class PointerHABAgent(BaseAgent):
                 "planner_usage": planner.usage_totals() if planner else None,
                 "closure_plan": planner.info if isinstance(planner, HABClosurePlanner) else None,
                 "stopped_by": stopped_by, "error": error, "seconds": seconds,
+                **self.extra_report(),
             })
             if out:
                 (out / "pointer.json").write_text(json.dumps(report, indent=2, default=str))
@@ -372,6 +379,14 @@ class PointerHABAgent(BaseAgent):
                      model_raw_response=pexec.strip_thinking(self.executor.last_response)[:4000],
                      pointer_stopped_by=stopped_by, pointer_steps=state.step_count)
         return "done()"
+
+    def step_extra(self) -> dict:
+        """Extra fields for each traj.jsonl entry (subclasses, e.g. the observer arm)."""
+        return {}
+
+    def extra_report(self) -> dict:
+        """Extra fields for pointer.json (subclasses)."""
+        return {}
 
     def _task_dir(self, task_id: str) -> Optional[Path]:
         if not self.out_dir:

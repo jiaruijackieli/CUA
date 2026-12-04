@@ -4,7 +4,8 @@
 # portals (next start, :3002) it starts. Serving, smoke tests and stop/cleanup follow run_pointer_hab.sh; no client VMs
 # (each task is a headless Chromium on this host). Casefile always adds HAB's benchmark-date line.
 # Usage: run_casefile_hab.sh EXP "NAME REPO REVISION [ENVS]"    (TASKS_FILE=research/hab_dev30.json, TASK_MIN=180,
-#        PLANNER=claude|open: open puts the planner on the open model too, so no role uses Claude)
+#        PLANNER=claude|open: open puts the planner on the open model too, so no role uses Claude;
+#        V3_RULES=0 drops the two v3 playbook rules)
 # Stop with kill -TERM "$(cat $OUT/run.pid)": tasks, vLLM and portals are stopped, the host stops 2 min later.
 set -euo pipefail
 export PATH="$HOME/node/bin:$HOME/.local/bin:$PATH"
@@ -22,6 +23,7 @@ fi
 TASKS_FILE=${TASKS_FILE:-$HOME/research/hab_dev30.json}
 TASK_MIN=${TASK_MIN:-180}
 PLANNER=${PLANNER:-claude}
+V3_RULES=${V3_RULES:-1}  # 0: playbook without the two v3 rules (ablation)
 case "$PLANNER" in claude) PLANNER_MODEL=global.anthropic.claude-opus-5-5 ;; open) PLANNER_MODEL=$NAME ;;
   *) echo "PLANNER must be claude or open (got $PLANNER)" >&2; exit 2 ;; esac
 OUT="$HOME/hab-results/$EXP"
@@ -33,7 +35,7 @@ STOPPED=0
 "$HOME/baseline-serving/bin/python" -m pip freeze 2>/dev/null > "$OUT/serving-versions.txt" || true
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv > "$OUT/gpu.txt"
 git -C "$HAB" rev-parse HEAD > "$OUT/hab-commit.txt" 2>&1 || true
-printf '%s\n' "open_model=$NAME repo=$REPO revision=$REVISION envs=$VMS_PER_GPU" "arm=casefile planner=$PLANNER_MODEL benchmark=HealthAdminBench-v3 benchmark_date=1" \
+printf '%s\n' "open_model=$NAME repo=$REPO revision=$REVISION envs=$VMS_PER_GPU" "arm=casefile planner=$PLANNER_MODEL benchmark=HealthAdminBench-v3 benchmark_date=1 v3_rules=$V3_RULES" \
   "prompt=general observation=both action_space=dom step_cap=HAB-per-task task_min=$TASK_MIN" \
   "judge=bedrock/global.openai.gpt-5.4 tasks_file=$TASKS_FILE" > "$OUT/run.txt"
 pids=()
@@ -131,7 +133,7 @@ start_portals
 start_server
 "$PY" "$HOME/research/scripts/hab_casefile.py" --executor-model "$NAME" --executor-base-url "http://127.0.0.1:8000/v1" \
   --result-dir "$OUT" --num-envs "$VMS_PER_GPU" --tasks-file "$TASKS_FILE" --task-timeout-min "$TASK_MIN" \
-  --planner "$PLANNER" >> "$OUT/eval-casefile.log" 2>&1 &
+  --planner "$PLANNER" --v3-rules "$V3_RULES" >> "$OUT/eval-casefile.log" 2>&1 &
 evalpid=$!
 pids+=("$evalpid")
 wait "$evalpid"
